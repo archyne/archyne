@@ -24,6 +24,15 @@ itself ships, the following count as the public API for semver purposes:
 Breaking any of those requires a major version. The React component structure,
 CSS class names and internal store shape are _not_ public API.
 
+## [Unreleased]
+
+### Added
+
+- **Drag-to-pan when embedded.** A host that adds `&pan=drag` to the embed URL
+  gets the gesture its own canvases have: dragging the empty canvas moves the
+  view, and the selection rectangle is Shift + drag. Boxes and lines still move
+  and select as before, unlike with the hand. The default is unchanged.
+
 ## [1.6.0-alpha.1] — 2026-12-11
 
 ### Changed
