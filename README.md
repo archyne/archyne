@@ -308,6 +308,11 @@ diagram of its own: the canvas waits for the host's first `load`. Until then
 `code` carries no `code`, and `change` is sent only for edits made after it.
 A working example ships at `/embed-demo.html`.
 
+Embedded, Archyne starts from the "system" theme unless the user saved
+another: inside an iframe that is the host page's `color-scheme`, so set
+`color-scheme: light` or `dark` on your page and the editor follows it, also
+when it changes.
+
 ## MCP server — let agents edit your diagrams
 
 `mcp/server.ts` exposes the diagrams as MCP tools, so Claude Code (or any MCP
