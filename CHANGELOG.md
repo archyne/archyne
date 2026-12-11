@@ -24,6 +24,19 @@ itself ships, the following count as the public API for semver purposes:
 Breaking any of those requires a major version. The React component structure,
 CSS class names and internal store shape are _not_ public API.
 
+## [1.7.0-alpha.1] — 2026-12-11
+
+### Changed
+
+- **Embedded, Archyne follows the host's theme.** Without a saved theme choice
+  Archyne started dark, also inside a light host page. In an iframe
+  (`?embed=1`) it now starts from "system": there `prefers-color-scheme` is the
+  framing page's `color-scheme`, so the editor takes the host's theme, light or
+  dark, and changes with it. A saved choice still wins; outside an iframe, and
+  in the VS Code webview, the default stays dark. A host that sets no
+  `color-scheme` gets the user's operating-system theme where it used to get
+  dark. Thanks to [@mriccobene](https://github.com/mriccobene).
+
 ## [1.6.0-alpha.1] — 2026-12-11
 
 ### Changed
@@ -34,15 +47,6 @@ CSS class names and internal store shape are _not_ public API.
   saves the reply would have written the sample over its file. A host should
   treat a missing `code` as nothing to save.
   Thanks to [@mriccobene](https://github.com/mriccobene).
-
-### Changed
-
-- **Embedded, Archyne follows the host's theme.** Without a saved theme choice
-  Archyne started dark, also inside a light host page. In an iframe
-  (`?embed=1`) it now starts from "system": there `prefers-color-scheme` is the
-  framing page's `color-scheme`, so the editor takes the host's theme, light or
-  dark, and changes with it. A saved choice still wins; outside an iframe, and
-  in the VS Code webview, the default stays dark.
 
 ### Fixed
 
