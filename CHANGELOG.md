@@ -24,7 +24,16 @@ itself ships, the following count as the public API for semver purposes:
 Breaking any of those requires a major version. The React component structure,
 CSS class names and internal store shape are _not_ public API.
 
-## [Unreleased]
+## [1.6.0-alpha.1] — 2026-12-11
+
+### Changed
+
+- **Embed protocol: before the first `load`, `getCode` answers
+  `{ type: "code" }` with no `code`**, where it used to return the text of
+  Archyne's own sample diagram. There is no host document yet, and a host that
+  saves the reply would have written the sample over its file. A host should
+  treat a missing `code` as nothing to save.
+  Thanks to [@mriccobene](https://github.com/mriccobene).
 
 ### Fixed
 
@@ -35,12 +44,21 @@ CSS class names and internal store shape are _not_ public API.
   wrote it into its file. Overlapping loads now keep the last one asked for,
   and the bridge sends `change` only for edits made after the host's first
   `load`, never the loaded text itself.
+  Thanks to [@mriccobene](https://github.com/mriccobene).
 - **Embedded, Archyne opens no diagram of its own.** The sample diagram was
   still drawn in an iframe until the host's `load` arrived, as only the VS Code
   webview skipped it; a host leaving the editor in that moment read it back
   with `getCode` as if it were its document. The canvas now waits for the
-  host's document, as in VS Code, and `getCode` answers without `code` until
-  the first `load`. The embed demo sends its diagram on `ready`.
+  host's document, as in VS Code, and the embed demo sends its diagram on
+  `ready`. Thanks to [@mriccobene](https://github.com/mriccobene).
+
+### Security
+
+- DOMPurify 3.5.1, which closes a high advisory in the sanitizer Mermaid's
+  output passes through, and cross-spawn 7.1.2, which closes a critical and
+  two high reaching the tree through the MCP SDK.
+  Thanks to [@mriccobene](https://github.com/mriccobene).
+- Electron 45.6.1.
 
 ## [1.5.0-alpha.1] — 2026-11-20
 
