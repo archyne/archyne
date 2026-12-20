@@ -1,0 +1,193 @@
+/* The quadrant chart editor. Loaded with it, so only when a quadrant chart
+   is open; kept out of styles.css, which build-box-model.mjs reads. */
+
+.qd-figure {
+  display: grid;
+  /* No wider than a plot that still leaves room for the fields below. */
+  grid-template-columns: 18px minmax(0, 280px);
+  grid-template-rows: auto auto;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px 0;
+}
+
+.qd-plot {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--panel-2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* The four quadrants, named faintly in their corners as Mermaid names them. */
+.qd-cell {
+  padding: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.qd-cell-2,
+.qd-cell-1 {
+  border-bottom: 1px dashed var(--border);
+}
+
+.qd-cell-2,
+.qd-cell-3 {
+  border-inline-end: 1px dashed var(--border);
+}
+
+.qd-cell-1,
+.qd-cell-4 {
+  text-align: end;
+}
+
+.qd-cell-3,
+.qd-cell-4 {
+  align-self: end;
+}
+
+.qd-point {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, 50%);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* The dot itself: smaller than the 24px it can be grabbed by. */
+.qd-point::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--panel);
+}
+
+.qd-point.selected::before {
+  inset: 4px;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.qd-point:active {
+  cursor: grabbing;
+}
+
+/* Past the middle of the right half the name goes on the left of its dot,
+   so it stays on the plot. */
+.qd-point.end .qd-point-name {
+  left: auto;
+  right: 22px;
+}
+
+.qd-point-name {
+  position: absolute;
+  left: 22px;
+  top: 3px;
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.qd-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* Bottom to top, each end's words turned to read upwards. Only the words
+   are turned: a turned flex box would lay its ends out sideways. */
+.qd-axis-y {
+  grid-row: 1;
+  grid-column: 1;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.qd-axis-y span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.qd-axis-x {
+  grid-row: 2;
+  grid-column: 2;
+}
+
+.qd-help {
+  margin: 4px 12px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.qd-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.qd-points {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.qd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 56px auto;
+  gap: 4px;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--r);
+}
+
+.qd-row.selected {
+  background: var(--panel-2);
+}
+
+.qd-coord {
+  min-width: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.qd-name {
+  min-width: 0;
+}
+
+.qd-row .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.qd-quadrants {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px 12px 0;
+}
+
+.qd-quadrant-name {
+  min-width: 0;
+}

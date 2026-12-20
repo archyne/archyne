@@ -344,11 +344,30 @@ export const NEW_PIE = `pie showData
   "Support" : 4
 `;
 
+/** A quadrant chart to start from, its points placed on a plot beside Mermaid's drawing. */
+export const NEW_QUADRANT = `quadrantChart
+  title Which ideas first
+  x-axis Low effort --> High effort
+  y-axis Low impact --> High impact
+  quadrant-1 Plan carefully
+  quadrant-2 Do first
+  quadrant-3 Fill-ins
+  quadrant-4 Avoid
+  Dark mode: [0.25, 0.7]
+  Offline sync: [0.8, 0.85]
+  New icons: [0.2, 0.25]
+  Rewrite: [0.9, 0.3]
+`;
+
 /**
- * The families Mermaid draws and Archyne edits as a list beside the drawing,
- * with the document "New…" starts each from.
+ * The families Mermaid draws and Archyne edits beside the drawing, keyed by
+ * Mermaid's own name for each, with the document "New…" starts each from.
  */
-export const FORM_FAMILIES = { gantt: NEW_GANTT, pie: NEW_PIE } as const;
+export const FORM_FAMILIES = {
+  gantt: NEW_GANTT,
+  pie: NEW_PIE,
+  quadrantChart: NEW_QUADRANT,
+} as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 
 /** The form-edited family an unsupported diagram type is, if it is one. */
