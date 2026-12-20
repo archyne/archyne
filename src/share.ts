@@ -112,6 +112,17 @@ export function shareBase(
   return loc.origin + loc.pathname;
 }
 
+/** The `title:` in a diagram's front matter, if it has one. */
+export function diagramTitle(code: string): string | null {
+  const front = /^\s*---\r?\n([\s\S]*?)\r?\n---/.exec(code)?.[1] ?? "";
+  const title = /^title:\s*(.+)$/m
+    .exec(front)?.[1]
+    .trim()
+    .replace(/^(["'])(.*)\1$/, "$2")
+    .trim();
+  return title || null;
+}
+
 /** The whole link for `code`. */
 export function shareLink(
   code: string,

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { isEmbedded } from "./host";
+import { diagramTitle } from "./share";
 
 /**
  * The set of diagrams a user is working on, and which one is on screen.
@@ -261,13 +262,7 @@ export function mayReplaceWithLink(doc: DocMeta, code: string, sample: string): 
  * otherwise "Shared diagram", numbered like "Untitled" when that is taken.
  */
 export function linkDocName(code: string, taken: Iterable<string>): string {
-  const front = /^\s*---\r?\n([\s\S]*?)\r?\n---/.exec(code)?.[1] ?? "";
-  const title = /^title:\s*(.+)$/m
-    .exec(front)?.[1]
-    .trim()
-    .replace(/^(["'])(.*)\1$/, "$2")
-    .trim();
-  const base = title || "Shared diagram";
+  const base = diagramTitle(code) ?? "Shared diagram";
   const names = new Set(taken);
   if (!names.has(base)) return base;
   for (let n = 2; ; n++) {

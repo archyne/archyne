@@ -82,6 +82,7 @@ export const messages: Messages = {
   "toolbar.export": "Exportar…",
   "toolbar.copyCode": "Copiar código",
   "toolbar.shareLink": "Copiar enlace para compartir",
+  "toolbar.embedCode": "Copiar código para insertar",
   "toolbar.install": "Instalar como aplicación",
   "toolbar.copied": "¡Copiado!",
   "prefs.singleKeys": "Atajos de una sola tecla",
@@ -451,6 +452,10 @@ export const messages: Messages = {
   "toast.copyFailed": "No se pudo copiar al portapapeles",
   "toast.shareLinkCopied":
     "Enlace copiado: el diagrama viaja dentro del enlace, no se sube nada",
+  "toast.embedCopied": "Código copiado: pégalo en cualquier página web",
+  "viewer.noDiagram": "Este enlace no contiene ningún diagrama",
+  "viewer.label": "Diagrama",
+  "viewer.edit": "Editar en Archyne ↗",
   "toast.shareLinkLong":
     "Enlace copiado, pero ocupa {kb} KB: algunas apps de chat y clientes de correo cortan enlaces de ese tamaño. Guarda el archivo .mmd para enviarlo completo.",
   "toast.offlineReady": "Archyne ya funciona sin conexión",

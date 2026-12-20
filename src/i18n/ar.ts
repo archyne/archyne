@@ -84,6 +84,7 @@ export const messages: Messages = {
   "toolbar.export": "تصدير…",
   "toolbar.copyCode": "نسخ الشيفرة",
   "toolbar.shareLink": "نسخ رابط المشاركة",
+  "toolbar.embedCode": "نسخ رمز التضمين",
   "toolbar.install": "تثبيت كتطبيق",
   "toolbar.copied": "تم النسخ!",
   "prefs.singleKeys": "اختصارات بمفتاح واحد",
@@ -448,6 +449,10 @@ export const messages: Messages = {
   "toast.copied": "تم نسخ شيفرة mermaid",
   "toast.copyFailed": "تعذر النسخ إلى الحافظة",
   "toast.shareLinkCopied": "تم نسخ الرابط: المخطط موجود داخل الرابط نفسه، ولا يُرفع أي شيء",
+  "toast.embedCopied": "تم نسخ الرمز: الصقه في أي صفحة ويب",
+  "viewer.noDiagram": "لا يحتوي هذا الرابط على أي مخطط",
+  "viewer.label": "مخطط",
+  "viewer.edit": "التحرير في Archyne ↗",
   "toast.shareLinkLong":
     "تم نسخ الرابط، لكن طوله {kb} كيلوبايت: بعض تطبيقات الدردشة وبرامج البريد تقطع الروابط بهذا الطول. احفظ ملف ‎.mmd لإرساله كاملًا.",
   "toast.offlineReady": "يعمل Archyne الآن دون اتصال بالإنترنت",

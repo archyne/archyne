@@ -62,6 +62,16 @@ export default defineConfig({
   base: "./",
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), serviceWorker()],
+  build: {
+    rolldownOptions: {
+      // The editor, and the read-only viewer an <iframe> embeds — a page of
+      // its own so an embedded diagram loads the renderer and not the editor.
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        view: fileURLToPath(new URL("./view.html", import.meta.url)),
+      },
+    },
+  },
   optimizeDeps: {
     // Transformers.js ships Web Workers and .wasm that Vite should not try to
     // pre-bundle; it is imported lazily only when a local model runs anyway.

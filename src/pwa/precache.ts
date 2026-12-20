@@ -57,5 +57,7 @@ export function precacheList(files: BuiltFile[], budget = PRECACHE_BUDGET): stri
         `Add the new heavy file to ON_FIRST_USE in src/pwa/precache.ts, or raise the budget.`,
     );
   }
-  return ["./", ...PUBLIC, ...chosen.map((f) => f.fileName).sort()];
+  // The embeddable viewer is a page of its own, so an embed opens offline too.
+  const pages = files.some((f) => f.fileName === "view.html") ? ["view.html"] : [];
+  return ["./", ...pages, ...PUBLIC, ...chosen.map((f) => f.fileName).sort()];
 }

@@ -60,6 +60,13 @@ describe("what the service worker fetches at install", () => {
     expect(list.some((f) => f.endsWith(".map"))).toBe(false);
   });
 
+  it("takes the embeddable viewer page too, so an embed opens offline", () => {
+    expect(precacheList(build)).not.toContain("view.html");
+    expect(precacheList([...build, { fileName: "view.html", size: 2_000 }])).toContain(
+      "view.html",
+    );
+  });
+
   it("matches the heavy files by name, whatever their hash", () => {
     for (const name of [
       "assets/logos-XXXX.js",

@@ -374,6 +374,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:4173
 
+      - name: Read-only viewer for embedding
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:view
+        env:
+          ARCHYNE_URL: http://localhost:4173
+
       # Exports are judged by pixels, so the images are the evidence.
       - name: Upload rendered output
         if: failure()

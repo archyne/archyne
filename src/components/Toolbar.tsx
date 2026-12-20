@@ -14,7 +14,7 @@ import {
 } from "../documents";
 import { toast, toastError } from "../toast";
 import { hostOwnsFile, isEmbedded } from "../embed";
-import { copyShareLink } from "../shareAction";
+import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { installApp, useInstall } from "../pwa/register";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { ExportDialog } from "./ExportDialog";
@@ -389,6 +389,9 @@ export function Toolbar() {
               public demo, which is not where that app keeps its diagrams. */}
           {(!isEmbedded() || hosted) && (
             <MenuItem onSelect={() => void copyShareLink()}>{t("toolbar.shareLink")}</MenuItem>
+          )}
+          {(!isEmbedded() || hosted) && (
+            <MenuItem onSelect={() => void copyEmbedCode()}>{t("toolbar.embedCode")}</MenuItem>
           )}
           <MenuItem onSelect={openAi}>{t("ai.tab")}</MenuItem>
           {/* Offered only once the browser says the app can be installed. */}
