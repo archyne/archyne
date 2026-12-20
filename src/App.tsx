@@ -261,6 +261,43 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  useEffect(() => {
+    // A mindmap grows from the keyboard, as mindmap tools do: Tab a child,
+    // Enter a sibling, Alt+↑/↓ to reorder. Only with the focus on the canvas
+    // — or on nothing, which is where it is after an idea was just added and
+    // redrawn — and one idea selected. Tab in a panel still moves the focus,
+    // and Escape (which clears the selection) gives it back.
+    //
+    // In the capture phase, ahead of React Flow: Enter on a node that has the
+    // focus is React Flow's "select this node", and the focus stays on the
+    // node that was clicked — so a sibling meant for the idea just added went
+    // to the one clicked before it.
+    const onMindmapKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
+      const s = useGraphStore.getState();
+      const onCanvas = el === document.body || Boolean(el.closest?.(".react-flow"));
+      if (s.kind !== "mindmap" || e.ctrlKey || e.metaKey || !onCanvas) return;
+      const chosen = s.nodes.filter((n) => n.selected);
+      if (chosen.length !== 1) return;
+      const id = chosen[0].id;
+      const act = (run: () => void) => {
+        e.preventDefault();
+        e.stopPropagation();
+        run();
+      };
+      if (e.key === "Tab" && !e.altKey && !e.shiftKey) {
+        act(() => s.addMindmapNode({ parentId: id }));
+      } else if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+        act(() => s.addMindmapNode({ afterId: id }));
+      } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        act(() => s.moveMindmapNode(id, e.key === "ArrowUp" ? -1 : 1));
+      }
+    };
+    window.addEventListener("keydown", onMindmapKey, true);
+    return () => window.removeEventListener("keydown", onMindmapKey, true);
+  }, []);
+
   const booted = useGraphStore((s) => s.booted);
   const paletteOpen = useLayoutStore((s) => s.paletteOpen);
   const sideOpen = useLayoutStore((s) => s.sideOpen);

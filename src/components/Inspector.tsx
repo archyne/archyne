@@ -17,6 +17,7 @@ import type { NodeLook } from "../model/nodeStyle";
 import { useIconPrefs } from "../iconPrefs";
 import { labelToText, textToLabel } from "../model/label";
 import { FormattedLabelField } from "./FormattedLabelField";
+import { MindmapFields } from "./mindmap/MindmapFields";
 import { readableOn } from "../model/importShared";
 import { useId, type ReactNode } from "react";
 import {
@@ -604,6 +605,8 @@ function NodeFields({ node }: { node: AnyNode }) {
           <NodeSize node={node} />
         </>
       );
+    case "mindmap":
+      return <MindmapFields node={node} />;
     case "requirement": {
       const d = node.data;
       const element = d.reqType === "element";

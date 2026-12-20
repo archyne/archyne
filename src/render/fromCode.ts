@@ -24,12 +24,12 @@
  * overlapping their own groups. `CanvasPreview` learned this the hard way and
  * says so at the same line; this is the same sequence, deliberately.
  */
-import { parseDiagram } from "../model/diagram";
+import { loadMindmap, parseDiagram } from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
 import { renderSvg, type RenderOptions } from "./renderSvg";
-import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
+import type { AnyNode, DiagramKind, FlowEdge, MindmapNode } from "../model/types";
 
 export interface RenderResult {
   svg: string;
@@ -104,14 +104,23 @@ export interface PreparedGraph {
 export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
-  const stored = readPositions(code);
+  const stored = parsed.kind === "mindmap" ? null : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
+  if (parsed.kind === "mindmap") {
+    // A mindmap is laid out from its tree, never by ELK (kinds/mindmap.ts).
+    const mindmap = await loadMindmap();
+    nodes = placeNodes(
+      parsed.nodes,
+      mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+      parsed.kind,
+    );
+  }
   // Everything but a sequence diagram. Its participants sit on one row at a
   // fixed pitch, which `placeNodes` already does; handing them to ELK and
   // feeding its answer back gave three lifelines crowded into the space of
   // one, because the solver has no idea it is looking at a header row.
   // `CanvasPreview` skips the layout for the same reason.
-  if (!stored && parsed.kind !== "sequence") {
+  if (!stored && parsed.kind !== "sequence" && parsed.kind !== "mindmap") {
     const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);
   }

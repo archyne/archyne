@@ -197,6 +197,25 @@ export const EXAMPLES: Record<
   dry_boil_test - verifies -> auto_off`,
     marks: ["brew_time", "heater"],
   },
+  mindmap: {
+    document: `mindmap
+  root((Garden))
+    Vegetables
+      Tomatoes
+      Beans
+    Flowers`,
+    request: "add herbs with basil and mint, and make the vegetables a rounded box",
+    answer: `mindmap
+  root((Garden))
+    veg("Vegetables")
+      Tomatoes
+      Beans
+    Flowers
+    Herbs
+      Basil
+      Mint`,
+    marks: ["Garden", "Tomatoes"],
+  },
 };
 
 /**

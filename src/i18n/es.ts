@@ -13,6 +13,7 @@ export const messages: Messages = {
   "kind.architecture": "Arquitectura",
   "kind.c4": "Modelo C4",
   "kind.requirement": "Diagrama de requisitos (SysML)",
+  "kind.mindmap": "Mapa mental",
 
   "toolbar.about": "Acerca de Archyne y licencias",
   "toolbar.aboutTitle": "Acerca de y licencias",
@@ -446,6 +447,23 @@ export const messages: Messages = {
   "doc.switchTo": "Cambiar a {name}",
   "common.cancel": "Cancelar",
   "common.close": "Cerrar",
+  "mm.icon": "Icono",
+  "mm.iconHint":
+    "Un icono de Font Awesome o Material Design, como lo escribe Mermaid: fa fa-book, mdi mdi-skull",
+  "mm.classes": "Clases CSS",
+  "mm.addChild": "Añadir hijo",
+  "mm.addSibling": "Añadir hermano",
+  "mm.moveUp": "Subir",
+  "mm.moveDown": "Bajar",
+  "mm.shape.default": "Simple",
+  "mm.shape.rect": "Cuadrado",
+  "mm.shape.rounded": "Redondeado",
+  "mm.shape.circle": "Círculo",
+  "mm.shape.cloud": "Nube",
+  "mm.shape.bang": "Explosión",
+  "mm.shape.hexagon": "Hexágono",
+  "palette.mindmapHint":
+    "Haz clic en una forma para añadir una idea bajo la seleccionada. Tab añade un hijo, Intro un hermano, Alt+↑/↓ lo mueve; arrastra de una idea a otra para mover una rama.",
   "insp.formatted": "Texto con formato (Ctrl+B, Ctrl+I)",
   "insp.formattedHint":
     "Una markdown string de Mermaid: **negrita** y _cursiva_ se dibujan en vez de imprimirse, y los saltos de línea se conservan.",

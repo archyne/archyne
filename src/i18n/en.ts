@@ -19,6 +19,7 @@ export const en = {
   "kind.architecture": "Architecture",
   "kind.c4": "C4 model",
   "kind.requirement": "Requirement diagram (SysML)",
+  "kind.mindmap": "Mindmap",
 
   "toolbar.about": "About Archyne and licenses",
   "toolbar.aboutTitle": "About & licenses",
@@ -452,6 +453,23 @@ export const en = {
   "doc.switchTo": "Switch to {name}",
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "mm.icon": "Icon",
+  "mm.iconHint":
+    "A Font Awesome or Material Design icon, as Mermaid writes it: fa fa-book, mdi mdi-skull",
+  "mm.classes": "CSS classes",
+  "mm.addChild": "Add child",
+  "mm.addSibling": "Add sibling",
+  "mm.moveUp": "Move up",
+  "mm.moveDown": "Move down",
+  "mm.shape.default": "Plain",
+  "mm.shape.rect": "Square",
+  "mm.shape.rounded": "Rounded",
+  "mm.shape.circle": "Circle",
+  "mm.shape.cloud": "Cloud",
+  "mm.shape.bang": "Bang",
+  "mm.shape.hexagon": "Hexagon",
+  "palette.mindmapHint":
+    "Click a shape to add an idea under the selected one. Tab adds a child, Enter a sibling, Alt+↑/↓ moves it; drag from one idea to another to move a branch.",
   "insp.formatted": "Formatted text (Ctrl+B, Ctrl+I)",
   "insp.formattedHint":
     "A Mermaid markdown string: **bold** and _italic_ are drawn rather than printed, and line breaks are kept as lines.",

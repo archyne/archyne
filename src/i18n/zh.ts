@@ -14,6 +14,7 @@ export const messages: Messages = {
   "kind.architecture": "架构图",
   "kind.c4": "C4 模型",
   "kind.requirement": "需求图 (SysML)",
+  "kind.mindmap": "思维导图",
 
   "toolbar.about": "关于 Archyne 与许可证",
   "toolbar.aboutTitle": "关于与许可证",
@@ -433,6 +434,23 @@ export const messages: Messages = {
   "doc.switchTo": "切换到 {name}",
   "common.cancel": "取消",
   "common.close": "关闭",
+  "mm.icon": "图标",
+  "mm.iconHint":
+    "Mermaid 写法的 Font Awesome 或 Material Design 图标：fa fa-book、mdi mdi-skull",
+  "mm.classes": "CSS 类",
+  "mm.addChild": "添加子项",
+  "mm.addSibling": "添加同级",
+  "mm.moveUp": "上移",
+  "mm.moveDown": "下移",
+  "mm.shape.default": "无边框",
+  "mm.shape.rect": "方形",
+  "mm.shape.rounded": "圆角",
+  "mm.shape.circle": "圆形",
+  "mm.shape.cloud": "云朵",
+  "mm.shape.bang": "爆炸",
+  "mm.shape.hexagon": "六边形",
+  "palette.mindmapHint":
+    "点击一个形状，在选中的想法下添加新想法。Tab 添加子项，Enter 添加同级，Alt+↑/↓ 调整顺序；从一个想法拖到另一个想法可移动整个分支。",
   "insp.formatted": "格式化文本（Ctrl+B、Ctrl+I）",
   "insp.formattedHint":
     "Mermaid 的 markdown 字符串：**粗体** 和 _斜体_ 会以格式显示而非原样输出，换行也会保留。",

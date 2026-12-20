@@ -13,6 +13,7 @@ export const messages: Messages = {
   "kind.architecture": "Architektur",
   "kind.c4": "C4-Modell",
   "kind.requirement": "Anforderungsdiagramm (SysML)",
+  "kind.mindmap": "Mindmap",
 
   "toolbar.about": "Über Archyne und Lizenzen",
   "toolbar.aboutTitle": "Über & Lizenzen",
@@ -452,6 +453,23 @@ export const messages: Messages = {
   "doc.switchTo": "Zu {name} wechseln",
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
+  "mm.icon": "Symbol",
+  "mm.iconHint":
+    "Ein Font-Awesome- oder Material-Design-Symbol, wie Mermaid es schreibt: fa fa-book, mdi mdi-skull",
+  "mm.classes": "CSS-Klassen",
+  "mm.addChild": "Kind hinzufügen",
+  "mm.addSibling": "Geschwister hinzufügen",
+  "mm.moveUp": "Nach oben",
+  "mm.moveDown": "Nach unten",
+  "mm.shape.default": "Schlicht",
+  "mm.shape.rect": "Rechteck",
+  "mm.shape.rounded": "Abgerundet",
+  "mm.shape.circle": "Kreis",
+  "mm.shape.cloud": "Wolke",
+  "mm.shape.bang": "Knall",
+  "mm.shape.hexagon": "Sechseck",
+  "palette.mindmapHint":
+    "Klicke eine Form, um unter der ausgewählten Idee eine neue anzulegen. Tab fügt ein Kind hinzu, Enter ein Geschwister, Alt+↑/↓ verschiebt es; zieh von einer Idee zu einer anderen, um einen Ast zu versetzen.",
   "insp.formatted": "Formatierter Text (Strg+B, Strg+I)",
   "insp.formattedHint":
     "Ein Mermaid-Markdown-String: **fett** und _kursiv_ werden gezeichnet statt ausgegeben, Zeilenumbrüche bleiben Zeilen.",

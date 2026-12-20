@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -57,6 +58,7 @@ const nodeTypes: NodeTypes = {
   c4: C4NodeView,
   requirement: RequirementNodeView,
   note: NoteNodeView,
+  mindmap: MindmapNodeSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -68,6 +70,7 @@ const edgeTypes: EdgeTypes = {
   // box and crossed it.
   parallel: RoutedEdge,
   routed: RoutedEdge,
+  mindmap: MindmapEdgeSlot,
 };
 
 /**
@@ -92,6 +95,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   architecture: { type: "service", icon: "server" },
   c4: { type: "c4", c4Shape: "system" },
   requirement: { type: "requirement", reqType: "requirement" },
+  mindmap: { type: "mindmap", shape: "default" },
 };
 
 /**
@@ -279,6 +283,9 @@ export function CanvasView() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        // Where a mindmap node sits is the tree's to say; connecting one to
+        // another is how it moves.
+        nodesDraggable={kind !== "mindmap"}
         onConnectStart={() => setConnecting(true)}
         onConnectEnd={(event, connection) => {
           setConnecting(false);

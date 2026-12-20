@@ -42,6 +42,7 @@ const KINDS: DiagramKind[] = [
   "architecture",
   "c4",
   "requirement",
+  "mindmap",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -147,7 +148,11 @@ export function Toolbar() {
      overflow menu when there is not, defined once so the two placements
      cannot drift apart. */
   const directionSelect =
-    !unsupported && kind !== "sequence" && kind !== "architecture" && kind !== "c4" ? (
+    !unsupported &&
+    kind !== "sequence" &&
+    kind !== "architecture" &&
+    kind !== "c4" &&
+    kind !== "mindmap" ? (
       <select
         className="tb-compact"
         value={direction === "TD" ? "TB" : direction}
@@ -192,33 +197,35 @@ export function Toolbar() {
   const [pointedAt, setPointedAt] = useState<Arrangement | null>(null);
   const pointedHint = layoutStyles.find(([s]) => s === pointedAt);
 
-  const autoLayoutButton = !unsupported ? (
-    <MenuButton
-      label={t("toolbar.autoLayout")}
-      className="layout-menu"
-      trigger={t("toolbar.autoLayout")}
-    >
-      <>
-        <div className="menu-heading">{t("toolbar.layoutAs")}</div>
-        {layoutStyles.map(([style, key]) => (
-          <MenuItem
-            key={style}
-            onSelect={() => void runAutoLayout(style)}
-            onPointAt={() => setPointedAt(style)}
-            current={lastArranged === style}
-          >
-            {t(key)}
-          </MenuItem>
-        ))}
-        {pointedHint && (
-          <div className="layout-hint">
-            <LayoutPreview style={pointedHint[0]} />
-            <p>{t(pointedHint[2])}</p>
-          </div>
-        )}
-      </>
-    </MenuButton>
-  ) : null;
+  // A mindmap is always laid out from its tree; there is nothing to choose.
+  const autoLayoutButton =
+    !unsupported && kind !== "mindmap" ? (
+      <MenuButton
+        label={t("toolbar.autoLayout")}
+        className="layout-menu"
+        trigger={t("toolbar.autoLayout")}
+      >
+        <>
+          <div className="menu-heading">{t("toolbar.layoutAs")}</div>
+          {layoutStyles.map(([style, key]) => (
+            <MenuItem
+              key={style}
+              onSelect={() => void runAutoLayout(style)}
+              onPointAt={() => setPointedAt(style)}
+              current={lastArranged === style}
+            >
+              {t(key)}
+            </MenuItem>
+          ))}
+          {pointedHint && (
+            <div className="layout-hint">
+              <LayoutPreview style={pointedHint[0]} />
+              <p>{t(pointedHint[2])}</p>
+            </div>
+          )}
+        </>
+      </MenuButton>
+    ) : null;
 
   // Hidden rather than disabled: a greyed-out Save invites you to work out
   // why, and the answer — the host has it — is not something a tooltip is

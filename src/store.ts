@@ -20,6 +20,8 @@ import type {
   FlowEdgeData,
   GroupNode,
   JunctionNode,
+  MindmapNode,
+  MindmapShape,
   NodeSeed,
   NoteNode,
   ParticipantNode,
@@ -95,6 +97,7 @@ function pictureAt(node: AnyNode, w: number, h: number): AnyNode {
 import { measureNode } from "./measureNode";
 import {
   defaultEdgeData,
+  mindmapModule,
   parseDiagram,
   presentEdge,
   serializeDiagram,
@@ -327,6 +330,8 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   c4: 'C4Context\n  title System Context\n  Person(user, "User")\n  System(app, "Application")\n\n  Rel(user, app, "Uses")\n',
   requirement:
     'requirementDiagram\n  requirement Need {\n    id: "1"\n    text: "The system shall do one thing."\n  }\n  element Design {\n    type: "block"\n  }\n\n  Design - satisfies -> Need\n',
+  mindmap:
+    "mindmap\n  root((Product launch))\n    Marketing\n      Social\n      Press kit\n    Engineering\n      Backend\n      Frontend\n    Risks\n",
 };
 
 /**
@@ -639,6 +644,18 @@ export interface GraphState {
    */
   commitWaypoints: () => void;
   addNode: (seed: NodeSeed, position: { x: number; y: number }) => void;
+  /**
+   * Mindmap: a new node under `parentId` (the selected node, else the root,
+   * when not given), or straight after `afterId` as its sibling. Selected,
+   * so typing a name is the next thing.
+   */
+  addMindmapNode: (opts?: {
+    parentId?: string;
+    afterId?: string;
+    shape?: MindmapShape;
+  }) => void;
+  /** Mindmap: move a node up (-1) or down (+1) among its siblings. */
+  moveMindmapNode: (id: string, delta: -1 | 1) => void;
   /**
    * Change what a node holds. `burst` names a gesture that sends many
    * changes — dragging through a colour picker sends one per pointer move —
@@ -977,6 +994,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
   };
 
   /** Rebuild the mermaid text from the canvas (structural change). */
+  /** Set by a structural mindmap edit, so the next relayout refits the view. */
+  let fitAfterRelayout = false;
+
   const regenerate = (opts?: { record?: boolean }) => {
     // A read-only diagram has no parsed graph behind it. Serializing from the
     // empty node list would silently replace the user's gantt (or pie, or
@@ -987,6 +1007,35 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const code = codeFor(get().nodes, get().edges);
     set({ code, parseError: null });
     persist(code);
+    if (get().kind === "mindmap") relayoutMindmap(code);
+  };
+
+  /**
+   * A mindmap's structure changed: read it back, so the tree is laid out
+   * afresh and every node has the id the file gives it, and keep the
+   * selection on the nodes that were selected — whose ids may have moved.
+   */
+  const relayoutMindmap = (code: string) => {
+    const mindmap = mindmapModule();
+    if (!mindmap) return;
+    // A branch added, moved or gone can land off-screen; the view follows it.
+    // Not a change of words, which would make the view jump at each key.
+    const refit = fitAfterRelayout;
+    fitAfterRelayout = false;
+    const ids = mindmap.canonicalIds(get().nodes, get().edges);
+    const selected = new Set(
+      get()
+        .nodes.filter((n) => n.selected)
+        .map((n) => ids.get(n.id))
+        .filter((id): id is string => Boolean(id)),
+    );
+    void get()
+      .applyCode(code, { record: false })
+      .then(() => {
+        if (get().kind !== "mindmap") return;
+        set({ nodes: get().nodes.map((n) => ({ ...n, selected: selected.has(n.id) })) });
+        if (refit) get().requestFit();
+      });
   };
 
   /** The Mermaid for these nodes and edges, layout comments and all. */
@@ -1169,9 +1218,14 @@ export const useGraphStore = create<GraphState>((set, get) => {
       try {
         const parsed = await parseDiagram(code);
         if (overtaken()) return;
-        let positions = opts?.forceLayout ? null : readPositions(code);
+        // A mindmap is laid out from its tree, always (see kinds/mindmap.ts).
+        const mindmap = parsed.kind === "mindmap" ? mindmapModule() : null;
+        let positions = mindmap || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
-        if (!positions && parsed.kind !== "sequence") {
+        if (mindmap) {
+          positions = mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (!positions && parsed.kind !== "sequence") {
           positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
           if (overtaken()) return;
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
@@ -1282,6 +1336,26 @@ export const useGraphStore = create<GraphState>((set, get) => {
           if (c.type === "position" && c.position) c.position.y = 0;
         }
       }
+      if (get().kind === "mindmap") {
+        const mindmap = mindmapModule();
+        // Not dragged: where a node sits is the layout's to say.
+        changes = changes.filter((c) => c.type !== "position");
+        const asked = changes.filter((c) => c.type === "remove").map((c) => c.id);
+        if (asked.length > 0) fitAfterRelayout = true;
+        if (mindmap && asked.length > 0) {
+          const parent = mindmap.parentMap(get().edges);
+          const doomed = new Set<string>();
+          for (const id of asked) {
+            // The root goes only with the whole map, which is a new diagram.
+            if (!parent.has(id)) continue;
+            for (const d of mindmap.subtree(id, get().edges)) doomed.add(d);
+          }
+          changes = [
+            ...changes.filter((c) => c.type !== "remove"),
+            ...[...doomed].map((id) => ({ type: "remove" as const, id })),
+          ];
+        }
+      }
       const removed = new Set(changes.filter((c) => c.type === "remove").map((c) => c.id));
       let nodes = applyNodeChanges(changes, get().nodes);
       if (removed.size > 0) {
@@ -1311,6 +1385,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
     },
 
     onEdgesChange: (changes) => {
+      // A mindmap's links are its tree: they change when a branch moves or
+      // goes, never on their own (see `presentEdge`).
+      if (get().kind === "mindmap") changes = changes.filter((c) => c.type !== "remove");
       const hadRemove = changes.some((c) => c.type === "remove");
       let edges = applyEdgeChanges(changes, get().edges);
       if (hadRemove) edges = annotateParallel(get().kind, edges);
@@ -1331,6 +1408,33 @@ export const useGraphStore = create<GraphState>((set, get) => {
     onConnect: (conn) => {
       if (!conn.source || !conn.target) return;
       const kind = get().kind;
+      if (kind === "mindmap") {
+        // In a tree a connection can mean one thing: this node, and its
+        // branch, now hang from that one. Not under itself or its own
+        // descendants, and the root hangs from nothing.
+        const mindmap = mindmapModule();
+        if (!mindmap) return;
+        const { source, target } = conn;
+        const parent = mindmap.parentMap(get().edges);
+        if (!parent.has(target) || mindmap.subtree(target, get().edges).has(source)) return;
+        if (parent.get(target) === source) return;
+        const edges = [
+          ...get().edges.filter((e) => e.target !== target),
+          presentEdge("mindmap", {
+            id: `${source}->${target}`,
+            source,
+            target,
+            data: { label: "" },
+          }),
+        ];
+        // Last among its new siblings: moved to the end of the list, which is
+        // the order siblings are written in.
+        const moved = get().nodes.find((n) => n.id === target)!;
+        set({ edges, nodes: [...get().nodes.filter((n) => n.id !== target), moved] });
+        fitAfterRelayout = true;
+        regenerate();
+        return;
+      }
       if (
         kind === "architecture" &&
         get().edges.some((e) => e.source === conn.source && e.target === conn.target)
@@ -1662,6 +1766,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     addNode: (seed, position) => {
       const { direction } = get();
+      if (seed.type === "mindmap") {
+        if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
+        return;
+      }
       if (seed.type === "seqnote" || seed.type === "seqblock") {
         if (get().kind !== "sequence") return;
         const items = [...get().seqItems];
@@ -1837,6 +1945,77 @@ export const useGraphStore = create<GraphState>((set, get) => {
       }
       node.selected = true;
       set({ nodes: [...get().nodes.map((n) => ({ ...n, selected: false })), node] });
+      regenerate();
+    },
+
+    addMindmapNode: (opts = {}) => {
+      const mindmap = mindmapModule();
+      if (!mindmap || get().kind !== "mindmap") return;
+      const nodes = get().nodes;
+      const edges = get().edges;
+      const parentOf = mindmap.parentMap(edges);
+      const minds = nodes.filter((n): n is MindmapNode => n.type === "mindmap");
+      const root = minds.find((n) => !parentOf.has(n.id));
+      if (!root) return;
+      const selected = minds.find((n) => n.selected);
+      const parentId = opts.afterId
+        ? (parentOf.get(opts.afterId) ?? root.id)
+        : (opts.parentId ?? selected?.id ?? root.id);
+      const parent = minds.find((n) => n.id === parentId) ?? root;
+      const id = freshId("idea");
+      const node: MindmapNode = {
+        id,
+        type: "mindmap",
+        position: { ...parent.position },
+        selected: true,
+        data: {
+          label: "New idea",
+          shape: opts.shape ?? "default",
+          depth: parent.data.depth + 1,
+          branch: parent.data.depth === 0 ? -1 : parent.data.branch,
+        },
+      };
+      // Siblings are written in list order: a new sibling goes straight
+      // after the one it was added next to, a new child after the rest.
+      const unselected = nodes.map((n) => ({ ...n, selected: false }));
+      const at = opts.afterId ? unselected.findIndex((n) => n.id === opts.afterId) + 1 : -1;
+      const next =
+        at > 0
+          ? [...unselected.slice(0, at), node, ...unselected.slice(at)]
+          : [...unselected, node];
+      set({
+        nodes: next,
+        edges: [
+          ...edges,
+          presentEdge("mindmap", {
+            id: `${parent.id}->${id}`,
+            source: parent.id,
+            target: id,
+            data: { label: "" },
+          }),
+        ],
+      });
+      fitAfterRelayout = true;
+      regenerate();
+    },
+
+    moveMindmapNode: (id, delta) => {
+      const mindmap = mindmapModule();
+      if (!mindmap || get().kind !== "mindmap") return;
+      const parent = mindmap.parentMap(get().edges).get(id);
+      if (!parent) return;
+      const nodes = get().nodes;
+      const parentOf = mindmap.parentMap(get().edges);
+      const siblings = nodes.filter((n) => parentOf.get(n.id) === parent).map((n) => n.id);
+      const i = siblings.indexOf(id);
+      const j = i + delta;
+      if (i < 0 || j < 0 || j >= siblings.length) return;
+      // Swap the two siblings' places in the list, which is their order.
+      const a = nodes.findIndex((n) => n.id === siblings[i]);
+      const b = nodes.findIndex((n) => n.id === siblings[j]);
+      const next = [...nodes];
+      [next[a], next[b]] = [next[b], next[a]];
+      set({ nodes: next });
       regenerate();
     },
 

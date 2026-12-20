@@ -4,7 +4,15 @@ import type { NodeStyle } from "./nodeStyle";
 
 /** Diagram families the editor supports on the shared canvas. */
 export type DiagramKind =
-  "flowchart" | "state" | "er" | "class" | "sequence" | "architecture" | "c4" | "requirement";
+  | "flowchart"
+  | "state"
+  | "er"
+  | "class"
+  | "sequence"
+  | "architecture"
+  | "c4"
+  | "requirement"
+  | "mindmap";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -454,7 +462,46 @@ export type C4Node = Node<C4NodeData, "c4">;
 export type RequirementNode = Node<RequirementNodeData, "requirement">;
 export type NoteNode = Node<NoteNodeData, "note">;
 export type GroupNode = Node<GroupNodeData, "group">;
+/**
+ * A mindmap node's outline, as Mermaid names its seven: no border (the text,
+ * underlined), `[square]`, `(rounded)`, `((circle))`, `)cloud(`, `))bang((`
+ * and `{{hexagon}}`.
+ */
+export const MINDMAP_SHAPES = [
+  "default",
+  "rect",
+  "rounded",
+  "circle",
+  "cloud",
+  "bang",
+  "hexagon",
+] as const;
+export type MindmapShape = (typeof MINDMAP_SHAPES)[number];
+
+export interface MindmapNodeData extends Record<string, unknown> {
+  label: string;
+  /** See `ShapeNodeData.markdown`. */
+  markdown?: boolean;
+  shape: MindmapShape;
+  /** `::icon(fa fa-book)` — the icon's class list, as written. */
+  icon?: string;
+  /** `:::urgent big` — CSS classes Mermaid puts on the node. */
+  classes?: string[];
+  /**
+   * The id written before the brackets (`launch((Launch))`). Mermaid does not
+   * use it for anything a reader sees; kept so a file keeps its own ids.
+   */
+  mmId?: string;
+  /** 0 for the root. */
+  depth: number;
+  /** Which first-level branch this is in, for its colour; -1 for the root. */
+  branch: number;
+}
+
+export type MindmapNode = Node<MindmapNodeData, "mindmap">;
+
 export type AnyNode =
+  | MindmapNode
   | ShapeNode
   | StateNode
   | EntityNode
@@ -538,7 +585,8 @@ export type NodeSeed =
   | { type: "group"; icon?: string }
   | { type: "note" }
   | { type: "seqnote" }
-  | { type: "seqblock"; op: "loop" | "alt" | "opt" };
+  | { type: "seqblock"; op: "loop" | "alt" | "opt" }
+  | { type: "mindmap"; shape: MindmapShape };
 
 /* ---------- sizing ---------- */
 
