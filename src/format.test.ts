@@ -147,3 +147,12 @@ describe("families whose indentation is their structure", () => {
     expect(formatMermaid(formatMermaid(map))).toBe(map);
   });
 });
+
+describe("a timeline", () => {
+  it("indents each section's periods under it, and nothing before the first", () => {
+    const flat = "timeline\ntitle T\n2020 : A\nsection S\n2021 : B\n    2022 : C\n";
+    expect(formatMermaid(flat)).toBe(
+      "timeline\n  title T\n  2020 : A\n  section S\n    2021 : B\n    2022 : C\n",
+    );
+  });
+});

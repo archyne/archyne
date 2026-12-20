@@ -25,6 +25,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   c4: { type: "c4", c4Shape: "system" },
   requirement: { type: "requirement", reqType: "requirement" },
   mindmap: { type: "mindmap", shape: "default" },
+  timeline: { type: "tlperiod" },
 };
 
 /**

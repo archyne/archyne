@@ -216,6 +216,23 @@ export const EXAMPLES: Record<
       Mint`,
     marks: ["Garden", "Tomatoes"],
   },
+  timeline: {
+    document: `timeline
+  title Kitchen renovation
+  section Planning
+    March : Measure : Pick tiles
+  section Works
+    April : Demolition`,
+    request: "add plumbing in April and a May handover period",
+    answer: `timeline
+  title Kitchen renovation
+  section Planning
+    March : Measure : Pick tiles
+  section Works
+    April : Demolition : Plumbing
+    May : Handover`,
+    marks: ["Kitchen renovation", "Pick tiles"],
+  },
 };
 
 /**

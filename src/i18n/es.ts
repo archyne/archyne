@@ -447,6 +447,17 @@ export const messages: Messages = {
   "doc.switchTo": "Cambiar a {name}",
   "common.cancel": "Cancelar",
   "common.close": "Cerrar",
+  "kind.timeline": "Línea de tiempo",
+  "tl.period": "Periodo",
+  "tl.section": "Sección",
+  "tl.events": "Eventos (uno por línea)",
+  "tl.noSection": "(sin sección)",
+  "tl.addPeriod": "Añadir periodo",
+  "tl.addEvent": "Añadir evento",
+  "tl.earlier": "Antes",
+  "tl.later": "Después",
+  "palette.timelineHint":
+    "Haz clic en Periodo para añadir uno tras el seleccionado, en Sección para empezar una nueva. Intro añade un periodo, Tab un evento, Alt+flechas lo mueve; el inspector edita sus eventos y su sección.",
   "mm.icon": "Icono",
   "mm.iconHint":
     "Un icono de Font Awesome o Material Design, como lo escribe Mermaid: fa fa-book, mdi mdi-skull",

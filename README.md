@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `gantt`, `pie`, `timeline`
+Diagram families Archyne has no visual editor for — `gantt`, `pie`, `quadrantChart`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -459,8 +459,8 @@ the other version.
 
 ## Current scope
 
-Nine Mermaid diagram families, all with visual editing and two-way sync.
-Anything else Mermaid can draw — gantt, pie, timeline — opens
+Ten Mermaid diagram families, all with visual editing and two-way sync.
+Anything else Mermaid can draw — gantt, pie, quadrant — opens
 read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -520,6 +520,12 @@ read-only, rendered rather than refused.
   cloud, bang, hexagon), icons, classes, and bold and italic labels; the
   file keeps its own style, written back line for line when nothing changed.
   Loaded only when a mindmap is opened.
+- **Timelines** (`timeline`) — periods on an axis with their events under
+  them, left to right or top to bottom, sections as coloured bands and the
+  title above. **Enter** adds a period, **Tab** an event, **Alt+arrows**
+  move one along the axis; double-click a period or section to rename it,
+  and set events and sections in the inspector. Deleting a section keeps its
+  periods. Loaded only when a timeline is opened.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

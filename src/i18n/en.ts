@@ -453,6 +453,17 @@ export const en = {
   "doc.switchTo": "Switch to {name}",
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "kind.timeline": "Timeline",
+  "tl.period": "Period",
+  "tl.section": "Section",
+  "tl.events": "Events (one per line)",
+  "tl.noSection": "(no section)",
+  "tl.addPeriod": "Add period",
+  "tl.addEvent": "Add event",
+  "tl.earlier": "Earlier",
+  "tl.later": "Later",
+  "palette.timelineHint":
+    "Click Period to add one after the selected period, Section to start a new section. Enter adds a period, Tab an event, Alt+arrows move it; the inspector edits its events and section.",
   "mm.icon": "Icon",
   "mm.iconHint":
     "A Font Awesome or Material Design icon, as Mermaid writes it: fa fa-book, mdi mdi-skull",

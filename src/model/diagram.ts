@@ -36,7 +36,19 @@ import { positionsLine, type PositionMap } from "./positions";
  * synchronous — needs a family's writer, its module is here.
  */
 type MindmapModule = typeof import("./kinds/mindmap");
-const lazyKinds: { mindmap?: MindmapModule } = {};
+type TimelineModule = typeof import("./kinds/timeline");
+const lazyKinds: { mindmap?: MindmapModule; timeline?: TimelineModule } = {};
+
+/** The timeline module, loading it if this is the first timeline. */
+export async function loadTimeline(): Promise<TimelineModule> {
+  lazyKinds.timeline ??= await import("./kinds/timeline");
+  return lazyKinds.timeline;
+}
+
+/** The timeline module if a timeline has been opened, else null. */
+export function timelineModule(): TimelineModule | null {
+  return lazyKinds.timeline ?? null;
+}
 
 /** The mindmap module, loading it if this is the first mindmap. */
 export async function loadMindmap(): Promise<MindmapModule> {
@@ -61,7 +73,7 @@ export function mindmapModule(): MindmapModule | null {
 export class UnsupportedDiagramError extends Error {
   constructor(readonly diagramType: string) {
     super(
-      `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram, mindmap.`,
+      `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram, mindmap, timeline.`,
     );
     this.name = "UnsupportedDiagramError";
   }
@@ -141,6 +153,9 @@ async function parseDiagramLocked(
   } else if (type === "mindmap") {
     kind = "mindmap";
     parsed = (await loadMindmap()).parseMindmap(db, code);
+  } else if (type === "timeline") {
+    kind = "timeline";
+    parsed = (await loadTimeline()).parseTimeline(db);
   } else {
     throw new UnsupportedDiagramError(type);
   }
@@ -223,6 +238,12 @@ export function serializeDiagram({
       out = mindmap.serializeMindmap(nodes, edges);
       break;
     }
+    case "timeline": {
+      const timeline = timelineModule();
+      if (!timeline) throw new Error("A timeline was serialized before one was parsed");
+      out = timeline.serializeTimeline(nodes, title, direction);
+      break;
+    }
   }
   // acc statements are valid right after the header in every kind.
   const accLines = [
@@ -236,7 +257,12 @@ export function serializeDiagram({
   }
   // A mindmap is laid out from its tree every time (see `kinds/mindmap.ts`),
   // so there is no arrangement of its own to keep.
-  if (kind !== "mindmap" && positions && Object.keys(positions).length > 0) {
+  if (
+    kind !== "mindmap" &&
+    kind !== "timeline" &&
+    positions &&
+    Object.keys(positions).length > 0
+  ) {
     out += `\n${positionsLine(positions)}\n`;
   }
   return out;
@@ -451,6 +477,7 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
     case "requirement":
       return { label: "", req: { rel: "satisfies" } };
     case "mindmap":
+    case "timeline":
       return { label: "" };
   }
 }

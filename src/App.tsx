@@ -277,7 +277,8 @@ export default function App() {
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
       const s = useGraphStore.getState();
       const onCanvas = el === document.body || Boolean(el.closest?.(".react-flow"));
-      if (s.kind !== "mindmap" || e.ctrlKey || e.metaKey || !onCanvas) return;
+      if (s.kind !== "mindmap" && s.kind !== "timeline") return;
+      if (e.ctrlKey || e.metaKey || !onCanvas) return;
       const chosen = s.nodes.filter((n) => n.selected);
       if (chosen.length !== 1) return;
       const id = chosen[0].id;
@@ -286,6 +287,21 @@ export default function App() {
         e.stopPropagation();
         run();
       };
+      // A timeline the same way: Enter a period after this one, Tab an event
+      // in it, Alt and an arrow along the axis to move it.
+      if (s.kind === "timeline") {
+        if (chosen[0].type !== "tlperiod") return;
+        const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+        const on = e.key === "ArrowRight" || e.key === "ArrowDown";
+        if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.addTimelinePeriod({ afterId: id }));
+        } else if (e.key === "Tab" && !e.altKey && !e.shiftKey) {
+          act(() => s.addTimelineEvent(id));
+        } else if (e.altKey && (back || on)) {
+          act(() => s.moveTimelinePeriod(id, back ? -1 : 1));
+        }
+        return;
+      }
       if (e.key === "Tab" && !e.altKey && !e.shiftKey) {
         act(() => s.addMindmapNode({ parentId: id }));
       } else if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
