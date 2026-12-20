@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `xychart`, `sankey`
+Diagram families Archyne has no visual editor for — `sankey`, `radar`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -460,9 +460,9 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie and quadrant charts edited beside Mermaid's drawing. Anything
-else Mermaid can draw — xychart, sankey — opens read-only, rendered rather
-than refused.
+and gantt, pie, quadrant and XY charts edited beside Mermaid's drawing.
+Anything else Mermaid can draw — sankey, radar — opens read-only, rendered
+rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -559,6 +559,14 @@ than refused.
   would refuse is written so it accepts it: coordinates kept between 0 and
   1, labels with brackets or colons quoted. **New… → Quadrant chart** starts
   one.
+- **XY charts** (`xychart-beta`) — bars and lines, drawn by Mermaid, their
+  data edited as a table: a row per category, a column per series, each
+  series bars or a line. **Enter** goes down a column as in a spreadsheet;
+  rows move up and down with their values; **Paste data…** takes a table
+  copied from a spreadsheet or a CSV — categories in the first column, series
+  names in an optional first row — and replaces the data, each series
+  keeping its kind. Axis titles, the y range and horizontal orientation are
+  fields below. **New… → XY chart** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

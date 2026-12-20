@@ -1303,7 +1303,8 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
   );
 }
 
-// A gantt chart's task list, a pie chart's slices, a quadrant chart's plot:
+// A gantt chart's task list, a pie chart's slices, a quadrant chart's plot,
+// an XY chart's table:
 // each loaded when the first chart of its kind is opened.
 const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX.Element>> = {
   gantt: lazy(() => import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor }))),
@@ -1311,6 +1312,7 @@ const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX
   quadrantChart: lazy(() =>
     import("./quadrant/QuadrantEditor").then((m) => ({ default: m.QuadrantEditor })),
   ),
+  xychart: lazy(() => import("./xychart/XyEditor").then((m) => ({ default: m.XyEditor }))),
 };
 
 export function Inspector() {

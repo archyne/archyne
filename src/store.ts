@@ -359,6 +359,15 @@ export const NEW_QUADRANT = `quadrantChart
   Rewrite: [0.9, 0.3]
 `;
 
+/** An XY chart to start from, its data edited as a table. */
+export const NEW_XY = `xychart-beta
+  title "Monthly sales"
+  x-axis [Jan, Feb, Mar, Apr, May, Jun]
+  y-axis "Revenue (k€)" 0 --> 60
+  bar "Revenue" [22, 28, 35, 31, 42, 50]
+  line "Target" [25, 28, 31, 34, 37, 40]
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -367,6 +376,7 @@ export const FORM_FAMILIES = {
   gantt: NEW_GANTT,
   pie: NEW_PIE,
   quadrantChart: NEW_QUADRANT,
+  xychart: NEW_XY,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 
