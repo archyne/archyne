@@ -90,6 +90,18 @@ CSS class names and internal store shape are _not_ public API.
   `data-id`, the id it has in the Mermaid source — what the history's
   picture colours, and a handle for anyone scripting an embedded diagram.
 
+- **Import every diagram in a Markdown file, and export them all as one.**
+  Import now reads `.md`, `.markdown` and `.mdx`: each Mermaid fence —
+  backtick or tilde, indented in a list, or Azure DevOps' `::: mermaid` —
+  is offered as a page, all of them ticked, and opens in a tab named after
+  the heading above it. A `.zip` of `.mmd` files opens the same way, one tab
+  per file. **⋯ → Export all diagrams…** writes the whole workspace as one
+  Markdown document (a heading and a fence per diagram, which GitHub, GitLab,
+  Obsidian and most wikis draw as they are) or as a `.zip` of `.mmd` files;
+  either imports back into the same diagrams, layout comments included. A
+  Markdown file or a zip with no diagram in it says so instead of opening as
+  something it is not.
+
 ### Fixed
 
 - **Opening a shared link no longer replaces the diagram you were working

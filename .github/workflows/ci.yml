@@ -307,6 +307,13 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      # The import shard, beside the other importers.
+      - name: Markdown and zip collections, exported and read back
+        if: matrix.shard == 'import'
+        run: npm run test:e2e:projects
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The dev server runs the AI pipeline on a fake provider so this whole
       # suite works with zero model download (see src/ai/provider.ts) — the
       # moments pinned here have to hold for the real engine as much as the

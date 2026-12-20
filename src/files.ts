@@ -113,11 +113,13 @@ const IMPORT_TYPES = [
         ".iuml",
         ".wsd",
       ],
+      // Every Mermaid diagram in a document, one tab each.
+      "text/markdown": [".md", ".markdown", ".mdx"],
       "application/xml": [".drawio", ".xml"],
       "application/vnd.ms-visio.drawing": [".vsdx"],
       // A `.lucid` has no registered MIME, and it is a zip on disk — listed
       // under the zip MIME is the closest honest home.
-      "application/zip": [".lucid"],
+      "application/zip": [".lucid", ".zip"],
     },
   },
 ];

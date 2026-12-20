@@ -452,6 +452,21 @@ export const en = {
   "doc.switchTo": "Switch to {name}",
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "import.noMermaidMarkdown":
+    "This Markdown file has no Mermaid diagram in it — no ```mermaid block",
+  "import.noMermaidZip": "This .zip holds no .mmd or .mermaid file",
+  "toolbar.exportAll": "Export all diagrams…",
+  "exportAll.title": "Export all diagrams",
+  "exportAll.count": "{count} diagrams in this workspace, each under its tab's name.",
+  "exportAll.format": "Format",
+  "exportAll.markdown": "One Markdown document",
+  "exportAll.markdownHint":
+    "A heading per diagram, its Mermaid in a fence. GitHub, GitLab, Obsidian and most wikis draw it as it is; Import reads it back, one tab per diagram.",
+  "exportAll.zip": "A .zip of .mmd files",
+  "exportAll.zipHint":
+    "One file per diagram, for a repository's diagrams folder; Import reads the .zip back too.",
+  "exportAll.save": "Export",
+  "toast.exportedAll": "Exported {count} diagrams",
   "history.title": "Version history",
   "history.pick": "Pick a version to compare it with what is on screen.",
   "history.saveVersion": "Save version",

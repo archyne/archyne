@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { precacheList } from "./src/pwa/precache";
+import { precacheList } from "./src/pwa/precache.ts";
 
 /**
  * The version, read from the manifest that already holds it.

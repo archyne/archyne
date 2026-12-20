@@ -440,6 +440,21 @@ export const messages: Messages = {
   "doc.switchTo": "{name} に切り替え",
   "common.cancel": "キャンセル",
   "common.close": "閉じる",
+  "import.noMermaidMarkdown":
+    "この Markdown ファイルには Mermaid の図（```mermaid ブロック）がありません",
+  "import.noMermaidZip": "この .zip には .mmd / .mermaid ファイルがありません",
+  "toolbar.exportAll": "すべての図をエクスポート…",
+  "exportAll.title": "すべての図をエクスポート",
+  "exportAll.count": "このワークスペースの {count} 個の図を、それぞれのタブ名で書き出します。",
+  "exportAll.format": "形式",
+  "exportAll.markdown": "1 つの Markdown ドキュメント",
+  "exportAll.markdownHint":
+    "図ごとに見出しを付け、Mermaid をコードブロックに収めます。GitHub、GitLab、Obsidian、多くの Wiki でそのまま描画され、インポートすると図ごとのタブに戻ります。",
+  "exportAll.zip": ".mmd ファイルの .zip",
+  "exportAll.zipHint":
+    "図ごとに 1 ファイル。リポジトリの図フォルダー向けです。.zip もインポートで読み込めます。",
+  "exportAll.save": "エクスポート",
+  "toast.exportedAll": "{count} 個の図をエクスポートしました",
   "history.title": "バージョン履歴",
   "history.pick": "バージョンを選ぶと、画面の内容と比較できます。",
   "history.saveVersion": "バージョンを保存",

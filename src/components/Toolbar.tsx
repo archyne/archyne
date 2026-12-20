@@ -30,7 +30,7 @@ import type { Arrangement } from "../layout/autoLayout";
 /** What the fallback `<input type=file>` offers, per action. */
 const MERMAID_ACCEPT = ".mmd,.mermaid,.txt,.md";
 const IMPORT_ACCEPT =
-  ".drawio,.xml,.vsdx,.lucid,.dot,.gv,.sql,.ddl,.excalidraw,.puml,.plantuml,.iuml,.wsd";
+  ".drawio,.xml,.vsdx,.lucid,.dot,.gv,.sql,.ddl,.excalidraw,.puml,.plantuml,.iuml,.wsd,.md,.markdown,.mdx,.zip";
 
 /** Diagram kinds in menu order; labels come from the catalogue. */
 const KINDS: DiagramKind[] = [
@@ -46,6 +46,9 @@ const KINDS: DiagramKind[] = [
 
 // Loaded when first opened: the comparison pulls in the renderer and the
 // diff, which a session that never looks at its history does not need.
+const ExportAllDialog = lazy(() =>
+  import("./ExportAllDialog").then((m) => ({ default: m.ExportAllDialog })),
+);
 const HistoryDialog = lazy(() =>
   import("../history/HistoryDialog").then((m) => ({ default: m.HistoryDialog })),
 );
@@ -67,6 +70,7 @@ export function Toolbar() {
   const historyOpen = useHistoryDialog((s) => s.open);
   const [showExport, setShowExport] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showExportAll, setShowExportAll] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [pickMode, setPickMode] = useState<PickMode>("open");
   const paletteOpen = useLayoutStore((s) => s.paletteOpen);
@@ -378,6 +382,13 @@ export function Toolbar() {
             <MenuItem onSelect={() => void open("import")()}>{t("toolbar.import")}</MenuItem>
           )}
           {!hosted && <MenuItem onSelect={runSave(saveAsFile)}>{t("toolbar.saveAs")}</MenuItem>}
+          {/* The workspace's documents, all of them: not in a host, which
+              holds one document and has no workspace. */}
+          {!hosted && !isEmbedded() && (
+            <MenuItem onSelect={() => setShowExportAll(true)}>
+              {t("toolbar.exportAll")}
+            </MenuItem>
+          )}
           {/* Only offered when there is a file behind the document. It is
               also the way out of a conflict: the watcher will not overwrite
               unsaved work, which leaves the disk version otherwise
@@ -450,6 +461,11 @@ export function Toolbar() {
 
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+      {showExportAll && (
+        <Suspense fallback={null}>
+          <ExportAllDialog onClose={() => setShowExportAll(false)} />
+        </Suspense>
+      )}
       {showTemplates && <TemplateDialog onClose={() => setShowTemplates(false)} />}
       {historyOpen && (
         <Suspense fallback={null}>
