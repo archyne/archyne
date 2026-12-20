@@ -87,6 +87,7 @@ export const en = {
   "toolbar.export": "Export…",
   "toolbar.copyCode": "Copy code",
   "toolbar.shareLink": "Copy share link",
+  "toolbar.install": "Install as an app",
   "toolbar.copied": "Copied!",
   "prefs.singleKeys": "Single-key shortcuts",
   "toolbar.theme": "Theme",
@@ -457,6 +458,7 @@ export const en = {
   "toast.shareLinkCopied": "Link copied — the diagram travels inside it, nothing is uploaded",
   "toast.shareLinkLong":
     "Link copied, but it is {kb} KB long: some chat apps and mail clients cut links that size. Save the .mmd file to send it whole.",
+  "toast.offlineReady": "Archyne now works offline",
   "toast.pasteFailed": "Could not paste the picture",
   "toast.pictureNeedsFlowchart": "A picture can go only in a flowchart",
   "crop.title": "Crop image",

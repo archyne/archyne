@@ -80,6 +80,7 @@ export const messages: Messages = {
   "toolbar.export": "导出…",
   "toolbar.copyCode": "复制代码",
   "toolbar.shareLink": "复制分享链接",
+  "toolbar.install": "安装为应用",
   "toolbar.copied": "已复制！",
   "prefs.singleKeys": "单键快捷键",
   "toolbar.theme": "主题",
@@ -438,6 +439,7 @@ export const messages: Messages = {
   "toast.shareLinkCopied": "已复制链接：图表就在链接里，不会上传任何内容",
   "toast.shareLinkLong":
     "已复制链接，但长度为 {kb} KB：某些聊天应用和邮件客户端会截断这么长的链接。请保存 .mmd 文件以完整发送。",
+  "toast.offlineReady": "Archyne 现在可以离线使用了",
   "toast.pasteFailed": "无法粘贴图片",
   "toast.pictureNeedsFlowchart": "图片只能放在流程图中",
   "crop.title": "裁剪图片",

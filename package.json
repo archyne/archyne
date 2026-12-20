@@ -69,6 +69,7 @@
     "test:e2e:a11y": "tsx tests/e2e-a11y.mts",
     "test:e2e:rtl": "tsx tests/e2e-rtl.mts",
     "test:e2e:csp": "tsx tests/e2e-csp.mts",
+    "test:e2e:offline": "tsx tests/e2e-offline.mts",
     "test:e2e:drag": "tsx tests/e2e-drag.mts",
     "test:e2e:waypoints": "tsx tests/e2e-waypoints.mts",
     "test:e2e:reconnect": "tsx tests/e2e-reconnect.mts",

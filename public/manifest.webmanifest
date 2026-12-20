@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Archyne — a visual editor for Mermaid diagrams",
+  "short_name": "Archyne",
+  "description": "Draw diagrams on a canvas and get Mermaid code, or edit the code and watch the canvas follow. Runs entirely on your machine, offline too.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1014",
+  "theme_color": "#0f1014",
+  "categories": ["productivity", "developer", "utilities"],
+  "icons": [
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": { "text/vnd.mermaid": [".mmd", ".mermaid"] },
+      "launch_type": "single-client"
+    }
+  ],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] }
+}

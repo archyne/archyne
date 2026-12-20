@@ -97,6 +97,17 @@ Diagram families Archyne has no visual editor for — `gantt`, `pie`, `mindmap`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
+### Offline, and as an installed app
+
+The web version keeps working with no network once it has been opened: the
+editor and every renderer are stored by the browser on the first visit (about
+8 MB). The vendor icon packs and the local model are stored the first time
+they are used instead, so nobody downloads 50 MB they may never need.
+**⋯ → Install as an app** (or the browser's own install button) gives it a
+window and a launcher of its own; installed, it opens `.mmd` files from the
+file manager, and Save writes back to them. A self-hosted copy served over
+https behaves the same.
+
 ## Importing files that are not Mermaid
 
 **Import…** (in the overflow menu) takes seven other formats and converts each
