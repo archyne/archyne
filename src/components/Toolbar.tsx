@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import { useGraphStore } from "../store";
+import { NEW_GANTT, useGraphStore } from "../store";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
 import { useNarrow } from "./useMediaQuery";
@@ -7,6 +7,7 @@ import { useLayoutStore } from "../layoutStore";
 import { readPicked, useFileStore, type PickMode } from "../files";
 import {
   createDoc,
+  createDocFromCode,
   documentMenuActions,
   openContentHere,
   openFileHere,
@@ -239,7 +240,8 @@ export function Toolbar() {
       value=""
       aria-label={t("toolbar.newDiagram")}
       onChange={(e) => {
-        if (e.target.value) void createDoc(e.target.value as DiagramKind);
+        if (e.target.value === "gantt") void createDocFromCode(NEW_GANTT);
+        else if (e.target.value) void createDoc(e.target.value as DiagramKind);
         e.target.value = "";
       }}
     >
@@ -251,6 +253,8 @@ export function Toolbar() {
           {t(`kind.${k}`)}
         </option>
       ))}
+      {/* Drawn by Mermaid and edited as a task list, not on the canvas. */}
+      <option value="gantt">{t("new.gantt")}</option>
     </select>
   );
 
@@ -266,7 +270,11 @@ export function Toolbar() {
           <span className="brand">{t("app.name")}</span>
         </span>
         <span className="kind-badge" role="status">
-          {unsupported ? t("unsupported.badge", { type: unsupported }) : t(`kind.${kind}`)}
+          {unsupported === "gantt"
+            ? t("new.gantt")
+            : unsupported
+              ? t("unsupported.badge", { type: unsupported })
+              : t(`kind.${kind}`)}
         </span>
       </div>
 

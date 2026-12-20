@@ -87,6 +87,14 @@ export async function createDoc(kind?: DiagramKind): Promise<string> {
   return addDoc(nextUntitledName(), kind ? NEW_DIAGRAM[kind] : SAMPLE, Boolean(kind));
 }
 
+/**
+ * A new document holding `code` — for a family with no visual editor of its
+ * own to start from, a gantt chart. Returns its id.
+ */
+export async function createDocFromCode(code: string): Promise<string> {
+  return addDoc(nextUntitledName(), code, false);
+}
+
 /** A new document called `name` holding `code`, switched to. Returns its id. */
 async function addDoc(name: string, code: string, forceLayout: boolean): Promise<string> {
   captureActive();

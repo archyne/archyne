@@ -256,8 +256,13 @@ export function CanvasView() {
     return (
       <main className="canvas-wrap read-only" aria-label={t("canvas.label")}>
         <div className="read-only-banner" role="status">
-          <strong>{t("unsupported.title", { type: unsupported })}</strong>
-          <span>{t("unsupported.body")}</span>
+          {/* A gantt chart has its editor — the task list — just not here. */}
+          <strong>
+            {unsupported === "gantt"
+              ? t("gantt.bannerTitle")
+              : t("unsupported.title", { type: unsupported })}
+          </strong>
+          <span>{t(unsupported === "gantt" ? "gantt.bannerBody" : "unsupported.body")}</span>
         </div>
         <MermaidPreview code={code} className="read-only-preview" />
       </main>

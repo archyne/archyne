@@ -526,6 +526,14 @@ read-only, rendered rather than refused.
   move one along the axis; double-click a period or section to rename it,
   and set events and sections in the inspector. Deleting a section keeps its
   periods. Loaded only when a timeline is opened.
+- **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
+  edited as a task list beside the drawing: each section and its tasks, a
+  task opening onto its name, status (planned, in progress, done), critical
+  and milestone flags, id, start (a date or `after a1`) and duration or end.
+  Add, reorder and delete tasks and sections, set the title and date format.
+  Only the line a change touches is rewritten — the rest of the plan, its
+  comments and its `click` lines stay exactly as written. **New… → Gantt
+  chart** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

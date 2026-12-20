@@ -144,6 +144,17 @@ CSS class names and internal store shape are _not_ public API.
   comparison — from one module the canvas shares, and loaded on demand like
   the mindmap.
 
+- **Gantt charts, edited as a task list.** A gantt chart stays Mermaid's
+  drawing on the canvas, and the panel beside it now lists its sections and
+  tasks: open a task to change its name, status, critical and milestone
+  flags, id, start (a date, or `after a1` from a list of the chart's ids)
+  and duration or end; add, reorder and delete tasks and sections; set the
+  title and date format. The text is read as written rather than through
+  Mermaid's computed dates, so only the line a change touches is rewritten —
+  durations stay durations, `after` stays `after`, and comments, `excludes`
+  and `click` lines are kept. **New… → Gantt chart** starts one. The editor
+  loads when a gantt chart is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
