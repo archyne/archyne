@@ -16,7 +16,7 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import { useRef } from "react";
-import { useGraphStore } from "../store";
+import { formFamily, useGraphStore } from "../store";
 import type { AnyNode, DiagramKind, FlowEdge, NodeSeed } from "../model/types";
 import { GroupNodeView, ShapeNodeView } from "./ShapeNode";
 import {
@@ -255,18 +255,17 @@ export function CanvasView() {
   }, [layered, aiHighlight]);
 
   if (unsupported) {
+    const form = formFamily(unsupported);
     // Valid Mermaid we cannot edit visually. Render it rather than refusing
     // the file; the code panel stays fully editable.
     return (
       <main className="canvas-wrap read-only" aria-label={t("canvas.label")}>
         <div className="read-only-banner" role="status">
-          {/* A gantt chart has its editor — the task list — just not here. */}
+          {/* A gantt or pie chart has its editor — the list — just not here. */}
           <strong>
-            {unsupported === "gantt"
-              ? t("gantt.bannerTitle")
-              : t("unsupported.title", { type: unsupported })}
+            {form ? t(`${form}.bannerTitle`) : t("unsupported.title", { type: unsupported })}
           </strong>
-          <span>{t(unsupported === "gantt" ? "gantt.bannerBody" : "unsupported.body")}</span>
+          <span>{t(form ? `${form}.bannerBody` : "unsupported.body")}</span>
         </div>
         <MermaidPreview code={code} className="read-only-preview" />
       </main>

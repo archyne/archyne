@@ -8,6 +8,13 @@
   gap: 6px;
 }
 
+/* Straight in the inspector, the row lines up with the fields above it,
+   which `.inspector label` sets 12px in; inside a gantt task it is already
+   inset with the task's fields. */
+.inspector > .mm-actions {
+  padding: 10px 12px 0;
+}
+
 .mm-actions kbd {
   margin-inline-start: 4px;
   opacity: 0.7;

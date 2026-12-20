@@ -1301,10 +1301,12 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
   );
 }
 
-// A gantt chart's task list: loaded when a gantt chart is first opened.
+// A gantt chart's task list, a pie chart's slices: each loaded when the
+// first chart of its kind is opened.
 const GanttEditor = lazy(() =>
   import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor })),
 );
+const PieEditor = lazy(() => import("./pie/PieEditor").then((m) => ({ default: m.PieEditor })));
 
 export function Inspector() {
   const t = useT();
@@ -1316,12 +1318,12 @@ export function Inspector() {
   const edge = edges.find((e) => e.selected);
   const selectedCount = nodes.filter((n) => n.selected).length;
 
-  // A gantt chart has no canvas of its own to select from; its tasks are
-  // edited here, as a list, beside Mermaid's drawing of them.
-  if (unsupported === "gantt") {
+  // A gantt or pie chart has no canvas of its own to select from; its tasks
+  // or slices are edited here, as a list, beside Mermaid's drawing of them.
+  if (unsupported === "gantt" || unsupported === "pie") {
     return (
       <Suspense fallback={null}>
-        <GanttEditor />
+        {unsupported === "gantt" ? <GanttEditor /> : <PieEditor />}
       </Suspense>
     );
   }

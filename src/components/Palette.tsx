@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useGraphStore } from "../store";
+import { formFamily, useGraphStore } from "../store";
 import { ACTOR_PATH } from "./ActorGlyph";
 import { ImportIcon } from "./ImportIcon";
 import { useIconPrefs } from "../iconPrefs";
@@ -700,7 +700,11 @@ export function Palette() {
       <aside className="palette" aria-label={t("palette.shapes")}>
         <div className="panel-title">{t("palette.sectionShapes")}</div>
         <div className="palette-hint">
-          {t(unsupported === "gantt" ? "gantt.paletteHint" : "unsupported.paletteHint")}
+          {t(
+            formFamily(unsupported)
+              ? `${formFamily(unsupported)!}.paletteHint`
+              : "unsupported.paletteHint",
+          )}
         </div>
       </aside>
     );

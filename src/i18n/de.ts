@@ -477,6 +477,27 @@ export const messages: Messages = {
   "gantt.paletteHint":
     "Bearbeite die Aufgaben in der Liste rechts: Öffne eine, um Daten, Status oder Reihenfolge zu ändern.",
   "new.gantt": "Gantt-Diagramm",
+  "new.pie": "Kreisdiagramm",
+  "pie.bannerTitle": "Kreisdiagramm",
+  "pie.bannerBody":
+    "Von Mermaid gezeichnet; bearbeite die Segmente in der Tabelle rechts – oder den Code.",
+  "pie.paletteHint":
+    "Bearbeite die Segmente in der Tabelle rechts: Beschriftungen, Werte und Reihenfolge, oder füge Zeilen aus einer Tabellenkalkulation ein.",
+  "pie.heading": "Segmente",
+  "pie.showData": "Werte neben den Beschriftungen zeigen",
+  "pie.slice": "Segment",
+  "pie.valueOf": "Wert von {name}",
+  "pie.moveUp": "{name} nach oben",
+  "pie.moveDown": "{name} nach unten",
+  "pie.delete": "{name} löschen",
+  "pie.total": "Summe",
+  "pie.addSlice": "Segment hinzufügen",
+  "pie.sort": "Nach Größe sortieren",
+  "pie.paste": "Daten einfügen…",
+  "pie.pasteLabel":
+    "Zeilen aus einer Tabellenkalkulation oder CSV: je eine Beschriftung und ein Wert",
+  "pie.pasteHint": "{count} Zeilen erkannt. Sie ersetzen alle Segmente.",
+  "pie.pasteApply": "Segmente ersetzen",
   "gantt.heading": "Gantt-Aufgaben",
   "gantt.dateFormat": "Datumsformat",
   "gantt.noSection": "(vor jedem Abschnitt)",

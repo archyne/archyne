@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import { NEW_GANTT, useGraphStore } from "../store";
+import { FORM_FAMILIES, formFamily, useGraphStore } from "../store";
 import { laidOutFromOrder } from "../model/diagram";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
@@ -244,7 +244,8 @@ export function Toolbar() {
       value=""
       aria-label={t("toolbar.newDiagram")}
       onChange={(e) => {
-        if (e.target.value === "gantt") void createDocFromCode(NEW_GANTT);
+        const form = formFamily(e.target.value);
+        if (form) void createDocFromCode(FORM_FAMILIES[form]);
         else if (e.target.value) void createDoc(e.target.value as DiagramKind);
         e.target.value = "";
       }}
@@ -257,8 +258,9 @@ export function Toolbar() {
           {t(`kind.${k}`)}
         </option>
       ))}
-      {/* Drawn by Mermaid and edited as a task list, not on the canvas. */}
+      {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
       <option value="gantt">{t("new.gantt")}</option>
+      <option value="pie">{t("new.pie")}</option>
     </select>
   );
 
@@ -274,8 +276,8 @@ export function Toolbar() {
           <span className="brand">{t("app.name")}</span>
         </span>
         <span className="kind-badge" role="status">
-          {unsupported === "gantt"
-            ? t("new.gantt")
+          {formFamily(unsupported)
+            ? t(`new.${formFamily(unsupported)!}`)
             : unsupported
               ? t("unsupported.badge", { type: unsupported })
               : t(`kind.${kind}`)}
