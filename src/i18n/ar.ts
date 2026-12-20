@@ -17,6 +17,7 @@ export const messages: Messages = {
   "kind.architecture": "البنية",
   "kind.c4": "نموذج C4",
   "kind.requirement": "مخطط المتطلبات (SysML)",
+  "kind.mindmap": "خريطة ذهنية",
 
   "toolbar.about": "حول Archyne والتراخيص",
   "toolbar.aboutTitle": "حول والتراخيص",
@@ -444,6 +445,23 @@ export const messages: Messages = {
   "doc.switchTo": "التبديل إلى {name}",
   "common.cancel": "إلغاء",
   "common.close": "إغلاق",
+  "mm.icon": "أيقونة",
+  "mm.iconHint":
+    "أيقونة Font Awesome أو Material Design كما يكتبها Mermaid: fa fa-book، mdi mdi-skull",
+  "mm.classes": "أصناف CSS",
+  "mm.addChild": "إضافة فرع",
+  "mm.addSibling": "إضافة فكرة شقيقة",
+  "mm.moveUp": "تحريك لأعلى",
+  "mm.moveDown": "تحريك لأسفل",
+  "mm.shape.default": "بسيط",
+  "mm.shape.rect": "مربع",
+  "mm.shape.rounded": "مستدير",
+  "mm.shape.circle": "دائرة",
+  "mm.shape.cloud": "سحابة",
+  "mm.shape.bang": "انفجار",
+  "mm.shape.hexagon": "سداسي",
+  "palette.mindmapHint":
+    "انقر شكلًا لإضافة فكرة تحت الفكرة المحددة. Tab يضيف فرعًا، وEnter يضيف فكرة شقيقة، وAlt+↑/↓ يغيّر ترتيبها؛ اسحب من فكرة إلى أخرى لنقل فرع كامل.",
   "insp.formatted": "نص منسّق (Ctrl+B، Ctrl+I)",
   "insp.formattedHint":
     "سلسلة markdown في Mermaid: يُرسم **الغامق** و_المائل_ بدل طباعة الرموز، وتبقى فواصل الأسطر أسطرًا.",

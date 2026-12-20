@@ -4860,6 +4860,9 @@ body.resizing-side {
 .doc-kind.k-requirement {
   background: #e8956a;
 }
+.doc-kind.k-mindmap {
+  background: #c7b65c;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */

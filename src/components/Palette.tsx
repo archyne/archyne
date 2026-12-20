@@ -218,6 +218,51 @@ const REQ_ITEMS: Item[] = REQ_TYPES.map((reqType) => ({
         : "M2,2 h44 v20 h-44 Z M2,8 h44 M6,13 h28 M6,17 h20",
 }));
 
+/**
+ * A mindmap's seven outlines. Clicking one adds a child of that shape to the
+ * selected idea (the root when nothing is selected); the previews are drawn
+ * here rather than taken from the mindmap views, which load on demand.
+ */
+const MINDMAP_ITEMS: Item[] = [
+  {
+    labelKey: "mm.shape.default",
+    seed: { type: "mindmap", shape: "default" },
+    preview: "M4,18 h40",
+  },
+  {
+    labelKey: "mm.shape.rect",
+    seed: { type: "mindmap", shape: "rect" },
+    preview: "M4,4 h40 v16 h-40 Z",
+  },
+  {
+    labelKey: "mm.shape.rounded",
+    seed: { type: "mindmap", shape: "rounded" },
+    preview: "M10,4 h28 q6,0 6,6 v4 q0,6 -6,6 h-28 q-6,0 -6,-6 v-4 q0,-6 6,-6 Z",
+  },
+  {
+    labelKey: "mm.shape.circle",
+    seed: { type: "mindmap", shape: "circle" },
+    preview: "M14,12 a10,10 0 1 1 20,0 a10,10 0 1 1 -20,0 Z",
+  },
+  {
+    labelKey: "mm.shape.cloud",
+    seed: { type: "mindmap", shape: "cloud" },
+    preview:
+      "M8,6 q5,-5 10,0 q5,-5 10,0 q5,-5 10,0 q5,3 0,6 q5,3 0,6 q-5,5 -10,0 q-5,5 -10,0 q-5,5 -10,0 q-5,-3 0,-6 q-5,-3 0,-6 Z",
+  },
+  {
+    labelKey: "mm.shape.bang",
+    seed: { type: "mindmap", shape: "bang" },
+    preview:
+      "M24,1 L28,7 L37,4 L35,10 L44,12 L35,14 L37,20 L28,17 L24,23 L20,17 L11,20 L13,14 L4,12 L13,10 L11,4 L20,7 Z",
+  },
+  {
+    labelKey: "mm.shape.hexagon",
+    seed: { type: "mindmap", shape: "hexagon" },
+    preview: "M10,4 h28 l6,8 l-6,8 h-28 l-6,-8 Z",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -650,7 +695,9 @@ export function Palette() {
               ? C4_ITEMS
               : kind === "requirement"
                 ? REQ_ITEMS
-                : SEQ_ITEMS;
+                : kind === "mindmap"
+                  ? MINDMAP_ITEMS
+                  : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -670,7 +717,9 @@ export function Palette() {
       aria-label={t("palette.shapes")}
     >
       <div className="panel-title">{t("palette.sectionShapes")}</div>
-      <div className="palette-hint">{t("palette.hint")}</div>
+      <div className="palette-hint">
+        {t(kind === "mindmap" ? "palette.mindmapHint" : "palette.hint")}
+      </div>
       <div className="palette-grid">
         {items.map((item) => (
           <PaletteItem key={item.labelKey} item={item} />

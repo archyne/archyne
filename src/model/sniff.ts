@@ -21,6 +21,7 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^erDiagram\b/, "er"],
   [/^C4(Context|Container|Component|Dynamic|Deployment)\b/, "c4"],
   [/^requirementDiagram\b/, "requirement"],
+  [/^mindmap\b/, "mindmap"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

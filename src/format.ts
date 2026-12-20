@@ -59,6 +59,15 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^requirementDiagram\b/, "requirement"],
 ];
 
+/**
+ * Families whose indentation is their structure: a mindmap's child is the
+ * line indented under its parent, and kanban columns and treemap levels the
+ * same. Re-indenting one rewrites what it says — it flattened every mindmap
+ * into the root's children — so in these only blank lines and trailing
+ * spaces are tidied, and every line keeps the indent it was written with.
+ */
+const INDENT_IS_STRUCTURE = /^(mindmap|kanban|treemap(-beta)?)\b/;
+
 function familyOf(header: string): string {
   for (const [re, family] of HEADERS) if (re.test(header)) return family;
   return "other";
@@ -109,10 +118,15 @@ export function formatMermaid(code: string): string {
     if (family === null && !COMMENT.test(line)) {
       // The first statement is the header: it names the family, sits at
       // column 0, and everything after it is a statement inside it.
-      family = familyOf(line);
+      family = INDENT_IS_STRUCTURE.test(line) ? "indented" : familyOf(line);
       out.push(line);
       depth = 1;
       if (unbalancedQuotes(line)) inString = true;
+      continue;
+    }
+
+    if (family === "indented") {
+      out.push(raw.replace(/\s+$/, ""));
       continue;
     }
 

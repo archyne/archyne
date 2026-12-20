@@ -113,6 +113,20 @@ CSS class names and internal store shape are _not_ public API.
   connections and subgraph titles alike; a picture's caption stays plain,
   since Mermaid takes no markdown string there.
 
+- **Mindmaps, edited on the canvas.** `mindmap` joins the families with a
+  visual editor. The tree is laid out for you — the root in the middle, its
+  branches split between the two sides so neither is much taller, each in a
+  colour of its own, linked by curves that thin away from the root. It grows
+  from the keyboard: Tab a child, Enter a sibling, Alt+↑/↓ to reorder,
+  Delete to remove a branch whole; dragging from one idea to another moves a
+  branch under it, and nothing can be hung under its own descendants. The
+  inspector sets the outline (all seven of Mermaid's), the icon and classes,
+  and takes Ctrl+B and Ctrl+I like any label. The file keeps its style:
+  quotes and ids are written only where they were or have to be, so a map
+  read and written back is the same text. Its code is a chunk of its own,
+  fetched the first time a mindmap opens — the first download grew by
+  2.6 KB, the strings and the palette.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
@@ -126,6 +140,11 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- **Format (Shift+Alt+F) no longer flattens a mindmap.** It re-indented
+  every statement to one level, and in a mindmap — like a kanban board or a
+  treemap — the indentation is the structure, so formatting made every idea
+  a child of the root. In those families it now tidies blank lines and
+  trailing spaces only.
 - **Markdown-string labels kept their formatting only until the first
   edit.** A label written as ``"`**bold**`"`` was read without its backticks
   and written back as a plain one on any change to the diagram, so the file

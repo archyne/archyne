@@ -14,6 +14,7 @@ export const messages: Messages = {
   "kind.architecture": "アーキテクチャ図",
   "kind.c4": "C4 モデル",
   "kind.requirement": "要求図 (SysML)",
+  "kind.mindmap": "マインドマップ",
 
   "toolbar.about": "Archyne とライセンスについて",
   "toolbar.aboutTitle": "概要とライセンス",
@@ -440,6 +441,23 @@ export const messages: Messages = {
   "doc.switchTo": "{name} に切り替え",
   "common.cancel": "キャンセル",
   "common.close": "閉じる",
+  "mm.icon": "アイコン",
+  "mm.iconHint":
+    "Mermaid の書き方による Font Awesome または Material Design のアイコン：fa fa-book、mdi mdi-skull",
+  "mm.classes": "CSS クラス",
+  "mm.addChild": "子を追加",
+  "mm.addSibling": "兄弟を追加",
+  "mm.moveUp": "上へ",
+  "mm.moveDown": "下へ",
+  "mm.shape.default": "シンプル",
+  "mm.shape.rect": "四角",
+  "mm.shape.rounded": "角丸",
+  "mm.shape.circle": "円",
+  "mm.shape.cloud": "雲",
+  "mm.shape.bang": "爆発",
+  "mm.shape.hexagon": "六角形",
+  "palette.mindmapHint":
+    "形をクリックすると、選択中のアイデアの下に追加されます。Tab で子、Enter で兄弟を追加し、Alt+↑/↓ で並べ替えます。アイデアから別のアイデアへドラッグすると枝ごと移動します。",
   "insp.formatted": "書式付きテキスト（Ctrl+B、Ctrl+I）",
   "insp.formattedHint":
     "Mermaid の markdown 文字列です。**太字** と _斜体_ が記号のままではなく書式として描かれ、改行も保たれます。",

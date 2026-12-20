@@ -85,6 +85,7 @@
     "test:e2e:history": "tsx tests/e2e-history.mts",
     "test:e2e:projects": "tsx tests/e2e-projects.mts",
     "test:e2e:rich-labels": "tsx tests/e2e-rich-labels.mts",
+    "test:e2e:mindmap": "tsx tests/e2e-mindmap.mts",
     "test:e2e:icons": "tsx tests/e2e-icons.mts",
     "test:e2e:import": "tsx tests/e2e-import.mts",
     "test:e2e:clipboard": "tsx tests/e2e-clipboard.mts",

@@ -14,6 +14,7 @@ export const messages: Messages = {
   "kind.architecture": "Architettura",
   "kind.c4": "Modello C4",
   "kind.requirement": "Diagramma dei requisiti (SysML)",
+  "kind.mindmap": "Mappa mentale",
 
   "toolbar.about": "Informazioni su Archyne e licenze",
   "toolbar.aboutTitle": "Informazioni e licenze",
@@ -449,6 +450,23 @@ export const messages: Messages = {
   "doc.switchTo": "Passa a {name}",
   "common.cancel": "Annulla",
   "common.close": "Chiudi",
+  "mm.icon": "Icona",
+  "mm.iconHint":
+    "Un'icona Font Awesome o Material Design, come la scrive Mermaid: fa fa-book, mdi mdi-skull",
+  "mm.classes": "Classi CSS",
+  "mm.addChild": "Aggiungi figlio",
+  "mm.addSibling": "Aggiungi fratello",
+  "mm.moveUp": "Sposta su",
+  "mm.moveDown": "Sposta giù",
+  "mm.shape.default": "Semplice",
+  "mm.shape.rect": "Quadrato",
+  "mm.shape.rounded": "Arrotondato",
+  "mm.shape.circle": "Cerchio",
+  "mm.shape.cloud": "Nuvola",
+  "mm.shape.bang": "Esplosione",
+  "mm.shape.hexagon": "Esagono",
+  "palette.mindmapHint":
+    "Clicca una forma per aggiungere un'idea sotto quella selezionata. Tab aggiunge un figlio, Invio un fratello, Alt+↑/↓ lo sposta; trascina da un'idea a un'altra per spostare un ramo.",
   "insp.formatted": "Testo formattato (Ctrl+B, Ctrl+I)",
   "insp.formattedHint":
     "Una markdown string di Mermaid: **grassetto** e _corsivo_ vengono disegnati invece che stampati, e gli a capo restano righe.",

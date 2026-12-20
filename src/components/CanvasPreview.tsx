@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -22,13 +23,13 @@ import { MessageEdge, ParticipantNodeView } from "./SequenceView";
 import { C4NodeView, JunctionNodeView, ServiceNodeView } from "./ArchView";
 import { NoteNodeView } from "./NoteNode";
 import { RoutedEdge } from "./RoutedEdge";
-import { parseDiagram } from "../model/diagram";
+import { loadMindmap, parseDiagram } from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../store";
 import { StaticGraphProvider } from "./GraphSource";
 import { useT } from "../i18n";
-import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
+import type { AnyNode, DiagramKind, FlowEdge, MindmapNode } from "../model/types";
 import { stacked } from "../stacking";
 import { MIN_ZOOM } from "../zoom";
 
@@ -48,6 +49,7 @@ const nodeTypes: NodeTypes = {
   c4: C4NodeView,
   requirement: RequirementNodeView,
   note: NoteNodeView,
+  mindmap: MindmapNodeSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -59,6 +61,7 @@ const edgeTypes: EdgeTypes = {
   // box and crossed it.
   parallel: RoutedEdge,
   routed: RoutedEdge,
+  mindmap: MindmapEdgeSlot,
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
@@ -157,9 +160,17 @@ export function CanvasPreview({ code }: { code: string }) {
         // to lay one out, and `placeNodes` is what gives it one. Handing it
         // the bare nodes — as this first did — laid every architecture
         // diagram out as a column of boxes overlapping their own groups.
-        const stored = readPositions(code);
+        const stored = parsed.kind === "mindmap" ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
-        if (!stored) {
+        if (parsed.kind === "mindmap") {
+          // Laid out from its tree, as the editor lays it out.
+          const mindmap = await loadMindmap();
+          nodes = placeNodes(
+            parsed.nodes,
+            mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+            parsed.kind,
+          );
+        } else if (!stored) {
           const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
         }

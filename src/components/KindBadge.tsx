@@ -11,6 +11,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   architecture: "AR",
   c4: "C4",
   requirement: "RQ",
+  mindmap: "MM",
 };
 
 /**

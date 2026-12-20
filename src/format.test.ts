@@ -135,3 +135,15 @@ end
     }
   });
 });
+
+describe("families whose indentation is their structure", () => {
+  it("keeps a mindmap's tree, tidying only blank lines and trailing spaces", () => {
+    const map = "mindmap\n  root((Plan))\n    A   \n      A1\n\n\n\n    B\n";
+    expect(formatMermaid(map)).toBe("mindmap\n  root((Plan))\n    A\n      A1\n\n    B\n");
+  });
+
+  it("is idempotent there too", () => {
+    const map = "mindmap\n  root\n    A\n      A1\n";
+    expect(formatMermaid(formatMermaid(map))).toBe(map);
+  });
+});

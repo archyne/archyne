@@ -30,6 +30,26 @@ import { parseRequirement, serializeRequirement } from "./kinds/requirement";
 import { positionsLine, type PositionMap } from "./positions";
 
 /**
+ * The families whose code is loaded only when one is first opened. Filled by
+ * the parse, which is async and always comes first: nothing is serialized
+ * that was not parsed, so by the time `serializeDiagram` — which is
+ * synchronous — needs a family's writer, its module is here.
+ */
+type MindmapModule = typeof import("./kinds/mindmap");
+const lazyKinds: { mindmap?: MindmapModule } = {};
+
+/** The mindmap module, loading it if this is the first mindmap. */
+export async function loadMindmap(): Promise<MindmapModule> {
+  lazyKinds.mindmap ??= await import("./kinds/mindmap");
+  return lazyKinds.mindmap;
+}
+
+/** The mindmap module if a mindmap has been opened, else null. */
+export function mindmapModule(): MindmapModule | null {
+  return lazyKinds.mindmap ?? null;
+}
+
+/**
  * The code is valid Mermaid, but of a family Archyne has no visual editor
  * for (gantt, pie, mindmap, …).
  *
@@ -41,7 +61,7 @@ import { positionsLine, type PositionMap } from "./positions";
 export class UnsupportedDiagramError extends Error {
   constructor(readonly diagramType: string) {
     super(
-      `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram.`,
+      `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram, mindmap.`,
     );
     this.name = "UnsupportedDiagramError";
   }
@@ -118,6 +138,9 @@ async function parseDiagramLocked(
   } else if (type === "requirement" || type.startsWith("requirementDiagram")) {
     kind = "requirement";
     parsed = parseRequirement(db);
+  } else if (type === "mindmap") {
+    kind = "mindmap";
+    parsed = (await loadMindmap()).parseMindmap(db, code);
   } else {
     throw new UnsupportedDiagramError(type);
   }
@@ -194,6 +217,12 @@ export function serializeDiagram({
     case "requirement":
       out = serializeRequirement(direction, nodes, edges, classDefs);
       break;
+    case "mindmap": {
+      const mindmap = mindmapModule();
+      if (!mindmap) throw new Error("A mindmap was serialized before one was parsed");
+      out = mindmap.serializeMindmap(nodes, edges);
+      break;
+    }
   }
   // acc statements are valid right after the header in every kind.
   const accLines = [
@@ -205,7 +234,9 @@ export function serializeDiagram({
     lines.splice(1, 0, ...accLines);
     out = lines.join("\n");
   }
-  if (positions && Object.keys(positions).length > 0) {
+  // A mindmap is laid out from its tree every time (see `kinds/mindmap.ts`),
+  // so there is no arrangement of its own to keep.
+  if (kind !== "mindmap" && positions && Object.keys(positions).length > 0) {
     out += `\n${positionsLine(positions)}\n`;
   }
   return out;
@@ -260,6 +291,21 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
     markerStart: undefined,
     markerEnd: undefined,
   };
+
+  // A mindmap's links are the tree itself: no heads, no labels, drawn as
+  // curves by their own edge type in the colour of their branch.
+  // Not selectable or deletable either: a link in a tree is changed by
+  // moving the branch, and deleting one alone would orphan a branch.
+  if (kind === "mindmap") {
+    return {
+      ...base,
+      type: "mindmap",
+      label: undefined,
+      selectable: false,
+      focusable: false,
+      deletable: false,
+    };
+  }
 
   if (kind === "architecture" && d.arch) {
     return {
@@ -404,5 +450,7 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "Uses", c4: { relType: "rel", techn: "" } };
     case "requirement":
       return { label: "", req: { rel: "satisfies" } };
+    case "mindmap":
+      return { label: "" };
   }
 }

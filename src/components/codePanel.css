@@ -1,6 +1,19 @@
 /* The panel while its editor loads. Kept out of styles.css, whose values
    scripts/build-box-model.mjs reads and CI compares byte for byte. */
 
+/* The mindmap inspector's moves: wrap, so four buttons fit a narrow panel. */
+.mm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mm-actions kbd {
+  margin-inline-start: 4px;
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
 .code-editor-loading {
   height: 100%;
   margin: 0;

@@ -36,6 +36,7 @@ const KINDS: DiagramKind[] = [
   "architecture",
   "c4",
   "requirement",
+  "mindmap",
 ];
 
 const THEMES = [

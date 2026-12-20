@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `gantt`, `pie`, `mindmap`
+Diagram families Archyne has no visual editor for — `gantt`, `pie`, `timeline`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -459,8 +459,8 @@ the other version.
 
 ## Current scope
 
-Eight Mermaid diagram families, all with visual editing and two-way sync.
-Anything else Mermaid can draw — gantt, pie, mindmap, timeline — opens
+Nine Mermaid diagram families, all with visual editing and two-way sync.
+Anything else Mermaid can draw — gantt, pie, timeline — opens
 read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -511,6 +511,15 @@ read-only, rendered rather than refused.
   templates show how: a block definition diagram as a class diagram of
   «block»s, a state machine, and an activity, beside a requirements model of
   the same system. See [`docs/sysml.md`](docs/sysml.md).
+- **Mindmaps** (`mindmap`) — the tree laid out for you, the root in the
+  middle and its branches balanced on both sides, each branch in a colour of
+  its own. Grow it from the keyboard as mindmap tools do: **Tab** adds a
+  child, **Enter** a sibling, **Alt+↑/↓** reorders, **Delete** removes a
+  whole branch, and dragging from one idea to another moves a branch under
+  it. All seven of Mermaid's outlines (plain, square, rounded, circle,
+  cloud, bang, hexagon), icons, classes, and bold and italic labels; the
+  file keeps its own style, written back line for line when nothing changed.
+  Loaded only when a mindmap is opened.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
