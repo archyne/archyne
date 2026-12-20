@@ -65,10 +65,17 @@ export function labelLines(text: string): string[] {
  * "I went home" came out as "Iwenthome". Trimming belongs at the commit
  * boundary, where `useRename` and the inspector's own blur handler do it.
  */
-export function labelToText(label: string): string {
+export function labelToText(label: string, markdown = false): string {
+  // A markdown string holds its line breaks as newlines already.
+  if (markdown) return label.replace(/<br\s*\/?>/gi, "\n");
   return label.split(/<br\s*\/?>/i).join("\n");
 }
 
-export function textToLabel(text: string): string {
+/**
+ * Back from a field. A markdown string keeps its newlines as they are — that
+ * is how Mermaid wants its lines there — where a plain label gets `<br>`.
+ */
+export function textToLabel(text: string, markdown = false): string {
+  if (markdown) return text.replace(/\r\n?/g, "\n");
   return text.split(/\r?\n/).join("<br>");
 }

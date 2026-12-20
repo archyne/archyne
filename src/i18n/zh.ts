@@ -433,6 +433,9 @@ export const messages: Messages = {
   "doc.switchTo": "切换到 {name}",
   "common.cancel": "取消",
   "common.close": "关闭",
+  "insp.formatted": "格式化文本（Ctrl+B、Ctrl+I）",
+  "insp.formattedHint":
+    "Mermaid 的 markdown 字符串：**粗体** 和 _斜体_ 会以格式显示而非原样输出，换行也会保留。",
   "import.noMermaidMarkdown": "此 Markdown 文件中没有 Mermaid 图表（没有 ```mermaid 代码块）",
   "import.noMermaidZip": "此 .zip 中没有 .mmd 或 .mermaid 文件",
   "toolbar.exportAll": "导出所有图表…",

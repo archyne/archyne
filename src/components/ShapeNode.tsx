@@ -203,6 +203,9 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   const rename = useRename(id, data.label, {
     multiline: true,
     style: { ...labelStyle, ...fieldFill },
+    // Not a picture's caption: that is written in `@{ label: … }`, where
+    // Mermaid takes no markdown string.
+    ...(data.img || data.icon ? {} : { formatting: { markdown: Boolean(data.markdown) } }),
   });
 
   // A node made smaller than the label's padding allows — draw.io's 40×20
@@ -275,7 +278,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
           rename.field
         ) : (
           <span>
-            <Label text={data.label} />
+            <Label text={data.label} markdown={data.markdown} />
           </span>
         )}
       </div>
@@ -293,7 +296,10 @@ export function GroupNodeView({
   const setNodeSize = useGraphStore((s) => s.setNodeSize);
   // A container's name is a flowchart subgraph title, which mermaid lets
   // hold a `<br>` like any other flowchart label.
-  const rename = useRename(id, data.label, { multiline: true });
+  const rename = useRename(id, data.label, {
+    multiline: true,
+    formatting: { markdown: Boolean(data.markdown) },
+  });
   // The colours the diagram gives it — a `style` on the subgraph, a draw.io
   // panel's own. Without them, every imported panel was the same faint
   // tint, and a card stacked on another showed the one behind through it.
@@ -353,7 +359,7 @@ export function GroupNodeView({
           rename.field
         ) : (
           <span>
-            <Label text={data.label} />
+            <Label text={data.label} markdown={data.markdown} />
           </span>
         )}
       </div>

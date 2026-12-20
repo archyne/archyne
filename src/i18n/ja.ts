@@ -440,6 +440,9 @@ export const messages: Messages = {
   "doc.switchTo": "{name} に切り替え",
   "common.cancel": "キャンセル",
   "common.close": "閉じる",
+  "insp.formatted": "書式付きテキスト（Ctrl+B、Ctrl+I）",
+  "insp.formattedHint":
+    "Mermaid の markdown 文字列です。**太字** と _斜体_ が記号のままではなく書式として描かれ、改行も保たれます。",
   "import.noMermaidMarkdown":
     "この Markdown ファイルには Mermaid の図（```mermaid ブロック）がありません",
   "import.noMermaidZip": "この .zip には .mmd / .mermaid ファイルがありません",

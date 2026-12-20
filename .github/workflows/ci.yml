@@ -307,6 +307,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Bold and italic labels, drawn and kept
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:rich-labels
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The import shard, beside the other importers.
       - name: Markdown and zip collections, exported and read back
         if: matrix.shard == 'import'
