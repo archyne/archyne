@@ -240,6 +240,116 @@ try {
   check("with its labels", drawn.text.includes("Nel webview"), drawn.text);
   check("and marks it so a redraw does not repeat the work", drawn.redrawGuard, "");
 
+  /* ---------- 4. <archyne-diagram>, in a page you write ---------- */
+
+  const elementRecipe = await recipe("element");
+  const elementEntry = join(work, "element-entry.mjs");
+  await writeFile(elementEntry, elementRecipe);
+  await run(
+    "npx",
+    [
+      "esbuild",
+      elementEntry,
+      "--bundle",
+      "--format=esm",
+      "--platform=browser",
+      "--target=es2022",
+      `--outfile=${join(work, "element.js")}`,
+    ],
+    { cwd: work, shell: true },
+  );
+  const elementBundle = await readFile(join(work, "element.js"), "utf8");
+  const elementPage = await browser.newPage({ viewport: { width: 900, height: 900 } });
+  // Served from another origin, as a site's own `.mmd` would be.
+  await elementPage.route("https://diagrams.test/checkout.mmd", (route) =>
+    route.fulfill({
+      body: "flowchart TD\n  cart[Basket] --> pay[Pay now]\n",
+      headers: { "access-control-allow-origin": "*", "content-type": "text/plain" },
+    }),
+  );
+  await elementPage.setContent(
+    [
+      "<html><head><style>",
+      // A page stylesheet that would wreck any diagram it could reach.
+      "svg { display: none !important } text { fill: red }",
+      "</style></head><body>",
+      '<archyne-diagram id="inline" aria-label="Release">',
+      "    flowchart LR",
+      "      write[Write it] --> ship[Ship it]",
+      "</archyne-diagram>",
+      '<archyne-diagram id="gantt">',
+      "  gantt",
+      "    title Launch",
+      "    dateFormat YYYY-MM-DD",
+      "    section Build",
+      "    Element :a1, 2026-12-01, 5d",
+      "</archyne-diagram>",
+      '<archyne-diagram id="remote" src="https://diagrams.test/checkout.mmd" theme="dark"></archyne-diagram>',
+      '<archyne-diagram id="broken">flowchart TD',
+      "  a --> {{{</archyne-diagram>",
+      "<script>window.__errors = []; document.addEventListener('archyne-error', (e) => window.__errors.push(e.target.id));</script>",
+      "</body></html>",
+    ].join("\n"),
+  );
+  await elementPage.addScriptTag({ content: elementBundle, type: "module" });
+  await elementPage.waitForFunction(
+    () =>
+      ["inline", "gantt", "remote"].every(
+        (id) => !!document.getElementById(id)?.shadowRoot?.querySelector("svg"),
+      ) && (window as unknown as { __errors: string[] }).__errors.length > 0,
+    undefined,
+    { timeout: 60000 },
+  );
+  // No named helpers inside: tsx adds a `__name` call to them, and that
+  // helper does not exist in the page.
+  const seen = await elementPage.evaluate(() => {
+    const shadow = ["inline", "gantt", "remote", "broken"].map(
+      (id) => document.getElementById(id)!.shadowRoot!,
+    );
+    const inline = shadow[0].querySelector("svg")!;
+    return {
+      inlineText: inline.textContent ?? "",
+      inlineWidth: inline.getBoundingClientRect().width,
+      role: inline.getAttribute("role"),
+      label: inline.getAttribute("aria-label"),
+      ganttText: shadow[1].querySelector("svg")!.textContent ?? "",
+      remoteText: shadow[2].querySelector("svg")!.textContent ?? "",
+      errors: (window as unknown as { __errors: string[] }).__errors,
+      brokenShows: shadow[3].querySelector(".error")?.textContent ?? "",
+    };
+  });
+  check(
+    "the element draws the diagram written between its tags",
+    seen.inlineText.includes("Write it") && seen.inlineText.includes("Ship it"),
+    seen.inlineText,
+  );
+  check(
+    "in a shadow root the page's CSS cannot reach",
+    seen.inlineWidth > 0,
+    `${seen.inlineWidth}px wide`,
+  );
+  check(
+    "named for assistive technology",
+    seen.role === "img" && seen.label === "Release",
+    `${seen.role} / ${seen.label}`,
+  );
+  check(
+    "a family Archyne does not draw is drawn by Mermaid",
+    seen.ganttText.includes("Element"),
+    seen.ganttText.slice(0, 80),
+  );
+  check(
+    "src fetches the source from another origin",
+    seen.remoteText.includes("Pay now"),
+    seen.remoteText,
+  );
+  check(
+    "a broken source says why, and fires archyne-error",
+    seen.errors.includes("broken") && seen.brokenShows.length > 0,
+    JSON.stringify({ errors: seen.errors, shows: seen.brokenShows }),
+  );
+  await elementPage.close();
+
   await browser.close();
   await rm(join(work, "preview.js"), { force: true });
 } finally {

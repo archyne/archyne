@@ -22,6 +22,7 @@
   "include": [
     "../../src/render/index.ts",
     "../../src/render/mermaid.ts",
+    "../../src/render/element.ts",
     "../../src/*.d.ts",
     "types/*.d.ts"
   ]

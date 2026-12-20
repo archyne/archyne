@@ -324,6 +324,12 @@ viewer never receives it, and the viewer stores nothing.
 reader's system), `&bg=transparent` lets the page show through, and `&edit=0`
 removes the **Edit in Archyne** link.
 
+On a site you build yourself, the
+[`archyne-render`](packages/render/README.md) package has a web component
+instead: `import "archyne-render/element"` and write the diagram between
+`<archyne-diagram>` tags. It draws inline SVG rather than an iframe, so it
+scales with the text, prints, and loads no viewer page at all.
+
 ### The full editor, driven by your app
 
 Load the app with `?embed=1` inside an iframe and talk to it over
