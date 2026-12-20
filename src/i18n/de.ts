@@ -452,6 +452,22 @@ export const messages: Messages = {
   "doc.switchTo": "Zu {name} wechseln",
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
+  "import.noMermaidMarkdown":
+    "Diese Markdown-Datei enthält kein Mermaid-Diagramm – keinen ```mermaid-Block",
+  "import.noMermaidZip": "Dieses .zip enthält keine .mmd- oder .mermaid-Datei",
+  "toolbar.exportAll": "Alle Diagramme exportieren…",
+  "exportAll.title": "Alle Diagramme exportieren",
+  "exportAll.count":
+    "{count} Diagramme in diesem Arbeitsbereich, jedes unter dem Namen seines Tabs.",
+  "exportAll.format": "Format",
+  "exportAll.markdown": "Ein einziges Markdown-Dokument",
+  "exportAll.markdownHint":
+    "Eine Überschrift pro Diagramm, sein Mermaid in einem Codeblock. GitHub, GitLab, Obsidian und die meisten Wikis zeichnen es direkt; „Importieren“ liest es zurück, ein Tab pro Diagramm.",
+  "exportAll.zip": "Ein .zip mit .mmd-Dateien",
+  "exportAll.zipHint":
+    "Eine Datei pro Diagramm, für den Diagrammordner eines Repositorys; auch das .zip lässt sich wieder importieren.",
+  "exportAll.save": "Exportieren",
+  "toast.exportedAll": "{count} Diagramme exportiert",
   "history.title": "Versionsverlauf",
   "history.pick": "Wähle eine Version, um sie mit dem Bildschirminhalt zu vergleichen.",
   "history.saveVersion": "Version speichern",

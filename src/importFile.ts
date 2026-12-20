@@ -12,6 +12,7 @@
  */
 import type { PickedFile } from "./files";
 import type { DiagramKind } from "./model/types";
+import { t } from "./i18n";
 
 /**
  * A draw.io file, near enough. Both spellings occur: `.drawio` files wrap the
@@ -105,7 +106,16 @@ export function isLucid(content: string): boolean {
 
 /** What a conversion did, for the message shown afterwards. */
 export interface ImportSummary {
-  format: "drawio" | "dot" | "sql" | "excalidraw" | "plantuml" | "vsdx" | "lucid";
+  format:
+    | "drawio"
+    | "dot"
+    | "sql"
+    | "excalidraw"
+    | "plantuml"
+    | "vsdx"
+    | "lucid"
+    | "markdown"
+    | "zip";
   nodes: number;
   edges: number;
   /** Every page in the source. `page` says which was converted. */
@@ -128,10 +138,16 @@ export interface ImportSummary {
   choices: DiagramKind[];
   /**
    * Which page of a multi-page file came across, as an index. Set by the
-   * formats whose pages can be chosen between — draw.io, Visio and Lucid —
-   * and left unset by the rest, which convert the first.
+   * formats whose pages can be chosen between — draw.io, Visio, Lucid, and
+   * the collections, Markdown and a zip of `.mmd` files — and left unset by
+   * the rest, which convert the first.
    */
   page?: number;
+  /**
+   * A collection of diagrams rather than one drawing with pages: every page
+   * is offered ticked, since the point of importing it is usually all of it.
+   */
+  collection?: boolean;
   /**
    * Pictures from the web now carried in the diagram as data, and those that
    * could not be fetched; see `embedImages.ts`. Absent when none were tried.
@@ -161,6 +177,18 @@ export async function openAsMermaid(
   as?: DiagramKind,
   page?: number,
 ): Promise<OpenedFile> {
+  // A collection with nothing to collect says so, rather than being passed
+  // through as Mermaid (a README) or read as a Visio drawing (any zip).
+  if (/\.(md|markdown|mdx)$/i.test(file.name) && !file.bytes) {
+    const { markdownDiagrams } = await import("./model/fromMarkdown");
+    if (markdownDiagrams(file.content).length === 0)
+      throw new Error(t("import.noMermaidMarkdown"));
+  }
+  if (/\.zip$/i.test(file.name) && file.bytes) {
+    const { zippedDiagrams } = await import("./model/fromMermaidZip");
+    if (!zippedDiagrams(file.bytes)) throw new Error(t("import.noMermaidZip"));
+  }
+
   const converted = file.bytes
     ? await convertBinary(file.bytes, page)
     : await convert(file.content, as, page);
@@ -176,7 +204,7 @@ export async function openAsMermaid(
   }
 
   const FOREIGN =
-    /\.(drawio\.xml|drawio|xml|vsdx|lucid|json|gv|dot|sql|ddl|excalidraw|puml|plantuml|iuml|wsd)$/i;
+    /\.(drawio\.xml|drawio|xml|vsdx|lucid|json|gv|dot|sql|ddl|excalidraw|puml|plantuml|iuml|wsd|md|markdown|mdx|zip)$/i;
   return {
     file: {
       name: `${file.name.replace(FOREIGN, "")}.mmd`,
@@ -198,6 +226,23 @@ async function convertBinary(
   bytes: Uint8Array,
   page?: number,
 ): Promise<{ code: string; summary: ImportSummary } | null> {
+  // A zip of Mermaid files is already Mermaid: each file is a page, passed
+  // through as it is.
+  const { zippedDiagrams } = await import("./model/fromMermaidZip");
+  const zipped = zippedDiagrams(bytes);
+  if (zipped) {
+    const at = Math.min(Math.max(page ?? 0, 0), zipped.length - 1);
+    return {
+      code: zipped[at].code,
+      summary: await collectionSummary(
+        "zip",
+        zipped[at].code,
+        zipped.map((d) => d.path.replace(/\.(mmd|mermaid)$/i, "")),
+        at,
+      ),
+    };
+  }
+
   const { isLucidZip, lucidToMermaid } = await import("./model/fromLucid");
   if (isLucidZip(bytes)) {
     const result = lucidToMermaid(bytes, page);
@@ -237,6 +282,23 @@ async function convert(
   as?: DiagramKind,
   page?: number,
 ): Promise<{ code: string; summary: ImportSummary } | null> {
+  // Before the rest: a README may well quote a `@startuml` or a `digraph` in
+  // a code block, and what makes it Markdown is the Mermaid fenced in it.
+  const { markdownDiagrams } = await import("./model/fromMarkdown");
+  const fenced = /^[ \t]*(```|~~~|:::)/m.test(content) ? markdownDiagrams(content) : [];
+  if (fenced.length) {
+    const at = Math.min(Math.max(page ?? 0, 0), fenced.length - 1);
+    return {
+      code: fenced[at].code,
+      summary: await collectionSummary(
+        "markdown",
+        fenced[at].code,
+        fenced.map((d) => d.title),
+        at,
+      ),
+    };
+  }
+
   if (isDrawio(content)) {
     const { drawioToMermaid, drawioStencilNames } = await import("./model/fromDrawio");
     // The shapes it takes from draw.io's libraries, fetched from draw.io
@@ -363,4 +425,30 @@ async function convert(
   }
 
   return null;
+}
+
+/**
+ * The summary for one diagram out of a collection. It is Mermaid already, so
+ * nothing was dropped; the counts are read off a parse, and a family Archyne
+ * draws but does not edit (gantt, pie…) counts as nothing to edit.
+ */
+async function collectionSummary(
+  format: "markdown" | "zip",
+  code: string,
+  pages: string[],
+  page: number,
+): Promise<ImportSummary> {
+  let nodes = 0;
+  let edges = 0;
+  let choices: DiagramKind[] = [];
+  try {
+    const { parseDiagram } = await import("./model/diagram");
+    const parsed = await parseDiagram(code);
+    nodes = parsed.nodes.length;
+    edges = parsed.edges.length;
+    choices = [parsed.kind];
+  } catch {
+    // Unsupported or unparsable: it still opens, read-only or with its error.
+  }
+  return { format, choices, nodes, edges, pages, page, dropped: 0, collection: true };
 }

@@ -55,6 +55,10 @@ const IMPORTABLE = [
   "plantuml",
   "iuml",
   "wsd",
+  "md",
+  "markdown",
+  "mdx",
+  "zip",
 ];
 
 /**
@@ -72,6 +76,8 @@ const IMPORT_FILTERS = [
   { name: "SQL schema", extensions: ["sql", "ddl"] },
   { name: "PlantUML sequence", extensions: ["puml", "plantuml", "iuml", "wsd"] },
   { name: "Excalidraw scene", extensions: ["excalidraw"] },
+  { name: "Markdown with Mermaid diagrams", extensions: ["md", "markdown", "mdx"] },
+  { name: "ZIP of Mermaid files", extensions: ["zip"] },
   { name: "All files", extensions: ["*"] },
 ];
 

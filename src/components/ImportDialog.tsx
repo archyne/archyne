@@ -18,6 +18,8 @@ const SOURCE: Record<string, string> = {
   plantuml: "PlantUML",
   vsdx: "Visio",
   lucid: "Lucidchart",
+  markdown: "Markdown",
+  zip: "ZIP",
 };
 
 /**
@@ -56,7 +58,10 @@ export function ImportDialog({ opened }: { opened: OpenedFile }) {
   // page on show — so picking a page to look at and pressing Import does what
   // it always did — and after that, whatever was ticked.
   const [ticked, setTicked] = useState<Set<number> | null>(null);
-  const chosen = ticked ?? new Set([page]);
+  // A collection — a Markdown file's diagrams, a zip of them — is imported
+  // whole unless the reader says otherwise.
+  const chosen =
+    ticked ?? (imported?.collection ? new Set(pages.map((_, i) => i)) : new Set([page]));
   const tick = (next: Set<number>) => setTicked(new Set(next));
   // The family the reader picked by hand, which every page is read as; left
   // unset, each page is read as whatever it looks like.

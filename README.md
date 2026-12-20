@@ -111,7 +111,8 @@ https behaves the same.
 ## Importing files that are not Mermaid
 
 **Import…** (in the overflow menu) takes seven other formats and converts each
-into the Mermaid diagram it most nearly is. It is deliberately not the same
+into the Mermaid diagram it most nearly is, and opens the Mermaid already
+inside a Markdown file or a `.zip`, one tab per diagram. It is deliberately not the same
 action as Open: opening a file means editing it and saving it back, and an
 import is never written back.
 
@@ -140,6 +141,8 @@ come across is counted rather than passed over in silence.
 | **Visio** `.vsdx`                | flowchart                  | Shapes by master, text, literal colours, connectivity, page geometry.                                                                                                |
 | **Lucidchart** `.lucid`          | flowchart                  | Shapes by type, text, colours, connections and labels, line styles, hand-routed corners, geometry.                                                                   |
 | **Excalidraw** `.excalidraw`     | flowchart                  | Boxes, ellipses, diamonds, bound text, bound arrows, frames, geometry.                                                                                               |
+| **Markdown** `.md` `.mdx`        | every diagram in it        | Each Mermaid fence, one tab each, named after the heading above it.                                                                                                  |
+| **ZIP** of `.mmd` files          | every diagram in it        | One tab per file — what **Export all diagrams** writes.                                                                                                              |
 
 ### Graphviz DOT
 
@@ -282,6 +285,15 @@ choose.
 
 Setup, the CORS settings the web version needs, and where secrets go:
 [docs/generate.md](docs/generate.md).
+
+## Exporting a whole workspace
+
+**⋯ → Export all diagrams…** writes every open document into one file:
+either a single Markdown document, a heading and a ` ```mermaid ` fence per
+diagram, which GitHub, GitLab, Obsidian and most wikis draw as it is, or a
+`.zip` of `.mmd` files for a repository's diagrams folder. Both are ordinary
+files rather than a project format of Archyne's own, and **Import** reads
+either one back into the same tabs.
 
 ## Version history
 
