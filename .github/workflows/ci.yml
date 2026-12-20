@@ -349,6 +349,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: XY charts, edited as a table
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:xychart
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The import shard, beside the other importers.
       - name: Markdown and zip collections, exported and read back
         if: matrix.shard == 'import'

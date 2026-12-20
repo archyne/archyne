@@ -196,6 +196,21 @@ CSS class names and internal store shape are _not_ public API.
   quadrant names holding brackets, colons or quotes quoted. **New… →
   Quadrant chart** starts one; the editor loads when one is first opened.
 
+- **XY charts, edited as a table.** An `xychart-beta` stays Mermaid's
+  drawing, and beside it is its data as a table: a row per category on the
+  x axis, a column per series, each series bars or a line, named in its
+  header. Enter moves down a column and selects the cell, as a spreadsheet
+  does; rows are added, moved and deleted with their values in every series;
+  series are added, renamed, switched between bars and line, and removed.
+  **Paste data…** takes a table copied from a spreadsheet or a CSV —
+  categories in the first column, a series in each other, names in an
+  optional first row, decimal commas read — and replaces the data, each
+  series keeping the kind of the one it replaces. Axis titles, the x and y
+  ranges and horizontal orientation are fields below. Only the lines a
+  change touches are rewritten; numbers are written as Mermaid's lexer takes
+  them (no exponent) and text it would misread is quoted. **New… → XY
+  chart** starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
