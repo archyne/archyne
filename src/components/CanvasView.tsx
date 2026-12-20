@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
+import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -59,6 +60,9 @@ const nodeTypes: NodeTypes = {
   requirement: RequirementNodeView,
   note: NoteNodeView,
   mindmap: MindmapNodeSlot,
+  tlperiod: TimelinePeriodSlot,
+  tlsection: TimelineSectionSlot,
+  tltitle: TimelineTitleSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -96,6 +100,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   c4: { type: "c4", c4Shape: "system" },
   requirement: { type: "requirement", reqType: "requirement" },
   mindmap: { type: "mindmap", shape: "default" },
+  timeline: { type: "tlperiod" },
 };
 
 /**
@@ -285,7 +290,7 @@ export function CanvasView() {
         onConnect={onConnect}
         // Where a mindmap node sits is the tree's to say; connecting one to
         // another is how it moves.
-        nodesDraggable={kind !== "mindmap"}
+        nodesDraggable={kind !== "mindmap" && kind !== "timeline"}
         onConnectStart={() => setConnecting(true)}
         onConnectEnd={(event, connection) => {
           setConnecting(false);

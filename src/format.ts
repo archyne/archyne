@@ -57,6 +57,7 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^architecture-beta\b/, "architecture"],
   [/^C4(Context|Container|Component|Dynamic|Deployment)\b/, "c4"],
   [/^requirementDiagram\b/, "requirement"],
+  [/^timeline\b/, "timeline"],
 ];
 
 /**
@@ -92,6 +93,8 @@ export function formatMermaid(code: string): string {
   let family: string | null = null;
   let depth = 0;
   let blankRun = 0;
+  /** Timeline: a section has begun, and runs to the next one. */
+  let timelineSection = false;
   /** Inside a string that a previous line opened: hands off entirely. */
   let inString = false;
   const out: string[] = [];
@@ -127,6 +130,17 @@ export function formatMermaid(code: string): string {
 
     if (family === "indented") {
       out.push(raw.replace(/\s+$/, ""));
+      continue;
+    }
+
+    // A timeline's section runs until the next one, with no `end`: its
+    // periods go one level in from it, as Archyne writes them, and the title
+    // and any period before the first section stay at the first level.
+    if (family === "timeline") {
+      if (/^section\b/.test(line)) timelineSection = true;
+      const inSection = timelineSection && !/^(section|title)\b/.test(line);
+      out.push(INDENT.repeat(inSection ? 2 : 1) + line);
+      if (unbalancedQuotes(line)) inString = true;
       continue;
     }
 

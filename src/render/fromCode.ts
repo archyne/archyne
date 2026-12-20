@@ -24,7 +24,7 @@
  * overlapping their own groups. `CanvasPreview` learned this the hard way and
  * says so at the same line; this is the same sequence, deliberately.
  */
-import { loadMindmap, parseDiagram } from "../model/diagram";
+import { loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
@@ -104,7 +104,8 @@ export interface PreparedGraph {
 export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
-  const stored = parsed.kind === "mindmap" ? null : readPositions(code);
+  const stored =
+    parsed.kind === "mindmap" || parsed.kind === "timeline" ? null : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
   if (parsed.kind === "mindmap") {
     // A mindmap is laid out from its tree, never by ELK (kinds/mindmap.ts).
@@ -120,7 +121,21 @@ export async function prepare(code: string): Promise<PreparedGraph> {
   // feeding its answer back gave three lifelines crowded into the space of
   // one, because the solver has no idea it is looking at a header row.
   // `CanvasPreview` skips the layout for the same reason.
-  if (!stored && parsed.kind !== "sequence" && parsed.kind !== "mindmap") {
+  if (parsed.kind === "timeline") {
+    // A timeline is laid out from its order (kinds/timeline.ts).
+    const timeline = await loadTimeline();
+    nodes = placeNodes(
+      parsed.nodes,
+      timeline.layoutTimeline(parsed.nodes, parsed.direction),
+      parsed.kind,
+    );
+  }
+  if (
+    !stored &&
+    parsed.kind !== "sequence" &&
+    parsed.kind !== "mindmap" &&
+    parsed.kind !== "timeline"
+  ) {
     const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);
   }

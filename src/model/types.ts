@@ -12,7 +12,8 @@ export type DiagramKind =
   | "architecture"
   | "c4"
   | "requirement"
-  | "mindmap";
+  | "mindmap"
+  | "timeline";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -500,7 +501,46 @@ export interface MindmapNodeData extends Record<string, unknown> {
 
 export type MindmapNode = Node<MindmapNodeData, "mindmap">;
 
+/**
+ * A timeline period: the time it names (`2004`, `Q3`, `Launch week`) and the
+ * events that happened in it, in order.
+ */
+export interface TimelinePeriodData extends Record<string, unknown> {
+  label: string;
+  events: string[];
+  /** The id of the section it is in, or null before the first section. */
+  section: string | null;
+  /** Which section, counting from 0, for its colour; -1 for none. */
+  sectionIndex: number;
+  /**
+   * Top to bottom, the width of the name column — every period's the same,
+   * so the axis runs straight. Worked out when the timeline is read.
+   */
+  headerW?: number;
+  direction?: Direction;
+}
+
+/** A timeline section: a named run of consecutive periods. */
+export interface TimelineSectionData extends Record<string, unknown> {
+  label: string;
+  sectionIndex: number;
+  direction?: Direction;
+}
+
+/** The timeline's title, drawn above it. Its text is the diagram's `title`. */
+export interface TimelineTitleData extends Record<string, unknown> {
+  label: string;
+  direction?: Direction;
+}
+
+export type TimelinePeriodNode = Node<TimelinePeriodData, "tlperiod">;
+export type TimelineSectionNode = Node<TimelineSectionData, "tlsection">;
+export type TimelineTitleNode = Node<TimelineTitleData, "tltitle">;
+
 export type AnyNode =
+  | TimelinePeriodNode
+  | TimelineSectionNode
+  | TimelineTitleNode
   | MindmapNode
   | ShapeNode
   | StateNode
@@ -586,7 +626,9 @@ export type NodeSeed =
   | { type: "note" }
   | { type: "seqnote" }
   | { type: "seqblock"; op: "loop" | "alt" | "opt" }
-  | { type: "mindmap"; shape: MindmapShape };
+  | { type: "mindmap"; shape: MindmapShape }
+  | { type: "tlperiod" }
+  | { type: "tlsection" };
 
 /* ---------- sizing ---------- */
 

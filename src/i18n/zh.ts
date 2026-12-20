@@ -434,6 +434,17 @@ export const messages: Messages = {
   "doc.switchTo": "切换到 {name}",
   "common.cancel": "取消",
   "common.close": "关闭",
+  "kind.timeline": "时间线",
+  "tl.period": "时期",
+  "tl.section": "分段",
+  "tl.events": "事件（每行一个）",
+  "tl.noSection": "（无分段）",
+  "tl.addPeriod": "添加时期",
+  "tl.addEvent": "添加事件",
+  "tl.earlier": "更早",
+  "tl.later": "更晚",
+  "palette.timelineHint":
+    "点击“时期”在选中时期之后添加，点击“分段”开始新分段。Enter 添加时期，Tab 添加事件，Alt+方向键移动；事件和分段在检查器中编辑。",
   "mm.icon": "图标",
   "mm.iconHint":
     "Mermaid 写法的 Font Awesome 或 Material Design 图标：fa fa-book、mdi mdi-skull",

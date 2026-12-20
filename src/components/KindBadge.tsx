@@ -12,6 +12,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   c4: "C4",
   requirement: "RQ",
   mindmap: "MM",
+  timeline: "TL",
 };
 
 /**

@@ -453,6 +453,17 @@ export const messages: Messages = {
   "doc.switchTo": "Zu {name} wechseln",
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
+  "kind.timeline": "Zeitleiste",
+  "tl.period": "Zeitraum",
+  "tl.section": "Abschnitt",
+  "tl.events": "Ereignisse (eins pro Zeile)",
+  "tl.noSection": "(kein Abschnitt)",
+  "tl.addPeriod": "Zeitraum hinzufügen",
+  "tl.addEvent": "Ereignis hinzufügen",
+  "tl.earlier": "Früher",
+  "tl.later": "Später",
+  "palette.timelineHint":
+    "Klicke Zeitraum, um nach dem ausgewählten einen anzulegen, Abschnitt für einen neuen Abschnitt. Enter fügt einen Zeitraum hinzu, Tab ein Ereignis, Alt+Pfeile verschiebt ihn; im Inspector werden Ereignisse und Abschnitt bearbeitet.",
   "mm.icon": "Symbol",
   "mm.iconHint":
     "Ein Font-Awesome- oder Material-Design-Symbol, wie Mermaid es schreibt: fa fa-book, mdi mdi-skull",

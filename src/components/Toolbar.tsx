@@ -43,6 +43,7 @@ const KINDS: DiagramKind[] = [
   "c4",
   "requirement",
   "mindmap",
+  "timeline",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the

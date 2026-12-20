@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
+import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -23,7 +24,7 @@ import { MessageEdge, ParticipantNodeView } from "./SequenceView";
 import { C4NodeView, JunctionNodeView, ServiceNodeView } from "./ArchView";
 import { NoteNodeView } from "./NoteNode";
 import { RoutedEdge } from "./RoutedEdge";
-import { loadMindmap, parseDiagram } from "../model/diagram";
+import { loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../store";
@@ -50,6 +51,9 @@ const nodeTypes: NodeTypes = {
   requirement: RequirementNodeView,
   note: NoteNodeView,
   mindmap: MindmapNodeSlot,
+  tlperiod: TimelinePeriodSlot,
+  tlsection: TimelineSectionSlot,
+  tltitle: TimelineTitleSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -160,7 +164,8 @@ export function CanvasPreview({ code }: { code: string }) {
         // to lay one out, and `placeNodes` is what gives it one. Handing it
         // the bare nodes — as this first did — laid every architecture
         // diagram out as a column of boxes overlapping their own groups.
-        const stored = parsed.kind === "mindmap" ? null : readPositions(code);
+        const stored =
+          parsed.kind === "mindmap" || parsed.kind === "timeline" ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
         if (parsed.kind === "mindmap") {
           // Laid out from its tree, as the editor lays it out.
@@ -168,6 +173,14 @@ export function CanvasPreview({ code }: { code: string }) {
           nodes = placeNodes(
             parsed.nodes,
             mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+            parsed.kind,
+          );
+        } else if (parsed.kind === "timeline") {
+          // From its order, as the editor lays it out.
+          const timeline = await loadTimeline();
+          nodes = placeNodes(
+            parsed.nodes,
+            timeline.layoutTimeline(parsed.nodes, parsed.direction),
             parsed.kind,
           );
         } else if (!stored) {

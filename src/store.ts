@@ -20,6 +20,8 @@ import type {
   FlowEdgeData,
   GroupNode,
   JunctionNode,
+  TimelinePeriodNode,
+  TimelineSectionNode,
   MindmapNode,
   MindmapShape,
   NodeSeed,
@@ -98,6 +100,7 @@ import { measureNode } from "./measureNode";
 import {
   defaultEdgeData,
   mindmapModule,
+  timelineModule,
   parseDiagram,
   presentEdge,
   serializeDiagram,
@@ -332,6 +335,8 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
     'requirementDiagram\n  requirement Need {\n    id: "1"\n    text: "The system shall do one thing."\n  }\n  element Design {\n    type: "block"\n  }\n\n  Design - satisfies -> Need\n',
   mindmap:
     "mindmap\n  root((Product launch))\n    Marketing\n      Social\n      Press kit\n    Engineering\n      Backend\n      Frontend\n    Risks\n",
+  timeline:
+    "timeline\n  title Product roadmap\n  section Discovery\n    Q1 : Interviews : Survey\n  section Delivery\n    Q2 : Beta\n    Q3 : Launch\n",
 };
 
 /**
@@ -656,6 +661,16 @@ export interface GraphState {
   }) => void;
   /** Mindmap: move a node up (-1) or down (+1) among its siblings. */
   moveMindmapNode: (id: string, delta: -1 | 1) => void;
+  /**
+   * Timeline: a new period after `afterId` (the selected period, else at the
+   * end), in the same section; or, with `section: "new"`, a new section at
+   * the end holding one new period. Selected, so naming it is next.
+   */
+  addTimelinePeriod: (opts?: { afterId?: string; section?: "new" }) => void;
+  /** Timeline: one more event under a period. */
+  addTimelineEvent: (periodId: string) => void;
+  /** Timeline: move a period before (-1) or after (+1) its neighbour in its section. */
+  moveTimelinePeriod: (id: string, delta: -1 | 1) => void;
   /**
    * Change what a node holds. `burst` names a gesture that sends many
    * changes — dragging through a colour picker sends one per pointer move —
@@ -1007,7 +1022,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const code = codeFor(get().nodes, get().edges);
     set({ code, parseError: null });
     persist(code);
-    if (get().kind === "mindmap") relayoutMindmap(code);
+    if (get().kind === "mindmap" || get().kind === "timeline") relayoutTree(code);
   };
 
   /**
@@ -1015,14 +1030,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
    * afresh and every node has the id the file gives it, and keep the
    * selection on the nodes that were selected — whose ids may have moved.
    */
-  const relayoutMindmap = (code: string) => {
-    const mindmap = mindmapModule();
-    if (!mindmap) return;
+  const relayoutTree = (code: string) => {
+    const kind = get().kind;
+    const mindmap = kind === "mindmap" ? mindmapModule() : null;
+    const timeline = kind === "timeline" ? timelineModule() : null;
+    if (!mindmap && !timeline) return;
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
     fitAfterRelayout = false;
-    const ids = mindmap.canonicalIds(get().nodes, get().edges);
+    const ids = mindmap
+      ? mindmap.canonicalIds(get().nodes, get().edges)
+      : timeline!.canonicalIds(get().nodes);
     const selected = new Set(
       get()
         .nodes.filter((n) => n.selected)
@@ -1032,7 +1051,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     void get()
       .applyCode(code, { record: false })
       .then(() => {
-        if (get().kind !== "mindmap") return;
+        if (get().kind !== kind) return;
         set({ nodes: get().nodes.map((n) => ({ ...n, selected: selected.has(n.id) })) });
         if (refit) get().requestFit();
       });
@@ -1219,11 +1238,16 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const parsed = await parseDiagram(code);
         if (overtaken()) return;
         // A mindmap is laid out from its tree, always (see kinds/mindmap.ts).
+        // So is a timeline, from its order (see kinds/timeline.ts).
         const mindmap = parsed.kind === "mindmap" ? mindmapModule() : null;
-        let positions = mindmap || opts?.forceLayout ? null : readPositions(code);
+        const timeline = parsed.kind === "timeline" ? timelineModule() : null;
+        let positions = mindmap || timeline || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
         if (mindmap) {
           positions = mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (timeline) {
+          positions = timeline.layoutTimeline(parsed.nodes, parsed.direction);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
           positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
@@ -1334,6 +1358,29 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // Participants stay on the top row — only horizontal dragging.
         for (const c of changes) {
           if (c.type === "position" && c.position) c.position.y = 0;
+        }
+      }
+      if (get().kind === "timeline") {
+        // Not dragged: a timeline's geometry is its order.
+        changes = changes.filter((c) => c.type !== "position");
+        const gone = new Set(changes.filter((c) => c.type === "remove").map((c) => c.id));
+        if (gone.size > 0) {
+          fitAfterRelayout = true;
+          // A section's periods outlive it: they join the section before it
+          // (or none), rather than vanishing with a heading.
+          const sections = get().nodes.filter((n) => n.type === "tlsection");
+          const heir = (id: string): string | null => {
+            const i = sections.findIndex((s) => s.id === id);
+            for (let j = i - 1; j >= 0; j--)
+              if (!gone.has(sections[j].id)) return sections[j].id;
+            return null;
+          };
+          const kept = get().nodes.map((n) =>
+            n.type === "tlperiod" && n.data.section && gone.has(n.data.section)
+              ? ({ ...n, data: { ...n.data, section: heir(n.data.section) } } as AnyNode)
+              : n,
+          );
+          set({ nodes: kept });
         }
       }
       if (get().kind === "mindmap") {
@@ -1770,6 +1817,12 @@ export const useGraphStore = create<GraphState>((set, get) => {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
         return;
       }
+      if (seed.type === "tlperiod" || seed.type === "tlsection") {
+        if (get().kind === "timeline") {
+          get().addTimelinePeriod(seed.type === "tlsection" ? { section: "new" } : {});
+        }
+        return;
+      }
       if (seed.type === "seqnote" || seed.type === "seqblock") {
         if (get().kind !== "sequence") return;
         const items = [...get().seqItems];
@@ -1996,6 +2049,79 @@ export const useGraphStore = create<GraphState>((set, get) => {
         ],
       });
       fitAfterRelayout = true;
+      regenerate();
+    },
+
+    addTimelinePeriod: (opts = {}) => {
+      if (get().kind !== "timeline") return;
+      const nodes: AnyNode[] = get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode);
+      const sections = nodes.filter((n): n is TimelineSectionNode => n.type === "tlsection");
+      const periods = nodes.filter((n): n is TimelinePeriodNode => n.type === "tlperiod");
+      const after =
+        periods.find((p) => p.id === opts.afterId) ??
+        periods.find((p) => get().nodes.find((n) => n.id === p.id)?.selected);
+      const added: AnyNode[] = [];
+      let section: string | null = after ? after.data.section : (sections.at(-1)?.id ?? null);
+      if (opts.section === "new") {
+        const id = freshId("section");
+        added.push({
+          id,
+          type: "tlsection",
+          position: { x: 0, y: 0 },
+          data: { label: "New section", sectionIndex: sections.length },
+        } satisfies TimelineSectionNode);
+        section = id;
+      }
+      const sectionIndex = section
+        ? Math.max(
+            0,
+            sections.findIndex((s) => s.id === section),
+          )
+        : -1;
+      added.push({
+        id: freshId("period"),
+        type: "tlperiod",
+        position: { x: 0, y: 0 },
+        selected: true,
+        data: { label: "New period", events: [], section, sectionIndex },
+      } satisfies TimelinePeriodNode);
+      // The written order is the list's order within a section: straight
+      // after the period it was added next to, else at the end.
+      const at =
+        after && opts.section !== "new" ? nodes.findIndex((n) => n.id === after.id) + 1 : -1;
+      set({
+        nodes:
+          at > 0 ? [...nodes.slice(0, at), ...added, ...nodes.slice(at)] : [...nodes, ...added],
+      });
+      fitAfterRelayout = true;
+      regenerate();
+    },
+
+    addTimelineEvent: (periodId) => {
+      const period = get().nodes.find((n) => n.id === periodId);
+      if (!period || period.type !== "tlperiod") return;
+      get().updateNodeData(periodId, { events: [...period.data.events, "New event"] });
+    },
+
+    moveTimelinePeriod: (id, delta) => {
+      if (get().kind !== "timeline") return;
+      const nodes = get().nodes;
+      const me = nodes.find((n) => n.id === id);
+      if (!me || me.type !== "tlperiod") return;
+      const siblings = nodes
+        .filter(
+          (n): n is TimelinePeriodNode =>
+            n.type === "tlperiod" && n.data.section === me.data.section,
+        )
+        .map((n) => n.id);
+      const i = siblings.indexOf(id);
+      const j = i + delta;
+      if (j < 0 || j >= siblings.length) return;
+      const a = nodes.findIndex((n) => n.id === siblings[i]);
+      const b = nodes.findIndex((n) => n.id === siblings[j]);
+      const next = [...nodes];
+      [next[a], next[b]] = [next[b], next[a]];
+      set({ nodes: next });
       regenerate();
     },
 

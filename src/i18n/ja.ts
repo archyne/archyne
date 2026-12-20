@@ -441,6 +441,17 @@ export const messages: Messages = {
   "doc.switchTo": "{name} に切り替え",
   "common.cancel": "キャンセル",
   "common.close": "閉じる",
+  "kind.timeline": "タイムライン",
+  "tl.period": "期間",
+  "tl.section": "セクション",
+  "tl.events": "イベント（1 行に 1 つ）",
+  "tl.noSection": "（セクションなし）",
+  "tl.addPeriod": "期間を追加",
+  "tl.addEvent": "イベントを追加",
+  "tl.earlier": "前へ",
+  "tl.later": "後へ",
+  "palette.timelineHint":
+    "「期間」をクリックすると選択中の期間の後に追加、「セクション」で新しいセクションを開始します。Enter で期間、Tab でイベントを追加し、Alt+矢印で移動します。イベントとセクションはインスペクターで編集します。",
   "mm.icon": "アイコン",
   "mm.iconHint":
     "Mermaid の書き方による Font Awesome または Material Design のアイコン：fa fa-book、mdi mdi-skull",

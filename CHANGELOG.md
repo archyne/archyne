@@ -131,6 +131,19 @@ CSS class names and internal store shape are _not_ public API.
   drawings use, written inline so the SVG needs no stylesheet, and a
   comparison marks each idea that was added, removed or changed.
 
+- **Timelines, edited on the canvas.** `timeline` is the tenth family with a
+  visual editor: periods on an axis with their events stacked under them,
+  left to right or — with `timeline TD` — top to bottom on one straight axis,
+  sections as coloured bands over their periods, the title above. Enter adds
+  a period after the selected one, Tab an event in it, Alt+arrows move it
+  within its section; double-click renames a period or a section, and the
+  inspector sets a period's events (one per line) and its section. Deleting
+  a section keeps its periods, under the section before it. A colon that
+  would split an event is written `#58;` and read back as typed. Drawn by the
+  renderer too — export, viewer, `<archyne-diagram>` and the history's
+  comparison — from one module the canvas shares, and loaded on demand like
+  the mindmap.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**

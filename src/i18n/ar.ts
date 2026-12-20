@@ -445,6 +445,17 @@ export const messages: Messages = {
   "doc.switchTo": "التبديل إلى {name}",
   "common.cancel": "إلغاء",
   "common.close": "إغلاق",
+  "kind.timeline": "مخطط زمني",
+  "tl.period": "فترة",
+  "tl.section": "قسم",
+  "tl.events": "الأحداث (حدث في كل سطر)",
+  "tl.noSection": "(بلا قسم)",
+  "tl.addPeriod": "إضافة فترة",
+  "tl.addEvent": "إضافة حدث",
+  "tl.earlier": "أبكر",
+  "tl.later": "أحدث",
+  "palette.timelineHint":
+    "انقر «فترة» لإضافة فترة بعد المحددة، و«قسم» لبدء قسم جديد. Enter يضيف فترة، وTab حدثًا، وAlt+الأسهم ينقلها؛ تُحرَّر الأحداث والقسم في لوحة الخصائص.",
   "mm.icon": "أيقونة",
   "mm.iconHint":
     "أيقونة Font Awesome أو Material Design كما يكتبها Mermaid: fa fa-book، mdi mdi-skull",

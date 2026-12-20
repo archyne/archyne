@@ -263,6 +263,20 @@ const MINDMAP_ITEMS: Item[] = [
   },
 ];
 
+/** A timeline's two pieces: a period on the axis, and a section of periods. */
+const TIMELINE_ITEMS: Item[] = [
+  {
+    labelKey: "tl.period",
+    seed: { type: "tlperiod" },
+    preview: "M10,2 h28 v9 h-28 Z M2,15 h44 M24,11 v4 M12,18 h24 v5 h-24 Z",
+  },
+  {
+    labelKey: "tl.section",
+    seed: { type: "tlsection" },
+    preview: "M2,2 h44 v6 h-44 Z M4,12 h18 v10 h-18 Z M26,12 h18 v10 h-18 Z",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -697,7 +711,9 @@ export function Palette() {
                 ? REQ_ITEMS
                 : kind === "mindmap"
                   ? MINDMAP_ITEMS
-                  : SEQ_ITEMS;
+                  : kind === "timeline"
+                    ? TIMELINE_ITEMS
+                    : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -718,7 +734,13 @@ export function Palette() {
     >
       <div className="panel-title">{t("palette.sectionShapes")}</div>
       <div className="palette-hint">
-        {t(kind === "mindmap" ? "palette.mindmapHint" : "palette.hint")}
+        {t(
+          kind === "mindmap"
+            ? "palette.mindmapHint"
+            : kind === "timeline"
+              ? "palette.timelineHint"
+              : "palette.hint",
+        )}
       </div>
       <div className="palette-grid">
         {items.map((item) => (
