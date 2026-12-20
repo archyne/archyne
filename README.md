@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `pie`, `quadrantChart`
+Diagram families Archyne has no visual editor for — `quadrantChart`, `xychart`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -460,8 +460,9 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt charts edited as a task list. Anything else Mermaid can draw — pie,
-quadrant — opens read-only, rendered rather than refused.
+and gantt and pie charts edited as a list beside Mermaid's drawing. Anything
+else Mermaid can draw — quadrant, xychart — opens read-only, rendered rather
+than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -541,6 +542,13 @@ quadrant — opens read-only, rendered rather than refused.
   Only the line a change touches is rewritten — the rest of the plan, its
   comments and its `click` lines stay exactly as written. **New… → Gantt
   chart** starts one.
+- **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
+  each slice's label and value with its share of the whole and the total,
+  reordered, deleted, or sorted largest first, the title and **Show values**
+  (`showData`) beside them. **Paste data…** takes rows copied from a
+  spreadsheet or a CSV — a heading row and decimal commas are understood —
+  and replaces the slices with them. Only the line a change touches is
+  rewritten. **New… → Pie chart** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

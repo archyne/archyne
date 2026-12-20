@@ -171,6 +171,18 @@ CSS class names and internal store shape are _not_ public API.
   and `click` lines are kept. **New… → Gantt chart** starts one. The editor
   loads when a gantt chart is first opened.
 
+- **Pie charts, edited as a table.** A pie chart stays Mermaid's drawing,
+  and the panel beside it lists its slices: label, value, a bar with its
+  share of the whole, and the total. Slices are added, moved, deleted or
+  sorted largest first; the title and `showData` are set there too, on the
+  header or their own line, wherever the file had them. **Paste data…**
+  takes rows from a spreadsheet or a CSV — tab, semicolon or comma
+  separated, a heading row left out, decimal commas read — and replaces the
+  slices with them. Only the line a change touches is rewritten; a label
+  holding quotes is quoted so Mermaid still reads it, and a value is written
+  as Mermaid's lexer takes it (`1e3` as `1000`). **New… → Pie chart** starts
+  one; the editor loads when a pie chart is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
@@ -184,6 +196,9 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- The inspector's buttons for mindmaps, timelines and kanban boards, and a
+  gantt chart's sections, sat against the panel's left edge; they line up
+  with the fields above them now.
 - **Format (Shift+Alt+F) no longer flattens a mindmap.** It re-indented
   every statement to one level, and in a mindmap — like a kanban board or a
   treemap — the indentation is the structure, so formatting made every idea

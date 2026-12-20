@@ -335,6 +335,27 @@ export const NEW_GANTT = `gantt
     Launch :milestone, after b1, 0d
 `;
 
+/** A pie chart to start from, edited as a table of slices like a gantt chart's tasks. */
+export const NEW_PIE = `pie showData
+  title Where the time goes
+  "Meetings" : 12
+  "Building" : 22
+  "Reviews" : 6
+  "Support" : 4
+`;
+
+/**
+ * The families Mermaid draws and Archyne edits as a list beside the drawing,
+ * with the document "New…" starts each from.
+ */
+export const FORM_FAMILIES = { gantt: NEW_GANTT, pie: NEW_PIE } as const;
+export type FormFamily = keyof typeof FORM_FAMILIES;
+
+/** The form-edited family an unsupported diagram type is, if it is one. */
+export function formFamily(type: string | null | undefined): FormFamily | null {
+  return type && Object.hasOwn(FORM_FAMILIES, type) ? (type as FormFamily) : null;
+}
+
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   flowchart: 'flowchart TD\n  a["Start"] --> b["Next step"]\n',
   state: "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Working : start\n  Working --> [*]\n",
