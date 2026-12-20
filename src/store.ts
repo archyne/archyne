@@ -148,6 +148,7 @@ import {
   writeDocCode,
 } from "./workspace";
 import { addressWithoutShare, sharedCodeIn } from "./share";
+import { checkpoint } from "./history/versions";
 import { carryWaypoints, type Side } from "./orthogonal";
 
 /** Smallest a group may be, whether dragged or typed. */
@@ -1209,6 +1210,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         nodes = looked.nodes;
         const routed = looked.edges;
 
+        // Before the state changes, not after: whatever listens to the store
+        // (the history's recorder) must see this code as this document's.
+        loadedDoc = doc;
         set({
           iconLibrary: carried,
           kind: parsed.kind,
@@ -1226,7 +1230,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
           unsupported: null,
           code,
         });
-        loadedDoc = doc;
         persist(code, doc);
       } catch (err) {
         if (overtaken()) return;
@@ -1235,6 +1238,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           // just can't offer visual editing for it. Drop the stale graph so
           // the canvas can't be edited into the wrong diagram, and keep the
           // code so it still renders, saves and round-trips untouched.
+          loadedDoc = doc;
           set({
             unsupported: err.diagramType,
             nodes: [],
@@ -1244,7 +1248,6 @@ export const useGraphStore = create<GraphState>((set, get) => {
             warning: null,
             code,
           });
-          loadedDoc = doc;
           persist(code, doc);
         } else {
           // Not saved: the text came from the document and is still in it.
@@ -2067,6 +2070,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // What was on the canvas a moment ago, kept on the turn so this one
         // exchange can be taken back later without disturbing the others.
         const before = get().code;
+        // Kept in the history as well as on the turn: the turn's way back is
+        // gone once the conversation is cleared, the history's is not.
+        if (loadedDoc) await checkpoint(loadedDoc, before, "beforeGenerate").catch(() => null);
         // The answer goes onto the canvas by itself. A turn is an instruction
         // to change the drawing, so making the reader press a second button
         // to watch their own request take effect is a step with nothing in

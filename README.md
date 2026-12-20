@@ -283,6 +283,22 @@ choose.
 Setup, the CORS settings the web version needs, and where secrets go:
 [docs/generate.md](docs/generate.md).
 
+## Version history
+
+**⋯ → Version history…** (or the command palette) shows each document's
+earlier versions, which Archyne keeps in your browser without being asked:
+when a diagram is opened or saved,
+every few minutes while you work, when an agent rewrites the file through the
+MCP server, and before Generate or Reload from disk replace the drawing. Type
+a name and **Save version** to keep a moment for good.
+
+Click any version to compare it with what is on screen. The comparison is one
+picture of both, element by element — what was added in green, what was
+removed put back faded where it used to be, what changed in amber, what moved
+in blue — or the Mermaid text line by line. Reordering lines, or switching the
+diagram's direction, is not mistaken for an edit. **Restore this version** is
+an ordinary edit: Ctrl+Z takes it back.
+
 ## Sharing a diagram as a link
 
 **⋯ → Copy share link** puts the diagram, layout included, inside a link.

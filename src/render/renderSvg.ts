@@ -1083,7 +1083,7 @@ function sequenceMarkup(
       from === to
         ? `M ${n(from)},${n(y)} L ${n(from + 40)},${n(y)} L ${n(from + 40)},${n(y + 18)} L ${n(from)},${n(y + 18)}`
         : `M ${n(from)},${n(y)} L ${n(to)},${n(y)}`;
-    parts.push(`<path class="e" d="${d}"${edgeAttrs(edge)}/>`);
+    parts.push(`<path class="e" data-id="${esc(edge.id)}" d="${d}"${edgeAttrs(edge)}/>`);
     parts.push(
       edgeLabelMarkup(edge.data?.label ?? "", {
         x: from === to ? from + 60 : (from + to) / 2,
@@ -1098,7 +1098,7 @@ function sequenceMarkup(
     const b = boxes.get(node.id);
     if (!b) continue;
     parts.push(
-      `<g transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, icons, classDefs)}</g>`,
+      `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, icons, classDefs)}</g>`,
     );
   }
 
@@ -1181,7 +1181,7 @@ export function renderSvg(
     .map((node) => {
       const b = boxes.get(node.id);
       if (!b) return "";
-      return `<g transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, options.icons ?? {}, options.classDefs ?? {})}</g>`;
+      return `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, options.icons ?? {}, options.classDefs ?? {})}</g>`;
     })
     .join("");
 
@@ -1189,7 +1189,7 @@ export function renderSvg(
     .map((edge) => {
       const points = routes.get(edge.id);
       if (!points || points.length < 2) return "";
-      return `<path class="e" d="${roundedPolyline(points)}"${edgeAttrs(edge)}/>`;
+      return `<path class="e" data-id="${esc(edge.id)}" d="${roundedPolyline(points)}"${edgeAttrs(edge)}/>`;
     })
     .join("");
 

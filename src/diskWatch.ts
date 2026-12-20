@@ -20,6 +20,7 @@ import { readDocCode, useWorkspace, writeDocCode, patchDoc } from "./workspace";
 import { useGraphStore } from "./store";
 import { desktopBridge, useFileStore } from "./files";
 import { toast } from "./toast";
+import { checkpoint } from "./history/versions";
 
 /** What the two backends have in common: a path or a handle. */
 export interface Binding {
@@ -113,6 +114,11 @@ export async function pollDisk(): Promise<void> {
       toast("watch.conflict", "error", { name: doc.name });
       continue;
     }
+
+    // Both sides of a change somebody else made — an agent through the MCP
+    // server, a teammate's pull — so it can be compared and taken back.
+    if (local !== null) await checkpoint(doc.id, local, "beforeExternal").catch(() => null);
+    await checkpoint(doc.id, changed.content, "external").catch(() => null);
 
     if (active) {
       await useGraphStore.getState().applyCode(changed.content, { record: true });

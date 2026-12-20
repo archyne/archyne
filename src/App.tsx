@@ -11,6 +11,7 @@ import { StatusAnnouncer } from "./components/StatusAnnouncer";
 import { forgetShareInAddress, loadInitialCode, useGraphStore } from "./store";
 import { sharedCodeIn } from "./share";
 import { consumeLaunchedFiles } from "./pwa/launch";
+import { startHistory } from "./history/recorder";
 import { measureNode } from "./measureNode";
 import {
   buildExport,
@@ -69,6 +70,13 @@ export default function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    // Restore points taken on their own: a baseline when a document comes on
+    // screen, and one every few minutes while it is being edited.
+    if (isEmbedded()) return;
+    return startHistory();
   }, []);
 
   useEffect(() => {

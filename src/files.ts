@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { useGraphStore } from "./store";
+import { useWorkspace } from "./workspace";
+import { checkpoint } from "./history/versions";
 import type { HostAi } from "./ai/hostBridge";
 
 /**
@@ -197,6 +199,11 @@ export async function pickFile(mode: PickMode = "open"): Promise<PickedFile | nu
   throw new Error("no-picker");
 }
 
+/** What was written, kept as a version of the document it was written for. */
+function keepSaved(code: string): void {
+  void checkpoint(useWorkspace.getState().activeId, code, "saved").catch(() => undefined);
+}
+
 interface FileState {
   /** Display name of the open file, or null for an unsaved scratch diagram. */
   name: string | null;
@@ -285,11 +292,13 @@ export const useFileStore = create<FileState>((set, get) => ({
     if (bridge && path) {
       await bridge.writeFile(path, code);
       set({ savedCode: code });
+      keepSaved(code);
       return;
     }
     if (handle) {
       await writeHandle(handle, code);
       set({ savedCode: code });
+      keepSaved(code);
       return;
     }
     await get().saveAs();
@@ -302,7 +311,10 @@ export const useFileStore = create<FileState>((set, get) => ({
 
     if (bridge) {
       const path = await bridge.showSave(suggested, code);
-      if (path) set({ name: basename(path), path, handle: null, savedCode: code });
+      if (path) {
+        set({ name: basename(path), path, handle: null, savedCode: code });
+        keepSaved(code);
+      }
       return;
     }
 
@@ -318,10 +330,12 @@ export const useFileStore = create<FileState>((set, get) => ({
       }
       await writeHandle(handle, code);
       set({ name: handle.name, path: null, handle, savedCode: code });
+      keepSaved(code);
       return;
     }
 
     download(suggested, code);
+    keepSaved(code);
     // A download is fire-and-forget: the browser never tells us where it
     // landed, so this is the one path that cannot track "saved" state.
     set({ savedCode: code });
