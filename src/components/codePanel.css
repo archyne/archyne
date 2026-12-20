@@ -1,0 +1,16 @@
+/* The panel while its editor loads. Kept out of styles.css, whose values
+   scripts/build-box-model.mjs reads and CI compares byte for byte. */
+
+.code-editor-loading {
+  height: 100%;
+  margin: 0;
+  /* CodeMirror's own content padding and its gutter's width, roughly, so the
+     text does not move when the editor replaces it. */
+  padding: 4px 6px 4px 34px;
+  overflow: auto;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre;
+  color: var(--text-dim);
+}

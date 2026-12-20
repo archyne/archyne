@@ -9,7 +9,8 @@ import { useThemeStore } from "../theme";
 import { useGraphStore } from "../store";
 import { lightHighlight } from "./editorHighlight";
 import { mermaidFallback } from "./mermaidStream";
-import { formatDocument, registerEditorView } from "./editorCommands";
+import { registerEditorFormatter } from "./editorCommands";
+import { formatDocument } from "./editorFormat";
 import { applyMetaFold, metaFold } from "./metaFold";
 import { usePrefs } from "../prefs";
 import { t } from "../i18n";
@@ -151,12 +152,12 @@ export function CodeEditor({
       }),
     });
     viewRef.current = view;
-    registerEditorView(view);
+    registerEditorFormatter(() => formatDocument(view));
     applyMetaFold(view);
     return () => {
       view.destroy();
       viewRef.current = null;
-      registerEditorView(null);
+      registerEditorFormatter(null);
     };
     // Recreated when the theme or language flips; `value` is synced below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
