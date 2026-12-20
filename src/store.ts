@@ -139,7 +139,15 @@ import {
   type LayoutStyle,
 } from "./layout/autoLayout";
 import { useIconPrefs } from "./iconPrefs";
-import { EMBEDDED, loadWorkspace, touchActive, useWorkspace, writeDocCode } from "./workspace";
+import {
+  adoptSharedAtBoot,
+  EMBEDDED,
+  loadWorkspace,
+  touchActive,
+  useWorkspace,
+  writeDocCode,
+} from "./workspace";
+import { addressWithoutShare, sharedCodeIn } from "./share";
 import { carryWaypoints, type Side } from "./orthogonal";
 
 /** Smallest a group may be, whether dragged or typed. */
@@ -743,8 +751,8 @@ let applySeq = 0;
 export function loadInitialCode(): string {
   let fromUrl: string | null = null;
   try {
-    // ?code=<urlencoded mermaid> loads a diagram from the URL (shareable links).
-    fromUrl = new URLSearchParams(location.search).get("code");
+    // A share link: `#pako:…` (see share.ts), or the older `?code=`.
+    fromUrl = sharedCodeIn(location);
   } catch {
     // no URL access (tests)
   }
@@ -752,13 +760,33 @@ export function loadInitialCode(): string {
   // The workspace is built either way, so that a shared link opens into a
   // real document the user can then keep, rename or save.
   const { state, code } = loadWorkspace(SAMPLE);
-  useWorkspace.setState(state);
 
-  if (fromUrl) {
-    persist(fromUrl, state.activeId);
+  if (!fromUrl) {
+    useWorkspace.setState(state);
+    return code;
+  }
+  // Embedded, the host owns the one document and nothing is stored.
+  if (EMBEDDED) {
+    useWorkspace.setState(state);
     return fromUrl;
   }
-  return code;
+  // Beside the user's work, unless what is open holds none (`adoptSharedAtBoot`).
+  const adopted = adoptSharedAtBoot(state, code, fromUrl, SAMPLE);
+  useWorkspace.setState(adopted.state);
+  forgetShareInAddress();
+  return fromUrl;
+}
+
+/**
+ * Take the diagram out of the address bar once it is a document, so that a
+ * reload shows the document — edits and all — rather than reopening the link.
+ */
+export function forgetShareInAddress(): void {
+  try {
+    history.replaceState(history.state, "", addressWithoutShare(location));
+  } catch {
+    // no history API (tests): the worst case is the link reopening on reload
+  }
 }
 
 /**

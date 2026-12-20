@@ -13,7 +13,8 @@ import {
   reloadFromDisk,
 } from "../documents";
 import { toast, toastError } from "../toast";
-import { hostOwnsFile } from "../embed";
+import { hostOwnsFile, isEmbedded } from "../embed";
+import { copyShareLink } from "../shareAction";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { ExportDialog } from "./ExportDialog";
 import { AboutDialog } from "./AboutDialog";
@@ -382,6 +383,11 @@ export function Toolbar() {
           <MenuItem onSelect={() => void copy()}>
             {copied ? t("toolbar.copied") : t("toolbar.copyCode")}
           </MenuItem>
+          {/* Not inside another app's iframe: the link would point at the
+              public demo, which is not where that app keeps its diagrams. */}
+          {(!isEmbedded() || hosted) && (
+            <MenuItem onSelect={() => void copyShareLink()}>{t("toolbar.shareLink")}</MenuItem>
+          )}
           <MenuItem onSelect={openAi}>{t("ai.tab")}</MenuItem>
           <div className="menu-separator" />
           <label className="menu-field">

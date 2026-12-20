@@ -83,6 +83,7 @@ export const messages: Messages = {
   "toolbar.save": "حفظ ‎.mmd",
   "toolbar.export": "تصدير…",
   "toolbar.copyCode": "نسخ الشيفرة",
+  "toolbar.shareLink": "نسخ رابط المشاركة",
   "toolbar.copied": "تم النسخ!",
   "prefs.singleKeys": "اختصارات بمفتاح واحد",
   "toolbar.theme": "المظهر",
@@ -445,6 +446,9 @@ export const messages: Messages = {
   "toast.saved": "تم الحفظ",
   "toast.copied": "تم نسخ شيفرة mermaid",
   "toast.copyFailed": "تعذر النسخ إلى الحافظة",
+  "toast.shareLinkCopied": "تم نسخ الرابط: المخطط موجود داخل الرابط نفسه، ولا يُرفع أي شيء",
+  "toast.shareLinkLong":
+    "تم نسخ الرابط، لكن طوله {kb} كيلوبايت: بعض تطبيقات الدردشة وبرامج البريد تقطع الروابط بهذا الطول. احفظ ملف ‎.mmd لإرساله كاملًا.",
   "toast.pasteFailed": "تعذر لصق الصورة",
   "toast.pictureNeedsFlowchart": "لا يمكن وضع صورة إلا في مخطط انسيابي",
   "crop.title": "اقتصاص الصورة",

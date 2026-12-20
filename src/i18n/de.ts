@@ -81,6 +81,7 @@ export const messages: Messages = {
   "toolbar.save": ".mmd speichern",
   "toolbar.export": "Exportieren…",
   "toolbar.copyCode": "Code kopieren",
+  "toolbar.shareLink": "Freigabelink kopieren",
   "toolbar.copied": "Kopiert!",
   "prefs.singleKeys": "Einzeltasten-Kürzel",
   "toolbar.theme": "Design",
@@ -453,6 +454,10 @@ export const messages: Messages = {
   "toast.saved": "Gespeichert",
   "toast.copied": "Mermaid-Code kopiert",
   "toast.copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
+  "toast.shareLinkCopied":
+    "Link kopiert – das Diagramm steckt im Link, nichts wird hochgeladen",
+  "toast.shareLinkLong":
+    "Link kopiert, aber er ist {kb} KB lang: Manche Chat-Apps und Mailprogramme kürzen so lange Links. Speichere die .mmd-Datei, um es vollständig zu senden.",
   "toast.pasteFailed": "Bild konnte nicht eingefügt werden",
   "toast.pictureNeedsFlowchart": "Ein Bild passt nur in ein Flussdiagramm",
   "crop.title": "Bild zuschneiden",

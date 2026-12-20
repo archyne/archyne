@@ -8,7 +8,8 @@ import { CodePanel } from "./components/CodePanel";
 import { SideResizer } from "./components/SideResizer";
 import { Inspector } from "./components/Inspector";
 import { StatusAnnouncer } from "./components/StatusAnnouncer";
-import { loadInitialCode, useGraphStore } from "./store";
+import { forgetShareInAddress, loadInitialCode, useGraphStore } from "./store";
+import { sharedCodeIn } from "./share";
 import { measureNode } from "./measureNode";
 import {
   buildExport,
@@ -21,7 +22,7 @@ import { hostOwnsFile, initEmbedBridge, isEmbedded } from "./embed";
 import { useLayoutStore } from "./layoutStore";
 import { desktopBridge, initDesktopFiles, useFileStore } from "./files";
 import { useWorkspace } from "./workspace";
-import { adoptFileHere, openFileHere, unsavedDocuments } from "./documents";
+import { adoptFileHere, openFileHere, openSharedHere, unsavedDocuments } from "./documents";
 import { toast, toastError } from "./toast";
 import { Toasts } from "./components/Toasts";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
@@ -53,6 +54,20 @@ export default function App() {
 
   useEffect(() => {
     if (isEmbedded()) initEmbedBridge();
+  }, []);
+
+  useEffect(() => {
+    // A share link pasted into the address bar of a tab that is already
+    // open changes only the fragment: no reload, so no boot to read it.
+    if (isEmbedded()) return;
+    const onHash = () => {
+      const shared = sharedCodeIn(location);
+      if (!shared) return;
+      forgetShareInAddress();
+      void openSharedHere(shared);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   useEffect(() => {

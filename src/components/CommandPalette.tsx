@@ -13,6 +13,8 @@ import { useThemeStore } from "../theme";
 import { toast, toastError } from "../toast";
 import { useI18n, useT, type MessageKey, type Translate } from "../i18n";
 import { formatActiveEditor } from "./editorCommands";
+import { hostOwnsFile, isEmbedded } from "../host";
+import { copyShareLink } from "../shareAction";
 import type { AnyNode, DiagramKind } from "../model/types";
 
 interface Command {
@@ -111,6 +113,15 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       run: wrap(() => graph().selectAll()),
     },
   ];
+
+  if (!isEmbedded() || hostOwnsFile()) {
+    commands.push({
+      id: "shareLink",
+      group: "palette.groupCommands",
+      label: t("toolbar.shareLink"),
+      run: wrap(() => void copyShareLink()),
+    });
+  }
 
   commands.push({
     id: "format",

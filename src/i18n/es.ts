@@ -81,6 +81,7 @@ export const messages: Messages = {
   "toolbar.save": "Guardar .mmd",
   "toolbar.export": "Exportar…",
   "toolbar.copyCode": "Copiar código",
+  "toolbar.shareLink": "Copiar enlace para compartir",
   "toolbar.copied": "¡Copiado!",
   "prefs.singleKeys": "Atajos de una sola tecla",
   "toolbar.theme": "Tema",
@@ -447,6 +448,10 @@ export const messages: Messages = {
   "toast.saved": "Guardado",
   "toast.copied": "Código mermaid copiado",
   "toast.copyFailed": "No se pudo copiar al portapapeles",
+  "toast.shareLinkCopied":
+    "Enlace copiado: el diagrama viaja dentro del enlace, no se sube nada",
+  "toast.shareLinkLong":
+    "Enlace copiado, pero ocupa {kb} KB: algunas apps de chat y clientes de correo cortan enlaces de ese tamaño. Guarda el archivo .mmd para enviarlo completo.",
   "toast.pasteFailed": "No se pudo pegar la imagen",
   "toast.pictureNeedsFlowchart": "Una imagen solo cabe en un diagrama de flujo",
   "crop.title": "Recortar imagen",
