@@ -29,7 +29,8 @@
  * most PDF pipelines all drop it, leaving boxes with no words in them.
  */
 import { labelLines } from "../model/label";
-import { labelRuns, type Run } from "../model/markdownLabel";
+import { labelRuns, plainLines, type Run } from "../model/markdownLabel";
+import { branchColours, linkPath, linkWidth, mindmapFont, shapePath } from "./mindmap";
 import { IMG_SIZE, labelSize, requirementRows } from "../model/types";
 import { readableLabel, styleProps } from "../model/nodeStyle";
 import {
@@ -38,6 +39,7 @@ import {
   type AnyNode,
   type DiagramKind,
   type ClassDefs,
+  type MindmapNode,
   type FlowEdge,
   type SeqItem,
   type ShapeNodeData,
@@ -98,6 +100,7 @@ const SUPPORTED = new Set<DiagramKind>([
   "c4",
   "architecture",
   "requirement",
+  "mindmap",
 ]);
 
 /** Whether this family has a drawing here, for callers deciding a route. */
@@ -1161,6 +1164,75 @@ function sequenceMarkup(
 }
 
 /**
+ * A mindmap: its links, then its ideas over them. Not routed — a link is the
+ * curve `render/mindmap.ts` defines, as on the canvas — and every colour is
+ * written inline, since this document carries no stylesheet of the app's and
+ * a presentation attribute would lose to the one it does carry.
+ */
+function mindmapMarkup(
+  nodes: AnyNode[],
+  edges: FlowEdge[],
+  boxes: Map<string, { x: number; y: number; w: number; h: number }>,
+  theme: PaletteName,
+): string {
+  const ideas = new Map(
+    nodes.filter((n): n is MindmapNode => n.type === "mindmap").map((n) => [n.id, n]),
+  );
+  const links = edges
+    .map((edge) => {
+      const parent = ideas.get(edge.source);
+      const child = ideas.get(edge.target);
+      const a = boxes.get(edge.source);
+      const b = boxes.get(edge.target);
+      if (!parent || !child || !a || !b) return "";
+      const d = linkPath(a, b, parent.data.shape, child.data.shape);
+      const line = branchColours(child.data.branch, theme).line;
+      return (
+        `<path class="e" data-id="${esc(edge.id)}" d="${d}" ` +
+        `style="stroke:${line};stroke-width:${linkWidth(child.data.depth)}"/>`
+      );
+    })
+    .join("");
+
+  const metrics = textMetrics();
+  const drawn = [...ideas.values()]
+    .map((node) => {
+      const b = boxes.get(node.id);
+      if (!b) return "";
+      const { shape, depth, branch, label, markdown, icon } = node.data;
+      const colour = branchColours(branch, theme);
+      const fill = shape === "default" ? "none" : depth === 0 ? colour.rootFill : colour.fill;
+      const width = shape === "default" ? 2.5 : 2;
+      const outline =
+        `<path class="mmo" d="${shapePath(shape, b.w, b.h)}" ` +
+        `style="fill:${fill};stroke:${colour.line};stroke-width:${width}"/>`;
+      const font = mindmapFont(depth);
+      const text = textStack([{ text: label, font, align: "middle", markdown }], {
+        x: 6,
+        width: b.w - 12,
+        top: 0,
+        height: b.h,
+        place: "centre",
+      });
+      // The canvas marks an idea that carries an icon with a small diamond in
+      // its branch's colour, left of the words; so does the picture.
+      let mark = "";
+      if (icon) {
+        const words = Math.max(
+          0,
+          ...plainLines(label, markdown).map((l) => metrics.measure(l, font).width),
+        );
+        const cx = b.w / 2 - words / 2 - 9;
+        const cy = b.h / 2;
+        mark = `<path d="M ${n(cx)},${n(cy - 4)} L ${n(cx + 4)},${n(cy)} L ${n(cx)},${n(cy + 4)} L ${n(cx - 4)},${n(cy)} Z" style="fill:${colour.line}"/>`;
+      }
+      return `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${outline}${mark}${text}</g>`;
+    })
+    .join("");
+  return links + drawn;
+}
+
+/**
  * Draw `nodes` and `edges` as one SVG document.
  *
  * Positions are taken from the nodes as they stand — from the layout comment a
@@ -1193,7 +1265,9 @@ export function renderSvg(
           options.icons ?? {},
         )
       : null;
-  const routes = sequence ? new Map<string, Point[]>() : allRoutes(nodes, edges, kind);
+  const mindmap = kind === "mindmap" ? mindmapMarkup(nodes, edges, boxes, theme) : null;
+  const routes =
+    sequence || mindmap !== null ? new Map<string, Point[]>() : allRoutes(nodes, edges, kind);
 
   // The extent of everything drawn, nodes and routes both: an edge that loops
   // out around a node reaches past every box.
@@ -1252,7 +1326,7 @@ export function renderSvg(
   // land on a box or on its neighbour is slid clear, which can only be decided
   // for all of them together. The canvas asks the same question of the same
   // module, so a diagram exports with its labels where they were on screen.
-  const placed = sequence ? new Map() : allLabels(nodes, edges, kind);
+  const placed = sequence || mindmap !== null ? new Map() : allLabels(nodes, edges, kind);
   const labelMarkup = edges
     .map((edge) => {
       const at = placed.get(edge.id);
@@ -1297,7 +1371,7 @@ export function renderSvg(
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.
-    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : edgeMarkup + nodeMarkup + labelMarkup}</g>` +
+    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : (mindmap ?? edgeMarkup + nodeMarkup + labelMarkup)}</g>` +
     `</svg>`
   );
 }

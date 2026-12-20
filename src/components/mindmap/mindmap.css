@@ -1,29 +1,9 @@
 /* Mindmap nodes and links. Loaded with the mindmap views, so only when a
-   mindmap is open; kept out of styles.css, which build-box-model.mjs reads. */
+   mindmap is open; kept out of styles.css, which build-box-model.mjs reads.
 
-:root {
-  --mm-root: #7e8bdd;
-  --mm-b0: #e8956a;
-  --mm-b1: #6fb4c9;
-  --mm-b2: #8ec07c;
-  --mm-b3: #d38b8b;
-  --mm-b4: #b48ead;
-  --mm-b5: #d8a657;
-  --mm-b6: #5fb3a1;
-  --mm-b7: #c7b65c;
-}
-
-:root[data-theme="light"] {
-  --mm-root: #4f5fc4;
-  --mm-b0: #c8602f;
-  --mm-b1: #2f87a3;
-  --mm-b2: #4f8f3a;
-  --mm-b3: #b24f4f;
-  --mm-b4: #8a5c86;
-  --mm-b5: #a6771f;
-  --mm-b6: #2d8573;
-  --mm-b7: #8f7f1f;
-}
+   The colours are not here: they come from `render/mindmap.ts`, which the SVG
+   export draws with too, set on each node as `--mm` (its branch's line) and
+   `--mm-fill` (that over the ground). */
 
 .mm-node {
   position: relative;
@@ -31,32 +11,6 @@
   align-items: center;
   justify-content: center;
   color: var(--text);
-  --mm: var(--mm-root);
-}
-
-.mm-node.mm-b0 {
-  --mm: var(--mm-b0);
-}
-.mm-node.mm-b1 {
-  --mm: var(--mm-b1);
-}
-.mm-node.mm-b2 {
-  --mm: var(--mm-b2);
-}
-.mm-node.mm-b3 {
-  --mm: var(--mm-b3);
-}
-.mm-node.mm-b4 {
-  --mm: var(--mm-b4);
-}
-.mm-node.mm-b5 {
-  --mm: var(--mm-b5);
-}
-.mm-node.mm-b6 {
-  --mm: var(--mm-b6);
-}
-.mm-node.mm-b7 {
-  --mm: var(--mm-b7);
 }
 
 .mm-outline {
@@ -66,7 +20,7 @@
 }
 
 .mm-outline path {
-  fill: color-mix(in srgb, var(--mm) 22%, var(--bg));
+  fill: var(--mm-fill);
   stroke: var(--mm);
   stroke-width: 2;
 }
@@ -75,10 +29,6 @@
 .mm-default .mm-outline path {
   fill: none;
   stroke-width: 2.5;
-}
-
-.mm-root .mm-outline path {
-  fill: color-mix(in srgb, var(--mm) 40%, var(--bg));
 }
 
 .mm-node.selected .mm-outline path {
@@ -103,38 +53,7 @@
 }
 
 .mm-edge {
-  --mm: var(--mm-root);
   fill: none;
-}
-
-.react-flow__edge-path.mm-edge,
-.mm-edge {
-  stroke: var(--mm) !important;
-}
-
-.mm-edge.mm-b0 {
-  --mm: var(--mm-b0);
-}
-.mm-edge.mm-b1 {
-  --mm: var(--mm-b1);
-}
-.mm-edge.mm-b2 {
-  --mm: var(--mm-b2);
-}
-.mm-edge.mm-b3 {
-  --mm: var(--mm-b3);
-}
-.mm-edge.mm-b4 {
-  --mm: var(--mm-b4);
-}
-.mm-edge.mm-b5 {
-  --mm: var(--mm-b5);
-}
-.mm-edge.mm-b6 {
-  --mm: var(--mm-b6);
-}
-.mm-edge.mm-b7 {
-  --mm: var(--mm-b7);
 }
 
 /* Connection points only where they are wanted: on the idea under the

@@ -42,8 +42,12 @@ const FORBIDDEN = ["react", "react-dom", "@xyflow/react", "zustand", "mermaid", 
  * their lanes, and to bring a trunk in as one line: 23.3 KB went to 25.8. The
  * exported SVG has to route as the canvas does, so the renderer carries all of
  * it. Raise it again only for a jump that is meant.
+ *
+ * Raised from 28 to 30 KB in December 2026, when the renderer learned to draw
+ * mindmaps — outlines, links, branch colours — so the exported picture and
+ * the embedded viewer draw one as the canvas does: 27.x KB went to 28.2.
  */
-const BUDGET_GZIP = 28 * 1024;
+const BUDGET_GZIP = 30 * 1024;
 
 const result = await build({
   entryPoints: [ENTRY],

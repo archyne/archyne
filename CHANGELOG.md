@@ -125,7 +125,11 @@ CSS class names and internal store shape are _not_ public API.
   quotes and ids are written only where they were or have to be, so a map
   read and written back is the same text. Its code is a chunk of its own,
   fetched the first time a mindmap opens — the first download grew by
-  2.6 KB, the strings and the palette.
+  2.6 KB, the strings and the palette. The SVG export, the embedded viewer,
+  `<archyne-diagram>` and the history's comparison draw a mindmap as the
+  canvas does: outlines, links and branch colours come from one module both
+  drawings use, written inline so the SVG needs no stylesheet, and a
+  comparison marks each idea that was added, removed or changed.
 
 ### Changed
 
