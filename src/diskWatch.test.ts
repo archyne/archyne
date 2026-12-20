@@ -4,6 +4,7 @@ import { useGraphStore } from "./store";
 import { useFileStore } from "./files";
 import { INDEX_KEY, readDocCode, useWorkspace, writeDocCode } from "./workspace";
 import { useToasts } from "./toast";
+import { listVersions, memoryBackend, setBackend } from "./history/versions";
 
 /**
  * Noticing that an open file changed underneath the editor.
@@ -177,6 +178,19 @@ describe("a file that changed under a clean document", () => {
     await pollDisk();
     await pollDisk();
     expect(toastTexts()).toHaveLength(1);
+  });
+});
+
+describe("a change somebody else made, in the history", () => {
+  it("keeps both sides, so an agent's rewrite can be compared and taken back", async () => {
+    setBackend(memoryBackend());
+    const file = await openDocument(ONE, 1000);
+    file.write(TWO, 2000);
+    await pollDisk();
+    const versions = await listVersions("d1");
+    expect(versions.map((v) => v.reason)).toEqual(["external", "beforeExternal"]);
+    expect(versions[0].code).toBe(TWO);
+    expect(versions[1].code).toContain("One");
   });
 });
 

@@ -15,6 +15,8 @@ import { useI18n, useT, type MessageKey, type Translate } from "../i18n";
 import { formatActiveEditor } from "./editorCommands";
 import { hostOwnsFile, isEmbedded } from "../host";
 import { copyEmbedCode, copyShareLink } from "../shareAction";
+import { saveVersion } from "../history/actions";
+import { openHistory } from "../history/open";
 import type { AnyNode, DiagramKind } from "../model/types";
 
 interface Command {
@@ -120,6 +122,18 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       group: "palette.groupCommands",
       label: t("toolbar.shareLink"),
       run: wrap(() => void copyShareLink()),
+    });
+    commands.push({
+      id: "history",
+      group: "palette.groupCommands",
+      label: t("history.title"),
+      run: wrap(openHistory),
+    });
+    commands.push({
+      id: "saveVersion",
+      group: "palette.groupCommands",
+      label: t("history.saveVersion"),
+      run: wrap(() => void saveVersion("")),
     });
     commands.push({
       id: "embedCode",

@@ -4,6 +4,7 @@ import { decodeBase64, pickFile, useFileStore, type DesktopFile, type PickMode }
 import { openAsMermaid, type ImportSummary, type OpenedFile } from "./importFile";
 import { forgetWatched, readIfChanged } from "./diskWatch";
 import { toast } from "./toast";
+import { checkpoint, forgetDocument } from "./history/versions";
 
 import type { DiagramKind } from "./model/types";
 import {
@@ -179,6 +180,7 @@ export async function deleteDoc(id: string): Promise<void> {
   const remaining = docs.filter((d) => d.id !== id);
   removeDocCode(id);
   forgetWatched(id);
+  void forgetDocument(id).catch(() => undefined);
 
   if (remaining.length === 0) {
     useWorkspace.setState({ docs: [], activeId: "" });
@@ -208,6 +210,12 @@ export async function reloadFromDisk(): Promise<boolean> {
   const { path, handle } = useFileStore.getState();
   const changed = await readIfChanged({ path, handle }, 0);
   if (!changed) return false;
+  // What is on screen is about to be discarded; it stays in the history.
+  await checkpoint(
+    useWorkspace.getState().activeId,
+    useGraphStore.getState().code,
+    "beforeReload",
+  ).catch(() => null);
   await useGraphStore.getState().applyCode(changed.content, { record: true });
   useFileStore.setState({ savedCode: changed.content });
   patchDoc(useWorkspace.getState().activeId, { savedCode: changed.content });

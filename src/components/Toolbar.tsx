@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { useGraphStore } from "../store";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
@@ -16,6 +16,7 @@ import { toast, toastError } from "../toast";
 import { hostOwnsFile, isEmbedded } from "../embed";
 import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { installApp, useInstall } from "../pwa/register";
+import { closeHistory, openHistory, useHistoryDialog } from "../history/open";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { ExportDialog } from "./ExportDialog";
 import { AboutDialog } from "./AboutDialog";
@@ -43,6 +44,12 @@ const KINDS: DiagramKind[] = [
   "requirement",
 ];
 
+// Loaded when first opened: the comparison pulls in the renderer and the
+// diff, which a session that never looks at its history does not need.
+const HistoryDialog = lazy(() =>
+  import("../history/HistoryDialog").then((m) => ({ default: m.HistoryDialog })),
+);
+
 export function Toolbar() {
   const direction = useGraphStore((s) => s.direction);
   const kind = useGraphStore((s) => s.kind);
@@ -57,6 +64,7 @@ export function Toolbar() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
   const installPrompt = useInstall((s) => s.prompt);
+  const historyOpen = useHistoryDialog((s) => s.open);
   const [showExport, setShowExport] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -394,6 +402,8 @@ export function Toolbar() {
             <MenuItem onSelect={() => void copyEmbedCode()}>{t("toolbar.embedCode")}</MenuItem>
           )}
           <MenuItem onSelect={openAi}>{t("ai.tab")}</MenuItem>
+          {/* Not when embedded: the host owns the document, and its history. */}
+          {!isEmbedded() && <MenuItem onSelect={openHistory}>{t("toolbar.history")}</MenuItem>}
           {/* Offered only once the browser says the app can be installed. */}
           {installPrompt && (
             <MenuItem onSelect={() => void installApp()}>{t("toolbar.install")}</MenuItem>
@@ -441,6 +451,11 @@ export function Toolbar() {
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
       {showTemplates && <TemplateDialog onClose={() => setShowTemplates(false)} />}
+      {historyOpen && (
+        <Suspense fallback={null}>
+          <HistoryDialog onClose={closeHistory} />
+        </Suspense>
+      )}
       <PendingImport />
       <input
         ref={fileRef}

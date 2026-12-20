@@ -71,6 +71,25 @@ CSS class names and internal store shape are _not_ public API.
   events report the outcome. The package README's recipe for it is run
   against the packed tarball in CI, like the others.
 
+- **Version history, with a visual diff.** **⋯ → Version history…** keeps every
+  document's earlier versions in the browser (IndexedDB), on their own: when
+  a diagram is opened or saved, every few minutes while you edit, when an
+  agent or a teammate changes the file on disk (both sides), and before
+  Generate, Reload from disk or a restore replace the drawing. Name a version
+  to keep it for good; unnamed points are thinned to the newest sixty per
+  document. The dialog lists them beside a comparison of the one picked
+  (at first, the newest that differs) with the canvas, drawn as **one
+  picture**: added in green, removed put back faded and dashed in red,
+  changed in amber, moved in blue, connections included, with the counts in
+  words. The Mermaid text line by line is one click away. The comparison is by element, not by line:
+  reordering the file or switching the direction is not reported as an
+  edit, and moves are only reported where both versions were placed by hand.
+  **Restore** is an ordinary edit, so Ctrl+Z takes it back, and what was on
+  screen is kept first. Not when embedded, where the host owns the history.
+- The SVG the renderer writes marks each node and connection with
+  `data-id`, the id it has in the Mermaid source — what the history's
+  picture colours, and a handle for anyone scripting an embedded diagram.
+
 ### Fixed
 
 - **Opening a shared link no longer replaces the diagram you were working
