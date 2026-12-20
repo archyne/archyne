@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
+import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -63,6 +64,8 @@ const nodeTypes: NodeTypes = {
   tlperiod: TimelinePeriodSlot,
   tlsection: TimelineSectionSlot,
   tltitle: TimelineTitleSlot,
+  kbcolumn: KanbanColumnSlot,
+  kbcard: KanbanCardSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -101,6 +104,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   requirement: { type: "requirement", reqType: "requirement" },
   mindmap: { type: "mindmap", shape: "default" },
   timeline: { type: "tlperiod" },
+  kanban: { type: "kbcard" },
 };
 
 /**

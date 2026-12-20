@@ -4866,6 +4866,9 @@ body.resizing-side {
 .doc-kind.k-timeline {
   background: #5fb3a1;
 }
+.doc-kind.k-kanban {
+  background: #d8a657;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */

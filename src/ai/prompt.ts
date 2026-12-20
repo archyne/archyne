@@ -233,6 +233,23 @@ export const EXAMPLES: Record<
     May : Handover`,
     marks: ["Kitchen renovation", "Pick tiles"],
   },
+  kanban: {
+    document: `kanban
+  Todo
+    [Order paint]
+  Doing
+    [Strip wallpaper]@{ assigned: 'Ana' }
+  Done`,
+    request: "add sanding as high priority, and move the wallpaper to done",
+    answer: `kanban
+  Todo
+    [Order paint]
+    [Sand the walls]@{ priority: 'High' }
+  Doing
+  Done
+    [Strip wallpaper]@{ assigned: 'Ana' }`,
+    marks: ["Order paint", "Strip wallpaper"],
+  },
 };
 
 /**

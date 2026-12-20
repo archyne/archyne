@@ -13,7 +13,8 @@ export type DiagramKind =
   | "c4"
   | "requirement"
   | "mindmap"
-  | "timeline";
+  | "timeline"
+  | "kanban";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -533,11 +534,46 @@ export interface TimelineTitleData extends Record<string, unknown> {
   direction?: Direction;
 }
 
+/** Mermaid's four card priorities, in its own spelling. */
+export const KANBAN_PRIORITIES = ["Very High", "High", "Low", "Very Low"] as const;
+export type KanbanPriority = (typeof KANBAN_PRIORITIES)[number];
+
+/** A kanban column: a named list of cards. */
+export interface KanbanColumnData extends Record<string, unknown> {
+  label: string;
+  /** The id written before the brackets, when the file had one. */
+  kbId?: string;
+  /** The file wrote it bare (`Todo`), not bracketed (`[Todo]`). */
+  bare?: boolean;
+  index: number;
+  /** How many cards it holds, for its header; worked out on reading, never written. */
+  count?: number;
+  direction?: Direction;
+}
+
+/** A kanban card, and what Mermaid can say about it. */
+export interface KanbanCardData extends Record<string, unknown> {
+  label: string;
+  kbId?: string;
+  bare?: boolean;
+  /** The id of the column it is in. */
+  column: string;
+  assigned?: string;
+  ticket?: string;
+  priority?: KanbanPriority;
+  direction?: Direction;
+}
+
+export type KanbanColumnNode = Node<KanbanColumnData, "kbcolumn">;
+export type KanbanCardNode = Node<KanbanCardData, "kbcard">;
+
 export type TimelinePeriodNode = Node<TimelinePeriodData, "tlperiod">;
 export type TimelineSectionNode = Node<TimelineSectionData, "tlsection">;
 export type TimelineTitleNode = Node<TimelineTitleData, "tltitle">;
 
 export type AnyNode =
+  | KanbanColumnNode
+  | KanbanCardNode
   | TimelinePeriodNode
   | TimelineSectionNode
   | TimelineTitleNode
@@ -628,7 +664,9 @@ export type NodeSeed =
   | { type: "seqblock"; op: "loop" | "alt" | "opt" }
   | { type: "mindmap"; shape: MindmapShape }
   | { type: "tlperiod" }
-  | { type: "tlsection" };
+  | { type: "tlsection" }
+  | { type: "kbcard" }
+  | { type: "kbcolumn" };
 
 /* ---------- sizing ---------- */
 

@@ -322,6 +322,31 @@ const FAMILIES: Array<{
     edges: [{ id: "mm->mm.0", source: "mm", target: "mm.0", data: { label: "" } }],
     wants: "Marketing plan",
   },
+  {
+    // A column and a card, placed as the board layout would leave them.
+    kind: "kanban",
+    nodes: [
+      {
+        ...node("k0", "kbcolumn", { label: "Todo", index: 0, count: 1 }, 0),
+        style: { width: 230, height: 120 },
+        width: 230,
+        height: 120,
+      } as AnyNode,
+      {
+        ...node(
+          "k0.0",
+          "kbcard",
+          { label: "Write the brief", column: "k0", assigned: "Ana", priority: "High" },
+          48,
+        ),
+        position: { x: 10, y: 48 },
+        style: { width: 210, height: 56 },
+        width: 210,
+        height: 56,
+      } as AnyNode,
+    ],
+    wants: "Write the brief",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -335,8 +360,9 @@ for (const family of FAMILIES) {
     const root = document.querySelector("svg")?.getBoundingClientRect();
     return {
       w: root?.width ?? 0,
-      bodies: document.querySelectorAll("[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo")
-        .length,
+      bodies: document.querySelectorAll(
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb",
+      ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };
   });

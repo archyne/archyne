@@ -32,6 +32,14 @@ import { labelLines } from "../model/label";
 import { labelRuns, plainLines, type Run } from "../model/markdownLabel";
 import { branchColours, linkPath, linkWidth, mindmapFont, shapePath } from "./mindmap";
 import { periodParts, sectionColours, TL, TL_FONTS } from "./timeline";
+import {
+  cardTextWidth,
+  kanbanColours,
+  KB,
+  KB_FONTS,
+  priorityColour,
+  wrapWords,
+} from "./kanban";
 import { IMG_SIZE, labelSize, requirementRows } from "../model/types";
 import { readableLabel, styleProps } from "../model/nodeStyle";
 import {
@@ -41,6 +49,8 @@ import {
   type DiagramKind,
   type ClassDefs,
   type MindmapNode,
+  type KanbanCardData,
+  type KanbanColumnData,
   type TimelinePeriodData,
   type TimelineSectionData,
   type FlowEdge,
@@ -105,6 +115,7 @@ const SUPPORTED = new Set<DiagramKind>([
   "requirement",
   "mindmap",
   "timeline",
+  "kanban",
 ]);
 
 /** Whether this family has a drawing here, for callers deciding a route. */
@@ -1321,6 +1332,97 @@ function timelineMarkup(
 }
 
 /**
+ * A kanban board: each column's panel and header with its count, each card
+ * with its priority edge, its words broken where the canvas breaks them, and
+ * its ticket and assignee. Geometry from `render/kanban.ts`, which the canvas
+ * draws with too; colours inline, as for the mindmap.
+ */
+function kanbanMarkup(
+  nodes: AnyNode[],
+  boxes: Map<string, { x: number; y: number; w: number; h: number }>,
+  theme: PaletteName,
+): string {
+  const c = PALETTE[theme];
+  const kb = kanbanColours(theme);
+  const metrics = textMetrics();
+  /** One line of text, its middle at `mid`. */
+  const line = (
+    text: string,
+    x: number,
+    mid: number,
+    font: { family: string; size: number; weight: number },
+    extra = "",
+  ) => {
+    const m = metrics.measure(text || " ", font);
+    const baseline = mid - m.height / 2 + m.ascent;
+    return (
+      `<text class="t" x="${n(x)}" y="${n(baseline)}" font-size="${n(font.size)}"` +
+      ` font-family="${esc(font.family)}" font-weight="${font.weight}"${extra}>${esc(text)}</text>`
+    );
+  };
+  const columns: string[] = [];
+  const cards: string[] = [];
+  for (const node of nodes) {
+    const b = boxes.get(node.id);
+    if (!b) continue;
+    const at = `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">`;
+    if (node.type === "kbcolumn") {
+      const d = node.data as KanbanColumnData;
+      const count = String(d.count ?? 0);
+      const countW = Math.max(22, metrics.measure(count, KB_FONTS.meta).width + 14);
+      columns.push(
+        at +
+          `<rect class="kb" x="0.5" y="0.5" width="${n(b.w - 1)}" height="${n(b.h - 1)}" rx="10" style="fill:${kb.column};stroke:${kb.border};stroke-width:1"/>` +
+          `<line x1="0.5" y1="${n(KB.headerH)}" x2="${n(b.w - 0.5)}" y2="${n(KB.headerH)}" style="stroke:${kb.border};stroke-width:1"/>` +
+          line(d.label, 12, KB.headerH / 2, KB_FONTS.column) +
+          `<rect x="${n(b.w - 12 - countW)}" y="${n(KB.headerH / 2 - 9)}" width="${n(countW)}" height="18" rx="9" style="fill:${c.bg}"/>` +
+          line(
+            count,
+            b.w - 12 - countW / 2,
+            KB.headerH / 2,
+            KB_FONTS.meta,
+            ` text-anchor="middle" opacity="0.7"`,
+          ) +
+          `</g>`,
+      );
+    } else if (node.type === "kbcard") {
+      const d = node.data as KanbanCardData;
+      const edge = priorityColour(d.priority, theme);
+      const x = KB.stripe + KB.cardPadX;
+      const words = wrapWords(d.label, cardTextWidth())
+        .map((text, i) =>
+          line(text, x, KB.cardPadY + i * KB.lineH + KB.lineH / 2, KB_FONTS.card),
+        )
+        .join("");
+      const metaMid = b.h - KB.cardPadY - KB.metaH / 2 + 3;
+      const meta =
+        d.ticket || d.assigned
+          ? (d.ticket ? line(d.ticket, x, metaMid, KB_FONTS.meta, ` opacity="0.7"`) : "") +
+            (d.assigned
+              ? line(
+                  d.assigned,
+                  b.w - KB.cardPadX,
+                  metaMid,
+                  KB_FONTS.meta,
+                  ` text-anchor="end" opacity="0.7"`,
+                )
+              : "")
+          : "";
+      cards.push(
+        at +
+          `<rect class="kb" x="0.5" y="0.5" width="${n(b.w - 1)}" height="${n(b.h - 1)}" rx="6" style="fill:${kb.card};stroke:${kb.border};stroke-width:1"/>` +
+          // The priority edge, inside the card's rounded corner.
+          `<path d="M${KB.stripe + 2},0.5 H6 A5.5,5.5 0 0 0 0.5,6 V${n(b.h - 6)} A5.5,5.5 0 0 0 6,${n(b.h - 0.5)} H${KB.stripe + 2} V0.5 Z" style="fill:${edge}"/>` +
+          words +
+          meta +
+          `</g>`,
+      );
+    }
+  }
+  return columns.join("") + cards.join("");
+}
+
+/**
  * Draw `nodes` and `edges` as one SVG document.
  *
  * Positions are taken from the nodes as they stand — from the layout comment a
@@ -1358,7 +1460,9 @@ export function renderSvg(
       ? mindmapMarkup(nodes, edges, boxes, theme)
       : kind === "timeline"
         ? timelineMarkup(nodes, boxes, theme)
-        : null;
+        : kind === "kanban"
+          ? kanbanMarkup(nodes, boxes, theme)
+          : null;
   const routes =
     sequence || mindmap !== null ? new Map<string, Point[]>() : allRoutes(nodes, edges, kind);
 

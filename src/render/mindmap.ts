@@ -42,7 +42,7 @@ const BRANCH: Record<PaletteName, { root: string; branches: string[] }> = {
 };
 
 /** Mix two `#rrggbb` colours, `t` of the first. */
-function mix(a: string, b: string, t: number): string {
+export function mix(a: string, b: string, t: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
   const out = [0, 1, 2].map((i) => Math.round(channel(a, i) * t + channel(b, i) * (1 - t)));
   return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`;

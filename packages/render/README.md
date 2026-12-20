@@ -250,8 +250,9 @@ look different.
 
 ## Families
 
-All nine that Archyne edits: flowchart, state, ER, class, C4, architecture,
-sequence, SysML requirements and mindmaps. `canRender(kind)` says so, and `renderSvg` throws
+All eleven that Archyne edits on the canvas: flowchart, state, ER, class, C4,
+architecture, sequence, SysML requirements, mindmaps, timelines and kanban
+boards. `canRender(kind)` says so, and `renderSvg` throws
 `UnsupportedFamilyError` for a kind it does not know rather than returning half
 a picture.
 

@@ -277,7 +277,7 @@ export default function App() {
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
       const s = useGraphStore.getState();
       const onCanvas = el === document.body || Boolean(el.closest?.(".react-flow"));
-      if (s.kind !== "mindmap" && s.kind !== "timeline") return;
+      if (s.kind !== "mindmap" && s.kind !== "timeline" && s.kind !== "kanban") return;
       if (e.ctrlKey || e.metaKey || !onCanvas) return;
       const chosen = s.nodes.filter((n) => n.selected);
       if (chosen.length !== 1) return;
@@ -299,6 +299,27 @@ export default function App() {
           act(() => s.addTimelineEvent(id));
         } else if (e.altKey && (back || on)) {
           act(() => s.moveTimelinePeriod(id, back ? -1 : 1));
+        }
+        return;
+      }
+      // A board: Enter a card after this one, Alt and an arrow to move it a
+      // place up or down, or a column left or right.
+      if (s.kind === "kanban") {
+        if (chosen[0].type !== "kbcard") return;
+        const steps: Record<string, [-1 | 0 | 1, -1 | 0 | 1]> = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+        };
+        if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.addKanbanCard({ afterId: id }));
+        } else if (e.altKey && steps[e.key]) {
+          const [dx, dy] = steps[e.key];
+          // Right is the next column in a left-to-right board, the one
+          // before in a right-to-left page.
+          const flip = dx !== 0 && document.dir === "rtl" ? -1 : 1;
+          act(() => s.stepKanbanCard(id, (dx * flip) as -1 | 0 | 1, dy));
         }
         return;
       }

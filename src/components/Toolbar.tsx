@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { NEW_GANTT, useGraphStore } from "../store";
+import { laidOutFromOrder } from "../model/diagram";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
 import { useNarrow } from "./useMediaQuery";
@@ -45,6 +46,7 @@ const KINDS: DiagramKind[] = [
   "requirement",
   "mindmap",
   "timeline",
+  "kanban",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -154,7 +156,8 @@ export function Toolbar() {
     kind !== "sequence" &&
     kind !== "architecture" &&
     kind !== "c4" &&
-    kind !== "mindmap" ? (
+    kind !== "mindmap" &&
+    kind !== "kanban" ? (
       <select
         className="tb-compact"
         value={direction === "TD" ? "TB" : direction}
@@ -199,9 +202,10 @@ export function Toolbar() {
   const [pointedAt, setPointedAt] = useState<Arrangement | null>(null);
   const pointedHint = layoutStyles.find(([s]) => s === pointedAt);
 
-  // A mindmap is always laid out from its tree; there is nothing to choose.
+  // A mindmap is always laid out from its tree, a timeline and a board from
+  // their order; there is nothing to choose.
   const autoLayoutButton =
-    !unsupported && kind !== "mindmap" ? (
+    !unsupported && !laidOutFromOrder(kind) ? (
       <MenuButton
         label={t("toolbar.autoLayout")}
         className="layout-menu"
