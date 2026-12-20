@@ -320,6 +320,18 @@ export const SAMPLE = `flowchart TD
   err --> done
 `;
 
+/** A gantt chart to start from: "New…" offers it, though it is edited as a list. */
+export const NEW_GANTT = `gantt
+  title Project plan
+  dateFormat YYYY-MM-DD
+  section Plan
+    Research :done, r1, 2026-01-05, 5d
+    Design :active, d1, after r1, 4d
+  section Build
+    Build :crit, b1, after d1, 10d
+    Launch :milestone, after b1, 0d
+`;
+
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   flowchart: 'flowchart TD\n  a["Start"] --> b["Next step"]\n',
   state: "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Working : start\n  Working --> [*]\n",

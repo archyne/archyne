@@ -20,7 +20,7 @@ import { FormattedLabelField } from "./FormattedLabelField";
 import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
 import { readableOn } from "../model/importShared";
-import { useId, type ReactNode } from "react";
+import { lazy, Suspense, useId, type ReactNode } from "react";
 import {
   C4_SHAPES,
   CLASS_MARKERS,
@@ -1297,14 +1297,30 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
   );
 }
 
+// A gantt chart's task list: loaded when a gantt chart is first opened.
+const GanttEditor = lazy(() =>
+  import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor })),
+);
+
 export function Inspector() {
   const t = useT();
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
+  const unsupported = useGraphStore((s) => s.unsupported);
 
   const node = nodes.find((n) => n.selected);
   const edge = edges.find((e) => e.selected);
   const selectedCount = nodes.filter((n) => n.selected).length;
+
+  // A gantt chart has no canvas of its own to select from; its tasks are
+  // edited here, as a list, beside Mermaid's drawing of them.
+  if (unsupported === "gantt") {
+    return (
+      <Suspense fallback={null}>
+        <GanttEditor />
+      </Suspense>
+    );
+  }
 
   // With several nodes selected the panel used to show the fields of
   // whichever happened to be first, which is misleading — editing them

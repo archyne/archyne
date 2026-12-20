@@ -685,7 +685,9 @@ export function Palette() {
     return (
       <aside className="palette" aria-label={t("palette.shapes")}>
         <div className="panel-title">{t("palette.sectionShapes")}</div>
-        <div className="palette-hint">{t("unsupported.paletteHint")}</div>
+        <div className="palette-hint">
+          {t(unsupported === "gantt" ? "gantt.paletteHint" : "unsupported.paletteHint")}
+        </div>
       </aside>
     );
   }
