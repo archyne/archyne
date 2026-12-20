@@ -5,7 +5,9 @@ import {
   hasCustomSize,
   sizableSelection,
   minSize,
+  formFamily,
   useGraphStore,
+  type FormFamily,
   type AlignEdge,
 } from "../store";
 import { fitToContent } from "../contentSize";
@@ -1301,12 +1303,15 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
   );
 }
 
-// A gantt chart's task list, a pie chart's slices: each loaded when the
-// first chart of its kind is opened.
-const GanttEditor = lazy(() =>
-  import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor })),
-);
-const PieEditor = lazy(() => import("./pie/PieEditor").then((m) => ({ default: m.PieEditor })));
+// A gantt chart's task list, a pie chart's slices, a quadrant chart's plot:
+// each loaded when the first chart of its kind is opened.
+const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX.Element>> = {
+  gantt: lazy(() => import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor }))),
+  pie: lazy(() => import("./pie/PieEditor").then((m) => ({ default: m.PieEditor }))),
+  quadrantChart: lazy(() =>
+    import("./quadrant/QuadrantEditor").then((m) => ({ default: m.QuadrantEditor })),
+  ),
+};
 
 export function Inspector() {
   const t = useT();
@@ -1318,12 +1323,14 @@ export function Inspector() {
   const edge = edges.find((e) => e.selected);
   const selectedCount = nodes.filter((n) => n.selected).length;
 
-  // A gantt or pie chart has no canvas of its own to select from; its tasks
-  // or slices are edited here, as a list, beside Mermaid's drawing of them.
-  if (unsupported === "gantt" || unsupported === "pie") {
+  // A gantt, pie or quadrant chart has no canvas of its own to select from;
+  // it is edited here, beside Mermaid's drawing of it.
+  const form = formFamily(unsupported);
+  if (form) {
+    const Editor = FORM_EDITORS[form];
     return (
       <Suspense fallback={null}>
-        {unsupported === "gantt" ? <GanttEditor /> : <PieEditor />}
+        <Editor />
       </Suspense>
     );
   }

@@ -343,6 +343,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Quadrant charts, edited on a plot
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:quadrant
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The import shard, beside the other importers.
       - name: Markdown and zip collections, exported and read back
         if: matrix.shard == 'import'

@@ -261,6 +261,7 @@ export function Toolbar() {
       {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
       <option value="gantt">{t("new.gantt")}</option>
       <option value="pie">{t("new.pie")}</option>
+      <option value="quadrantChart">{t("new.quadrantChart")}</option>
     </select>
   );
 

@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `quadrantChart`, `xychart`
+Diagram families Archyne has no visual editor for — `xychart`, `sankey`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -460,8 +460,8 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt and pie charts edited as a list beside Mermaid's drawing. Anything
-else Mermaid can draw — quadrant, xychart — opens read-only, rendered rather
+and gantt, pie and quadrant charts edited beside Mermaid's drawing. Anything
+else Mermaid can draw — xychart, sankey — opens read-only, rendered rather
 than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -549,6 +549,16 @@ than refused.
   spreadsheet or a CSV — a heading row and decimal commas are understood —
   and replaces the slices with them. Only the line a change touches is
   rewritten. **New… → Pie chart** starts one.
+- **Quadrant charts** (`quadrantChart`) — drawn by Mermaid, and edited on a
+  plot beside it: **drag** a point to where it belongs, click an empty spot
+  to add one there, nudge the focused point with the **arrow keys** (Shift
+  for bigger steps) and **Delete** it. The title, both axes, the four
+  quadrants' names (laid out as they sit on the chart) and each point's
+  exact coordinates are fields below. Only the line a change touches is
+  rewritten — a point's class and styling stay — and what Mermaid's parser
+  would refuse is written so it accepts it: coordinates kept between 0 and
+  1, labels with brackets or colons quoted. **New… → Quadrant chart** starts
+  one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

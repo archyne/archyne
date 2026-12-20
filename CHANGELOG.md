@@ -183,6 +183,19 @@ CSS class names and internal store shape are _not_ public API.
   as Mermaid's lexer takes it (`1e3` as `1000`). **New… → Pie chart** starts
   one; the editor loads when a pie chart is first opened.
 
+- **Quadrant charts, edited on a plot.** A quadrant chart stays Mermaid's
+  drawing, and beside it is a plot of its points: drag one to where it
+  belongs and it is written at the coordinates it was let go at; click an
+  empty spot to add a point there; the arrow keys nudge the focused point
+  (Shift for steps of 0.1) and Delete removes it. Below the plot are the
+  title, both axes, the four quadrants' names, laid out as they sit on the
+  chart, and each point's name and exact coordinates. Only the line a change
+  touches is rewritten, a point's class and styling kept. Mermaid's lexer is
+  strict, and what it would refuse is written so it accepts it: coordinates
+  kept within 0 to 1 and written `1`, not `1.0`; names, axis ends and
+  quadrant names holding brackets, colons or quotes quoted. **New… →
+  Quadrant chart** starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
