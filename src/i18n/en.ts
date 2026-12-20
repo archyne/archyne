@@ -87,6 +87,7 @@ export const en = {
   "toolbar.export": "Export…",
   "toolbar.copyCode": "Copy code",
   "toolbar.shareLink": "Copy share link",
+  "toolbar.embedCode": "Copy embed code",
   "toolbar.install": "Install as an app",
   "toolbar.copied": "Copied!",
   "prefs.singleKeys": "Single-key shortcuts",
@@ -456,6 +457,10 @@ export const en = {
   "toast.copied": "Mermaid code copied",
   "toast.copyFailed": "Could not copy to the clipboard",
   "toast.shareLinkCopied": "Link copied — the diagram travels inside it, nothing is uploaded",
+  "toast.embedCopied": "Embed code copied — paste it into any web page",
+  "viewer.noDiagram": "This link holds no diagram",
+  "viewer.label": "Diagram",
+  "viewer.edit": "Edit in Archyne ↗",
   "toast.shareLinkLong":
     "Link copied, but it is {kb} KB long: some chat apps and mail clients cut links that size. Save the .mmd file to send it whole.",
   "toast.offlineReady": "Archyne now works offline",

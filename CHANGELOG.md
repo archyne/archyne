@@ -48,6 +48,17 @@ CSS class names and internal store shape are _not_ public API.
   reload. Only the https web version does this: `npx archyne`, the desktop
   app and VS Code already run from your own disk.
 
+- **Embed a diagram, read-only, in any web page.** **Copy embed code** (⋯ menu
+  and command palette) gives an `<iframe>` on a new viewer page, `view.html`,
+  which loads the renderer and none of the editor — 147 KB gzipped to start,
+  against the editor's 470. It draws the diagram as the SVG export does,
+  vendor icons included, with zoom and pan, and through Mermaid for families
+  Archyne has no drawing for. The diagram travels in the fragment, as a share
+  link's does; the viewer stores nothing, and its Content Security Policy
+  allows no connection beyond its own origin. `?theme=`, `&bg=transparent`
+  and `&edit=0` adjust it, and **Edit in Archyne** opens the same diagram in
+  the editor.
+
 ### Fixed
 
 - **Opening a shared link no longer replaces the diagram you were working

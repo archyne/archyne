@@ -80,6 +80,7 @@ export const messages: Messages = {
   "toolbar.export": "导出…",
   "toolbar.copyCode": "复制代码",
   "toolbar.shareLink": "复制分享链接",
+  "toolbar.embedCode": "复制嵌入代码",
   "toolbar.install": "安装为应用",
   "toolbar.copied": "已复制！",
   "prefs.singleKeys": "单键快捷键",
@@ -437,6 +438,10 @@ export const messages: Messages = {
   "toast.copied": "已复制 Mermaid 代码",
   "toast.copyFailed": "无法复制到剪贴板",
   "toast.shareLinkCopied": "已复制链接：图表就在链接里，不会上传任何内容",
+  "toast.embedCopied": "已复制代码：可粘贴到任何网页中",
+  "viewer.noDiagram": "此链接不包含图表",
+  "viewer.label": "图表",
+  "viewer.edit": "在 Archyne 中编辑 ↗",
   "toast.shareLinkLong":
     "已复制链接，但长度为 {kb} KB：某些聊天应用和邮件客户端会截断这么长的链接。请保存 .mmd 文件以完整发送。",
   "toast.offlineReady": "Archyne 现在可以离线使用了",

@@ -298,6 +298,34 @@ and keep the rest. On a self-hosted copy, links point at that copy.
 
 ## Embedding Archyne in another app
 
+### A diagram on any page, read-only
+
+**⋯ → Copy embed code** gives an `<iframe>` to paste into a wiki, a blog or a
+docs site:
+
+```html
+<iframe
+  src="https://archyne.github.io/archyne/view.html#pako:…"
+  title="Order flow"
+  width="100%"
+  height="480"
+  style="border:0"
+  loading="lazy"
+></iframe>
+```
+
+It opens the viewer, a page of its own that loads the renderer and none of
+the editor — about a third of the editor's download. The diagram is drawn as
+the SVG export draws it, layout, routing and vendor icons included, with zoom
+and pan; families Archyne has no drawing for are drawn by Mermaid. Like a
+share link, the diagram is in the fragment, so the server that hosts the
+viewer never receives it, and the viewer stores nothing.
+`?theme=light` or `?theme=dark` fixes the theme (otherwise it follows the
+reader's system), `&bg=transparent` lets the page show through, and `&edit=0`
+removes the **Edit in Archyne** link.
+
+### The full editor, driven by your app
+
 Load the app with `?embed=1` inside an iframe and talk to it over
 `postMessage`. In embed mode Archyne never touches localStorage — the host
 owns the data.

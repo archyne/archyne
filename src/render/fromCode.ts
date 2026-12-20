@@ -29,6 +29,7 @@ import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
 import { renderSvg, type RenderOptions } from "./renderSvg";
+import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
 
 export interface RenderResult {
   svg: string;
@@ -69,6 +70,38 @@ export async function render(
   code: string,
   options: RenderCodeOptions = {},
 ): Promise<RenderResult> {
+  const graph = await prepare(code);
+  // The parse knows the `classDef` table; without passing it on, every
+  // `class a,b hot` in the document is silently ignored and the picture comes
+  // back in the default palette.
+  const svg = renderSvg(graph.nodes, graph.edges, graph.kind, {
+    classDefs: graph.classDefs,
+    // A sequence diagram's rows are its layout; without the stream it has
+    // participants and nothing else.
+    seqItems: graph.seqItems,
+    ...options,
+  });
+  return { svg, ...sizeOf(svg) };
+}
+
+/** A document parsed, placed and laid out: everything `renderSvg` needs. */
+export interface PreparedGraph {
+  kind: DiagramKind;
+  nodes: AnyNode[];
+  edges: FlowEdge[];
+  classDefs: RenderOptions["classDefs"];
+  seqItems: RenderOptions["seqItems"];
+}
+
+/**
+ * Parse, place and lay out a document the way the editor does, without
+ * drawing it — for a caller that draws with more than `render` offers (the
+ * app's viewer resolves vendor icons, which this package cannot carry).
+ *
+ * Positions come from the layout comment when the document carries one, and
+ * from ELK when it does not.
+ */
+export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
   const stored = readPositions(code);
@@ -86,18 +119,11 @@ export async function render(
   // them a drawing arranged in Archyne came out with its connections routed
   // afresh, not as they were drawn.
   const looked = withStoredLooks(code, nodes, parsed.edges);
-  nodes = looked.nodes;
-  const edges = annotateParallel(parsed.kind, looked.edges);
-
-  // The parse knows the `classDef` table; without passing it on, every
-  // `class a,b hot` in the document is silently ignored and the picture comes
-  // back in the default palette.
-  const svg = renderSvg(nodes, edges, parsed.kind, {
+  return {
+    kind: parsed.kind,
+    nodes: looked.nodes,
+    edges: annotateParallel(parsed.kind, looked.edges),
     classDefs: parsed.classDefs,
-    // A sequence diagram's rows are its layout; without the stream it has
-    // participants and nothing else.
     seqItems: parsed.items,
-    ...options,
-  });
-  return { svg, ...sizeOf(svg) };
+  };
 }

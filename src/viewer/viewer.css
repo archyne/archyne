@@ -1,0 +1,47 @@
+/* The embedded viewer (view.html). Kept out of styles.css, whose values
+   scripts/build-box-model.mjs reads and CI compares byte for byte. */
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+/* `?bg=transparent`: the embedding page shows through, all the way down. */
+html:has(.viewer[data-background="off"]),
+html:has(.viewer[data-background="off"]) body,
+.viewer[data-background="off"] {
+  background: transparent;
+}
+
+.viewer-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.viewer-edit {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.viewer-edit:hover,
+.viewer-edit:focus-visible {
+  border-color: var(--accent);
+}

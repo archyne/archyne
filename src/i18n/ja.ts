@@ -81,6 +81,7 @@ export const messages: Messages = {
   "toolbar.export": "エクスポート…",
   "toolbar.copyCode": "コードをコピー",
   "toolbar.shareLink": "共有リンクをコピー",
+  "toolbar.embedCode": "埋め込みコードをコピー",
   "toolbar.install": "アプリとしてインストール",
   "toolbar.copied": "コピーしました",
   "prefs.singleKeys": "単一キーのショートカット",
@@ -445,6 +446,10 @@ export const messages: Messages = {
   "toast.copyFailed": "クリップボードにコピーできませんでした",
   "toast.shareLinkCopied":
     "リンクをコピーしました。図はリンク自体に含まれ、何もアップロードされません",
+  "toast.embedCopied": "コードをコピーしました。任意の Web ページに貼り付けられます",
+  "viewer.noDiagram": "このリンクには図が含まれていません",
+  "viewer.label": "図",
+  "viewer.edit": "Archyne で編集 ↗",
   "toast.shareLinkLong":
     "リンクをコピーしましたが、{kb} KB あります。チャットアプリやメールクライアントによってはこの長さのリンクが切れます。全体を送るには .mmd ファイルを保存してください。",
   "toast.offlineReady": "Archyne はオフラインでも使えるようになりました",
