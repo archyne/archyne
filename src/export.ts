@@ -1,4 +1,3 @@
-import { toPng, toSvg } from "html-to-image";
 import type { AnyNode } from "./model/types";
 import { isGroup, type ClassDefs, type DiagramKind, type FlowEdge } from "./model/types";
 import { measureNode } from "./measureNode";
@@ -178,6 +177,9 @@ async function captureCanvas(
         !node.classList?.contains("react-flow__resize-control"),
       ...(format === "png" ? { pixelRatio: scale } : {}),
     };
+    // Loaded on the first capture: nothing else in the app needs it, and it
+    // is not small.
+    const { toPng, toSvg } = await import("html-to-image");
     return format === "png" ? await toPng(el, options) : await toSvg(el, options);
   } finally {
     temp.remove();

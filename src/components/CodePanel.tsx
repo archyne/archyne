@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
+import "./codePanel.css";
 import { useGraphStore } from "../store";
-import { CodeEditor } from "./CodeEditor";
 import { formatActiveEditor } from "./editorCommands";
 import { MermaidPreview } from "./MermaidPreview";
 import { GraphOutline } from "./GraphOutline";
@@ -72,6 +72,11 @@ function EditorBar() {
   );
 }
 
+// The editor is CodeMirror and Mermaid's grammar — the largest thing the app
+// would otherwise download before it can draw anything. Loaded on its own,
+// it arrives a moment after the canvas, which is what people came for.
+const CodeEditor = lazy(() => import("./CodeEditor").then((m) => ({ default: m.CodeEditor })));
+
 export function CodePanel() {
   const code = useGraphStore((s) => s.code);
   const parseError = useGraphStore((s) => s.parseError);
@@ -139,7 +144,19 @@ export function CodePanel() {
       {tab === "code" ? (
         <div id="panel-code" role="tabpanel" aria-labelledby="tab-code" className="tabpanel">
           <EditorBar />
-          <CodeEditor value={code} onChange={setCodeFromEditor} />
+          <Suspense
+            fallback={
+              // The text, read-only, where the editor is about to be: the
+              // panel does not open empty and then jump.
+              <div className="code-editor-cm">
+                <pre className="code-editor-loading" aria-busy="true">
+                  {code}
+                </pre>
+              </div>
+            }
+          >
+            <CodeEditor value={code} onChange={setCodeFromEditor} />
+          </Suspense>
           {/* Not a live region: these are only rendered on the code tab, so
               announcing from here would go silent whenever the user is on
               Preview or working on the canvas. `StatusAnnouncer` in App.tsx

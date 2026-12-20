@@ -113,6 +113,17 @@ CSS class names and internal store shape are _not_ public API.
   connections and subgraph titles alike; a picture's caption stays plain,
   since Mermaid takes no markdown string there.
 
+### Changed
+
+- **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
+  The code editor — CodeMirror and Mermaid's grammar for it — is now loaded
+  just after the canvas instead of before it, so the diagram appears first
+  and the editor a moment later, its text shown in place meanwhile so the
+  panel does not open empty. The PNG capture library is loaded on the first
+  export. Nothing is fetched from anywhere new, and offline the editor is
+  among the files kept at install. The bundle budget follows the saving down,
+  from 490 KB to 310, so it cannot quietly grow back.
+
 ### Fixed
 
 - **Markdown-string labels kept their formatting only until the first
