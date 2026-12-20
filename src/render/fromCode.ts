@@ -24,7 +24,7 @@
  * overlapping their own groups. `CanvasPreview` learned this the hard way and
  * says so at the same line; this is the same sequence, deliberately.
  */
-import { loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
+import { loadKanban, loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
@@ -105,7 +105,9 @@ export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
   const stored =
-    parsed.kind === "mindmap" || parsed.kind === "timeline" ? null : readPositions(code);
+    parsed.kind === "mindmap" || parsed.kind === "timeline" || parsed.kind === "kanban"
+      ? null
+      : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
   if (parsed.kind === "mindmap") {
     // A mindmap is laid out from its tree, never by ELK (kinds/mindmap.ts).
@@ -130,11 +132,17 @@ export async function prepare(code: string): Promise<PreparedGraph> {
       parsed.kind,
     );
   }
+  if (parsed.kind === "kanban") {
+    // A board is laid out from its order (kinds/kanban.ts).
+    const kanban = await loadKanban();
+    nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
+  }
   if (
     !stored &&
     parsed.kind !== "sequence" &&
     parsed.kind !== "mindmap" &&
-    parsed.kind !== "timeline"
+    parsed.kind !== "timeline" &&
+    parsed.kind !== "kanban"
   ) {
     const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);

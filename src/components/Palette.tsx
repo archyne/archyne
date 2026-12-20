@@ -277,6 +277,20 @@ const TIMELINE_ITEMS: Item[] = [
   },
 ];
 
+/** A board's two pieces: a card, and a column of them. */
+const KANBAN_ITEMS: Item[] = [
+  {
+    labelKey: "kb.card",
+    seed: { type: "kbcard" },
+    preview: "M6,4 h36 v16 h-36 Z M6,4 v16 M10,9 h22 M10,14 h14",
+  },
+  {
+    labelKey: "kb.column",
+    seed: { type: "kbcolumn" },
+    preview: "M4,2 h18 v20 h-18 Z M26,2 h18 v20 h-18 Z M6,7 h14 v5 h-14 Z M28,7 h14 v5 h-14 Z",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -715,7 +729,9 @@ export function Palette() {
                   ? MINDMAP_ITEMS
                   : kind === "timeline"
                     ? TIMELINE_ITEMS
-                    : SEQ_ITEMS;
+                    : kind === "kanban"
+                      ? KANBAN_ITEMS
+                      : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -741,7 +757,9 @@ export function Palette() {
             ? "palette.mindmapHint"
             : kind === "timeline"
               ? "palette.timelineHint"
-              : "palette.hint",
+              : kind === "kanban"
+                ? "palette.kanbanHint"
+                : "palette.hint",
         )}
       </div>
       <div className="palette-grid">

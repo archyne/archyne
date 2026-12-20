@@ -13,6 +13,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   requirement: "RQ",
   mindmap: "MM",
   timeline: "TL",
+  kanban: "KB",
 };
 
 /**

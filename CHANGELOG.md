@@ -144,6 +144,22 @@ CSS class names and internal store shape are _not_ public API.
   comparison — from one module the canvas shares, and loaded on demand like
   the mindmap.
 
+- **Kanban boards, edited on the canvas.** `kanban` is the eleventh family
+  with a visual editor: columns side by side, cards stacked in them, each
+  card with its assignee, ticket and priority, shown as a coloured edge.
+  Drag a card to another column, or to another place in its own, and it
+  lands where it was dropped; let it go where it was and nothing changes,
+  not even the undo history. Enter adds a card after the selected one,
+  Alt+arrows move it a place up or down or a column across (mirrored in a
+  right-to-left page); double-click renames a card or a column, and the
+  inspector sets a card's column, assignee, ticket and priority. Deleting a
+  column deletes its cards; each column shows how many it holds. A board
+  read and written back is the same text, bare and bracketed lines alike.
+  Drawn by the renderer too, from one module the canvas shares, and loaded
+  on demand like the mindmap. Auto-layout is no longer offered for mindmaps,
+  timelines and boards, whose layout comes from their structure, in the
+  toolbar or the command palette.
+
 - **Gantt charts, edited as a task list.** A gantt chart stays Mermaid's
   drawing on the canvas, and the panel beside it now lists its sections and
   tasks: open a task to change its name, status, critical and milestone

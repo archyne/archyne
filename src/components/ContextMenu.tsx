@@ -26,6 +26,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   requirement: { type: "requirement", reqType: "requirement" },
   mindmap: { type: "mindmap", shape: "default" },
   timeline: { type: "tlperiod" },
+  kanban: { type: "kbcard" },
 };
 
 /**

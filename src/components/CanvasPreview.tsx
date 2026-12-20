@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
+import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -24,7 +25,7 @@ import { MessageEdge, ParticipantNodeView } from "./SequenceView";
 import { C4NodeView, JunctionNodeView, ServiceNodeView } from "./ArchView";
 import { NoteNodeView } from "./NoteNode";
 import { RoutedEdge } from "./RoutedEdge";
-import { loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
+import { loadKanban, loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../store";
@@ -54,6 +55,8 @@ const nodeTypes: NodeTypes = {
   tlperiod: TimelinePeriodSlot,
   tlsection: TimelineSectionSlot,
   tltitle: TimelineTitleSlot,
+  kbcolumn: KanbanColumnSlot,
+  kbcard: KanbanCardSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -165,7 +168,9 @@ export function CanvasPreview({ code }: { code: string }) {
         // the bare nodes — as this first did — laid every architecture
         // diagram out as a column of boxes overlapping their own groups.
         const stored =
-          parsed.kind === "mindmap" || parsed.kind === "timeline" ? null : readPositions(code);
+          parsed.kind === "mindmap" || parsed.kind === "timeline" || parsed.kind === "kanban"
+            ? null
+            : readPositions(code);
         let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
         if (parsed.kind === "mindmap") {
           // Laid out from its tree, as the editor lays it out.
@@ -183,6 +188,9 @@ export function CanvasPreview({ code }: { code: string }) {
             timeline.layoutTimeline(parsed.nodes, parsed.direction),
             parsed.kind,
           );
+        } else if (parsed.kind === "kanban") {
+          const kanban = await loadKanban();
+          nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
         } else if (!stored) {
           const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);

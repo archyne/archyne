@@ -19,6 +19,7 @@ import { labelToText, textToLabel } from "../model/label";
 import { FormattedLabelField } from "./FormattedLabelField";
 import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
+import { KanbanFields } from "./kanban/KanbanFields";
 import { readableOn } from "../model/importShared";
 import { lazy, Suspense, useId, type ReactNode } from "react";
 import {
@@ -612,6 +613,9 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "tlsection":
     case "tltitle":
       return <TimelineFields node={node} />;
+    case "kbcard":
+    case "kbcolumn":
+      return <KanbanFields node={node} />;
     case "requirement": {
       const d = node.data;
       const element = d.reqType === "element";

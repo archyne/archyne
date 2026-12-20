@@ -88,6 +88,7 @@
     "test:e2e:mindmap": "tsx tests/e2e-mindmap.mts",
     "test:e2e:timeline": "tsx tests/e2e-timeline.mts",
     "test:e2e:gantt": "tsx tests/e2e-gantt.mts",
+    "test:e2e:kanban": "tsx tests/e2e-kanban.mts",
     "test:e2e:icons": "tsx tests/e2e-icons.mts",
     "test:e2e:import": "tsx tests/e2e-import.mts",
     "test:e2e:clipboard": "tsx tests/e2e-clipboard.mts",

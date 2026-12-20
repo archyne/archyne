@@ -20,6 +20,8 @@ import type {
   FlowEdgeData,
   GroupNode,
   JunctionNode,
+  KanbanCardNode,
+  KanbanColumnNode,
   TimelinePeriodNode,
   TimelineSectionNode,
   MindmapNode,
@@ -101,6 +103,7 @@ import {
   defaultEdgeData,
   mindmapModule,
   timelineModule,
+  kanbanModule,
   parseDiagram,
   presentEdge,
   serializeDiagram,
@@ -349,6 +352,8 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
     "mindmap\n  root((Product launch))\n    Marketing\n      Social\n      Press kit\n    Engineering\n      Backend\n      Frontend\n    Risks\n",
   timeline:
     "timeline\n  title Product roadmap\n  section Discovery\n    Q1 : Interviews : Survey\n  section Delivery\n    Q2 : Beta\n    Q3 : Launch\n",
+  kanban:
+    "kanban\n  Todo\n    [Write the brief]\n    [Book the venue]@{ priority: 'High' }\n  [In progress]\n    [Design the poster]@{ assigned: 'Ana' }\n  Done\n    [Pick a date]\n",
 };
 
 /**
@@ -683,6 +688,16 @@ export interface GraphState {
   addTimelineEvent: (periodId: string) => void;
   /** Timeline: move a period before (-1) or after (+1) its neighbour in its section. */
   moveTimelinePeriod: (id: string, delta: -1 | 1) => void;
+  /**
+   * Kanban: a card after `afterId`, or at the end of `column` (the selected
+   * card's or column's, else the first), or a new column at the end with
+   * one card. Selected, so naming it is next.
+   */
+  addKanbanCard: (opts?: { afterId?: string; column?: string | "new" }) => void;
+  /** Kanban: a card to `column`, before the card at `index` there (end past the last). */
+  moveKanbanCard: (id: string, column: string, index: number) => void;
+  /** Kanban: a card one place up or down (`dy`), or to the column left or right (`dx`). */
+  stepKanbanCard: (id: string, dx: -1 | 0 | 1, dy: -1 | 0 | 1) => void;
   /**
    * Change what a node holds. `burst` names a gesture that sends many
    * changes — dragging through a colour picker sends one per pointer move —
@@ -1034,7 +1049,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const code = codeFor(get().nodes, get().edges);
     set({ code, parseError: null });
     persist(code);
-    if (get().kind === "mindmap" || get().kind === "timeline") relayoutTree(code);
+    const k = get().kind;
+    if (k === "mindmap" || k === "timeline" || k === "kanban") relayoutTree(code);
   };
 
   /**
@@ -1046,14 +1062,17 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const kind = get().kind;
     const mindmap = kind === "mindmap" ? mindmapModule() : null;
     const timeline = kind === "timeline" ? timelineModule() : null;
-    if (!mindmap && !timeline) return;
+    const kanban = kind === "kanban" ? kanbanModule() : null;
+    if (!mindmap && !timeline && !kanban) return;
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
     fitAfterRelayout = false;
     const ids = mindmap
       ? mindmap.canonicalIds(get().nodes, get().edges)
-      : timeline!.canonicalIds(get().nodes);
+      : timeline
+        ? timeline.canonicalIds(get().nodes)
+        : kanban!.canonicalIds(get().nodes);
     const selected = new Set(
       get()
         .nodes.filter((n) => n.selected)
@@ -1253,13 +1272,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // So is a timeline, from its order (see kinds/timeline.ts).
         const mindmap = parsed.kind === "mindmap" ? mindmapModule() : null;
         const timeline = parsed.kind === "timeline" ? timelineModule() : null;
-        let positions = mindmap || timeline || opts?.forceLayout ? null : readPositions(code);
+        const kanban = parsed.kind === "kanban" ? kanbanModule() : null;
+        let positions =
+          mindmap || timeline || kanban || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
         if (mindmap) {
           positions = mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (timeline) {
           positions = timeline.layoutTimeline(parsed.nodes, parsed.direction);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (kanban) {
+          positions = kanban.layoutKanban(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
           positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
@@ -1370,6 +1394,19 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // Participants stay on the top row — only horizontal dragging.
         for (const c of changes) {
           if (c.type === "position" && c.position) c.position.y = 0;
+        }
+      }
+      if (get().kind === "kanban") {
+        const gone = new Set(changes.filter((c) => c.type === "remove").map((c) => c.id));
+        if (gone.size > 0) {
+          fitAfterRelayout = true;
+          // A column goes with its cards: they are what it is.
+          const cards = get()
+            .nodes.filter(
+              (n) => n.type === "kbcard" && gone.has(n.data.column) && !gone.has(n.id),
+            )
+            .map((n) => ({ type: "remove" as const, id: n.id }));
+          changes = [...changes, ...cards];
         }
       }
       if (get().kind === "timeline") {
@@ -1578,6 +1615,22 @@ export const useGraphStore = create<GraphState>((set, get) => {
     setReconnecting: (on) => set({ reconnecting: on }),
 
     onNodeDragStop: (dragged) => {
+      // A kanban card lands in the column it was dropped over, at the place
+      // among that column's cards its middle came to rest at.
+      if (get().kind === "kanban") {
+        const kanban = kanbanModule();
+        const card = dragged && get().nodes.find((n) => n.id === dragged.id);
+        if (!kanban || !card || card.type !== "kbcard") return;
+        const size = kanban.cardSize(card);
+        const target = kanban.dropTarget(
+          get().nodes,
+          card.id,
+          card.position.x + size.w / 2,
+          card.position.y + size.h / 2,
+        );
+        if (target) get().moveKanbanCard(card.id, target.column, target.index);
+        return;
+      }
       // Draw.io-style reparenting: dropping a node inside a group joins it,
       // dropping it outside leaves it.
       const { kind, nodes } = get();
@@ -1827,6 +1880,12 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { direction } = get();
       if (seed.type === "mindmap") {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
+        return;
+      }
+      if (seed.type === "kbcard" || seed.type === "kbcolumn") {
+        if (get().kind === "kanban") {
+          get().addKanbanCard(seed.type === "kbcolumn" ? { column: "new" } : {});
+        }
         return;
       }
       if (seed.type === "tlperiod" || seed.type === "tlsection") {
@@ -2135,6 +2194,86 @@ export const useGraphStore = create<GraphState>((set, get) => {
       [next[a], next[b]] = [next[b], next[a]];
       set({ nodes: next });
       regenerate();
+    },
+
+    addKanbanCard: (opts = {}) => {
+      if (get().kind !== "kanban") return;
+      const nodes: AnyNode[] = get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode);
+      const columns = nodes.filter((n): n is KanbanColumnNode => n.type === "kbcolumn");
+      const picked = get().nodes.find((n) => n.selected);
+      const after = nodes.find(
+        (n): n is KanbanCardNode =>
+          n.type === "kbcard" &&
+          n.id === (opts.afterId ?? (picked?.type === "kbcard" ? picked.id : "")),
+      );
+      const added: AnyNode[] = [];
+      let column =
+        opts.column && opts.column !== "new"
+          ? opts.column
+          : (after?.data.column ?? (picked?.type === "kbcolumn" ? picked.id : columns[0]?.id));
+      if (opts.column === "new" || !column) {
+        column = freshId("column");
+        added.push({
+          id: column,
+          type: "kbcolumn",
+          position: { x: 0, y: 0 },
+          draggable: false,
+          data: { label: "New column", index: columns.length },
+        } satisfies KanbanColumnNode);
+      }
+      added.push({
+        id: freshId("card"),
+        type: "kbcard",
+        position: { x: 0, y: 0 },
+        selected: true,
+        data: { label: "New card", column },
+      } satisfies KanbanCardNode);
+      // Written in list order within a column: straight after the card it
+      // was added next to, else after the column's last card.
+      const inColumn = nodes.filter((n) => n.type === "kbcard" && n.data.column === column);
+      const anchor = after ?? inColumn.at(-1) ?? nodes.find((n) => n.id === column);
+      const at = anchor && opts.column !== "new" ? nodes.indexOf(anchor) + 1 : -1;
+      set({
+        nodes:
+          at > 0 ? [...nodes.slice(0, at), ...added, ...nodes.slice(at)] : [...nodes, ...added],
+      });
+      fitAfterRelayout = true;
+      regenerate();
+    },
+
+    moveKanbanCard: (id, column, index) => {
+      const kanban = kanbanModule();
+      if (!kanban || get().kind !== "kanban") return;
+      const nodes = kanban.moveCard(get().nodes, id, column, index);
+      set({ nodes });
+      // Let go where it was: back into its place, and no step of undo that
+      // changes nothing.
+      if (codeFor(nodes, get().edges) === get().code) relayoutTree(get().code);
+      else regenerate();
+    },
+
+    stepKanbanCard: (id, dx, dy) => {
+      const card = get().nodes.find((n) => n.id === id);
+      if (!card || card.type !== "kbcard") return;
+      const columns = get()
+        .nodes.filter((n) => n.type === "kbcolumn")
+        .map((n) => n.id);
+      const cards = (column: string) =>
+        get()
+          .nodes.filter((n) => n.type === "kbcard" && n.data.column === column)
+          .map((n) => n.id);
+      if (dx !== 0) {
+        const to = columns[columns.indexOf(card.data.column) + dx];
+        if (!to) return;
+        // Beside the place it had, as near as the other column allows.
+        const at = Math.min(cards(card.data.column).indexOf(id), cards(to).length);
+        get().moveKanbanCard(id, to, at);
+        return;
+      }
+      const here = cards(card.data.column).filter((c) => c !== id);
+      const at = cards(card.data.column).indexOf(id) + dy;
+      if (at < 0 || at > here.length) return;
+      get().moveKanbanCard(id, card.data.column, at);
     },
 
     moveMindmapNode: (id, delta) => {

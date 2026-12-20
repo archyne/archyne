@@ -325,6 +325,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Kanban boards, edited on the canvas
+        if: matrix.shard == 'drag'
+        run: npm run test:e2e:kanban
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Gantt charts, edited as a task list
         if: matrix.shard == 'rest'
         run: npm run test:e2e:gantt

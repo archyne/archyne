@@ -23,6 +23,7 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^requirementDiagram\b/, "requirement"],
   [/^mindmap\b/, "mindmap"],
   [/^timeline\b/, "timeline"],
+  [/^kanban\b/, "kanban"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

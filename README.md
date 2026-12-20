@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `gantt`, `pie`, `quadrantChart`
+Diagram families Archyne has no visual editor for — `pie`, `quadrantChart`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -459,9 +459,9 @@ the other version.
 
 ## Current scope
 
-Ten Mermaid diagram families, all with visual editing and two-way sync.
-Anything else Mermaid can draw — gantt, pie, quadrant — opens
-read-only, rendered rather than refused.
+Eleven Mermaid diagram families, all with visual editing and two-way sync,
+and gantt charts edited as a task list. Anything else Mermaid can draw — pie,
+quadrant — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -526,6 +526,13 @@ read-only, rendered rather than refused.
   move one along the axis; double-click a period or section to rename it,
   and set events and sections in the inspector. Deleting a section keeps its
   periods. Loaded only when a timeline is opened.
+- **Kanban boards** (`kanban`) — columns of cards, each card with its
+  assignee, ticket and priority (a coloured edge). **Drag** a card to another
+  column or another place in its own and it lands where you let it go;
+  **Enter** adds a card, **Alt+arrows** move one a place up or down or a
+  column across. Double-click a card or column to rename it; set the rest in
+  the inspector. Deleting a column deletes its cards. Loaded only when a
+  board is opened.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical

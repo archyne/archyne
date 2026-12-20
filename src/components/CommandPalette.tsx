@@ -7,6 +7,7 @@ import {
   useGraphStore,
   type AlignEdge,
 } from "../store";
+import { laidOutFromOrder } from "../model/diagram";
 import { useFileStore } from "../files";
 import { createDoc, documentList, openFileHere, switchTo } from "../documents";
 import { useThemeStore } from "../theme";
@@ -38,6 +39,7 @@ const KINDS: DiagramKind[] = [
   "requirement",
   "mindmap",
   "timeline",
+  "kanban",
 ];
 
 const THEMES = [
@@ -153,8 +155,12 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
     run: wrap(() => void formatActiveEditor()),
   });
 
-  // Layout only means anything when there is a graph behind the canvas.
-  if (!useGraphStore.getState().unsupported) {
+  // Layout only means anything when there is a graph behind the canvas, and
+  // one whose places are not its order's.
+  if (
+    !useGraphStore.getState().unsupported &&
+    !laidOutFromOrder(useGraphStore.getState().kind)
+  ) {
     // One entry per arrangement rather than one for the default: the palette
     // is where a keyboard user reaches everything the toolbar offers, and a
     // choice that only exists behind a mouse is not offered.
