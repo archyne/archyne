@@ -10,6 +10,9 @@ import {
   activeDoc,
   blankDoc,
   EMBEDDED,
+  linkDocName,
+  markLinkDoc,
+  mayReplaceWithLink,
   patchDoc,
   readDocCode,
   removeDocCode,
@@ -80,9 +83,13 @@ export async function switchTo(id: string): Promise<void> {
 
 /** Create a document and switch to it. Returns its id. */
 export async function createDoc(kind?: DiagramKind): Promise<string> {
+  return addDoc(nextUntitledName(), kind ? NEW_DIAGRAM[kind] : SAMPLE, Boolean(kind));
+}
+
+/** A new document called `name` holding `code`, switched to. Returns its id. */
+async function addDoc(name: string, code: string, forceLayout: boolean): Promise<string> {
   captureActive();
-  const doc = blankDoc(nextUntitledName());
-  const code = kind ? NEW_DIAGRAM[kind] : SAMPLE;
+  const doc = blankDoc(name);
   writeDocCode(doc.id, code);
 
   const previousId = useWorkspace.getState().activeId;
@@ -91,8 +98,33 @@ export async function createDoc(kind?: DiagramKind): Promise<string> {
 
   useGraphStore.getState().swapHistory(previousId, doc.id);
   adoptBinding(doc);
-  await useGraphStore.getState().applyCode(code, { forceLayout: Boolean(kind), record: false });
+  await useGraphStore.getState().applyCode(code, { forceLayout, record: false });
   return doc.id;
+}
+
+/**
+ * Open a diagram that arrived by link while the app was already running —
+ * pasted into the address bar of an open tab, which changes only the
+ * fragment and reloads nothing.
+ *
+ * The same rule as at boot (`adoptSharedAtBoot`): it takes the place of the
+ * open document only when that holds nothing of the user's, and otherwise
+ * opens beside it. Returns the id that now holds it.
+ */
+export async function openSharedHere(code: string): Promise<string> {
+  const active = activeDoc();
+  const current = useGraphStore.getState().code;
+  const names = useWorkspace.getState().docs.map((d) => d.name);
+  if (active && codeOwner() === active.id && mayReplaceWithLink(active, current, SAMPLE)) {
+    const others = names.filter((n) => n !== active.name);
+    patchDoc(active.id, { name: linkDocName(code, others) });
+    markLinkDoc(active.id, code);
+    await useGraphStore.getState().applyCode(code, { record: false });
+    return active.id;
+  }
+  const id = await addDoc(linkDocName(code, names), code, false);
+  markLinkDoc(id, code);
+  return id;
 }
 
 /** "Untitled", then "Untitled 2", "Untitled 3" — whichever is free. */

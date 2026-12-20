@@ -80,6 +80,7 @@ export const messages: Messages = {
   "toolbar.save": ".mmd を保存",
   "toolbar.export": "エクスポート…",
   "toolbar.copyCode": "コードをコピー",
+  "toolbar.shareLink": "共有リンクをコピー",
   "toolbar.copied": "コピーしました",
   "prefs.singleKeys": "単一キーのショートカット",
   "toolbar.theme": "テーマ",
@@ -441,6 +442,10 @@ export const messages: Messages = {
   "toast.saved": "保存しました",
   "toast.copied": "Mermaid コードをコピーしました",
   "toast.copyFailed": "クリップボードにコピーできませんでした",
+  "toast.shareLinkCopied":
+    "リンクをコピーしました。図はリンク自体に含まれ、何もアップロードされません",
+  "toast.shareLinkLong":
+    "リンクをコピーしましたが、{kb} KB あります。チャットアプリやメールクライアントによってはこの長さのリンクが切れます。全体を送るには .mmd ファイルを保存してください。",
   "toast.pasteFailed": "画像を貼り付けられませんでした",
   "toast.pictureNeedsFlowchart": "画像はフローチャートにのみ配置できます",
   "crop.title": "画像をトリミング",

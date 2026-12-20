@@ -24,6 +24,30 @@ itself ships, the following count as the public API for semver purposes:
 Breaking any of those requires a major version. The React component structure,
 CSS class names and internal store shape are _not_ public API.
 
+## [Unreleased]
+
+### Added
+
+- **Copy share link** (⋯ menu and command palette). The diagram — layout
+  included — travels compressed in the link's fragment, the part after `#`,
+  which browsers never send to a server: opening the link uploads nothing,
+  and whoever hosts the page never sees the diagram. From `npx archyne`, the
+  desktop app or VS Code the link points at the public demo; from a
+  self-hosted copy it points at that copy. The format is Mermaid Live's own
+  `#pako:`, so a link from either opens in the other, and a link too long
+  for chat apps says so when copied.
+
+### Fixed
+
+- **Opening a shared link no longer replaces the diagram you were working
+  on.** A `?code=` link wrote its diagram into whichever document was open.
+  A link now opens in a new tab beside your work; it takes the place of the
+  open document only when that holds nothing of yours — the starting sample,
+  or an earlier link you never edited — so clicking through several links
+  leaves no trail of tabs. A document saved to a file is never replaced. The
+  diagram is then taken out of the address, so reloading keeps your edits
+  instead of reopening the link. `?code=` links already sent keep working.
+
 ## [1.8.0-alpha.1] — 2026-12-11
 
 ### Added

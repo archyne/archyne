@@ -272,6 +272,19 @@ choose.
 Setup, the CORS settings the web version needs, and where secrets go:
 [docs/generate.md](docs/generate.md).
 
+## Sharing a diagram as a link
+
+**⋯ → Copy share link** puts the diagram, layout included, inside a link.
+It travels compressed in the fragment — the part after `#` — which a browser
+never sends to the server, so opening the link uploads nothing and whoever
+hosts the page never sees the diagram. There is no account and no storage
+behind it: the link _is_ the diagram.
+
+The link opens in a new tab beside whatever you were working on, never on top
+of it. It uses Mermaid Live's `#pako:` format, so a link from either tool
+opens in the other: swap `mermaid.live/edit` for `archyne.github.io/archyne/`
+and keep the rest. On a self-hosted copy, links point at that copy.
+
 ## Embedding Archyne in another app
 
 Load the app with `?embed=1` inside an iframe and talk to it over
