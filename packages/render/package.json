@@ -12,6 +12,10 @@
     "./mermaid": {
       "types": "./dist/types/render/mermaid.d.ts",
       "import": "./dist/mermaid.js"
+    },
+    "./element": {
+      "types": "./dist/types/render/element.d.ts",
+      "import": "./dist/element.js"
     }
   },
   "files": [

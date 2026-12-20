@@ -59,6 +59,18 @@ CSS class names and internal store shape are _not_ public API.
   and `&edit=0` adjust it, and **Edit in Archyne** opens the same diagram in
   the editor.
 
+- **`<archyne-diagram>`, a web component in `archyne-render`.**
+  `import "archyne-render/element"`, then write a diagram between
+  `<archyne-diagram>` tags or point its `src` at a `.mmd` file — for docs
+  sites (VitePress, Docusaurus, Astro) and plain HTML. It draws real SVG into
+  a shadow root, not an iframe: it scales with the text around it, prints,
+  and the page's CSS cannot restyle it. `theme` follows the reader's setting
+  unless set; families Archyne has no drawing for are drawn by Mermaid at
+  `securityLevel: "strict"`; the picture is named for screen readers by its
+  `aria-label` or the diagram's title; `archyne-render` and `archyne-error`
+  events report the outcome. The package README's recipe for it is run
+  against the packed tarball in CI, like the others.
+
 ### Fixed
 
 - **Opening a shared link no longer replaces the diagram you were working

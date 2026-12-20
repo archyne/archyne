@@ -18,9 +18,10 @@ npm install archyne-render
 point. `elkjs` comes along, and is loaded lazily — a document that carries its
 own layout never touches it.
 
-## Two entry points
+## Entry points
 
-They differ in what they cost, which is why they are separate.
+The first two differ in what they cost, which is why they are separate; the
+third is the second wrapped as an HTML element.
 
 ```js
 import { renderSvg } from "archyne-render";
@@ -58,6 +59,39 @@ fonts. On a typical label the two agree to the rounding; what the table cannot
 see is kerning, so a string like "AVATAR" comes out a few percent wide. It errs
 wide rather than narrow, which is the harmless direction: a box slightly too big
 clips nothing.
+
+### `<archyne-diagram>`, for a page you write
+
+The simplest way onto a page — a docs site, a blog built with VitePress,
+Docusaurus or Astro, plain HTML. Import the element once; write the diagram
+between its tags, or point `src` at a `.mmd` file.
+
+<!-- recipe:element -->
+
+```js
+import "archyne-render/element";
+```
+
+<!-- prettier-ignore -->
+```html
+<archyne-diagram>
+  flowchart LR
+    write[Write it] --> ship[Ship it]
+</archyne-diagram>
+
+<archyne-diagram src="./diagrams/checkout.mmd" theme="light"></archyne-diagram>
+```
+
+It draws into a shadow root as real SVG, not an iframe, so it scales with the
+text around it, prints, and is found by find-in-page, while the page's CSS
+cannot restyle it. The indentation your markup gives the source is taken off.
+`theme` is `light`, `dark`, or `auto` (the default, which follows the reader's
+setting as it changes). A family Archyne has no drawing for — `gantt`, `pie` —
+is drawn by Mermaid instead, at `securityLevel: "strict"`. The picture is an
+`img` to assistive technology, named by the element's `aria-label` or the
+diagram's title. It fires `archyne-render` once drawn and `archyne-error`
+(with `detail.error`) when the source cannot be fetched or parsed; setting the
+element's `code` property redraws it.
 
 ## Three ways to plug it in
 

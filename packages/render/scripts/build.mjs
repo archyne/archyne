@@ -47,6 +47,8 @@ const result = await build({
   entryPoints: {
     index: resolve(root, "src/render/index.ts"),
     mermaid: resolve(root, "src/render/mermaid.ts"),
+    // `<archyne-diagram>`: the custom element, defined on import.
+    element: resolve(root, "src/render/element.ts"),
   },
   outdir: dist,
   bundle: true,
