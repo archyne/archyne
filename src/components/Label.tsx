@@ -1,15 +1,24 @@
 import { Fragment } from "react";
-import { labelLines } from "../model/label";
+import { labelRuns } from "../model/markdownLabel";
 
-/** A Mermaid label drawn as text, with its line breaks honoured. */
-export function Label({ text }: { text: string }) {
-  const lines = labelLines(text);
+/**
+ * A label's text, line by line — and, for a Mermaid markdown string, with its
+ * bold and italic drawn as `<strong>` and `<em>`. Built from strings, never
+ * from markup: see `model/label.ts` and `model/markdownLabel.ts`.
+ */
+export function Label({ text, markdown = false }: { text: string; markdown?: boolean }) {
+  const lines = labelRuns(text, markdown);
   return (
     <>
-      {lines.map((line, i) => (
+      {lines.map((runs, i) => (
         <Fragment key={i}>
           {i > 0 && <br />}
-          {line}
+          {runs.map((run, j) => {
+            let piece: React.ReactNode = run.text;
+            if (run.italic) piece = <em>{piece}</em>;
+            if (run.bold) piece = <strong>{piece}</strong>;
+            return <Fragment key={j}>{piece}</Fragment>;
+          })}
         </Fragment>
       ))}
     </>

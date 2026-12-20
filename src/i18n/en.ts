@@ -452,6 +452,9 @@ export const en = {
   "doc.switchTo": "Switch to {name}",
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "insp.formatted": "Formatted text (Ctrl+B, Ctrl+I)",
+  "insp.formattedHint":
+    "A Mermaid markdown string: **bold** and _italic_ are drawn rather than printed, and line breaks are kept as lines.",
   "import.noMermaidMarkdown":
     "This Markdown file has no Mermaid diagram in it — no ```mermaid block",
   "import.noMermaidZip": "This .zip holds no .mmd or .mermaid file",

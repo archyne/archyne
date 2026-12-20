@@ -444,6 +444,9 @@ export const messages: Messages = {
   "doc.switchTo": "التبديل إلى {name}",
   "common.cancel": "إلغاء",
   "common.close": "إغلاق",
+  "insp.formatted": "نص منسّق (Ctrl+B، Ctrl+I)",
+  "insp.formattedHint":
+    "سلسلة markdown في Mermaid: يُرسم **الغامق** و_المائل_ بدل طباعة الرموز، وتبقى فواصل الأسطر أسطرًا.",
   "import.noMermaidMarkdown":
     "لا يحتوي ملف Markdown هذا على أي مخطط Mermaid، ولا على كتلة ```mermaid",
   "import.noMermaidZip": "لا يحتوي ملف .zip هذا على أي ملف .mmd أو .mermaid",

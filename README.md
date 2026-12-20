@@ -464,6 +464,7 @@ Anything else Mermaid can draw — gantt, pie, mindmap, timeline — opens
 read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
+  **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
   subgraphs as groups (create/dissolve from the toolbar), and full
   `classDef`/`style` round-trip with color pickers in the inspector.
 - **State diagrams** (`stateDiagram-v2`) — states, start/end pseudo-states,

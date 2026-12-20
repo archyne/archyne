@@ -34,7 +34,7 @@
  * A label the user has dragged is never moved. It is where it was put, and it
  * takes part only as something for the others to avoid.
  */
-import { labelLines } from "./model/label";
+import { hasBold, plainLines } from "./model/markdownLabel";
 import type { Rect } from "./avoid";
 import { absoluteBoxes } from "./boxes";
 import { isGroup, type AnyNode, type DiagramKind, type FlowEdge } from "./model/types";
@@ -233,11 +233,14 @@ export function labelTextOf(edge: FlowEdge): string {
  * and measured as one line it claimed a plate three times too wide and a
  * third of the height it is drawn at.
  */
-export function plateSize(text: string): { w: number; h: number } {
+export function plateSize(text: string, markdown = false): { w: number; h: number } {
   let width = 0;
   let height = 0;
-  for (const line of labelLines(text)) {
-    const size = textMetrics().measure(line, LABEL_FONT);
+  // A markdown label is measured without its asterisks, and as bold when any
+  // of it is: wider than it needs by a hair beats a plate the words spill out of.
+  const font = hasBold(text, markdown) ? { ...LABEL_FONT, weight: 600 } : LABEL_FONT;
+  for (const line of plainLines(text, markdown)) {
+    const size = textMetrics().measure(line, font);
     width = Math.max(width, size.width);
     height += size.height;
   }
@@ -245,8 +248,8 @@ export function plateSize(text: string): { w: number; h: number } {
 }
 
 /** The plate, as a rectangle, centred on a point. */
-export function plateBox(text: string, at: Point): Rect {
-  const { w, h } = plateSize(text);
+export function plateBox(text: string, at: Point, markdown = false): Rect {
+  const { w, h } = plateSize(text, markdown);
   return { x: at.x - w / 2, y: at.y - h / 2, w, h };
 }
 
@@ -599,6 +602,8 @@ export interface Placed {
   text: string;
   at: Point;
   box: Rect;
+  /** The text is a markdown string (see `markdownLabel.ts`). */
+  markdown?: boolean;
 }
 
 /**
@@ -632,19 +637,20 @@ export function placeLabels(
   for (const edge of settled) {
     const route = routes.get(edge.id);
     const text = labelTextOf(edge);
+    const markdown = Boolean(edge.data?.markdown);
     if (!route || route.length < 2) continue;
 
     const off = moved(edge);
     if (off) {
       const anchor = midpointOf(route);
       const at = { x: anchor.x + off.x, y: anchor.y + off.y };
-      const box = plateBox(text, at);
-      out.set(edge.id, { text, at, box });
+      const box = plateBox(text, at, markdown);
+      out.set(edge.id, { text, at, box, markdown });
       taken.push(box);
       continue;
     }
 
-    const size = plateSize(text);
+    const size = plateSize(text, markdown);
     // The line as drawn, so a plate is judged against the shape a reader sees.
     const mine = byId.get(edge.id);
     if (!mine) continue;
@@ -656,7 +662,7 @@ export function placeLabels(
     let placed: { at: Point; box: Rect } | null = null;
     let cost: Cost | null = null;
     for (const at of choices(route, size)) {
-      const box = plateBox(text, at);
+      const box = plateBox(text, at, markdown);
       const now = costOf(box, obstacles, taken, mine, lines);
       if (perfect(now)) {
         placed = { at, box };
@@ -668,7 +674,7 @@ export function placeLabels(
       }
     }
 
-    out.set(edge.id, { text, at: placed!.at, box: placed!.box });
+    out.set(edge.id, { text, at: placed!.at, box: placed!.box, markdown });
     taken.push(placed!.box);
   }
 

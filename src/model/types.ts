@@ -108,6 +108,11 @@ export const LABEL_SIZE = 12;
 
 export interface ShapeNodeData extends Record<string, unknown> {
   label: string;
+  /**
+   * The label is a Mermaid markdown string — written ``"`…`"`` — whose
+   * `**bold**`, `_italic_` and line breaks are drawn rather than shown.
+   */
+  markdown?: boolean;
   shape: Shape;
   direction: Direction;
   /** classDef names assigned via `class a,b name` or `a:::name`. */
@@ -243,6 +248,11 @@ export interface ParticipantNodeData extends Record<string, unknown> {
 
 export interface GroupNodeData extends Record<string, unknown> {
   label: string;
+  /**
+   * The label is a Mermaid markdown string — written ``"`…`"`` — whose
+   * `**bold**`, `_italic_` and line breaks are drawn rather than shown.
+   */
+  markdown?: boolean;
   /** Original mermaid subgraph / composite-state id, kept for export. */
   subgraphId: string;
   /** Group icon (architecture diagrams), e.g. "cloud" or "logos:aws-vpc". */
@@ -484,6 +494,11 @@ export interface ClassEdgeInfo {
  */
 export interface FlowEdgeData extends Record<string, unknown> {
   label: string;
+  /**
+   * The label is a Mermaid markdown string — written ``"`…`"`` — whose
+   * `**bold**`, `_italic_` and line breaks are drawn rather than shown.
+   */
+  markdown?: boolean;
   stroke?: EdgeStroke;
   arrow?: ArrowType;
   /** Flowchart: arrowheads at both ends (<-->, x--x, o--o). */

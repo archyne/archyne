@@ -452,6 +452,9 @@ export const messages: Messages = {
   "doc.switchTo": "Zu {name} wechseln",
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
+  "insp.formatted": "Formatierter Text (Strg+B, Strg+I)",
+  "insp.formattedHint":
+    "Ein Mermaid-Markdown-String: **fett** und _kursiv_ werden gezeichnet statt ausgegeben, Zeilenumbrüche bleiben Zeilen.",
   "import.noMermaidMarkdown":
     "Diese Markdown-Datei enthält kein Mermaid-Diagramm – keinen ```mermaid-Block",
   "import.noMermaidZip": "Dieses .zip enthält keine .mmd- oder .mermaid-Datei",

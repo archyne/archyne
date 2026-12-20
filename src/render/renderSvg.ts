@@ -29,6 +29,7 @@
  * most PDF pipelines all drop it, leaving boxes with no words in them.
  */
 import { labelLines } from "../model/label";
+import { labelRuns, type Run } from "../model/markdownLabel";
 import { IMG_SIZE, labelSize, requirementRows } from "../model/types";
 import { readableLabel, styleProps } from "../model/nodeStyle";
 import {
@@ -303,6 +304,32 @@ interface TextBlock {
    * the value after it reads first. Same font, so the line measures the same.
    */
   dimPrefix?: string;
+  /** `text` is a Mermaid markdown string: draw its bold and italic. */
+  markdown?: boolean;
+}
+
+/** One styled piece of a line, as a tspan — or bare text when it is plain. */
+function runMarkup(run: Run): string {
+  if (!run.bold && !run.italic) return esc(run.text);
+  const weight = run.bold ? ` font-weight="700"` : "";
+  const style = run.italic ? ` font-style="italic"` : "";
+  return `<tspan${weight}${style}>${esc(run.text)}</tspan>`;
+}
+
+/**
+ * The runs between two offsets of the line they make up — the part of a
+ * markdown line that one wrapped line holds.
+ */
+function sliceRuns(runs: Run[], start: number, end: number): Run[] {
+  const out: Run[] = [];
+  let at = 0;
+  for (const run of runs) {
+    const from = Math.max(start, at);
+    const to = Math.min(end, at + run.text.length);
+    if (to > from) out.push({ ...run, text: run.text.slice(from - at, to - at) });
+    at += run.text.length;
+  }
+  return out;
 }
 
 /**
@@ -330,13 +357,24 @@ function textStack(
     h: number;
     ascent: number;
     dim?: string;
+    runs?: Run[];
   };
   const lines: Line[] = [];
 
   for (const block of blocks) {
     let first = true;
-    for (const raw of labelLines(block.text)) {
-      for (const line of wrapText(raw, block.font, opts.width, metrics)) {
+    for (const lineRuns of labelRuns(block.text, block.markdown)) {
+      const raw = lineRuns.map((r) => r.text).join("");
+      // Wrapped as bold when any of it is, so a bold word never runs past
+      // the edge it was measured against.
+      const wrapFont = lineRuns.some((r) => r.bold)
+        ? { ...block.font, weight: 600 }
+        : block.font;
+      let cursor = 0;
+      for (const line of wrapText(raw, wrapFont, opts.width, metrics)) {
+        const found = raw.indexOf(line, cursor);
+        const start = found < 0 ? cursor : found;
+        cursor = start + line.length;
         const size = metrics.measure(line, block.font);
         const dim =
           first && block.dimPrefix && line.startsWith(block.dimPrefix)
@@ -350,6 +388,7 @@ function textStack(
           h: size.height,
           ascent: size.ascent,
           ...(dim ? { dim } : {}),
+          ...(block.markdown ? { runs: sliceRuns(lineRuns, start, start + line.length) } : {}),
         });
       }
     }
@@ -373,9 +412,11 @@ function textStack(
       // The dimmed run is a tspan inside the line's own, so it inherits the
       // line's font and fill and only takes the opacity the «stereotype»
       // above it is drawn with.
-      const body = l.dim
-        ? `<tspan opacity="0.7">${esc(l.dim)}</tspan>${esc(l.text.slice(l.dim.length))}`
-        : esc(l.text);
+      const body = l.runs
+        ? l.runs.map(runMarkup).join("")
+        : l.dim
+          ? `<tspan opacity="0.7">${esc(l.dim)}</tspan>${esc(l.text.slice(l.dim.length))}`
+          : esc(l.text);
       return (
         `<tspan x="${n(x)}" y="${n(baseline)}" font-size="${n(l.font.size)}"` +
         ` font-family="${esc(l.font.family)}"${weight}${l.attrs}>${body}</tspan>`
@@ -413,13 +454,16 @@ function shapeLabel(node: AnyNode, w: number, h: number, classDefs: ClassDefs): 
     boxless ||
     (node.style?.width != null && (w < COMPACT_SHAPE.width || h < COMPACT_SHAPE.height));
   const padX = slim ? SLIM_LABEL_PAD_X : BOXES.shape.padX;
-  return textStack([{ text: data.label, font, align: "middle", attrs }], {
-    x: padX / 2,
-    width: w - padX,
-    top: 0,
-    height: h,
-    place: "centre",
-  });
+  return textStack(
+    [{ text: data.label, font, align: "middle", attrs, markdown: data.markdown }],
+    {
+      x: padX / 2,
+      width: w - padX,
+      top: 0,
+      height: h,
+      place: "centre",
+    },
+  );
 }
 
 /**
@@ -859,11 +903,22 @@ function groupMarkup(
   const { font, attrs } = labelFace(custom, FONTS.groupTitle);
   return (
     frame +
-    textStack([{ text: title, font, align: "start", attrs }], {
-      x: GROUP_TITLE.padX / 2,
-      width: w - GROUP_TITLE.padX,
-      top: GROUP_TITLE.padY / 2,
-    })
+    textStack(
+      [
+        {
+          text: title,
+          font,
+          align: "start",
+          attrs,
+          markdown: isGroup(node) && Boolean(node.data.markdown),
+        },
+      ],
+      {
+        x: GROUP_TITLE.padX / 2,
+        width: w - GROUP_TITLE.padX,
+        top: GROUP_TITLE.padY / 2,
+      },
+    )
   );
 }
 
@@ -874,19 +929,19 @@ function groupMarkup(
  * could go, down to the padding: a label placed clear of a box and then drawn
  * wider than the space claimed for it is back to overlapping the box.
  */
-function edgeLabelMarkup(text: string, at: { x: number; y: number }): string {
+function edgeLabelMarkup(text: string, at: { x: number; y: number }, markdown = false): string {
   if (!text) return "";
-  const { w, h } = plateSize(text);
-  const lines = labelLines(text);
+  const { w, h } = plateSize(text, markdown);
+  const lines = labelRuns(text, markdown);
   // One line per `<br>`, stacked about the middle of the plate.
   const step = (h - LABEL_PAD.y * 2) / lines.length;
   const body =
     lines.length === 1
-      ? esc(text)
+      ? lines[0].map(runMarkup).join("")
       : lines
           .map(
-            (line, i) =>
-              `<tspan x="${n(w / 2)}"${i ? ` dy="${n(step)}"` : ""}>${esc(line)}</tspan>`,
+            (runs, i) =>
+              `<tspan x="${n(w / 2)}"${i ? ` dy="${n(step)}"` : ""}>${runs.map(runMarkup).join("")}</tspan>`,
           )
           .join("");
   const y = h / 2 - ((lines.length - 1) * step) / 2;
@@ -1201,7 +1256,7 @@ export function renderSvg(
   const labelMarkup = edges
     .map((edge) => {
       const at = placed.get(edge.id);
-      return at ? edgeLabelMarkup(at.text, at.at) : "";
+      return at ? edgeLabelMarkup(at.text, at.at, at.markdown) : "";
     })
     .join("");
 

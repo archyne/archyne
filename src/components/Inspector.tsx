@@ -16,6 +16,7 @@ import type { RouteStyle } from "../model/edgeStyle";
 import type { NodeLook } from "../model/nodeStyle";
 import { useIconPrefs } from "../iconPrefs";
 import { labelToText, textToLabel } from "../model/label";
+import { FormattedLabelField } from "./FormattedLabelField";
 import { readableOn } from "../model/importShared";
 import { useId, type ReactNode } from "react";
 import {
@@ -297,30 +298,38 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "shape":
       return (
         <>
-          <label>
-            {t("insp.label")}
-            {/* A textarea rather than a field: a flowchart label may be more
-                than one line, `<br>` is how mermaid holds the second, and
-                markup standing where a line break belongs is not something
-                to type into a form. Enter makes a line here — there is
-                nothing for it to submit — where the editor on the canvas
-                needs Shift+Enter, Enter there being how a rename ends. */}
-            <textarea
-              id="inspector-label"
-              className="label-field"
-              rows={labelToText(node.data.label).split("\n").length}
-              value={labelToText(node.data.label)}
-              onChange={(e) => updateNodeData(node.id, { label: textToLabel(e.target.value) })}
-              // The field is controlled and re-renders from the store on every
-              // keystroke, so the per-line trim `textToLabel` used to do would
-              // take a space between two words before the next character was
-              // typed. Trimming waits for the blur instead.
-              onBlur={(e) => {
-                const next = textToLabel(e.target.value.trim());
-                if (next !== node.data.label) updateNodeData(node.id, { label: next });
-              }}
+          {/* A textarea rather than a field: a flowchart label may be more
+              than one line, and markup standing where a line break belongs
+              is not something to type into a form. Enter makes a line here
+              — there is nothing for it to submit — where the editor on the
+              canvas needs Shift+Enter, Enter there being how a rename ends.
+              A picture's caption is written in `@{ label: … }`, which takes
+              no markdown string, so it is a plain field. */}
+          {node.data.img || node.data.icon ? (
+            <label>
+              {t("insp.label")}
+              <textarea
+                id="inspector-label"
+                className="label-field"
+                rows={labelToText(node.data.label).split("\n").length}
+                value={labelToText(node.data.label)}
+                onChange={(e) =>
+                  updateNodeData(node.id, { label: textToLabel(e.target.value) })
+                }
+                onBlur={(e) => {
+                  const next = textToLabel(e.target.value.trim());
+                  if (next !== node.data.label) updateNodeData(node.id, { label: next });
+                }}
+              />
+            </label>
+          ) : (
+            <FormattedLabelField
+              label={node.data.label}
+              markdown={Boolean(node.data.markdown)}
+              multiline
+              onChange={(patch) => updateNodeData(node.id, patch)}
             />
-          </label>
+          )}
           <label>
             {t("insp.shape")}
             <select
@@ -937,6 +946,7 @@ function NodeSize({ node }: { node: AnyNode }) {
 function EdgeFields({ edge }: { edge: FlowEdge }) {
   const t = useT();
   const updateEdgeData = useGraphStore((s) => s.updateEdgeData);
+  const kind = useGraphStore((s) => s.kind);
   const setEdgeStyle = useGraphStore((s) => s.setEdgeStyle);
   const moveMessage = useGraphStore((s) => s.moveMessage);
   const d = edge.data;
@@ -963,6 +973,13 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
             ))}
           </select>
         </label>
+      ) : kind === "flowchart" ? (
+        <FormattedLabelField
+          label={d.label}
+          markdown={Boolean(d.markdown)}
+          multiline={false}
+          onChange={(patch) => updateEdgeData(edge.id, patch)}
+        />
       ) : (
         <label>
           {t("insp.label")}

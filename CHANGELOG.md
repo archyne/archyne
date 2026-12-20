@@ -102,8 +102,23 @@ CSS class names and internal store shape are _not_ public API.
   Markdown file or a zip with no diagram in it says so instead of opening as
   something it is not.
 
+- **Bold and italic labels.** In a flowchart, Ctrl+B and Ctrl+I — on the
+  canvas while renaming, or in the inspector — bold and italicise the
+  selection, and the label is written as a Mermaid markdown string
+  (``"`**bold** _italic_`"``), which GitHub, GitLab and Mermaid itself draw
+  the same way. The canvas, the SVG export and the embedded viewer draw its
+  bold, italic and line breaks; label plates are measured without the
+  marks. The inspector's **Formatted text** checkbox shows which a label is
+  and switches it; off, the asterisks are characters again. Nodes,
+  connections and subgraph titles alike; a picture's caption stays plain,
+  since Mermaid takes no markdown string there.
+
 ### Fixed
 
+- **Markdown-string labels kept their formatting only until the first
+  edit.** A label written as ``"`**bold**`"`` was read without its backticks
+  and written back as a plain one on any change to the diagram, so the file
+  then said `**bold**` in so many characters, everywhere it was rendered.
 - **Opening a shared link no longer replaces the diagram you were working
   on.** A `?code=` link wrote its diagram into whichever document was open.
   A link now opens in a new tab beside your work; it takes the place of the

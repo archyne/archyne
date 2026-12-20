@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { labelToText, textToLabel } from "../model/label";
+import { emphasisKey, toggleEmphasis } from "../model/emphasis";
 import { useGraphStore } from "../store";
 
 /**
@@ -21,6 +22,10 @@ import { useGraphStore } from "../store";
  * it, because a picture node puts it under the icon, a table under the
  * title, and a participant in the head. All this owns is the state, the
  * conversion, and the keys.
+ *
+ * `formatting` is for a label that can be a Mermaid markdown string — a
+ * flowchart's. There Ctrl+B and Ctrl+I bold and italicise the selection, and
+ * the label is written back as a markdown string from then on.
  */
 export function useRename(
   id: string,
@@ -31,23 +36,38 @@ export function useRename(
     style?: React.CSSProperties;
     /** Which field of the node holds the text. A note keeps its in `text`. */
     field?: string;
+    /** Bold and italic are possible: `{ markdown }` says whether it already is one. */
+    formatting?: { markdown: boolean };
   } = {},
 ) {
-  const { multiline = false, className = "", style, field: key = "label" } = options;
+  const {
+    multiline = false,
+    className = "",
+    style,
+    field: key = "label",
+    formatting,
+  } = options;
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  // Whether the draft is a markdown string: it was one, or Ctrl+B/I made it.
+  const [markdown, setMarkdown] = useState(false);
 
   const begin = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setDraft(multiline ? labelToText(label) : label);
+    const md = Boolean(formatting?.markdown);
+    setMarkdown(md);
+    setDraft(multiline ? labelToText(label, md) : label);
     setEditing(true);
   };
 
   const commit = () => {
     setEditing(false);
-    const next = multiline ? textToLabel(draft.trim()) : draft.trim();
-    if (next && next !== label) updateNodeData(id, { [key]: next });
+    const next = multiline ? textToLabel(draft.trim(), markdown) : draft.trim();
+    const becameMarkdown = markdown && !formatting?.markdown;
+    if (next && (next !== label || becameMarkdown)) {
+      updateNodeData(id, { [key]: next, ...(becameMarkdown ? { markdown: true } : {}) });
+    }
   };
 
   /**
@@ -82,6 +102,17 @@ export function useRename(
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
+          const emphasis = formatting ? emphasisKey(e) : null;
+          if (emphasis) {
+            e.preventDefault();
+            const el = e.currentTarget;
+            const next = toggleEmphasis(draft, el.selectionStart, el.selectionEnd, emphasis);
+            setDraft(next.value);
+            setMarkdown(true);
+            // After React has put the new value in, keep the same words selected.
+            requestAnimationFrame(() => el.setSelectionRange(next.start, next.end));
+            return;
+          }
           // Enter finishes the rename, which leaves the textarea's own Enter
           // for the line break — under Shift, where every other field puts it.
           if (e.key === "Enter" && !(multiline && e.shiftKey)) {
