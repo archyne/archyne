@@ -10,22 +10,27 @@ import type { FlowEdge, MindmapNode } from "../../model/types";
 import { Label } from "../Label";
 import { SideHandles } from "../SideHandles";
 import { useRename } from "../useRename";
-import { fontFor } from "../../model/kinds/mindmap";
-import { shapePath } from "./shapes";
+import { useThemeStore } from "../../theme";
+import {
+  branchColours,
+  linkPath,
+  linkWidth,
+  mindmapFont,
+  shapePath,
+} from "../../render/mindmap";
 import "./mindmap.css";
 
-/** Eight branch colours, as Mermaid cycles its section colours. */
-const BRANCHES = 8;
-
-function branchClass(branch: number): string {
-  return branch < 0 ? "mm-root" : `mm-b${branch % BRANCHES}`;
-}
-
+/**
+ * A mindmap idea on the canvas: an adapter over `render/mindmap.ts`, which
+ * the SVG export draws with too — the outline, the type size and the branch
+ * colour all come from there, handed to the stylesheet as custom properties.
+ */
 export function MindmapNodeView({ id, data, selected, width, height }: NodeProps<MindmapNode>) {
   const rename = useRename(id, data.label, {
     multiline: true,
     formatting: { markdown: Boolean(data.markdown) },
   });
+  const theme = useThemeStore((s) => s.resolved);
   const w = width ?? 120;
   const h = height ?? 40;
   // This view arrives after the node did (it is loaded on demand), and the
@@ -33,16 +38,26 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
   // the handles again — and links with no handles to attach to are not drawn.
   const updateInternals = useUpdateNodeInternals();
   useEffect(() => updateInternals(id), [id, updateInternals]);
-  const font = fontFor(data.depth);
+  const font = mindmapFont(data.depth);
+  const colour = branchColours(data.branch, theme);
   return (
     <div
       // `nopan`: React Flow gives a draggable node this class, and these are
       // not draggable — without it the canvas's zoom takes the double-click
       // that should rename, zooms in, and stops it reaching this node.
-      className={`mm-node nopan mm-${data.shape} ${branchClass(data.branch)}${selected ? " selected" : ""}${
-        data.classes?.length ? ` ${data.classes.map((c) => `mm-class-${c}`).join(" ")}` : ""
-      }`}
-      style={{ width: w, height: h, fontSize: font.size, fontWeight: font.weight }}
+      className={`mm-node nopan mm-${data.shape}${data.depth === 0 ? " mm-root" : ""}${
+        selected ? " selected" : ""
+      }${data.classes?.length ? ` ${data.classes.map((c) => `mm-class-${c}`).join(" ")}` : ""}`}
+      style={
+        {
+          width: w,
+          height: h,
+          fontSize: font.size,
+          fontWeight: font.weight,
+          "--mm": colour.line,
+          "--mm-fill": data.depth === 0 ? colour.rootFill : colour.fill,
+        } as React.CSSProperties
+      }
       onDoubleClick={rename.begin}
     >
       <svg className="mm-outline" width={w} height={h} aria-hidden="true">
@@ -65,44 +80,32 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
   );
 }
 
-/**
- * The link from a node to its child: a curve leaving the parent on the side
- * the child is on, and arriving at the child's near side — so a branch on
- * the left grows leftwards. Thicker near the root, as Mermaid draws it, and
- * in the colour of the branch.
- */
+/** The link from a node to its child, as `render/mindmap.ts` draws it. */
 export function MindmapEdge({ id, source, target }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
+  const theme = useThemeStore((s) => s.resolved);
   if (!from || !to) return null;
-  const fw = from.measured.width ?? 0;
-  const fh = from.measured.height ?? 0;
-  const tw = to.measured.width ?? 0;
-  const th = to.measured.height ?? 0;
-  const fx = from.internals.positionAbsolute.x;
-  const fy = from.internals.positionAbsolute.y;
-  const tx = to.internals.positionAbsolute.x;
-  const ty = to.internals.positionAbsolute.y;
-  const rightward = tx + tw / 2 >= fx + fw / 2;
-  const sx = rightward ? fx + fw : fx;
-  // A bare node is its underline, so links leave from and reach the line.
-  const parentData = from.data as MindmapNode["data"];
-  const sy = parentData.shape === "default" ? fy + fh - 1 : fy + fh / 2;
-  const ex = rightward ? tx : tx + tw;
-  const childData = to.data as MindmapNode["data"];
-  const ey = childData.shape === "default" ? ty + th - 1 : ty + th / 2;
-  const bend = Math.max(24, Math.abs(ex - sx) / 2);
-  const path = `M ${sx},${sy} C ${sx + (rightward ? bend : -bend)},${sy} ${ex + (rightward ? -bend : bend)},${ey} ${ex},${ey}`;
-  const depth = childData.depth;
+  const parent = from.data as MindmapNode["data"];
+  const child = to.data as MindmapNode["data"];
+  const box = (n: typeof from) => ({
+    x: n.internals.positionAbsolute.x,
+    y: n.internals.positionAbsolute.y,
+    w: n.measured.width ?? 0,
+    h: n.measured.height ?? 0,
+  });
   return (
     <BaseEdge
       id={id}
-      path={path}
-      className={`mm-edge ${branchClass(childData.branch)}`}
+      path={linkPath(box(from), box(to), parent.shape, child.shape)}
+      className="mm-edge"
       // Nothing to click on a link: it is not selectable, and a hit area
       // would lie over the bare ideas it starts from.
       interactionWidth={0}
-      style={{ strokeWidth: Math.max(1.5, 5 - depth) }}
+      style={{
+        stroke: branchColours(child.branch, theme).line,
+        strokeWidth: linkWidth(child.depth),
+      }}
     />
   );
 }

@@ -290,6 +290,38 @@ const FAMILIES: Array<{
     ],
     wants: "Text: Reach 200 km/h",
   },
+  {
+    // Placed and sized as the mindmap layout would leave them; the renderer
+    // draws what it is given, and needs no layout of its own.
+    kind: "mindmap",
+    nodes: [
+      {
+        ...node(
+          "mm",
+          "mindmap",
+          { label: "Launch", shape: "circle", depth: 0, branch: -1 },
+          -40,
+        ),
+        style: { width: 90, height: 90 },
+        width: 90,
+        height: 90,
+      } as AnyNode,
+      {
+        ...node(
+          "mm.0",
+          "mindmap",
+          { label: "Marketing plan", shape: "rect", depth: 1, branch: 0 },
+          -20,
+        ),
+        position: { x: 160, y: -20 },
+        style: { width: 130, height: 36 },
+        width: 130,
+        height: 36,
+      } as AnyNode,
+    ],
+    edges: [{ id: "mm->mm.0", source: "mm", target: "mm.0", data: { label: "" } }],
+    wants: "Marketing plan",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -303,7 +335,8 @@ for (const family of FAMILIES) {
     const root = document.querySelector("svg")?.getBoundingClientRect();
     return {
       w: root?.width ?? 0,
-      bodies: document.querySelectorAll("[class^='sf'], rect.sf, polygon.sf, rect.c4").length,
+      bodies: document.querySelectorAll("[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo")
+        .length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };
   });

@@ -217,17 +217,17 @@
 
 /* The marks on the picture. `!important` because the renderer writes a
    node's own colours inline, and a mark has to show over any of them. */
-.compare-picture g.diff-added :is(.sf, .sl, .gf, .c4) {
+.compare-picture g.diff-added :is(.sf, .sl, .gf, .c4, .mmo) {
   stroke: var(--diff-added) !important;
   stroke-width: 3px !important;
 }
 
-.compare-picture g.diff-changed :is(.sf, .sl, .gf, .c4) {
+.compare-picture g.diff-changed :is(.sf, .sl, .gf, .c4, .mmo) {
   stroke: var(--diff-changed) !important;
   stroke-width: 3px !important;
 }
 
-.compare-picture g.diff-moved :is(.sf, .sl, .gf, .c4) {
+.compare-picture g.diff-moved :is(.sf, .sl, .gf, .c4, .mmo) {
   stroke: var(--diff-moved) !important;
   stroke-width: 2.5px !important;
   stroke-dasharray: 2 4;
@@ -237,7 +237,7 @@
   opacity: 0.5;
 }
 
-.compare-picture g.diff-removed :is(.sf, .sl, .gf, .c4) {
+.compare-picture g.diff-removed :is(.sf, .sl, .gf, .c4, .mmo) {
   stroke: var(--diff-removed) !important;
   stroke-width: 2.5px !important;
   stroke-dasharray: 6 4;

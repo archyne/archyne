@@ -25,6 +25,7 @@
 import type { AnyNode, FlowEdge, MindmapNode, MindmapShape } from "../types";
 import { unplaceholder } from "./shared";
 import { textMetrics } from "../../textMetrics";
+import { mindmapFont } from "../../render/mindmap";
 
 /** The root's id; every other id is its parent's plus `.index`. */
 export const ROOT_ID = "mm";
@@ -201,16 +202,8 @@ export function serializeMindmap(nodes: AnyNode[], edges: FlowEdge[]): string {
 
 /* ---------- layout ---------- */
 
-const FONT_FAMILY = '"Segoe UI", system-ui, sans-serif';
-
-/** Type size by depth, as Mermaid steps it down from the root. */
-export function fontFor(depth: number) {
-  return {
-    family: FONT_FAMILY,
-    size: depth === 0 ? 18 : depth === 1 ? 15 : 13,
-    weight: depth === 0 ? 600 : 400,
-  };
-}
+/** Type size by depth; one definition, shared with both drawings. */
+export const fontFor = mindmapFont;
 
 /** The box a node needs for its label, by shape. */
 export function measureMindmap(node: MindmapNode): { w: number; h: number } {

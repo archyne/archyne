@@ -235,3 +235,18 @@ describe("restore points taken on their own", () => {
     stop();
   });
 });
+
+describe("comparing two versions of a mindmap", () => {
+  it("is a picture now that the renderer draws mindmaps, with each idea marked", async () => {
+    const before = "mindmap\n  root((Plan))\n    Scope\n    Budget\n";
+    const after = "mindmap\n  root((Plan))\n    Scope\n    Timeline\n";
+    const result = await compareVersions(before, after, "dark");
+    expect(result.kind).toBe("picture");
+    if (result.kind !== "picture") return;
+    // Positional ids: mm.1 was Budget and is Timeline — the same place in the
+    // tree, so it reads as changed rather than as one removed and one added.
+    expect(result.marks.get("mm.1")).toBe("changed");
+    expect(result.marks.get("mm.0")).toBe("same");
+    expect(result.svg).toContain('class="mmo"');
+  });
+});
