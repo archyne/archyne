@@ -81,6 +81,7 @@ export const messages: Messages = {
   "toolbar.export": "エクスポート…",
   "toolbar.copyCode": "コードをコピー",
   "toolbar.shareLink": "共有リンクをコピー",
+  "toolbar.install": "アプリとしてインストール",
   "toolbar.copied": "コピーしました",
   "prefs.singleKeys": "単一キーのショートカット",
   "toolbar.theme": "テーマ",
@@ -446,6 +447,7 @@ export const messages: Messages = {
     "リンクをコピーしました。図はリンク自体に含まれ、何もアップロードされません",
   "toast.shareLinkLong":
     "リンクをコピーしましたが、{kb} KB あります。チャットアプリやメールクライアントによってはこの長さのリンクが切れます。全体を送るには .mmd ファイルを保存してください。",
+  "toast.offlineReady": "Archyne はオフラインでも使えるようになりました",
   "toast.pasteFailed": "画像を貼り付けられませんでした",
   "toast.pictureNeedsFlowchart": "画像はフローチャートにのみ配置できます",
   "crop.title": "画像をトリミング",

@@ -366,6 +366,14 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:4173
 
+      # The service worker exists only in the production build, so this is
+      # the one place it can be tried: visit, go offline, draw every family.
+      - name: Works offline, and installs
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:offline
+        env:
+          ARCHYNE_URL: http://localhost:4173
+
       # Exports are judged by pixels, so the images are the evidence.
       - name: Upload rendered output
         if: failure()

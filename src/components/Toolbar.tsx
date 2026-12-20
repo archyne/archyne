@@ -15,6 +15,7 @@ import {
 import { toast, toastError } from "../toast";
 import { hostOwnsFile, isEmbedded } from "../embed";
 import { copyShareLink } from "../shareAction";
+import { installApp, useInstall } from "../pwa/register";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { ExportDialog } from "./ExportDialog";
 import { AboutDialog } from "./AboutDialog";
@@ -55,6 +56,7 @@ export function Toolbar() {
   const canRedo = useGraphStore((s) => s.canRedo);
   const fileRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
+  const installPrompt = useInstall((s) => s.prompt);
   const [showExport, setShowExport] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
@@ -389,6 +391,10 @@ export function Toolbar() {
             <MenuItem onSelect={() => void copyShareLink()}>{t("toolbar.shareLink")}</MenuItem>
           )}
           <MenuItem onSelect={openAi}>{t("ai.tab")}</MenuItem>
+          {/* Offered only once the browser says the app can be installed. */}
+          {installPrompt && (
+            <MenuItem onSelect={() => void installApp()}>{t("toolbar.install")}</MenuItem>
+          )}
           <div className="menu-separator" />
           <label className="menu-field">
             {t("prefs.singleKeys")}

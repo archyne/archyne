@@ -10,6 +10,7 @@ import { Inspector } from "./components/Inspector";
 import { StatusAnnouncer } from "./components/StatusAnnouncer";
 import { forgetShareInAddress, loadInitialCode, useGraphStore } from "./store";
 import { sharedCodeIn } from "./share";
+import { consumeLaunchedFiles } from "./pwa/launch";
 import { measureNode } from "./measureNode";
 import {
   buildExport,
@@ -68,6 +69,12 @@ export default function App() {
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  useEffect(() => {
+    // Files the operating system opened with the installed web app. Declared
+    // after the workspace is built (the first effect), which it opens into.
+    if (!isEmbedded()) consumeLaunchedFiles();
   }, []);
 
   useEffect(() => {

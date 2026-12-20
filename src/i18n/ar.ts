@@ -84,6 +84,7 @@ export const messages: Messages = {
   "toolbar.export": "تصدير…",
   "toolbar.copyCode": "نسخ الشيفرة",
   "toolbar.shareLink": "نسخ رابط المشاركة",
+  "toolbar.install": "تثبيت كتطبيق",
   "toolbar.copied": "تم النسخ!",
   "prefs.singleKeys": "اختصارات بمفتاح واحد",
   "toolbar.theme": "المظهر",
@@ -449,6 +450,7 @@ export const messages: Messages = {
   "toast.shareLinkCopied": "تم نسخ الرابط: المخطط موجود داخل الرابط نفسه، ولا يُرفع أي شيء",
   "toast.shareLinkLong":
     "تم نسخ الرابط، لكن طوله {kb} كيلوبايت: بعض تطبيقات الدردشة وبرامج البريد تقطع الروابط بهذا الطول. احفظ ملف ‎.mmd لإرساله كاملًا.",
+  "toast.offlineReady": "يعمل Archyne الآن دون اتصال بالإنترنت",
   "toast.pasteFailed": "تعذر لصق الصورة",
   "toast.pictureNeedsFlowchart": "لا يمكن وضع صورة إلا في مخطط انسيابي",
   "crop.title": "اقتصاص الصورة",

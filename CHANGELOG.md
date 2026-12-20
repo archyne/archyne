@@ -37,6 +37,17 @@ CSS class names and internal store shape are _not_ public API.
   `#pako:`, so a link from either opens in the other, and a link too long
   for chat apps says so when copied.
 
+- **Archyne works offline, and installs as an app.** After one visit to the
+  web version the editor opens and draws with no network — every family, with
+  auto-layout. Only the app itself is fetched ahead (about 8 MB); the vendor
+  icon packs and the local model's runtime, ~50 MB between them, are kept the
+  first time they are used rather than downloaded by everyone. The browser's
+  install button, or **⋯ → Install as an app**, puts it on the desktop and in
+  the Start menu or Dock; installed, it opens `.mmd` files from the file
+  manager, and **Save writes back to that file**. Updates arrive on the next
+  reload. Only the https web version does this: `npx archyne`, the desktop
+  app and VS Code already run from your own disk.
+
 ### Fixed
 
 - **Opening a shared link no longer replaces the diagram you were working
