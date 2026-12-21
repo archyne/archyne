@@ -481,6 +481,37 @@ export const messages: Messages = {
   "new.quadrantChart": "Quadrantendiagramm",
   "new.xychart": "XY-Diagramm (Balken und Linien)",
   "new.sankey": "Sankey-Diagramm",
+  "new.radar": "Netzdiagramm",
+  "radar.bannerTitle": "Netzdiagramm",
+  "radar.bannerBody":
+    "Von Mermaid gezeichnet; zieh die Punkte im Netz rechts, tippe die Werte in die Tabelle oder bearbeite den Code.",
+  "radar.paletteHint":
+    "Zieh die Punkte einer Kurve im Netz rechts entlang ihrer Achsen oder tippe Werte in die Tabelle: eine Achse je Zeile, eine Kurve je Spalte.",
+  "rd.heading": "Netzdiagramm",
+  "rd.editing": "Bearbeitete Kurve",
+  "rd.plot": "Werte von {name} im Netz",
+  "rd.help":
+    "Zieh einen Punkt entlang seiner Achse. Mit Fokus bewegen ihn die Pfeiltasten um einen Schritt (Umschalt für zehn), Pos1 und Ende an die Enden der Skala.",
+  "rd.values": "Werte",
+  "rd.axis": "Achse",
+  "rd.axisN": "Achse {n}",
+  "rd.curveName": "Name der Kurve {n}",
+  "rd.newAxis": "Neue Achse",
+  "rd.addAxis": "Achse hinzufügen",
+  "rd.newCurve": "Neue Kurve",
+  "rd.addCurve": "Kurve hinzufügen",
+  "rd.pasteLabel":
+    "Eine Tabelle aus einer Tabellenkalkulation oder CSV: Achsen in der ersten Spalte, je eine Kurve in den anderen, Namen in einer optionalen ersten Zeile",
+  "rd.pasteHint":
+    "{rows} Achsen und {cols} Kurven erkannt. Sie ersetzen Achsen und Kurven des Diagramms.",
+  "rd.scale": "Skala",
+  "rd.min": "Von",
+  "rd.max": "Bis",
+  "rd.ticks": "Ringe",
+  "rd.graticule": "Ringe als",
+  "rd.circles": "Kreise",
+  "rd.polygons": "Vielecke",
+  "rd.legend": "Legende zeigen",
   "sankey.bannerTitle": "Sankey-Diagramm",
   "sankey.bannerBody":
     "Von Mermaid gezeichnet; bearbeite die Flüsse in der Tabelle rechts (oder füge sie aus einer Tabellenkalkulation ein) oder den Code.",

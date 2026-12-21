@@ -1304,7 +1304,7 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
 }
 
 // A gantt chart's task list, a pie chart's slices, a quadrant chart's plot,
-// an XY chart's table, a sankey diagram's flows:
+// an XY chart's table, a sankey diagram's flows, a radar chart's radar:
 // each loaded when the first chart of its kind is opened.
 const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX.Element>> = {
   gantt: lazy(() => import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor }))),
@@ -1316,6 +1316,7 @@ const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX
   sankey: lazy(() =>
     import("./sankey/SankeyEditor").then((m) => ({ default: m.SankeyEditor })),
   ),
+  radar: lazy(() => import("./radar/RadarEditor").then((m) => ({ default: m.RadarEditor }))),
 };
 
 export function Inspector() {

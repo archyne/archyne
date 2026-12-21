@@ -21,6 +21,8 @@
  * turned curly.
  */
 
+import { tableCells } from "./tableCells";
+
 export type SeriesKind = "bar" | "line";
 
 export interface XyOther {
@@ -314,17 +316,12 @@ export interface PastedTable {
  * commas; a decimal comma is read as a point where commas do not split.
  */
 export function parseTable(text: string): PastedTable | null {
-  const rows = text
-    .replace(/\r\n?/g, "\n")
-    .split("\n")
-    .filter((r) => r.trim());
-  if (rows.length === 0) return null;
-  const sep = rows[0].includes("\t") ? "\t" : rows[0].includes(";") ? ";" : ",";
-  const cells = rows.map((r) => r.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, "$1")));
+  const cells = tableCells(text);
+  if (cells.length === 0) return null;
   const width = Math.max(...cells.map((r) => r.length));
   if (width < 2) return null;
-  const num = (c: string | undefined) =>
-    numberOf(sep === "," ? (c ?? "") : (c ?? "").replace(/^(-?\d+),(\d+)$/, "$1.$2")) !== null;
+  // `numberOf` reads a decimal comma, which a CSV cell holds only when quoted.
+  const num = (c: string | undefined) => numberOf(c ?? "") !== null;
   const header = cells[0].slice(1).some((c) => c !== "" && !num(c));
   const body = header ? cells.slice(1) : cells;
   if (body.length === 0) return null;

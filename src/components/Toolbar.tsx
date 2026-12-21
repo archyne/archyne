@@ -264,6 +264,7 @@ export function Toolbar() {
       <option value="quadrantChart">{t("new.quadrantChart")}</option>
       <option value="xychart">{t("new.xychart")}</option>
       <option value="sankey">{t("new.sankey")}</option>
+      <option value="radar">{t("new.radar")}</option>
     </select>
   );
 
