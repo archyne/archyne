@@ -24,6 +24,7 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^mindmap\b/, "mindmap"],
   [/^timeline\b/, "timeline"],
   [/^kanban\b/, "kanban"],
+  [/^sankey(-beta)?\b/, "sankey"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

@@ -277,7 +277,14 @@ export default function App() {
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
       const s = useGraphStore.getState();
       const onCanvas = el === document.body || Boolean(el.closest?.(".react-flow"));
-      if (s.kind !== "mindmap" && s.kind !== "timeline" && s.kind !== "kanban") return;
+      if (
+        s.kind !== "mindmap" &&
+        s.kind !== "timeline" &&
+        s.kind !== "kanban" &&
+        s.kind !== "sankey"
+      ) {
+        return;
+      }
       if (e.ctrlKey || e.metaKey || !onCanvas) return;
       const chosen = s.nodes.filter((n) => n.selected);
       if (chosen.length !== 1) return;
@@ -287,6 +294,13 @@ export default function App() {
         e.stopPropagation();
         run();
       };
+      // A sankey diagram: Enter a node fed by this one.
+      if (s.kind === "sankey") {
+        if (chosen[0].type === "sknode" && e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.addSankeyFlow({ from: id }));
+        }
+        return;
+      }
       // A timeline the same way: Enter a period after this one, Tab an event
       // in it, Alt and an arrow along the axis to move it.
       if (s.kind === "timeline") {

@@ -24,7 +24,14 @@
  * overlapping their own groups. `CanvasPreview` learned this the hard way and
  * says so at the same line; this is the same sequence, deliberately.
  */
-import { loadKanban, loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
+import {
+  laidOutFromOrder,
+  loadKanban,
+  loadMindmap,
+  loadSankey,
+  loadTimeline,
+  parseDiagram,
+} from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
@@ -105,9 +112,7 @@ export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
   const stored =
-    parsed.kind === "mindmap" || parsed.kind === "timeline" || parsed.kind === "kanban"
-      ? null
-      : readPositions(code);
+    laidOutFromOrder(parsed.kind) ? null : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
   if (parsed.kind === "mindmap") {
     // A mindmap is laid out from its tree, never by ELK (kinds/mindmap.ts).
@@ -137,12 +142,15 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     const kanban = await loadKanban();
     nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
   }
+  if (parsed.kind === "sankey") {
+    // Laid out from its flows (kinds/sankey.ts).
+    const sankey = await loadSankey();
+    nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
+  }
   if (
     !stored &&
     parsed.kind !== "sequence" &&
-    parsed.kind !== "mindmap" &&
-    parsed.kind !== "timeline" &&
-    parsed.kind !== "kanban"
+    !laidOutFromOrder(parsed.kind)
   ) {
     const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);

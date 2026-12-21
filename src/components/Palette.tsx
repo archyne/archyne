@@ -291,6 +291,15 @@ const KANBAN_ITEMS: Item[] = [
   },
 ];
 
+/** A sankey diagram's one piece: a flow, to a new node. */
+const SANKEY_ITEMS: Item[] = [
+  {
+    labelKey: "sk.flow",
+    seed: { type: "sknode" },
+    preview: "M4,3 h4 v18 h-4 Z M40,6 h4 v12 h-4 Z M8,5 C24,5 24,8 40,8 L40,16 C24,16 24,19 8,19 Z",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -735,7 +744,9 @@ export function Palette() {
                     ? TIMELINE_ITEMS
                     : kind === "kanban"
                       ? KANBAN_ITEMS
-                      : SEQ_ITEMS;
+                      : kind === "sankey"
+                        ? SANKEY_ITEMS
+                        : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -763,7 +774,9 @@ export function Palette() {
               ? "palette.timelineHint"
               : kind === "kanban"
                 ? "palette.kanbanHint"
-                : "palette.hint",
+                : kind === "sankey"
+                  ? "palette.sankeyHint"
+                  : "palette.hint",
         )}
       </div>
       <div className="palette-grid">

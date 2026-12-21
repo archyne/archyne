@@ -14,6 +14,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   mindmap: "MM",
   timeline: "TL",
   kanban: "KB",
+  sankey: "SK",
 };
 
 /**

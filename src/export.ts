@@ -3,8 +3,12 @@ import { isGroup, type ClassDefs, type DiagramKind, type FlowEdge } from "./mode
 import { measureNode } from "./measureNode";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
-import { canRender } from "./render/renderSvg";
-import { renderSvgWithIcons } from "./render/withIcons";
+import { canRender } from "./render/families";
+// The renderer, loaded at the first export rather than with the page: it
+// carries a drawing for every family, and most sessions export nothing.
+const renderSvgWithIcons: typeof import("./render/withIcons").renderSvgWithIcons = async (
+  ...args
+) => (await import("./render/withIcons")).renderSvgWithIcons(...args);
 import type { PageSize, PdfImage } from "./pdf";
 
 export interface ExportOptions {

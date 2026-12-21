@@ -40,6 +40,7 @@ const KINDS: DiagramKind[] = [
   "mindmap",
   "timeline",
   "kanban",
+  "sankey",
 ];
 
 const THEMES = [
@@ -190,15 +191,6 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
     });
   }
 
-  for (const kind of KINDS) {
-    commands.push({
-      id: `new-${kind}`,
-      group: "palette.groupNew",
-      label: t(`kind.${kind}`),
-      run: wrap(() => void createDoc(kind)),
-    });
-  }
-
   // Arranging only means anything with a selection to arrange, so these
   // appear when they can act rather than sitting greyed out.
   const arrangeable = alignableSelection(nodes).length;
@@ -255,6 +247,18 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       group: "palette.groupArrange",
       label: t("menu.groupNodes", { count: members }),
       run: wrap(() => graph().groupSelection()),
+    });
+  }
+
+  // After what acts on the selection: a family per entry is a long list,
+  // and the empty palette shows only its first forty rows — what can be done
+  // with what is picked has to be among them.
+  for (const kind of KINDS) {
+    commands.push({
+      id: `new-${kind}`,
+      group: "palette.groupNew",
+      label: t(`kind.${kind}`),
+      run: wrap(() => void createDoc(kind)),
     });
   }
 

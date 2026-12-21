@@ -66,8 +66,10 @@ const HEADERS: Array<[RegExp, string]> = [
  * same. Re-indenting one rewrites what it says — it flattened every mindmap
  * into the root's children — so in these only blank lines and trailing
  * spaces are tidied, and every line keeps the indent it was written with.
+ * A sankey diagram is CSV, where a line has no depth to show: it is left as
+ * written too.
  */
-const INDENT_IS_STRUCTURE = /^(mindmap|kanban|treemap(-beta)?)\b/;
+const INDENT_IS_STRUCTURE = /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?)\b/;
 
 function familyOf(header: string): string {
   for (const [re, family] of HEADERS) if (re.test(header)) return family;

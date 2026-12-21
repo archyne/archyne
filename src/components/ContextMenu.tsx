@@ -27,6 +27,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   mindmap: { type: "mindmap", shape: "default" },
   timeline: { type: "tlperiod" },
   kanban: { type: "kbcard" },
+  sankey: { type: "sknode" },
 };
 
 /**

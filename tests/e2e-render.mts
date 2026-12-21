@@ -347,6 +347,44 @@ const FAMILIES: Array<{
     ],
     wants: "Write the brief",
   },
+  {
+    // Two bars and the band between them, as the sankey layout leaves them.
+    kind: "sankey",
+    nodes: [
+      {
+        ...node(
+          "s0",
+          "sknode",
+          { label: "Salary", inflow: 0, outflow: 30, h: 200, colour: 0 },
+          0,
+        ),
+        style: { width: 14, height: 200 },
+        width: 14,
+        height: 200,
+      } as AnyNode,
+      {
+        ...node(
+          "s1",
+          "sknode",
+          { label: "Rent", inflow: 30, outflow: 0, h: 200, colour: 1, labelBefore: true },
+          0,
+        ),
+        position: { x: 204, y: 0 },
+        style: { width: 14, height: 200 },
+        width: 14,
+        height: 200,
+      } as AnyNode,
+    ],
+    edges: [
+      {
+        id: "f0",
+        source: "s0",
+        target: "s1",
+        data: { label: "", sk: { value: "30", w: 200, sy: 0, ty: 0 } },
+      } as FlowEdge,
+    ],
+    wants: "Salary",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -361,7 +399,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

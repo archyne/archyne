@@ -451,6 +451,7 @@ export const messages: Messages = {
   "common.cancel": "Annulla",
   "common.close": "Chiudi",
   "kind.kanban": "Bacheca kanban",
+  "kind.sankey": "Diagramma sankey",
   "kb.card": "Scheda",
   "kb.column": "Colonna",
   "kb.assigned": "Assegnata a",
@@ -714,6 +715,20 @@ export const messages: Messages = {
   "sk.targetOf": "Flusso {n}, a",
   "sk.valueOf": "Quantità di {name}",
   "sk.addFlow": "Aggiungi flusso",
+  "sk.flow": "Flusso",
+  "palette.sankeyHint":
+    "Trascina da una barra a un'altra per aggiungere un flusso, o aggiungine uno verso un nodo nuovo qui sotto. Seleziona una barra o una banda per cambiarne nome o quantità; Invio aggiunge un nodo alimentato da quello selezionato.",
+  "sk.name": "Nome",
+  "sk.looped":
+    "Su un ciclo di flussi: Mermaid non sa disegnare un diagramma sankey che ne ha uno.",
+  "sk.loopedFlow":
+    "Questo flusso torna da dove è partito: Mermaid non può disegnare il diagramma finché c'è.",
+  "sk.flowsOf": "I suoi flussi",
+  "sk.flowTo": "Verso {name}",
+  "sk.flowFrom": "Da {name}",
+  "sk.addFlowFrom": "Aggiungi flusso da qui",
+  "sk.deleteNode": "Elimina nodo e flussi",
+  "sk.deleteFlow": "Elimina flusso",
   "sk.newSource": "Origine",
   "sk.newTarget": "Nuovo nodo",
   "sk.pasteLabel":

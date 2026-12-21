@@ -4869,6 +4869,9 @@ body.resizing-side {
 .doc-kind.k-kanban {
   background: #d8a657;
 }
+.doc-kind.k-sankey {
+  background: #4e9fd1;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */
