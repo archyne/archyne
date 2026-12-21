@@ -34,6 +34,7 @@ import { branchColours, linkPath, linkWidth, mindmapFont, shapePath } from "./mi
 import { periodParts, sectionColours, TL, TL_FONTS } from "./timeline";
 import { sankeyMarkup } from "./sankeySvg";
 import { gitMarkup } from "./gitSvg";
+import { ucActorMarkup, ucCaseBody } from "./ucSvg";
 import { canRender, SUPPORTED } from "./families";
 import { esc, n } from "./svgText";
 import {
@@ -722,6 +723,16 @@ function nodeInner(
   switch (node.type) {
     case "shape":
       return shapeMarkup(node, w, h, classDefs) + shapeLabel(node, w, h, classDefs);
+    case "uccase":
+      return ucCaseBody(node.data.shape, w, h, paint) + shapeLabel(node, w, h, classDefs);
+    case "ucactor":
+      return ucActorMarkup(
+        node.data.label,
+        node.data.actorType,
+        w,
+        custom.stroke,
+        custom.color,
+      );
     case "state":
       return stateMarkup(node, w, h, node.data.label, classDefs);
     case "entity": {

@@ -17,6 +17,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   sankey: "SK",
   gitgraph: "GG",
   block: "BL",
+  usecase: "UC",
 };
 
 /**

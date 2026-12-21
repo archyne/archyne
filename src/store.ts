@@ -108,6 +108,7 @@ import {
   sankeyModule,
   gitGraphModule,
   blockModule,
+  usecaseModule,
   laidOutFromOrder,
   parseDiagram,
   presentEdge,
@@ -512,6 +513,19 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   sankey: NEW_SANKEY,
   gitgraph: NEW_GITGRAPH,
   block: NEW_BLOCK,
+  usecase: `usecase-beta
+  direction LR
+  actor Customer, Clerk(Shop clerk)
+  systemBoundary shop[Online shop]
+    Browse(Browse the catalogue)
+    Buy(Check out)
+    Pay(Pay by card)
+  end
+  Customer --> Browse
+  Customer --> Buy
+  Buy ..>:include Pay
+  Clerk --> Pay
+`,
 };
 
 /**
@@ -1750,6 +1764,22 @@ export const useGraphStore = create<GraphState>((set, get) => {
         regenerate();
         return;
       }
+      if (kind === "usecase") {
+        // A relationship joins actors and use cases; Mermaid refuses one to
+        // a boundary or a note.
+        const nodes = get().nodes;
+        const ends = usecaseModule()?.relationsBetween(
+          nodes.find((n) => n.id === conn.source),
+          nodes.find((n) => n.id === conn.target),
+        );
+        if (!ends?.length) {
+          set({
+            warning:
+              "A relationship joins actors and use cases: a system boundary or a note cannot be one of its ends, so it was not drawn.",
+          });
+          return;
+        }
+      }
       if (kind === "sankey") {
         // A flow, of ten, unless it would come back round: Mermaid takes
         // such a file and then cannot draw it.
@@ -2122,6 +2152,37 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { direction } = get();
       if (seed.type === "mindmap") {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
+        return;
+      }
+      if (seed.type === "ucactor" || seed.type === "uccase") {
+        if (get().kind !== "usecase") return;
+        const node: AnyNode =
+          seed.type === "ucactor"
+            ? {
+                id: freshId("actor"),
+                type: "ucactor",
+                position,
+                selected: true,
+                data: { label: "Actor", actorType: "normal", direction },
+              }
+            : {
+                id: freshId("case"),
+                type: "uccase",
+                position,
+                selected: true,
+                data: { label: "Use case", shape: seed.shape, direction },
+              };
+        const size = measureNode(node);
+        const sized = {
+          ...node,
+          width: size.width,
+          height: size.height,
+          style: { ...size },
+        } as AnyNode;
+        set({
+          nodes: [...get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode), sized],
+        });
+        regenerate();
         return;
       }
       if (seed.type === "blblock" || seed.type === "blgroup") {

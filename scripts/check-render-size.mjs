@@ -73,6 +73,7 @@ const FAMILIES = {
   kanban: ["src/render/kanban.ts"],
   sankey: ["src/render/sankey.ts", "src/render/sankeySvg.ts"],
   gitgraph: ["src/render/gitgraph.ts", "src/render/gitSvg.ts"],
+  usecase: ["src/render/usecase.ts", "src/render/ucSvg.ts"],
 };
 
 const result = await build({

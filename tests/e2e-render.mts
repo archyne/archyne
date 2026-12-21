@@ -482,6 +482,39 @@ const FAMILIES: Array<{
     ],
     wants: "Postgres",
   },
+  {
+    // An actor and a use case, related, where a layout would leave them.
+    kind: "usecase",
+    nodes: [
+      {
+        ...node(
+          "Customer",
+          "ucactor",
+          { label: "Customer", actorType: "normal", direction: "TB" },
+          0,
+        ),
+        style: { width: 64, height: 76 },
+        width: 64,
+        height: 76,
+      } as AnyNode,
+      {
+        ...node("Buy", "uccase", { label: "Check out", shape: "ellipse", direction: "TB" }, 10),
+        position: { x: 160, y: 10 },
+        style: { width: 140, height: 56 },
+        width: 140,
+        height: 56,
+      } as AnyNode,
+    ],
+    edges: [
+      {
+        id: "edge-0",
+        source: "Customer",
+        target: "Buy",
+        data: { label: "", uc: { rel: "association", arrowType: 0 } },
+      } as FlowEdge,
+    ],
+    wants: "Check out",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -496,7 +529,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

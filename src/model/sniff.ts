@@ -27,6 +27,7 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^sankey(-beta)?\b/, "sankey"],
   [/^gitGraph\b/, "gitgraph"],
   [/^block(-beta)?\b/, "block"],
+  [/^usecase-beta\b/, "usecase"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

@@ -459,11 +459,10 @@ the other version.
 
 ## Current scope
 
-Fourteen Mermaid diagram families, all with visual editing and two-way
+Fifteen Mermaid diagram families, all with visual editing and two-way
 sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
-diagrams and treemaps edited beside Mermaid's drawing. Anything
-else Mermaid can draw — the newest betas — opens read-only, rendered rather
-than refused.
+diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
+can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -572,6 +571,18 @@ than refused.
   with it. With nothing picked, the grid editor is beside the canvas, and a
   file Mermaid refuses opens there. Loaded only when a block diagram is
   opened.
+- **Use case diagrams** (`usecase-beta`) — actors as figures, use cases as
+  ellipses (or boxes), system boundaries as frames, notes, and every
+  relationship drawn as Mermaid draws it: an association's head, an include
+  or extend dashed with its keyword, a generalization's hollow triangle.
+  Laid out once and then yours to arrange, the places kept like a
+  flowchart's. Add actors and use cases from the palette; **drag** from one
+  to another to relate them; pick a relationship to label it, change its
+  head, or make it an include, extend or generalization — only what Mermaid
+  takes between its two ends is offered. Renaming, reshaping and deleting
+  edit the file where each thing is written: metadata, stereotypes,
+  comments and the rest stay as they were. Loaded only when a use case
+  diagram is opened.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical
