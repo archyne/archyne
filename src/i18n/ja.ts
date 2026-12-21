@@ -446,6 +446,10 @@ export const messages: Messages = {
   "kind.gitgraph": "Git グラフ",
   "kind.block": "ブロック図",
   "kind.usecase": "ユースケース図",
+  "kind.swimlane": "スイムレーン図",
+  "sw.lane": "レーン",
+  "palette.swimlaneHint":
+    "各レーンはページを横切る帯です。担当するレーンに手順を置き、手順から次の手順へドラッグします。自動レイアウトでレーンに沿って手順を並べ直します。",
   "kb.card": "カード",
   "kb.column": "列",
   "kb.assigned": "担当者",

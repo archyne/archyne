@@ -119,6 +119,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   gitgraph: { type: "gtcommit" },
   block: { type: "blblock" },
   usecase: { type: "uccase", shape: "ellipse" },
+  swimlane: { type: "shape", shape: "square" },
 };
 
 /**

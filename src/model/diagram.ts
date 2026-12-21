@@ -311,6 +311,10 @@ async function parseDiagramLocked(
   } else if (type === "block") {
     kind = "block";
     parsed = (await loadBlock()).parseBlock(code);
+  } else if (type === "swimlane") {
+    // The flowchart grammar under another header; the lanes are its subgraphs.
+    kind = "swimlane";
+    parsed = parseFlowchart(db);
   } else if (type === "usecase") {
     kind = "usecase";
     parsed = (await loadUsecase()).parseUsecase(db as never, code);
@@ -408,6 +412,13 @@ export function serializeDiagram({
       out = kanban.serializeKanban(nodes);
       break;
     }
+    case "swimlane":
+      // A flowchart, written under its own header — the direction on it.
+      out = serializeFlowchart(direction, nodes, edges, classDefs).replace(
+        /^flowchart (\w+)/,
+        (_, d: string) => (d === "TB" || d === "TD" ? "swimlane-beta" : `swimlane-beta ${d}`),
+      );
+      break;
     case "usecase": {
       const usecase = usecaseModule();
       if (!usecase) throw new Error("A use case diagram was serialized before one was parsed");
@@ -747,6 +758,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "", stroke: "normal", arrow: "arrow_point" };
     case "usecase":
       return { label: "", uc: { rel: "association", arrowType: 0 } };
+    case "swimlane":
+      return { label: "", stroke: "normal", arrow: "arrow_point" };
     case "sankey":
       return { label: "", sk: { value: "10" } };
   }

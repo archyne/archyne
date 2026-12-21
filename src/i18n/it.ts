@@ -455,6 +455,10 @@ export const messages: Messages = {
   "kind.gitgraph": "Grafo git",
   "kind.block": "Diagramma a blocchi",
   "kind.usecase": "Diagramma dei casi d'uso",
+  "kind.swimlane": "Diagramma a corsie",
+  "sw.lane": "Corsia",
+  "palette.swimlaneHint":
+    "Ogni corsia è una fascia lungo la pagina: trascina un passo nella corsia di chi lo fa, e da un passo al successivo. Il layout automatico rimette i passi in ordine lungo le corsie.",
   "kb.card": "Scheda",
   "kb.column": "Colonna",
   "kb.assigned": "Assegnata a",

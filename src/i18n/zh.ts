@@ -439,6 +439,10 @@ export const messages: Messages = {
   "kind.gitgraph": "Git 图",
   "kind.block": "块图",
   "kind.usecase": "用例图",
+  "kind.swimlane": "泳道图",
+  "sw.lane": "泳道",
+  "palette.swimlaneHint":
+    "每条泳道是横跨页面的一条带：把步骤放进负责它的泳道，并从一个步骤拖到下一个。自动布局会沿泳道重新排列步骤。",
   "kb.card": "卡片",
   "kb.column": "列",
   "kb.assigned": "负责人",

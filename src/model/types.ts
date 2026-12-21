@@ -18,7 +18,8 @@ export type DiagramKind =
   | "sankey"
   | "gitgraph"
   | "block"
-  | "usecase";
+  | "usecase"
+  | "swimlane";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -879,3 +880,12 @@ export function labelSize(styles: string[] | undefined): number {
  * constants encoded did not disappear — `defaultSize` above still holds the
  * ones that are real, and the rest came from the stylesheet.
  */
+
+/**
+ * Whether a family is a flowchart under another header: Mermaid's
+ * `swimlane-beta` is the flowchart grammar, its top-level subgraphs lanes —
+ * the same nodes, edges, inspector and palette, another layout.
+ */
+export function flowLike(kind: DiagramKind): boolean {
+  return kind === "flowchart" || kind === "swimlane";
+}

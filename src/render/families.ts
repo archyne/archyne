@@ -32,6 +32,7 @@ export const SUPPORTED = new Set<DiagramKind>([
   "gitgraph",
   "block",
   "usecase",
+  "swimlane",
 ]);
 
 /** Whether this family has a drawing here, for callers deciding a route. */

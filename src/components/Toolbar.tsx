@@ -51,6 +51,7 @@ const KINDS: DiagramKind[] = [
   "gitgraph",
   "block",
   "usecase",
+  "swimlane",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -210,8 +211,13 @@ export function Toolbar() {
 
   // A mindmap is always laid out from its tree, a timeline and a board from
   // their order; there is nothing to choose.
+  // A swimlane has one arrangement — its lanes — so one button, not a menu.
   const autoLayoutButton =
-    !unsupported && !laidOutFromOrder(kind) ? (
+    !unsupported && kind === "swimlane" ? (
+      <button type="button" onClick={() => void runAutoLayout("layered")}>
+        {t("toolbar.autoLayout")}
+      </button>
+    ) : !unsupported && !laidOutFromOrder(kind) ? (
       <MenuButton
         label={t("toolbar.autoLayout")}
         className="layout-menu"

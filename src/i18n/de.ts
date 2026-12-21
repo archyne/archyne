@@ -458,6 +458,10 @@ export const messages: Messages = {
   "kind.gitgraph": "Git-Graph",
   "kind.block": "Blockdiagramm",
   "kind.usecase": "Anwendungsfalldiagramm",
+  "kind.swimlane": "Swimlane-Diagramm",
+  "sw.lane": "Bahn",
+  "palette.swimlaneHint":
+    "Jede Bahn ist ein Streifen über die Seite: lege einen Schritt in die Bahn dessen, der ihn erledigt, und ziehe von einem Schritt zum nächsten. Das automatische Layout ordnet die Schritte entlang der Bahnen neu.",
   "kb.card": "Karte",
   "kb.column": "Spalte",
   "kb.assigned": "Zugewiesen an",

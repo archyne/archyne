@@ -1,3 +1,4 @@
+import { flowLike } from "../model/types";
 import { useEffect, useState } from "react";
 import { formFamily, useGraphStore } from "../store";
 import { ACTOR_PATH } from "./ActorGlyph";
@@ -33,7 +34,7 @@ function IconCell({
   // thing you put in one. Adding both as the same box made the containers
   // useless — you cannot draw a topology if the VNet cannot hold the subnet.
   // In a flowchart every icon is a picture, so none of them is a container.
-  const flowchart = useGraphStore((s) => s.kind === "flowchart");
+  const flowchart = useGraphStore((s) => flowLike(s.kind));
   const container = !flowchart && iconRole(plainName(name)) === "group";
   const seed: NodeSeed = container
     ? { type: "group", icon: name }
@@ -772,76 +773,79 @@ export function Palette() {
 
   if (kind === "architecture") return <ArchPalette />;
 
-  const base: Item[] =
-    kind === "flowchart"
-      ? SHAPES.map((shape) => ({
-          labelKey: `shape.${shape}` as MessageKey,
-          seed: { type: "shape", shape },
-          preview: SHAPE_PREVIEW[shape],
-        }))
-      : kind === "state"
-        ? STATE_ITEMS
-        : kind === "er"
-          ? ER_ITEMS
-          : kind === "class"
-            ? CLASS_ITEMS
-            : kind === "c4"
-              ? C4_ITEMS
-              : kind === "requirement"
-                ? REQ_ITEMS
-                : kind === "mindmap"
-                  ? MINDMAP_ITEMS
-                  : kind === "timeline"
-                    ? TIMELINE_ITEMS
-                    : kind === "kanban"
-                      ? KANBAN_ITEMS
-                      : kind === "sankey"
-                        ? SANKEY_ITEMS
-                        : kind === "gitgraph"
-                          ? GIT_ITEMS
-                          : kind === "block"
-                            ? BLOCK_ITEMS
-                            : kind === "usecase"
-                              ? USECASE_ITEMS
-                              : SEQ_ITEMS;
+  const base: Item[] = flowLike(kind)
+    ? SHAPES.map((shape) => ({
+        labelKey: `shape.${shape}` as MessageKey,
+        seed: { type: "shape", shape },
+        preview: SHAPE_PREVIEW[shape],
+      }))
+    : kind === "state"
+      ? STATE_ITEMS
+      : kind === "er"
+        ? ER_ITEMS
+        : kind === "class"
+          ? CLASS_ITEMS
+          : kind === "c4"
+            ? C4_ITEMS
+            : kind === "requirement"
+              ? REQ_ITEMS
+              : kind === "mindmap"
+                ? MINDMAP_ITEMS
+                : kind === "timeline"
+                  ? TIMELINE_ITEMS
+                  : kind === "kanban"
+                    ? KANBAN_ITEMS
+                    : kind === "sankey"
+                      ? SANKEY_ITEMS
+                      : kind === "gitgraph"
+                        ? GIT_ITEMS
+                        : kind === "block"
+                          ? BLOCK_ITEMS
+                          : kind === "usecase"
+                            ? USECASE_ITEMS
+                            : SEQ_ITEMS;
 
   const groupLabel =
-    kind === "flowchart"
-      ? "item.subgraph"
-      : kind === "state"
-        ? "item.compositeState"
-        : kind === "c4"
-          ? "item.boundary"
-          : kind === "class"
-            ? "item.namespace"
-            : kind === "usecase"
-              ? "uc.boundary"
-              : null;
+    kind === "swimlane"
+      ? "sw.lane"
+      : kind === "flowchart"
+        ? "item.subgraph"
+        : kind === "state"
+          ? "item.compositeState"
+          : kind === "c4"
+            ? "item.boundary"
+            : kind === "class"
+              ? "item.namespace"
+              : kind === "usecase"
+                ? "uc.boundary"
+                : null;
   const items: Item[] = groupLabel ? [...base, { ...GROUP_ITEM, labelKey: groupLabel }] : base;
 
   return (
     <aside
-      className={`palette${kind === "flowchart" ? " palette-arch" : ""}`}
+      className={`palette${flowLike(kind) ? " palette-arch" : ""}`}
       aria-label={t("palette.shapes")}
     >
       <div className="panel-title">{t("palette.sectionShapes")}</div>
       <div className="palette-hint">
         {t(
-          kind === "mindmap"
-            ? "palette.mindmapHint"
-            : kind === "timeline"
-              ? "palette.timelineHint"
-              : kind === "kanban"
-                ? "palette.kanbanHint"
-                : kind === "sankey"
-                  ? "palette.sankeyHint"
-                  : kind === "gitgraph"
-                    ? "palette.gitgraphHint"
-                    : kind === "block"
-                      ? "palette.blockHint"
-                      : kind === "usecase"
-                        ? "palette.usecaseHint"
-                        : "palette.hint",
+          kind === "swimlane"
+            ? "palette.swimlaneHint"
+            : kind === "mindmap"
+              ? "palette.mindmapHint"
+              : kind === "timeline"
+                ? "palette.timelineHint"
+                : kind === "kanban"
+                  ? "palette.kanbanHint"
+                  : kind === "sankey"
+                    ? "palette.sankeyHint"
+                    : kind === "gitgraph"
+                      ? "palette.gitgraphHint"
+                      : kind === "block"
+                        ? "palette.blockHint"
+                        : kind === "usecase"
+                          ? "palette.usecaseHint"
+                          : "palette.hint",
         )}
       </div>
       <div className="palette-grid">
@@ -849,7 +853,7 @@ export function Palette() {
           <PaletteItem key={item.labelKey} item={item} />
         ))}
       </div>
-      {kind === "flowchart" && (
+      {flowLike(kind) && (
         <div className="palette-divided">
           <VendorIcons />
         </div>

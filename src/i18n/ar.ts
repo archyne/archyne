@@ -450,6 +450,10 @@ export const messages: Messages = {
   "kind.gitgraph": "مخطط git",
   "kind.block": "مخطط كتل",
   "kind.usecase": "مخطط حالات الاستخدام",
+  "kind.swimlane": "مخطط المسارات",
+  "sw.lane": "مسار",
+  "palette.swimlaneHint":
+    "كل مسار شريط عبر الصفحة: أفلت الخطوة في مسار من يقوم بها، واسحب من خطوة إلى التالية. يعيد التخطيط التلقائي ترتيب الخطوات على طول المسارات.",
   "kb.card": "بطاقة",
   "kb.column": "عمود",
   "kb.assigned": "مسندة إلى",
