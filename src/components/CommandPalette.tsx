@@ -43,6 +43,7 @@ const KINDS: DiagramKind[] = [
   "sankey",
   "gitgraph",
   "block",
+  "usecase",
 ];
 
 const THEMES = [

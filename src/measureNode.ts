@@ -73,6 +73,7 @@ import {
   face,
 } from "./render/boxModel";
 import { labelLines } from "./model/label";
+import { actorSize, caseSize } from "./render/usecase";
 import {
   measureBlock,
   textMetrics,
@@ -443,6 +444,12 @@ export function measureNode(
 
     case "service":
       return measureService(n.data.label, metrics, width);
+
+    case "ucactor":
+      return actorSize(n.data.label, metrics);
+
+    case "uccase":
+      return caseSize(n.data.label, n.data.shape, metrics);
 
     case "junction":
       // `.junction-node` is 14px with no content and a 1px ring around it.

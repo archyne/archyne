@@ -50,6 +50,7 @@ const KINDS: DiagramKind[] = [
   "sankey",
   "gitgraph",
   "block",
+  "usecase",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the

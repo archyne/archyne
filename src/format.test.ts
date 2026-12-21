@@ -4,6 +4,13 @@ import { TEMPLATES } from "./templates";
 import { NEW_DIAGRAM } from "./store";
 
 describe("formatMermaid", () => {
+  it("indents a use case diagram's system boundaries to their end", () => {
+    const flat = "usecase-beta\nactor A\nsystemBoundary s[Shop]\nBuy(Buy)\nend\nA --> Buy\n";
+    expect(formatMermaid(flat)).toBe(
+      "usecase-beta\n  actor A\n  systemBoundary s[Shop]\n    Buy(Buy)\n  end\n  A --> Buy\n",
+    );
+  });
+
   it("indents a block diagram's groups, nested, to their end", () => {
     const flat =
       'block-beta\ncolumns 2\nblock:data["Data"]:2\ndb cache\nblock\nq\nend\nend\na --> db\n';

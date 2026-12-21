@@ -17,7 +17,8 @@ export type DiagramKind =
   | "kanban"
   | "sankey"
   | "gitgraph"
-  | "block";
+  | "block"
+  | "usecase";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -630,6 +631,32 @@ export interface GitBranchData extends Record<string, unknown> {
 }
 
 export type GitCommitNode = Node<GitCommitData, "gtcommit">;
+
+/** A use case diagram's actor: a figure with its name under it. */
+export interface UcActorData extends Record<string, unknown> {
+  label: string;
+  /** Mermaid's `type`: a stick figure, a hollow one, a solid one, or an icon. */
+  actorType: "normal" | "hollow" | "awesome" | "icon";
+  business?: boolean;
+  stereotype?: string;
+  direction: Direction;
+  styles?: string[];
+  classes?: string[];
+}
+
+/** A use case: an ellipse (or, written with brackets, a rectangle) with its name in it. */
+export interface UcCaseData extends Record<string, unknown> {
+  label: string;
+  shape: "ellipse" | "rect";
+  business?: boolean;
+  stereotype?: string;
+  direction: Direction;
+  styles?: string[];
+  classes?: string[];
+}
+
+export type UcActorNode = Node<UcActorData, "ucactor">;
+export type UcCaseNode = Node<UcCaseData, "uccase">;
 export type GitBranchNode = Node<GitBranchData, "gtbranch">;
 
 export type TimelinePeriodNode = Node<TimelinePeriodData, "tlperiod">;
@@ -639,6 +666,8 @@ export type TimelineTitleNode = Node<TimelineTitleData, "tltitle">;
 export type AnyNode =
   | SankeyNodeNode
   | GitCommitNode
+  | UcActorNode
+  | UcCaseNode
   | GitBranchNode
   | KanbanColumnNode
   | KanbanCardNode
@@ -715,6 +744,15 @@ export interface FlowEdgeData extends Record<string, unknown> {
    * it to start a branch, into another to merge, or dashed from what a
    * cherry-pick copies.
    */
+  /**
+   * A use case diagram's relationship: an association (its arrow as
+   * Mermaid numbers them), an include, an extend, a generalization, or the
+   * dotted line from a note to what it is about.
+   */
+  uc?: {
+    rel: "association" | "include" | "extend" | "generalization" | "note";
+    arrowType: number;
+  };
   gt?: {
     mode: "line" | "branch" | "merge" | "pick";
     lane: number;
@@ -772,7 +810,9 @@ export type NodeSeed =
   | { type: "gtcommit" }
   | { type: "gtbranch" }
   | { type: "blblock" }
-  | { type: "blgroup" };
+  | { type: "blgroup" }
+  | { type: "ucactor" }
+  | { type: "uccase"; shape: "ellipse" | "rect" };
 
 /* ---------- sizing ---------- */
 

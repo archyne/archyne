@@ -41,6 +41,7 @@ type KanbanModule = typeof import("./kinds/kanban");
 type SankeyModule = typeof import("./kinds/sankey");
 type GitModule = typeof import("./kinds/gitgraph");
 type BlockModule = typeof import("./kinds/block");
+type UsecaseModule = typeof import("./kinds/usecase");
 const lazyKinds: {
   mindmap?: MindmapModule;
   timeline?: TimelineModule;
@@ -48,7 +49,19 @@ const lazyKinds: {
   sankey?: SankeyModule;
   gitgraph?: GitModule;
   block?: BlockModule;
+  usecase?: UsecaseModule;
 } = {};
+
+/** The use case module, loading it if this is the first use case diagram. */
+export async function loadUsecase(): Promise<UsecaseModule> {
+  lazyKinds.usecase ??= await import("./kinds/usecase");
+  return lazyKinds.usecase;
+}
+
+/** The use case module if a use case diagram has been opened, else null. */
+export function usecaseModule(): UsecaseModule | null {
+  return lazyKinds.usecase ?? null;
+}
 
 /** The block diagram module, loading it if this is the first block diagram. */
 export async function loadBlock(): Promise<BlockModule> {
@@ -298,6 +311,9 @@ async function parseDiagramLocked(
   } else if (type === "block") {
     kind = "block";
     parsed = (await loadBlock()).parseBlock(code);
+  } else if (type === "usecase") {
+    kind = "usecase";
+    parsed = (await loadUsecase()).parseUsecase(db as never, code);
   } else {
     throw new UnsupportedDiagramError(type);
   }
@@ -392,6 +408,15 @@ export function serializeDiagram({
       out = kanban.serializeKanban(nodes);
       break;
     }
+    case "usecase": {
+      const usecase = usecaseModule();
+      if (!usecase) throw new Error("A use case diagram was serialized before one was parsed");
+      // Without its last newline, as the other writers give theirs: the
+      // positions comment goes on the next line, not after a blank one that a
+      // drag, rewriting the comment alone, would then take away.
+      out = usecase.serializeUsecase(nodes, edges, direction).replace(/\n+$/, "");
+      break;
+    }
     case "block": {
       const block = blockModule();
       if (!block) throw new Error("A block diagram was serialized before one was parsed");
@@ -410,6 +435,11 @@ export function serializeDiagram({
       out = sankey.serializeSankey(nodes, edges);
       break;
     }
+  }
+  // The families written into their own text keep what it said, the acc
+  // lines included; they are written afresh below, so the old ones go.
+  if (kind === "gitgraph" || kind === "block" || kind === "usecase") {
+    out = out.replace(/^[ \t]*acc(Title|Descr)[ \t]*:.*\n?/gm, "");
   }
   // acc statements are valid right after the header in every kind.
   const accLines = [
@@ -487,6 +517,53 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
   // layout put it; its value is in the inspector, not on a label.
   // A git graph's links are its history: not picked, not deleted — a
   // commit is — and drawn by their own type between commits' centres.
+  // A use case diagram's relationships, as Mermaid draws each: an
+  // association with the head its arrow names, an include or extend dashed
+  // with an open head and its keyword, a generalization's hollow triangle,
+  // and a note's dotted line.
+  if (kind === "usecase" && d.uc) {
+    const stroke = { stroke: pal.stroke, strokeWidth: 1.5 };
+    const closed = { type: ARROW_CLOSED, width: 18, height: 18, color: pal.stroke };
+    switch (d.uc.rel) {
+      case "note":
+        return {
+          ...base,
+          label: undefined,
+          selectable: false,
+          deletable: false,
+          style: { ...stroke, strokeDasharray: "3 3" },
+        };
+      case "include":
+      case "extend":
+        return {
+          ...base,
+          label: `«${d.uc.rel}»`,
+          style: { ...stroke, strokeDasharray: "6 4" },
+          markerEnd: "seq-open",
+        };
+      case "generalization":
+        return { ...base, style: stroke, markerEnd: "cls-extension" };
+      default: {
+        const head = (n: number) =>
+          n === 0 || n === 1
+            ? closed
+            : n === 3 || n === 5
+              ? "uc-circle"
+              : n === 4 || n === 6
+                ? "seq-cross"
+                : undefined;
+        const t = d.uc.arrowType;
+        return {
+          ...base,
+          style: stroke,
+          ...(t === 1 || t === 5 || t === 6
+            ? { markerStart: head(t) }
+            : { markerEnd: head(t) }),
+        };
+      }
+    }
+  }
+
   if (kind === "gitgraph") {
     return {
       ...base,
@@ -668,6 +745,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "" };
     case "block":
       return { label: "", stroke: "normal", arrow: "arrow_point" };
+    case "usecase":
+      return { label: "", uc: { rel: "association", arrowType: 0 } };
     case "sankey":
       return { label: "", sk: { value: "10" } };
   }

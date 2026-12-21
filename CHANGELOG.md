@@ -293,6 +293,30 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Use case diagrams on the canvas.** Mermaid's newest beta, and the
+  fifteenth family on the canvas: actors as figures, use cases as ellipses
+  or boxes, system boundaries as frames, notes, and every relationship as
+  Mermaid draws it — an association's head (to, from, none, circle,
+  cross), an include or extend dashed with its keyword, a
+  generalization's hollow triangle. Laid out by ELK once, then dragged,
+  the places kept as a flowchart's are. Actors and use cases are added from
+  the palette and related by dragging; a relationship is labelled, its
+  head changed, or made an include, extend or generalization — offering
+  only what Mermaid takes between its ends (an include between use cases,
+  a generalization between two of a kind), and refusing one to a boundary
+  or a note. The grammar holds metadata, stereotypes and JSON tables a
+  node does not, so the file is not written from the canvas: Mermaid's
+  parser says where each thing is written, and a rename, a reshape, a
+  relationship changed or something deleted edits it there — a use case
+  another statement alone defined is kept when that statement goes — and
+  what is new is added at the end or in its boundary. Its places come from
+  Mermaid's cleaned text, comments taken out, and are put back in the
+  file's by matching lines; a file that cannot be matched is drawn and not
+  edited. The renderer draws use case diagrams too.
+- **The families written into their own text no longer gain an `accTitle`
+  at every edit.** A git graph's or use case diagram's acc lines were kept
+  from the file and written again after its header.
+- **The formatter indents a use case diagram's system boundaries.**
 - **Block diagrams on the canvas.** The fourteenth family edited on the
   canvas: blocks in the grid they describe — each in its group's columns,
   as wide as it spans, rows wrapping where Mermaid wraps them, groups

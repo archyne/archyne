@@ -293,6 +293,22 @@ Budget,Savings,300`,
   api --> db`,
     marks: ["Web app", "API"],
   },
+  usecase: {
+    document: `usecase-beta
+  actor Student
+  Enrol(Enrol in a course)
+  Student --> Enrol`,
+    request: "add a teacher who grades, and make enrolling include paying",
+    answer: `usecase-beta
+  actor Student, Teacher
+  Enrol(Enrol in a course)
+  Grade(Grade work)
+  Pay(Pay the fee)
+  Student --> Enrol
+  Teacher --> Grade
+  Enrol ..>:include Pay`,
+    marks: ["Student", "Enrol in a course"],
+  },
 };
 
 /**

@@ -615,6 +615,13 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "tlsection":
     case "tltitle":
       return <TimelineFields node={node} />;
+    case "ucactor":
+    case "uccase":
+      return (
+        <Suspense fallback={null}>
+          <UsecaseNodeFieldsLazy node={node} />
+        </Suspense>
+      );
     case "gtcommit":
       return (
         <Suspense fallback={null}>
@@ -1358,6 +1365,14 @@ const SankeyFlowFieldsLazy = lazy(() =>
   import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyFlowFields })),
 );
 
+// A use case diagram's actor, use case and relationship fields.
+const UsecaseNodeFieldsLazy = lazy(() =>
+  import("./usecase/UsecaseFields").then((m) => ({ default: m.UsecaseNodeFields })),
+);
+const UsecaseLinkFieldsLazy = lazy(() =>
+  import("./usecase/UsecaseFields").then((m) => ({ default: m.UsecaseLinkFields })),
+);
+
 // A block diagram's block, group and link fields, loaded when one is picked.
 const BlockNodeFieldsLazy = lazy(() =>
   import("./block/BlockFields").then((m) => ({ default: m.BlockNodeFields })),
@@ -1376,7 +1391,14 @@ const GitBranchFieldsLazy = lazy(() =>
 
 /** What a node is called in the panel's title: its name where its id is only a place. */
 function nodeName(node: AnyNode): string {
-  if (node.type === "sknode" || node.type === "gtbranch") return String(node.data.label);
+  if (
+    node.type === "sknode" ||
+    node.type === "gtbranch" ||
+    node.type === "ucactor" ||
+    node.type === "uccase"
+  ) {
+    return String(node.data.label);
+  }
   if (node.type === "gtcommit") return node.data.label || node.data.kind;
   return node.id;
 }
@@ -1434,6 +1456,20 @@ export function Inspector() {
         ) : (
           <NodeFields node={node} />
         )}
+      </section>
+    );
+  }
+  if (edge && kind === "usecase") {
+    const name = (id: string) =>
+      nodeName(nodes.find((n) => n.id === id) ?? ({ id } as AnyNode));
+    return (
+      <section className="inspector">
+        <div className="panel-title">
+          {t("insp.edgeTitle", { source: name(edge.source), target: name(edge.target) })}
+        </div>
+        <Suspense fallback={null}>
+          <UsecaseLinkFieldsLazy edge={edge} />
+        </Suspense>
       </section>
     );
   }

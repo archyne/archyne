@@ -409,6 +409,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Use case diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:usecase-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Treemaps, edited as an outline
         if: matrix.shard == 'rest'
         run: npm run test:e2e:treemap

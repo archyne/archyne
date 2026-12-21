@@ -4,6 +4,7 @@ import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./ti
 import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
 import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
 import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
+import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -71,6 +72,8 @@ const nodeTypes: NodeTypes = {
   sknode: SankeyNodeSlot,
   gtcommit: GitCommitSlot,
   gtbranch: GitBranchSlot,
+  ucactor: UcActorSlot,
+  uccase: UcCaseSlot,
 };
 
 const edgeTypes: EdgeTypes = {

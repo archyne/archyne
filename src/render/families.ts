@@ -31,6 +31,7 @@ export const SUPPORTED = new Set<DiagramKind>([
   "sankey",
   "gitgraph",
   "block",
+  "usecase",
 ]);
 
 /** Whether this family has a drawing here, for callers deciding a route. */

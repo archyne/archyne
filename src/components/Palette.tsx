@@ -331,6 +331,26 @@ const BLOCK_ITEMS: Item[] = [
   },
 ];
 
+/** A use case diagram's pieces: an actor, a use case, a use case drawn as a box. */
+const USECASE_ITEMS: Item[] = [
+  {
+    labelKey: "uc.actor",
+    seed: { type: "ucactor" },
+    preview:
+      "M24,4 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M24,8 V15 M17,11 H31 M19,22 L24,15 L29,22",
+  },
+  {
+    labelKey: "uc.useCase",
+    seed: { type: "uccase", shape: "ellipse" },
+    preview: "M24,4 a18,8 0 1,0 0.01,0 Z",
+  },
+  {
+    labelKey: "uc.useCaseRect",
+    seed: { type: "uccase", shape: "rect" },
+    preview: "M6,5 h36 v14 h-36 Z",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -781,7 +801,9 @@ export function Palette() {
                           ? GIT_ITEMS
                           : kind === "block"
                             ? BLOCK_ITEMS
-                            : SEQ_ITEMS;
+                            : kind === "usecase"
+                              ? USECASE_ITEMS
+                              : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -792,7 +814,9 @@ export function Palette() {
           ? "item.boundary"
           : kind === "class"
             ? "item.namespace"
-            : null;
+            : kind === "usecase"
+              ? "uc.boundary"
+              : null;
   const items: Item[] = groupLabel ? [...base, { ...GROUP_ITEM, labelKey: groupLabel }] : base;
 
   return (
@@ -815,7 +839,9 @@ export function Palette() {
                     ? "palette.gitgraphHint"
                     : kind === "block"
                       ? "palette.blockHint"
-                      : "palette.hint",
+                      : kind === "usecase"
+                        ? "palette.usecaseHint"
+                        : "palette.hint",
         )}
       </div>
       <div className="palette-grid">
