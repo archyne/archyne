@@ -484,6 +484,27 @@ export const en = {
   "new.radar": "Radar chart",
   "new.journey": "User journey",
   "new.gitGraph": "Git graph",
+  "new.packet": "Packet diagram",
+  "packet.bannerTitle": "Packet diagram",
+  "packet.bannerBody":
+    "Drawn by Mermaid; edit its fields and their widths in the list on the right — or the code.",
+  "packet.paletteHint":
+    "Edit the fields on the right: name each, set how many bits wide it is, and order them. The bit numbers follow.",
+  "pk.heading": "Packet fields",
+  "pk.refused": "Fields Mermaid will refuse: {count}. They must run end to end from bit 0.",
+  "pk.closeGaps": "Close the gaps",
+  "pk.range": "{from}–{to}",
+  "pk.field": "Field",
+  "pk.width": "Bits wide",
+  "pk.bits": "Bits",
+  "pk.fieldN": "Field {n}",
+  "pk.widthOf": "Width of {name} in bits",
+  "pk.newField": "New field",
+  "pk.addField": "Add field",
+  "pk.total": "{bits} bits, {bytes} bytes in all.",
+  "packet.gap":
+    "Starts where the field before does not end: Mermaid wants it to start at bit {from}.",
+  "packet.backwards": "Ends before it starts.",
   "gitGraph.bannerTitle": "Git graph",
   "gitGraph.bannerBody":
     "Drawn by Mermaid; edit its steps in the list on the right — a step Mermaid would refuse says why — or the code.",

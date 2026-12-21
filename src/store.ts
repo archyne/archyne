@@ -416,6 +416,16 @@ export const NEW_GITGRAPH = `gitGraph
   merge feature tag: "v1.0"
 `;
 
+/** A packet diagram to start from, its fields edited by width. */
+export const NEW_PACKET = `packet-beta
+  title UDP header
+  0-15: "Source port"
+  16-31: "Destination port"
+  32-47: "Length"
+  48-63: "Checksum"
+  64-95: "Data"
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -429,6 +439,7 @@ export const FORM_FAMILIES = {
   radar: NEW_RADAR,
   journey: NEW_JOURNEY,
   gitGraph: NEW_GITGRAPH,
+  packet: NEW_PACKET,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 

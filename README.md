@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `packet`, `block`
+Diagram families Archyne has no visual editor for — `block`, `treemap`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -460,9 +460,10 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant, XY, sankey and radar charts, user journeys and
-git graphs edited beside Mermaid's drawing. Anything else Mermaid can draw — packet, block — opens
-read-only, rendered rather than refused.
+and gantt, pie, quadrant, XY, sankey and radar charts, user journeys, git
+graphs and packet diagrams edited beside Mermaid's drawing. Anything else
+Mermaid can draw — block, treemap — opens read-only, rendered rather than
+refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -600,6 +601,12 @@ read-only, rendered rather than refused.
   stays open to fix it. **New branch** makes a branch and switches to it;
   **Merge** offers the branch just worked on. **New… → Git graph** starts
   one.
+- **Packet diagrams** (`packet-beta`) — drawn by Mermaid, and edited as
+  their fields: a name and a width in bits each, in order. The bit numbers
+  follow — Mermaid refuses a file whose fields are not end to end from bit
+  0, so they are never typed — and a ruler of 32-bit rows shows where each
+  field falls, as the drawing will. A file with gaps or overlaps says where
+  and closes them in one click. **New… → Packet diagram** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
