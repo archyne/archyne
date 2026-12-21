@@ -1,0 +1,155 @@
+/* The treemap outline editor. Loaded with it, so only when a treemap is
+   open; kept out of styles.css, which build-box-model.mjs reads. */
+
+.tm-warning {
+  margin: 10px 12px 0;
+  padding: 4px 10px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.tm-warning p {
+  margin: 4px 0;
+}
+
+.tm-warning .mini {
+  min-height: 24px;
+}
+
+.inspector > .tm-tools {
+  flex-wrap: wrap;
+}
+
+.tm-class {
+  margin-top: 0;
+}
+
+.tm-keys {
+  margin: 6px 12px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.tm-outline {
+  list-style: none;
+  margin: 8px 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tm-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px 64px;
+  gap: 4px;
+  align-items: center;
+  padding-block: 1px;
+  border-radius: 4px;
+}
+
+.tm-row.picked {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.tm-row input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.tm-row.section .tm-name {
+  font-weight: 600;
+}
+
+.tm-row.stranded .tm-name {
+  border-color: var(--danger);
+}
+
+.tm-value {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-total {
+  padding: 0 7px;
+  font-size: 12px;
+  text-align: end;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tm-share {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.tm-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.tm-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.tm-styles {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tm-style {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1.6fr) auto;
+  gap: 4px;
+  align-items: center;
+}
+
+.tm-style input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.tm-style input[type="color"] {
+  height: 26px;
+  padding: 1px;
+}
+
+.tm-style .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}

@@ -98,6 +98,7 @@
     "test:e2e:gitgraph": "tsx tests/e2e-gitgraph.mts",
     "test:e2e:packet": "tsx tests/e2e-packet.mts",
     "test:e2e:block": "tsx tests/e2e-block.mts",
+    "test:e2e:treemap": "tsx tests/e2e-treemap.mts",
     "test:e2e:icons": "tsx tests/e2e-icons.mts",
     "test:e2e:import": "tsx tests/e2e-import.mts",
     "test:e2e:clipboard": "tsx tests/e2e-clipboard.mts",

@@ -391,6 +391,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Treemaps, edited as an outline
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:treemap
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The import shard, beside the other importers.
       - name: Markdown and zip collections, exported and read back
         if: matrix.shard == 'import'

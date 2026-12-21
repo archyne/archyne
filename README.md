@@ -461,9 +461,9 @@ the other version.
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
 and gantt, pie, quadrant, XY, sankey and radar charts, user journeys, git
-graphs, packet and block diagrams edited beside Mermaid's drawing. Anything
-else Mermaid can draw — treemap, the newest betas — opens read-only,
-rendered rather than refused.
+graphs, packet and block diagrams and treemaps edited beside Mermaid's
+drawing. Anything else Mermaid can draw — the newest betas — opens
+read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -615,6 +615,15 @@ rendered rather than refused.
   blocks below. Renaming an id renames it in its links and styles, and a
   deleted block takes its links with it. **New… → Block diagram** starts
   one.
+- **Treemaps** (`treemap-beta`) — drawn by Mermaid, and edited as the
+  outline they are written as: a row per part, as deep as it nests, a leaf
+  with its value, a section with its total, each row's share of its
+  section beside it. Edit rows in place and from the keyboard like an
+  outliner — **Enter** adds a part, **Alt+arrows** move one in, out,
+  earlier and later — or with the buttons for the row picked; give parts a
+  style with a fill colour. Rows Mermaid would draw beside a leaf rather
+  than inside it, and line-end spaces it refuses, are pointed out and
+  fixed in one click. **New… → Treemap** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
