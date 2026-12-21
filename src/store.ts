@@ -390,6 +390,19 @@ export const NEW_RADAR = `radar-beta
   max 10
 `;
 
+/** A user journey to start from, its tasks scored with faces and its actors as chips. */
+export const NEW_JOURNEY = `journey
+  title Ordering a coffee in the app
+  section Find
+    Open the app: 4: Customer
+    Look for oat milk: 2: Customer
+  section Order
+    Pay: 3: Customer, Bank
+    Make the coffee: 4: Barista
+  section Collect
+    Pick it up: 5: Customer, Barista
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -401,6 +414,7 @@ export const FORM_FAMILIES = {
   xychart: NEW_XY,
   sankey: NEW_SANKEY,
   radar: NEW_RADAR,
+  journey: NEW_JOURNEY,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 

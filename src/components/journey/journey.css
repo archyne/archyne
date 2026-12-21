@@ -1,0 +1,241 @@
+/* The user journey editor. Loaded with it, so only when a journey is open;
+   kept out of styles.css, which build-box-model.mjs reads. */
+
+.jr-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.jr-section-head {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.jr-section-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.jr-section-name.dim {
+  color: var(--text-dim);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.jr-tasks,
+.jr-chips,
+.jr-actors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jr-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.jr-task {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+.jr-task-head {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.jr-task-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.jr-section .mini,
+.jr-task .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.jr-faces {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.jr-face {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+/* The radio itself, unseen but focusable; its face shows the state. */
+.jr-face input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.jr-face:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--panel-2);
+  color: var(--accent);
+}
+
+.jr-face:hover {
+  color: var(--text);
+}
+
+.jr-face-icon {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.jr-face-icon .jr-eye {
+  fill: currentColor;
+  stroke: none;
+}
+
+.jr-average .jr-face-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  color: var(--accent);
+}
+
+.jr-face:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.jr-odd-score {
+  margin-inline-start: 6px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.jr-cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.jr-chips {
+  display: contents;
+}
+
+.jr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-start: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.jr-chip button {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.jr-chip button:hover {
+  color: var(--text);
+}
+
+/* Smaller than the inspector's other fields: it sits among the chips. */
+.jr-cast .jr-add-actor {
+  flex: 1;
+  min-width: 80px;
+  padding: 3px 6px;
+  font-size: 12px;
+}
+
+.jr-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.jr-hint {
+  margin: 0;
+  padding: 4px 12px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.jr-actors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 12px 0;
+}
+
+.jr-actor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.jr-actor input {
+  min-width: 0;
+}
+
+.jr-trip polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.jr-trip circle {
+  fill: var(--accent);
+}
+
+.jr-trip-mid {
+  stroke: var(--border);
+  stroke-dasharray: 2 2;
+}
+
+.jr-average {
+  min-width: 48px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
