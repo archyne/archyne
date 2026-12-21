@@ -484,6 +484,28 @@ export const messages: Messages = {
   "new.radar": "Netzdiagramm",
   "new.journey": "User Journey",
   "new.gitGraph": "Git-Graph",
+  "new.packet": "Paketdiagramm",
+  "packet.bannerTitle": "Paketdiagramm",
+  "packet.bannerBody":
+    "Von Mermaid gezeichnet; bearbeite die Felder und ihre Breite in der Liste rechts – oder den Code.",
+  "packet.paletteHint":
+    "Bearbeite die Felder rechts: benenne sie, lege fest, wie viele Bits breit sie sind, und ordne sie. Die Bitnummern folgen.",
+  "pk.heading": "Paketfelder",
+  "pk.refused":
+    "Felder, die Mermaid ablehnen wird: {count}. Sie müssen lückenlos ab Bit 0 liegen.",
+  "pk.closeGaps": "Lücken schließen",
+  "pk.range": "{from}–{to}",
+  "pk.field": "Feld",
+  "pk.width": "Breite in Bits",
+  "pk.bits": "Bits",
+  "pk.fieldN": "Feld {n}",
+  "pk.widthOf": "Breite von {name} in Bits",
+  "pk.newField": "Neues Feld",
+  "pk.addField": "Feld hinzufügen",
+  "pk.total": "{bits} Bits, {bytes} Bytes insgesamt.",
+  "packet.gap":
+    "Beginnt nicht, wo das Feld davor endet: Mermaid will, dass es bei Bit {from} beginnt.",
+  "packet.backwards": "Endet, bevor es beginnt.",
   "gitGraph.bannerTitle": "Git-Graph",
   "gitGraph.bannerBody":
     "Von Mermaid gezeichnet; bearbeite die Schritte in der Liste rechts – ein Schritt, den Mermaid ablehnen würde, sagt warum – oder den Code.",

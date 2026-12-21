@@ -96,6 +96,7 @@
     "test:e2e:radar": "tsx tests/e2e-radar.mts",
     "test:e2e:journey": "tsx tests/e2e-journey.mts",
     "test:e2e:gitgraph": "tsx tests/e2e-gitgraph.mts",
+    "test:e2e:packet": "tsx tests/e2e-packet.mts",
     "test:e2e:icons": "tsx tests/e2e-icons.mts",
     "test:e2e:import": "tsx tests/e2e-import.mts",
     "test:e2e:clipboard": "tsx tests/e2e-clipboard.mts",

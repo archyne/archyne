@@ -478,6 +478,27 @@ export const messages: Messages = {
   "new.radar": "Gráfico de radar",
   "new.journey": "Recorrido de usuario",
   "new.gitGraph": "Grafo git",
+  "new.packet": "Diagrama de paquete",
+  "packet.bannerTitle": "Diagrama de paquete",
+  "packet.bannerBody":
+    "Lo dibuja Mermaid; edita sus campos y su anchura en la lista de la derecha, o el código.",
+  "packet.paletteHint":
+    "Edita los campos a la derecha: nombra cada uno, fija cuántos bits ocupa y ordénalos. Los números de bit se ajustan solos.",
+  "pk.heading": "Campos del paquete",
+  "pk.refused": "Campos que Mermaid rechazará: {count}. Deben ir seguidos desde el bit 0.",
+  "pk.closeGaps": "Cerrar los huecos",
+  "pk.range": "{from}–{to}",
+  "pk.field": "Campo",
+  "pk.width": "Anchura en bits",
+  "pk.bits": "Bits",
+  "pk.fieldN": "Campo {n}",
+  "pk.widthOf": "Anchura de {name} en bits",
+  "pk.newField": "Nuevo campo",
+  "pk.addField": "Añadir campo",
+  "pk.total": "{bits} bits, {bytes} bytes en total.",
+  "packet.gap":
+    "No empieza donde acaba el campo anterior: Mermaid quiere que empiece en el bit {from}.",
+  "packet.backwards": "Termina antes de empezar.",
   "gitGraph.bannerTitle": "Grafo git",
   "gitGraph.bannerBody":
     "Lo dibuja Mermaid; edita sus pasos en la lista de la derecha (un paso que Mermaid rechazaría dice por qué) o el código.",

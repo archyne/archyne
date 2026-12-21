@@ -471,6 +471,28 @@ export const messages: Messages = {
   "new.radar": "レーダーチャート",
   "new.journey": "ユーザージャーニー",
   "new.gitGraph": "Git グラフ",
+  "new.packet": "パケット図",
+  "packet.bannerTitle": "パケット図",
+  "packet.bannerBody":
+    "Mermaid が描画します。右のリストでフィールドとその幅を編集するか、コードを編集します。",
+  "packet.paletteHint":
+    "右でフィールドを編集します：名前を付け、ビット幅を設定し、並べ替えます。ビット番号は自動で決まります。",
+  "pk.heading": "パケットのフィールド",
+  "pk.refused":
+    "Mermaid が拒否するフィールド：{count}。ビット 0 から隙間なく並ぶ必要があります。",
+  "pk.closeGaps": "隙間を詰める",
+  "pk.range": "{from}–{to}",
+  "pk.field": "フィールド",
+  "pk.width": "ビット幅",
+  "pk.bits": "ビット",
+  "pk.fieldN": "フィールド {n}",
+  "pk.widthOf": "{name} のビット幅",
+  "pk.newField": "新しいフィールド",
+  "pk.addField": "フィールドを追加",
+  "pk.total": "合計 {bits} ビット、{bytes} バイト。",
+  "packet.gap":
+    "前のフィールドの終わりから始まっていません。Mermaid はビット {from} から始まることを求めます。",
+  "packet.backwards": "始まる前に終わっています。",
   "gitGraph.bannerTitle": "Git グラフ",
   "gitGraph.bannerBody":
     "Mermaid が描画します。右のリストでステップを編集します（Mermaid が拒否するステップは理由を表示）。コードも編集できます。",

@@ -269,6 +269,18 @@ CSS class names and internal store shape are _not_ public API.
   the branch most recently made. Direction is set there too. **New… → Git
   graph** starts one; the editor loads when one is first opened.
 
+- **Packet diagrams, edited by field width.** A `packet-beta` stays
+  Mermaid's drawing, and beside it are its fields — a name and a width in
+  bits each — with the bits each covers. Mermaid refuses a file whose
+  fields are not end to end from bit 0, so the bit numbers are never typed:
+  widen, move, add or remove a field and the fields after it written by
+  their bits (`16-31`) are renumbered, those written by their width
+  (`+16`) left as they are. A ruler of 32-bit rows shows where each field
+  falls, as the drawing will. A file with a gap or an overlap keeps its
+  editor open, marks the field with where Mermaid wants it to start, and
+  **Close the gaps** lays every field end to end. **New… → Packet diagram**
+  starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
