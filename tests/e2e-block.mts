@@ -1,7 +1,9 @@
 /**
- * Block diagrams, edited as the grid they are beside Mermaid's drawing:
+ * Block diagrams, edited as a grid — in the inspector when nothing on the
+ * canvas is picked, and as the editor of a file Mermaid refuses (see
+ * e2e-block-canvas for the canvas):
  *
- *   - New… → Block diagram opens one, drawn read-only, its blocks in a grid
+ *   - New… → Block diagram opens one, drawn on the canvas, its blocks in a grid
  *     of its columns, each as wide as it spans, groups holding their own;
  *   - a block picked (by pointer or by keyboard) and its label, shape and
  *     width changed, by its line alone; moved past its neighbour; deleted;
@@ -47,7 +49,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
@@ -80,7 +82,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1200 } });
     "the group spanning all three, its blocks inside",
     (await editor(page).locator(".blk-group .blk-cell").count()) === 2,
   );
-  check("Mermaid draws it", await drawn(page, "Postgres"));
+  check("the canvas draws it", await drawn(page, "Postgres"));
 }
 
 {

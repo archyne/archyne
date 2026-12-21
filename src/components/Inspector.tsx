@@ -1358,6 +1358,14 @@ const SankeyFlowFieldsLazy = lazy(() =>
   import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyFlowFields })),
 );
 
+// A block diagram's block, group and link fields, loaded when one is picked.
+const BlockNodeFieldsLazy = lazy(() =>
+  import("./block/BlockFields").then((m) => ({ default: m.BlockNodeFields })),
+);
+const BlockLinkFieldsLazy = lazy(() =>
+  import("./block/BlockFields").then((m) => ({ default: m.BlockLinkFields })),
+);
+
 // A git graph's commit and branch fields, loaded with its canvas views.
 const GitCommitFieldsLazy = lazy(() =>
   import("./gitgraph/GitFields").then((m) => ({ default: m.GitCommitFields })),
@@ -1419,7 +1427,29 @@ export function Inspector() {
             ? t("insp.groupTitle", { id: node.id })
             : t("insp.nodeTitle", { id: nodeName(node) })}
         </div>
-        <NodeFields node={node} />
+        {kind === "block" ? (
+          <Suspense fallback={null}>
+            <BlockNodeFieldsLazy node={node} />
+          </Suspense>
+        ) : (
+          <NodeFields node={node} />
+        )}
+      </section>
+    );
+  }
+  if (edge && kind === "block") {
+    const name = (id: string) => nodes.find((n) => n.id === id)?.data.label ?? id;
+    return (
+      <section className="inspector">
+        <div className="panel-title">
+          {t("insp.edgeTitle", {
+            source: String(name(edge.source)),
+            target: String(name(edge.target)),
+          })}
+        </div>
+        <Suspense fallback={null}>
+          <BlockLinkFieldsLazy edge={edge} />
+        </Suspense>
       </section>
     );
   }
@@ -1449,9 +1479,10 @@ export function Inspector() {
   }
   // A sankey diagram with nothing picked: its flows as a table, which is
   // the quickest way to type many — the editor it had before its canvas.
-  // A git graph the same: its steps as a list, problems named.
-  if (kind === "sankey" || kind === "gitgraph") {
-    const Editor = FORM_EDITORS[kind === "sankey" ? "sankey" : "gitGraph"];
+  // A git graph the same: its steps as a list, problems named; a block
+  // diagram its grid.
+  if (kind === "sankey" || kind === "gitgraph" || kind === "block") {
+    const Editor = FORM_EDITORS[kind === "gitgraph" ? "gitGraph" : kind];
     return (
       <Suspense fallback={null}>
         <Editor />

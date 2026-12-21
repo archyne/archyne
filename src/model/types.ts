@@ -16,7 +16,8 @@ export type DiagramKind =
   | "timeline"
   | "kanban"
   | "sankey"
-  | "gitgraph";
+  | "gitgraph"
+  | "block";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -769,7 +770,9 @@ export type NodeSeed =
   | { type: "kbcolumn" }
   | { type: "sknode" }
   | { type: "gtcommit" }
-  | { type: "gtbranch" };
+  | { type: "gtbranch" }
+  | { type: "blblock" }
+  | { type: "blgroup" };
 
 /* ---------- sizing ---------- */
 

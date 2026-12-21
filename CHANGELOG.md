@@ -293,6 +293,24 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Block diagrams on the canvas.** The fourteenth family edited on the
+  canvas: blocks in the grid they describe — each in its group's columns,
+  as wide as it spans, rows wrapping where Mermaid wraps them, groups
+  framing grids of their own, spaces left empty — drawn in their shapes
+  (the fourteen are the flowchart's, under other names) with the colours
+  of their `style` and `classDef` lines; block arrows are carried as
+  written. A block picked is relabelled, reshaped, resized in columns,
+  moved, and its id renamed in its links and styles; Enter adds a block
+  beside it, Alt and an arrow swap it with its neighbour. A group picked
+  has its columns, and blocks and spaces added inside. Links are drawn
+  from block to block, labelled and deleted; a deleted block takes its
+  links, a deleted group what it holds. Every node carries the file, and
+  what changes is written into its lines — what is to go found by what it
+  is, not where it was. Blocks, groups and links are the flowchart's, so
+  the router, the labels and the renderer draw them already. With nothing
+  picked, the grid editor is in the inspector.
+- **The formatter indents a block diagram's groups**, `block:id … end`
+  nested, instead of flattening them.
 - **Git graphs on the canvas.** The thirteenth family edited on the canvas:
   commits on a lane per branch, in the order made and in Mermaid's lane
   order (`order:` and all), marked as Mermaid marks a merge, a highlight, a

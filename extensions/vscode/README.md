@@ -19,10 +19,10 @@ file, not a replacement for reading it — and edits go both ways: move a node
 and the file is rewritten, type in a text editor open on the same file and the
 canvas redraws.
 
-Thirteen diagram families can be edited on the canvas: flowchart, sequence,
+Fourteen diagram families can be edited on the canvas: flowchart, sequence,
 class, state, entity-relationship, C4, `architecture-beta`, SysML
-requirements, mindmaps, timelines, kanban boards, sankey diagrams and git
-graphs. Gantt charts are edited as a task list
+requirements, mindmaps, timelines, kanban boards, sankey diagrams, git
+graphs and block diagrams. Gantt charts are edited as a task list
 beside Mermaid's drawing. Anything else Mermaid can draw opens read-only,
 rendered rather than refused.
 

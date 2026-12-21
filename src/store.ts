@@ -107,6 +107,7 @@ import {
   kanbanModule,
   sankeyModule,
   gitGraphModule,
+  blockModule,
   laidOutFromOrder,
   parseDiagram,
   presentEdge,
@@ -510,6 +511,7 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
     "kanban\n  Todo\n    [Write the brief]\n    [Book the venue]@{ priority: 'High' }\n  [In progress]\n    [Design the poster]@{ assigned: 'Ana' }\n  Done\n    [Pick a date]\n",
   sankey: NEW_SANKEY,
   gitgraph: NEW_GITGRAPH,
+  block: NEW_BLOCK,
 };
 
 /**
@@ -877,6 +879,13 @@ export interface GraphState {
   gitAddCommit: () => void;
   /** Git graph: a branch off the selected commit, or off the end, with a commit on it. */
   gitAddBranch: () => void;
+  /**
+   * Block diagram: the file an edit of its lines made (see `kinds/block.ts`),
+   * and the node it names picked — one step of undo.
+   */
+  blockApply: (edit: { code: string; select: string | null }) => void;
+  /** Block diagram: a block, space or group near the selected node, or at the end. */
+  blockAdd: (what: "block" | "space" | "group") => void;
   /** Sankey: nodes and flows gone, a node's flows with it — one step of undo. */
   removeSankey: (ids: string[]) => void;
   /**
@@ -1246,7 +1255,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const kanban = kind === "kanban" ? kanbanModule() : null;
     const sankey = kind === "sankey" ? sankeyModule() : null;
     const git = kind === "gitgraph" ? gitGraphModule() : null;
-    if (!mindmap && !timeline && !kanban && !sankey && !git) return;
+    const block = kind === "block" ? blockModule() : null;
+    if (!mindmap && !timeline && !kanban && !sankey && !git && !block) return;
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
@@ -1259,7 +1269,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           ? kanban.canonicalIds(get().nodes)
           : sankey
             ? sankey.canonicalIds(get().nodes, get().edges)
-            : git!.canonicalIds(get().nodes, get().direction);
+            : git
+              ? git.canonicalIds(get().nodes, get().direction)
+              : block!.canonicalIds(get().nodes, get().edges);
     const selected = new Set(
       [...get().nodes, ...get().edges]
         .filter((n) => n.selected)
@@ -1273,7 +1285,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         set({
           nodes: get().nodes.map((n) => ({ ...n, selected: selected.has(n.id) })),
           // A flow too, in a sankey diagram, where flows are what is edited.
-          ...(kind === "sankey"
+          ...(kind === "sankey" || kind === "block"
             ? { edges: get().edges.map((e) => ({ ...e, selected: selected.has(e.id) })) }
             : {}),
         });
@@ -1468,6 +1480,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const kanban = parsed.kind === "kanban" ? kanbanModule() : null;
         const sankey = parsed.kind === "sankey" ? sankeyModule() : null;
         const git = parsed.kind === "gitgraph" ? gitGraphModule() : null;
+        const block = parsed.kind === "block" ? blockModule() : null;
         let positions =
           laidOutFromOrder(parsed.kind) || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
@@ -1485,6 +1498,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (git) {
           positions = git.layoutGitGraph(parsed.nodes);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (block) {
+          positions = block.layoutBlock(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
           positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
@@ -2108,6 +2124,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
         return;
       }
+      if (seed.type === "blblock" || seed.type === "blgroup") {
+        if (get().kind === "block") get().blockAdd(seed.type === "blblock" ? "block" : "group");
+        return;
+      }
       if (seed.type === "gtcommit" || seed.type === "gtbranch") {
         if (get().kind === "gitgraph") {
           if (seed.type === "gtcommit") get().gitAddCommit();
@@ -2586,6 +2606,30 @@ export const useGraphStore = create<GraphState>((set, get) => {
           picked?.type === "gtcommit" ? picked.data.line : null,
           name,
         ),
+      );
+    },
+
+    blockApply: (edit) => {
+      if (get().kind !== "block") return;
+      fitAfterRelayout = true;
+      void get()
+        .applyCode(edit.code, { record: true })
+        .then(() => {
+          if (get().kind === "block" && edit.select) get().selectOnly(edit.select, "node");
+        });
+    },
+
+    blockAdd: (what) => {
+      const block = blockModule();
+      if (!block || get().kind !== "block") return;
+      const picked = get().nodes.find((n) => n.selected)?.id ?? null;
+      const code = get().code;
+      get().blockApply(
+        what === "block"
+          ? block.addBlockNear(code, picked, "New block")
+          : what === "space"
+            ? block.addSpaceNear(code, picked)
+            : block.addGroupNear(code, picked, "New group", "New block"),
       );
     },
 

@@ -317,6 +317,20 @@ const GIT_ITEMS: Item[] = [
   },
 ];
 
+/** A block diagram's two pieces: a block, and a group of them with a grid of its own. */
+const BLOCK_ITEMS: Item[] = [
+  {
+    labelKey: "blc.block",
+    seed: { type: "blblock" },
+    preview: "M6,6 h36 v12 h-36 Z",
+  },
+  {
+    labelKey: "blk.group",
+    seed: { type: "blgroup" },
+    preview: "M2,2 h44 v20 h-44 Z M6,8 h16 v10 h-16 Z M26,8 h16 v10 h-16 Z",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -765,7 +779,9 @@ export function Palette() {
                         ? SANKEY_ITEMS
                         : kind === "gitgraph"
                           ? GIT_ITEMS
-                          : SEQ_ITEMS;
+                          : kind === "block"
+                            ? BLOCK_ITEMS
+                            : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -797,7 +813,9 @@ export function Palette() {
                   ? "palette.sankeyHint"
                   : kind === "gitgraph"
                     ? "palette.gitgraphHint"
-                    : "palette.hint",
+                    : kind === "block"
+                      ? "palette.blockHint"
+                      : "palette.hint",
         )}
       </div>
       <div className="palette-grid">

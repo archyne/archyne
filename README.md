@@ -459,9 +459,9 @@ the other version.
 
 ## Current scope
 
-Thirteen Mermaid diagram families, all with visual editing and two-way
+Fourteen Mermaid diagram families, all with visual editing and two-way
 sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
-and block diagrams and treemaps edited beside Mermaid's drawing. Anything
+diagrams and treemaps edited beside Mermaid's drawing. Anything
 else Mermaid can draw — the newest betas — opens read-only, rendered rather
 than refused.
 
@@ -561,6 +561,17 @@ than refused.
   list beside the canvas; a file Mermaid refuses — a switch to a branch not
   yet made, a merge with nothing new — opens there, the step marked with
   why. Loaded only when a git graph is opened.
+- **Block diagrams** (`block-beta`) — blocks in the grid they describe:
+  each in its group's columns, as wide as it spans, groups framing grids of
+  their own, spaces left empty, `style` colours painted. Pick a block to
+  relabel it (or double-click), change its shape (all fourteen), width, id
+  — renamed in its links and styles — and place; **Enter** adds a block
+  beside it, **Alt+arrows** swap it with its neighbour. Pick a group for its
+  columns, or to add inside it. **Drag** from one block to another to link
+  them; pick a link to label or delete it; a deleted block takes its links
+  with it. With nothing picked, the grid editor is beside the canvas, and a
+  file Mermaid refuses opens there. Loaded only when a block diagram is
+  opened.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical
@@ -616,14 +627,6 @@ than refused.
   0, so they are never typed — and a ruler of 32-bit rows shows where each
   field falls, as the drawing will. A file with gaps or overlaps says where
   and closes them in one click. **New… → Packet diagram** starts one.
-- **Block diagrams** (`block-beta`) — drawn by Mermaid, and edited as the
-  grid they are: blocks set out in the diagram's columns, each as wide as
-  it spans, groups holding grids of their own, spaces left blank. Pick a
-  block — by pointer or by keyboard — to change its label, shape (all
-  fourteen), width, id and place; add blocks, spaces and groups; link
-  blocks below. Renaming an id renames it in its links and styles, and a
-  deleted block takes its links with it. **New… → Block diagram** starts
-  one.
 - **Treemaps** (`treemap-beta`) — drawn by Mermaid, and edited as the
   outline they are written as: a row per part, as deep as it nests, a leaf
   with its value, a section with its total, each row's share of its

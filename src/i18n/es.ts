@@ -450,6 +450,7 @@ export const messages: Messages = {
   "kind.kanban": "Tablero kanban",
   "kind.sankey": "Diagrama sankey",
   "kind.gitgraph": "Grafo git",
+  "kind.block": "Diagrama de bloques",
   "kb.card": "Tarjeta",
   "kb.column": "Columna",
   "kb.assigned": "Asignada a",
@@ -518,6 +519,13 @@ export const messages: Messages = {
   "blk.delete": "Eliminar",
   "blk.addBlockInside": "Añadir un bloque dentro",
   "blk.deleteGroup": "Eliminar el grupo y su contenido",
+  "palette.blockHint":
+    "Los bloques están en las columnas de la cuadrícula. Añade un bloque o un grupo junto al elegido, arrastra de un bloque a otro para unirlos; Intro añade un bloque, Alt con las flechas lo intercambia con su vecino.",
+  "blc.block": "Bloque",
+  "blc.addAfter": "Añadir bloque",
+  "blc.deleteLink": "Eliminar enlace",
+  "blc.arrowNote":
+    "Una flecha de bloque, tal como está escrita: aquí su lugar y anchura, su texto en el código.",
   "blk.shape.rect": "Rectángulo",
   "blk.shape.round": "Redondeado",
   "blk.shape.stadium": "Estadio",

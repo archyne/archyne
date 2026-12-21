@@ -456,6 +456,7 @@ export const en = {
   "kind.kanban": "Kanban board",
   "kind.sankey": "Sankey diagram",
   "kind.gitgraph": "Git graph",
+  "kind.block": "Block diagram",
   "kb.card": "Card",
   "kb.column": "Column",
   "kb.assigned": "Assigned to",
@@ -524,6 +525,13 @@ export const en = {
   "blk.delete": "Delete",
   "blk.addBlockInside": "Add block inside",
   "blk.deleteGroup": "Delete group and its contents",
+  "palette.blockHint":
+    "Blocks sit in the grid's columns. Add a block or a group next to the one picked, drag from one block to another to link them; Enter adds a block, Alt with the arrows swaps one with its neighbour.",
+  "blc.block": "Block",
+  "blc.addAfter": "Add block",
+  "blc.deleteLink": "Delete link",
+  "blc.arrowNote":
+    "A block arrow, kept as written: its place and width are here, its text in the code.",
   "blk.shape.rect": "Rectangle",
   "blk.shape.round": "Rounded",
   "blk.shape.stadium": "Stadium",

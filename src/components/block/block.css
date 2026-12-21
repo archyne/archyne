@@ -171,3 +171,10 @@
   min-height: 24px;
   padding: 0 4px;
 }
+
+/* The inspector's note for a block arrow, which is carried as written. */
+.blc-note {
+  margin: 8px 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}

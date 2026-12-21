@@ -279,6 +279,20 @@ Budget,Savings,300`,
   merge feature tag: "v1"`,
     marks: ["init", "login"],
   },
+  block: {
+    document: `block-beta
+  columns 2
+  web["Web app"] api["API"]
+  web --> api`,
+    request: "add a database under the API, linked from it",
+    answer: `block-beta
+  columns 2
+  web["Web app"] api["API"]
+  space db[("Database")]
+  web --> api
+  api --> db`,
+    marks: ["Web app", "API"],
+  },
 };
 
 /**

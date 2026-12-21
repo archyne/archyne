@@ -4875,6 +4875,9 @@ body.resizing-side {
 .doc-kind.k-gitgraph {
   background: #e07a5f;
 }
+.doc-kind.k-block {
+  background: #8e7cc3;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */

@@ -13,7 +13,7 @@ import { sharedCodeIn } from "./share";
 import { consumeLaunchedFiles } from "./pwa/launch";
 import { startHistory } from "./history/recorder";
 import { measureNode } from "./measureNode";
-import { gitGraphModule } from "./model/diagram";
+import { blockModule, gitGraphModule } from "./model/diagram";
 import {
   buildExport,
   DEFAULT_EXPORT_OPTIONS,
@@ -283,7 +283,8 @@ export default function App() {
         s.kind !== "timeline" &&
         s.kind !== "kanban" &&
         s.kind !== "sankey" &&
-        s.kind !== "gitgraph"
+        s.kind !== "gitgraph" &&
+        s.kind !== "block"
       ) {
         return;
       }
@@ -296,6 +297,19 @@ export default function App() {
         e.stopPropagation();
         run();
       };
+      // A block diagram: Enter a block beside this one (inside it, for a
+      // group), Alt and an arrow to swap it with its neighbour in the grid.
+      if (s.kind === "block") {
+        const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+        const on = e.key === "ArrowRight" || e.key === "ArrowDown";
+        if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.blockAdd("block"));
+        } else if (e.altKey && (back || on)) {
+          const moved = blockModule()?.moveItem(s.code, id, back ? -1 : 1);
+          if (moved) act(() => s.blockApply(moved));
+        }
+        return;
+      }
       // A git graph: Enter a commit after this one, Alt and an arrow to move
       // it a step back or on — past a checkout, onto the other branch.
       if (s.kind === "gitgraph") {

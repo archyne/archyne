@@ -33,6 +33,7 @@ import {
   loadMindmap,
   loadSankey,
   loadGitGraph,
+  loadBlock,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -209,6 +210,9 @@ export function CanvasPreview({ code }: { code: string }) {
         } else if (parsed.kind === "gitgraph") {
           const git = await loadGitGraph();
           nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "block") {
+          const block = await loadBlock();
+          nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
         } else if (!stored) {
           const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
