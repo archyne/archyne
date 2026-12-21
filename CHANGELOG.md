@@ -211,6 +211,21 @@ CSS class names and internal store shape are _not_ public API.
   them (no exponent) and text it would misread is quoted. **New… → XY
   chart** starts one; the editor loads when one is first opened.
 
+- **Sankey diagrams, edited as flows and nodes.** A `sankey-beta` stays
+  Mermaid's drawing, and beside it are its flows — from, to and amount —
+  each end offering the names already in use so a typo does not make a
+  second node. Below, every node with what flows in and out, and by how
+  much the two differ where they should match; renaming a node there
+  rewrites every flow that names it. A flow that comes back round to where
+  it started is accepted by Mermaid's parser and then refused by its
+  drawing ("circular link"); the editor names the flows on the loop and
+  marks them, and the warning goes when the loop does. Flows are added
+  (onward from where the last one went), moved, deleted, and replaced by
+  rows pasted from a spreadsheet or a CSV. Fields are written as CSV
+  wants them — quoted when they hold a comma or a quote, a quote doubled.
+  **New… → Sankey diagram** starts one; the editor loads when one is first
+  opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
