@@ -47,6 +47,7 @@ const KINDS: DiagramKind[] = [
   "mindmap",
   "timeline",
   "kanban",
+  "sankey",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -157,7 +158,8 @@ export function Toolbar() {
     kind !== "architecture" &&
     kind !== "c4" &&
     kind !== "mindmap" &&
-    kind !== "kanban" ? (
+    kind !== "kanban" &&
+    kind !== "sankey" ? (
       <select
         className="tb-compact"
         value={direction === "TD" ? "TB" : direction}
@@ -263,7 +265,6 @@ export function Toolbar() {
       <option value="pie">{t("new.pie")}</option>
       <option value="quadrantChart">{t("new.quadrantChart")}</option>
       <option value="xychart">{t("new.xychart")}</option>
-      <option value="sankey">{t("new.sankey")}</option>
       <option value="radar">{t("new.radar")}</option>
       <option value="journey">{t("new.journey")}</option>
       <option value="gitGraph">{t("new.gitGraph")}</option>

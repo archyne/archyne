@@ -38,8 +38,24 @@ import { positionsLine, type PositionMap } from "./positions";
 type MindmapModule = typeof import("./kinds/mindmap");
 type TimelineModule = typeof import("./kinds/timeline");
 type KanbanModule = typeof import("./kinds/kanban");
-const lazyKinds: { mindmap?: MindmapModule; timeline?: TimelineModule; kanban?: KanbanModule } =
-  {};
+type SankeyModule = typeof import("./kinds/sankey");
+const lazyKinds: {
+  mindmap?: MindmapModule;
+  timeline?: TimelineModule;
+  kanban?: KanbanModule;
+  sankey?: SankeyModule;
+} = {};
+
+/** The sankey module, loading it if this is the first sankey diagram. */
+export async function loadSankey(): Promise<SankeyModule> {
+  lazyKinds.sankey ??= await import("./kinds/sankey");
+  return lazyKinds.sankey;
+}
+
+/** The sankey module if a sankey diagram has been opened, else null. */
+export function sankeyModule(): SankeyModule | null {
+  return lazyKinds.sankey ?? null;
+}
 
 /** The kanban module, loading it if this is the first board. */
 export async function loadKanban(): Promise<KanbanModule> {
@@ -54,11 +70,11 @@ export function kanbanModule(): KanbanModule | null {
 
 /**
  * The families whose places are their structure's — a mindmap's tree, a
- * timeline's and a board's order — so there is no arrangement to choose
- * and none written down.
+ * timeline's and a board's order, a sankey diagram's flows — so there is no
+ * arrangement to choose and none written down.
  */
 export function laidOutFromOrder(kind: DiagramKind): boolean {
-  return kind === "mindmap" || kind === "timeline" || kind === "kanban";
+  return kind === "mindmap" || kind === "timeline" || kind === "kanban" || kind === "sankey";
 }
 
 /** The timeline module, loading it if this is the first timeline. */
@@ -138,7 +154,7 @@ export class UnsupportedDiagramError extends Error {
     readonly invalid?: string,
   ) {
     super(
-      `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram, mindmap, timeline, kanban.`,
+      `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram, mindmap, timeline, kanban, sankey-beta.`,
     );
     this.name = "UnsupportedDiagramError";
   }
@@ -240,6 +256,9 @@ async function parseDiagramLocked(
   } else if (type === "kanban") {
     kind = "kanban";
     parsed = (await loadKanban()).parseKanban(db, code);
+  } else if (type === "sankey") {
+    kind = "sankey";
+    parsed = (await loadSankey()).parseSankey(code);
   } else {
     throw new UnsupportedDiagramError(type);
   }
@@ -334,6 +353,12 @@ export function serializeDiagram({
       out = kanban.serializeKanban(nodes);
       break;
     }
+    case "sankey": {
+      const sankey = sankeyModule();
+      if (!sankey) throw new Error("A sankey diagram was serialized before one was parsed");
+      out = sankey.serializeSankey(nodes, edges);
+      break;
+    }
   }
   // acc statements are valid right after the header in every kind.
   const accLines = [
@@ -345,15 +370,9 @@ export function serializeDiagram({
     lines.splice(1, 0, ...accLines);
     out = lines.join("\n");
   }
-  // A mindmap, a timeline and a board are laid out from their order every
-  // time, so there is no arrangement of their own to keep.
-  if (
-    kind !== "mindmap" &&
-    kind !== "timeline" &&
-    kind !== "kanban" &&
-    positions &&
-    Object.keys(positions).length > 0
-  ) {
+  // A mindmap, a timeline, a board and a sankey diagram are laid out from
+  // their structure every time, so there is no arrangement of their own to keep.
+  if (!laidOutFromOrder(kind) && positions && Object.keys(positions).length > 0) {
     out += `\n${positionsLine(positions)}\n`;
   }
   return out;
@@ -413,6 +432,14 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
   // curves by their own edge type in the colour of their branch.
   // Not selectable or deletable either: a link in a tree is changed by
   // moving the branch, and deleting one alone would orphan a branch.
+  // A sankey flow is a band, drawn by its own edge type from where the
+  // layout put it; its value is in the inspector, not on a label.
+  if (kind === "sankey") {
+    // Leaving the right of a bar, arriving at the left of another: the
+    // handles are named, so a flow names them too or is not drawn at all.
+    return { ...base, type: "skflow", label: undefined, sourceHandle: "R", targetHandle: "L" };
+  }
+
   if (kind === "mindmap") {
     return {
       ...base,
@@ -571,5 +598,7 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
     case "timeline":
     case "kanban":
       return { label: "" };
+    case "sankey":
+      return { label: "", sk: { value: "10" } };
   }
 }

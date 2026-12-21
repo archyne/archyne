@@ -293,6 +293,21 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Sankey diagrams on the canvas.** The twelfth family edited on the
+  canvas: nodes as bars, each as tall as what passes through it, flows as
+  bands as wide as their amounts, coloured from source to target and laid
+  out as Mermaid's d3-sankey lays them out — a column per step from the
+  sources, the ends in the last, bars nudged toward what they connect to.
+  Drag from one bar to another to add a flow; Enter adds a node fed by the
+  selected one, and so does the palette's Flow. A bar picked is renamed in
+  every flow that names it and keeps its selection; its flows' amounts are
+  set beside it. A band picked has its amount and ends; one that would come
+  back round is refused, since Mermaid's drawing fails on it, and a file
+  that already loops shows the loop in red. With nothing picked, the flows
+  table is in the inspector as before. A file is written back as it was
+  read — front matter, comments, quoting and untouched lines — but for the
+  flows that changed. The renderer draws sankey diagrams too, so the SVG
+  export, the viewer and `<archyne-diagram>` match the canvas.
 - **Treemaps, edited as an outline.** A `treemap-beta` stays Mermaid's
   drawing, and beside it is the outline it is written as: each part a row,
   as deep as it nests, a leaf with its value, a section with the total of
@@ -309,6 +324,23 @@ CSS class names and internal store shape are _not_ public API.
   is checked against the one Mermaid builds. **New… → Treemap** starts one.
 
 ### Changed
+
+- **`archyne-render`'s budget is 31 KB, and each family's is 2.5 KB.** Every
+  family is coming onto the canvas, and the renderer has to draw each as the
+  canvas does; sankey diagrams took it from 29.9 to 30.8 KB gzipped. From
+  here the total grows by what each family brings, and
+  `npm run size:render` measures every family's own modules alone and fails
+  one over 2.5 KB — so a jump is still caught however many families there
+  are. The SVG text escape moved to `render/svgText.ts`, shared by every
+  family's drawing.
+- **The renderer loads at the first export, not with the page.** It carries
+  a drawing for every family, and most sessions export nothing: the first
+  download went from 291.8 to 285.5 KB gzipped with sankey diagrams in it,
+  and families to come add nothing to it. Whether a family can be drawn is
+  asked of `render/families.ts`, which loads none of them.
+- **The command palette lists what acts on the selection before the
+  New… entries.** With a family per entry those are a long list, and the
+  palette shows its first forty rows before anything is typed.
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
   The code editor — CodeMirror and Mermaid's grammar for it — is now loaded

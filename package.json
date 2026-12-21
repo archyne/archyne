@@ -93,6 +93,7 @@
     "test:e2e:quadrant": "tsx tests/e2e-quadrant.mts",
     "test:e2e:xychart": "tsx tests/e2e-xychart.mts",
     "test:e2e:sankey": "tsx tests/e2e-sankey.mts",
+    "test:e2e:sankey-canvas": "tsx tests/e2e-sankey-canvas.mts",
     "test:e2e:radar": "tsx tests/e2e-radar.mts",
     "test:e2e:journey": "tsx tests/e2e-journey.mts",
     "test:e2e:gitgraph": "tsx tests/e2e-gitgraph.mts",

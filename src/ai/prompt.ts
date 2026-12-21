@@ -250,6 +250,19 @@ export const EXAMPLES: Record<
     [Strip wallpaper]@{ assigned: 'Ana' }`,
     marks: ["Order paint", "Strip wallpaper"],
   },
+  sankey: {
+    document: `sankey-beta
+Salary,Budget,3000
+Budget,Rent,1200
+Budget,Food,500`,
+    request: "add 300 of savings out of the budget",
+    answer: `sankey-beta
+Salary,Budget,3000
+Budget,Rent,1200
+Budget,Food,500
+Budget,Savings,300`,
+    marks: ["Salary", "Rent"],
+  },
 };
 
 /**

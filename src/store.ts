@@ -22,6 +22,7 @@ import type {
   JunctionNode,
   KanbanCardNode,
   KanbanColumnNode,
+  SankeyNodeNode,
   TimelinePeriodNode,
   TimelineSectionNode,
   MindmapNode,
@@ -104,6 +105,8 @@ import {
   mindmapModule,
   timelineModule,
   kanbanModule,
+  sankeyModule,
+  laidOutFromOrder,
   parseDiagram,
   presentEdge,
   serializeDiagram,
@@ -219,6 +222,14 @@ const loopWarning = (kind: DiagramKind, source: string, target: string): string 
   source === target && (kind === "c4" || kind === "architecture")
     ? `mermaid's ${kind === "c4" ? "C4" : "architecture"} renderer draws a connection from ${source} to itself as a stub at the corner of the node rather than as a loop — the file is valid, and Archyne draws the loop.`
     : null;
+
+/** Why a sankey flow was refused: it would come back round. */
+const sankeyLoop = (nodes: AnyNode[], source: string, target: string): string => {
+  const name = (id: string) => String(nodes.find((n) => n.id === id)?.data.label ?? id);
+  return source === target
+    ? `A flow from ${name(source)} to itself: Mermaid cannot draw a sankey diagram with one, so it was not added.`
+    : `A flow from ${name(source)} to ${name(target)} would come back round to where it started: Mermaid cannot draw a sankey diagram with a loop, so it was not added.`;
+};
 
 /** A face, as the letter an architecture diagram writes it with. */
 const ARCH_DIR: Record<Side, ArchDir> = { left: "L", right: "R", top: "T", bottom: "B" };
@@ -496,6 +507,7 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
     "timeline\n  title Product roadmap\n  section Discovery\n    Q1 : Interviews : Survey\n  section Delivery\n    Q2 : Beta\n    Q3 : Launch\n",
   kanban:
     "kanban\n  Todo\n    [Write the brief]\n    [Book the venue]@{ priority: 'High' }\n  [In progress]\n    [Design the poster]@{ assigned: 'Ana' }\n  Done\n    [Pick a date]\n",
+  sankey: NEW_SANKEY,
 };
 
 /**
@@ -840,6 +852,22 @@ export interface GraphState {
   moveKanbanCard: (id: string, column: string, index: number) => void;
   /** Kanban: a card one place up or down (`dy`), or to the column left or right (`dx`). */
   stepKanbanCard: (id: string, dx: -1 | 0 | 1, dy: -1 | 0 | 1) => void;
+  /**
+   * Sankey: a new node, fed by `from` (the selected node, else the last
+   * named), with what `from` has left over or ten. Selected, so naming it is
+   * next. With no nodes yet, two and the flow between them.
+   */
+  addSankeyFlow: (opts?: { from?: string }) => void;
+  /**
+   * Sankey: a flow's ends and value. A change that would make it come back
+   * round is refused with a warning — Mermaid cannot draw one.
+   */
+  setSankeyFlow: (
+    id: string,
+    patch: { source?: string; target?: string; value?: string },
+  ) => void;
+  /** Sankey: nodes and flows gone, a node's flows with it — one step of undo. */
+  removeSankey: (ids: string[]) => void;
   /**
    * Change what a node holds. `burst` names a gesture that sends many
    * changes — dragging through a colour picker sends one per pointer move —
@@ -1192,7 +1220,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     set({ code, parseError: null });
     persist(code);
     const k = get().kind;
-    if (k === "mindmap" || k === "timeline" || k === "kanban") relayoutTree(code);
+    if (laidOutFromOrder(k)) relayoutTree(code);
   };
 
   /**
@@ -1205,7 +1233,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const mindmap = kind === "mindmap" ? mindmapModule() : null;
     const timeline = kind === "timeline" ? timelineModule() : null;
     const kanban = kind === "kanban" ? kanbanModule() : null;
-    if (!mindmap && !timeline && !kanban) return;
+    const sankey = kind === "sankey" ? sankeyModule() : null;
+    if (!mindmap && !timeline && !kanban && !sankey) return;
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
@@ -1214,10 +1243,12 @@ export const useGraphStore = create<GraphState>((set, get) => {
       ? mindmap.canonicalIds(get().nodes, get().edges)
       : timeline
         ? timeline.canonicalIds(get().nodes)
-        : kanban!.canonicalIds(get().nodes);
+        : kanban
+          ? kanban.canonicalIds(get().nodes)
+          : sankey!.canonicalIds(get().nodes, get().edges);
     const selected = new Set(
-      get()
-        .nodes.filter((n) => n.selected)
+      [...get().nodes, ...get().edges]
+        .filter((n) => n.selected)
         .map((n) => ids.get(n.id))
         .filter((id): id is string => Boolean(id)),
     );
@@ -1225,7 +1256,13 @@ export const useGraphStore = create<GraphState>((set, get) => {
       .applyCode(code, { record: false })
       .then(() => {
         if (get().kind !== kind) return;
-        set({ nodes: get().nodes.map((n) => ({ ...n, selected: selected.has(n.id) })) });
+        set({
+          nodes: get().nodes.map((n) => ({ ...n, selected: selected.has(n.id) })),
+          // A flow too, in a sankey diagram, where flows are what is edited.
+          ...(kind === "sankey"
+            ? { edges: get().edges.map((e) => ({ ...e, selected: selected.has(e.id) })) }
+            : {}),
+        });
         if (refit) get().requestFit();
       });
   };
@@ -1415,8 +1452,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const mindmap = parsed.kind === "mindmap" ? mindmapModule() : null;
         const timeline = parsed.kind === "timeline" ? timelineModule() : null;
         const kanban = parsed.kind === "kanban" ? kanbanModule() : null;
+        const sankey = parsed.kind === "sankey" ? sankeyModule() : null;
         let positions =
-          mindmap || timeline || kanban || opts?.forceLayout ? null : readPositions(code);
+          laidOutFromOrder(parsed.kind) || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
         if (mindmap) {
           positions = mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges);
@@ -1426,6 +1464,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (kanban) {
           positions = kanban.layoutKanban(parsed.nodes);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (sankey) {
+          positions = sankey.layoutSankey(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
           positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
@@ -1672,6 +1713,29 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const moved = get().nodes.find((n) => n.id === target)!;
         set({ edges, nodes: [...get().nodes.filter((n) => n.id !== target), moved] });
         fitAfterRelayout = true;
+        regenerate();
+        return;
+      }
+      if (kind === "sankey") {
+        // A flow, of ten, unless it would come back round: Mermaid takes
+        // such a file and then cannot draw it.
+        const sankey = sankeyModule();
+        if (!sankey) return;
+        if (sankey.wouldLoop(get().edges, conn.source, conn.target)) {
+          set({ warning: sankeyLoop(get().nodes, conn.source, conn.target) });
+          return;
+        }
+        const flow = presentEdge("sankey", {
+          id: freshId("flow"),
+          source: conn.source,
+          target: conn.target,
+          selected: true,
+          data: defaultEdgeData("sankey"),
+        });
+        set({
+          nodes: get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode),
+          edges: [...get().edges.map((e) => ({ ...e, selected: false })), flow],
+        });
         regenerate();
         return;
       }
@@ -2024,6 +2088,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { direction } = get();
       if (seed.type === "mindmap") {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
+        return;
+      }
+      if (seed.type === "sknode") {
+        if (get().kind === "sankey") get().addSankeyFlow();
         return;
       }
       if (seed.type === "kbcard" || seed.type === "kbcolumn") {
@@ -2394,6 +2462,80 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // changes nothing.
       if (codeFor(nodes, get().edges) === get().code) relayoutTree(get().code);
       else regenerate();
+    },
+
+    addSankeyFlow: (opts = {}) => {
+      const sankey = sankeyModule();
+      if (!sankey || get().kind !== "sankey") return;
+      const nodes = get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode);
+      const edges = get().edges.map((e) => ({ ...e, selected: false }));
+      const picked = get().nodes.find((n) => n.selected && n.type === "sknode");
+      const skNodes = nodes.filter((n): n is SankeyNodeNode => n.type === "sknode");
+      const make = (label: string, selected = false): SankeyNodeNode => ({
+        id: freshId("sk"),
+        type: "sknode",
+        position: { x: 0, y: 0 },
+        selected,
+        data: { label, inflow: 0, outflow: 0, h: 0, colour: skNodes.length },
+      });
+      let from = skNodes.find((n) => n.id === (opts.from ?? picked?.id)) ?? skNodes.at(-1);
+      const added: SankeyNodeNode[] = [];
+      if (!from) {
+        from = make(sankey.freshName(nodes, "Source"));
+        added.push(from);
+      }
+      const to = make(sankey.freshName([...nodes, ...added], "New node"), true);
+      added.push(to);
+      const spare = from.data.inflow - from.data.outflow;
+      const value = spare > 0 ? String(Math.round(spare * 100) / 100) : "10";
+      const flow = presentEdge("sankey", {
+        id: freshId("flow"),
+        source: from.id,
+        target: to.id,
+        data: { label: "", sk: { value } },
+      });
+      set({ nodes: [...nodes, ...added], edges: [...edges, flow] });
+      fitAfterRelayout = true;
+      regenerate();
+    },
+
+    setSankeyFlow: (id, patch) => {
+      const sankey = sankeyModule();
+      const edge = get().edges.find((e) => e.id === id);
+      if (!sankey || !edge?.data?.sk) return;
+      const source = patch.source ?? edge.source;
+      const target = patch.target ?? edge.target;
+      const others = get().edges.filter((e) => e.id !== id);
+      if (
+        (source !== edge.source || target !== edge.target) &&
+        sankey.wouldLoop(others, source, target)
+      ) {
+        set({ warning: sankeyLoop(get().nodes, source, target) });
+        return;
+      }
+      const sk = {
+        ...edge.data.sk,
+        ...(patch.value !== undefined ? { value: patch.value } : {}),
+      };
+      set({
+        edges: get().edges.map((e) =>
+          e.id === id ? { ...e, source, target, data: { ...e.data!, sk } } : e,
+        ),
+      });
+      regenerate();
+    },
+
+    removeSankey: (ids) => {
+      if (get().kind !== "sankey") return;
+      const gone = new Set(ids);
+      set({
+        nodes: get().nodes.filter((n) => !gone.has(n.id)),
+        edges: get().edges.filter(
+          (e) => !gone.has(e.id) && !gone.has(e.source) && !gone.has(e.target),
+        ),
+      });
+      fitAfterRelayout = true;
+      regenerate();
     },
 
     stepKanbanCard: (id, dx, dy) => {

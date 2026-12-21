@@ -46,8 +46,29 @@ const FORBIDDEN = ["react", "react-dom", "@xyflow/react", "zustand", "mermaid", 
  * Raised from 28 to 30 KB in December 2026, when the renderer learned to draw
  * mindmaps — outlines, links, branch colours — so the exported picture and
  * the embedded viewer draw one as the canvas does: 27.x KB went to 28.2.
+ *
+ * Raised from 30 to 31 KB in December 2026, when sankey diagrams came onto
+ * the canvas — every family is to — and the renderer learned to draw them:
+ * 29.9 KB went to 30.8. From here the total grows by what each family brings,
+ * and a family is held to `FAMILY_BUDGET_GZIP` below, so a jump is still
+ * flagged however many there are.
  */
-const BUDGET_GZIP = 30 * 1024;
+const BUDGET_GZIP = 31 * 1024;
+
+/**
+ * What one family may add. Its drawing lives in modules of its own — the
+ * geometry the canvas shares, and the SVG it writes — measured here alone,
+ * with everything they share with the rest left out. The first three
+ * families still write their SVG inside `renderSvg.ts`, so only their
+ * geometry is counted; a family added from now on is counted whole.
+ */
+const FAMILY_BUDGET_GZIP = 2.5 * 1024;
+const FAMILIES = {
+  mindmap: ["src/render/mindmap.ts"],
+  timeline: ["src/render/timeline.ts"],
+  kanban: ["src/render/kanban.ts"],
+  sankey: ["src/render/sankey.ts", "src/render/sankeySvg.ts"],
+};
 
 const result = await build({
   entryPoints: [ENTRY],
@@ -105,6 +126,49 @@ if (gzip > BUDGET_GZIP) {
     `\n✗ ${(gzip / 1024).toFixed(1)} KB gzipped is over the ${(BUDGET_GZIP / 1024).toFixed(0)} KB budget`,
   );
   failed = true;
+}
+
+// Each family on its own: its modules bundled with every import that is not
+// one of them left external, so what is measured is what the family brings.
+console.log("  by family (its own modules):");
+for (const [family, files] of Object.entries(FAMILIES)) {
+  const own = new Set(files.map((f) => resolve(root, f)));
+  const isOwn = (dir, path) =>
+    path.startsWith(".") &&
+    [resolve(dir, path), resolve(dir, `${path}.ts`)].some((p) => own.has(p));
+  const alone = await build({
+    stdin: {
+      contents: files.map((f) => `export * from "./${f}";`).join("\n"),
+      resolveDir: root,
+      loader: "ts",
+    },
+    bundle: true,
+    format: "esm",
+    platform: "neutral",
+    target: "es2022",
+    minify: true,
+    write: false,
+    plugins: [
+      {
+        name: "family-only",
+        setup(b) {
+          b.onResolve({ filter: /.*/ }, (args) => {
+            if (args.importer === "<stdin>" || isOwn(args.resolveDir, args.path)) return;
+            return { path: args.path, external: true };
+          });
+        },
+      },
+    ],
+  });
+  const size = gzipSync(alone.outputFiles[0].contents).byteLength;
+  const over = size > FAMILY_BUDGET_GZIP;
+  console.log(`    ${(size / 1024).toFixed(1)} KB  ${family}${over ? "  ✗" : ""}`);
+  if (over) {
+    console.error(
+      `\n✗ ${family} adds ${(size / 1024).toFixed(1)} KB gzipped, over the ${(FAMILY_BUDGET_GZIP / 1024).toFixed(1)} KB a family may`,
+    );
+    failed = true;
+  }
 }
 
 // A sanity check on the entry itself, so a rename cannot make this pass vacuously.

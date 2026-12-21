@@ -459,10 +459,9 @@ the other version.
 
 ## Current scope
 
-Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant, XY, sankey and radar charts, user journeys, git
-graphs, packet and block diagrams and treemaps edited beside Mermaid's
-drawing. Anything else Mermaid can draw — the newest betas — opens
+Twelve Mermaid diagram families, all with visual editing and two-way sync,
+and gantt, pie, quadrant, XY and radar charts, user journeys, git graphs,
+packet and block diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid can draw — the newest betas — opens
 read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -535,6 +534,18 @@ read-only, rendered rather than refused.
   column across. Double-click a card or column to rename it; set the rest in
   the inspector. Deleting a column deletes its cards. Loaded only when a
   board is opened.
+- **Sankey diagrams** (`sankey-beta`) — nodes as bars, each as tall as what
+  passes through it, and flows as bands as wide as their amounts, laid out
+  the way Mermaid lays them out: sources first, ends last. **Drag** from one
+  bar to another to add a flow; **Enter** adds a node fed by the selected
+  one. Pick a bar to rename it — every flow that names it follows — and set
+  its flows' amounts; pick a band to set its amount or move its ends. A flow
+  that would come back round is refused, since Mermaid's drawing fails on
+  one ("circular link"), and a file that already has one shows its loop in
+  red. With nothing picked, the flows are a table beside the canvas, each
+  node with what flows in and out, and rows pasted from a spreadsheet or a
+  CSV replace them. Comments and untouched lines are kept as written.
+  Loaded only when a sankey diagram is opened.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical
@@ -568,14 +579,6 @@ read-only, rendered rather than refused.
   names in an optional first row — and replaces the data, each series
   keeping its kind. Axis titles, the y range and horizontal orientation are
   fields below. **New… → XY chart** starts one.
-- **Sankey diagrams** (`sankey-beta`) — drawn by Mermaid, their flows edited
-  as a table of from, to and amount, each end offering the node names
-  already in use. Each node is listed with what flows in and out, flagged
-  when the two differ; renaming a node there renames it in every flow. A
-  flow that loops back — which Mermaid's parser accepts and its drawing
-  then refuses ("circular link") — is named, with the rest of its loop,
-  before you see the error. Rows pasted from a spreadsheet or a CSV replace
-  the flows. **New… → Sankey diagram** starts one.
 - **Radar charts** (`radar-beta`) — drawn by Mermaid, and edited on a radar
   beside it: **drag** a curve's point along its axis, or focus it and use
   the **arrow keys** (Shift for ten steps, Home and End for the ends of the

@@ -14,7 +14,8 @@ export type DiagramKind =
   | "requirement"
   | "mindmap"
   | "timeline"
-  | "kanban";
+  | "kanban"
+  | "sankey";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -567,11 +568,33 @@ export interface KanbanCardData extends Record<string, unknown> {
 export type KanbanColumnNode = Node<KanbanColumnData, "kbcolumn">;
 export type KanbanCardNode = Node<KanbanCardData, "kbcard">;
 
+/**
+ * A sankey node: a name the flows meet at. Its place and height come from
+ * the flows (see `kinds/sankey.ts`); nothing about it is written but its name.
+ */
+export interface SankeyNodeData extends Record<string, unknown> {
+  label: string;
+  /** What flows in and out of it, worked out on reading, never written. */
+  inflow: number;
+  outflow: number;
+  /** Its height on the canvas, from the larger of the two. */
+  h: number;
+  /** Its colour, by the order it is first named in. */
+  colour: number;
+  /** Its name is drawn before it (the last column) rather than after. */
+  labelBefore?: boolean;
+  /** It is on a loop of flows, which Mermaid cannot draw. */
+  looped?: boolean;
+}
+
+export type SankeyNodeNode = Node<SankeyNodeData, "sknode">;
+
 export type TimelinePeriodNode = Node<TimelinePeriodData, "tlperiod">;
 export type TimelineSectionNode = Node<TimelineSectionData, "tlsection">;
 export type TimelineTitleNode = Node<TimelineTitleData, "tltitle">;
 
 export type AnyNode =
+  | SankeyNodeNode
   | KanbanColumnNode
   | KanbanCardNode
   | TimelinePeriodNode
@@ -640,6 +663,28 @@ export interface FlowEdgeData extends Record<string, unknown> {
   points?: Array<{ x: number; y: number }>;
   /** How it is presented: where its label sits, how it is routed. */
   style?: EdgeStyle;
+  /** A sankey flow: see `SankeyFlowInfo`. */
+  sk?: SankeyFlowInfo;
+}
+
+/**
+ * A sankey flow: its value as written, the line it was read from and the
+ * lines before it (comments, blanks), so a file written back keeps them; and
+ * where its band runs, worked out on reading.
+ */
+export interface SankeyFlowInfo {
+  value: string;
+  raw?: string;
+  lead?: string[];
+  /** Lines after the last flow, on the last; lines before the header, on the first. */
+  tail?: string[];
+  pre?: string[];
+  /** The band: its width, and how far down its source and target it starts. */
+  w?: number;
+  sy?: number;
+  ty?: number;
+  /** It closes a loop, which Mermaid cannot draw. */
+  looped?: boolean;
 }
 
 export type FlowEdge = Edge<FlowEdgeData>;
@@ -666,7 +711,8 @@ export type NodeSeed =
   | { type: "tlperiod" }
   | { type: "tlsection" }
   | { type: "kbcard" }
-  | { type: "kbcolumn" };
+  | { type: "kbcolumn" }
+  | { type: "sknode" };
 
 /* ---------- sizing ---------- */
 

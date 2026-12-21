@@ -454,6 +454,7 @@ export const messages: Messages = {
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
   "kind.kanban": "Kanban-Board",
+  "kind.sankey": "Sankey-Diagramm",
   "kb.card": "Karte",
   "kb.column": "Spalte",
   "kb.assigned": "Zugewiesen an",
@@ -718,6 +719,20 @@ export const messages: Messages = {
   "sk.targetOf": "Fluss {n}, nach",
   "sk.valueOf": "Menge von {name}",
   "sk.addFlow": "Fluss hinzufügen",
+  "sk.flow": "Fluss",
+  "palette.sankeyHint":
+    "Ziehe von einem Balken zu einem anderen, um einen Fluss hinzuzufügen, oder füge unten einen zu einem neuen Knoten hinzu. Wähle einen Balken oder ein Band, um Name oder Menge zu ändern; Enter fügt einen vom gewählten gespeisten Knoten hinzu.",
+  "sk.name": "Name",
+  "sk.looped":
+    "Auf einer Schleife von Flüssen: Mermaid kann ein Sankey-Diagramm mit einer solchen nicht zeichnen.",
+  "sk.loopedFlow":
+    "Dieser Fluss kehrt zu seinem Anfang zurück: Mermaid kann das Diagramm nicht zeichnen, solange er da ist.",
+  "sk.flowsOf": "Seine Flüsse",
+  "sk.flowTo": "Nach {name}",
+  "sk.flowFrom": "Von {name}",
+  "sk.addFlowFrom": "Fluss von hier hinzufügen",
+  "sk.deleteNode": "Knoten und Flüsse löschen",
+  "sk.deleteFlow": "Fluss löschen",
   "sk.newSource": "Quelle",
   "sk.newTarget": "Neuer Knoten",
   "sk.pasteLabel": "Zeilen aus einer Tabellenkalkulation oder CSV: je Quelle, Ziel und Menge",

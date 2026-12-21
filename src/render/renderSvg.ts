@@ -32,6 +32,9 @@ import { labelLines } from "../model/label";
 import { labelRuns, plainLines, type Run } from "../model/markdownLabel";
 import { branchColours, linkPath, linkWidth, mindmapFont, shapePath } from "./mindmap";
 import { periodParts, sectionColours, TL, TL_FONTS } from "./timeline";
+import { sankeyMarkup } from "./sankeySvg";
+import { canRender, SUPPORTED } from "./families";
+import { esc, n } from "./svgText";
 import {
   cardTextWidth,
   kanbanColours,
@@ -92,36 +95,7 @@ import { markerDefs } from "./markers";
 import { blockFrames, messageRows, sequenceGeometry } from "./sequence";
 import { pointsAttr, shapeGeometry } from "./shapes";
 
-/**
- * The families that have a drawing here.
- *
- * All eight. The two before the requirement family did so for reasons rather than for want
- * of typing, and both are settled: an architecture service is an icon, and
- * icons now come in resolved through `RenderOptions.icons` so the emitter stays
- * pure and sync; a sequence diagram is not routed at all, and has its own
- * geometry in `render/sequence.ts`.
- *
- * The guard stays for a kind this build does not know — Mermaid grows families,
- * and one parsed but not drawn should say so rather than come back empty.
- */
-const SUPPORTED = new Set<DiagramKind>([
-  "sequence",
-  "flowchart",
-  "state",
-  "er",
-  "class",
-  "c4",
-  "architecture",
-  "requirement",
-  "mindmap",
-  "timeline",
-  "kanban",
-]);
-
-/** Whether this family has a drawing here, for callers deciding a route. */
-export function canRender(kind: DiagramKind): boolean {
-  return SUPPORTED.has(kind);
-}
+export { canRender };
 
 /** Thrown for a diagram family this cannot draw yet. */
 export class UnsupportedFamilyError extends Error {
@@ -169,30 +143,6 @@ export interface RenderOptions {
    * editor does with an imported icon pack.
    */
   icons?: Record<string, string>;
-}
-
-/**
- * Text going into markup.
- *
- * Every label here is untrusted: it arrives from a `?code=` link, from the
- * embed bridge, or from a file somebody opened. The output is a string nobody
- * will parse again before putting it on a page, so this is the only thing
- * standing between a diagram and script in whatever document embeds it.
- * Applied to *all* text and *all* attribute values, without exception, rather
- * than to the ones that look dangerous.
- */
-function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-/** Numbers, short enough to read and precise enough to draw. */
-function n(v: number): string {
-  return String(Math.round(v * 100) / 100);
 }
 
 /**
@@ -1463,8 +1413,11 @@ export function renderSvg(
         : kind === "kanban"
           ? kanbanMarkup(nodes, boxes, theme)
           : null;
+  const sankey = kind === "sankey" ? sankeyMarkup(nodes, edges, boxes, theme) : null;
   const routes =
-    sequence || mindmap !== null ? new Map<string, Point[]>() : allRoutes(nodes, edges, kind);
+    sequence || mindmap !== null || sankey
+      ? new Map<string, Point[]>()
+      : allRoutes(nodes, edges, kind);
 
   // The extent of everything drawn, nodes and routes both: an edge that loops
   // out around a node reaches past every box.
@@ -1485,6 +1438,10 @@ export function renderSvg(
     grow(b.x + b.w, b.y + b.h);
   }
   for (const points of routes.values()) for (const p of points) grow(p.x, p.y);
+  if (sankey && Number.isFinite(sankey.minX)) {
+    grow(sankey.minX, y1);
+    grow(sankey.maxX, y1);
+  }
   if (sequence) {
     grow(sequence.bounds.minX - 10, 0);
     grow(sequence.bounds.maxX + 10, sequence.bounds.maxY);
@@ -1523,7 +1480,8 @@ export function renderSvg(
   // land on a box or on its neighbour is slid clear, which can only be decided
   // for all of them together. The canvas asks the same question of the same
   // module, so a diagram exports with its labels where they were on screen.
-  const placed = sequence || mindmap !== null ? new Map() : allLabels(nodes, edges, kind);
+  const placed =
+    sequence || mindmap !== null || sankey ? new Map() : allLabels(nodes, edges, kind);
   const labelMarkup = edges
     .map((edge) => {
       const at = placed.get(edge.id);
@@ -1568,7 +1526,7 @@ export function renderSvg(
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.
-    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : (mindmap ?? edgeMarkup + nodeMarkup + labelMarkup)}</g>` +
+    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : (mindmap ?? edgeMarkup + nodeMarkup + labelMarkup)}</g>` +
     `</svg>`
   );
 }

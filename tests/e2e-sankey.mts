@@ -1,12 +1,13 @@
 /**
- * Sankey diagrams, edited as their flows and nodes beside Mermaid's drawing:
+ * Sankey diagrams' flows and nodes, edited as a table — in the inspector
+ * when nothing on the canvas is picked (see e2e-sankey-canvas for the canvas):
  *
- *   - New… → Sankey diagram opens one, drawn read-only, its flows listed and
- *     each node with what flows in and out;
+ *   - New… → Sankey diagram opens one, drawn on the canvas, its flows listed
+ *     and each node with what flows in and out;
  *   - a flow's amount or ends change its line and nothing else, and the
  *     drawing follows; a node renamed once is renamed in every flow;
- *   - a flow that loops back is named before Mermaid fails on it, and the
- *     warning goes when the loop does;
+ *   - a flow that loops back is named before Mermaid fails on it, marked on
+ *     the canvas, and the warning goes when the loop does;
  *   - flows added, moved, deleted, and replaced by pasted rows;
  *   - no WCAG 2.2 AA violations.
  *
@@ -48,7 +49,10 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) =>
+        [...document.querySelectorAll(".react-flow .skc-name")].some(
+          (n) => n.textContent === text,
+        ),
       text,
       { timeout: 15000 },
     )
@@ -74,7 +78,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   check("its flows are listed", (await editor(page).locator("tbody tr").count()) === 6);
   check("each node once", (await editor(page).locator(".sk-node").count()) === 7);
   check("with what flows in and out", (await totals(page, "Grid")) === "in 100 · out 100");
-  check("Mermaid draws it", await drawn(page, "Industry"));
+  check("the canvas draws it", await drawn(page, "Industry"));
 }
 
 {
@@ -116,10 +120,15 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
     (await editor(page).locator(".sk-warning li").allTextContents()).join("|"),
   );
   check(
-    "and Mermaid does fail on it",
+    "and the canvas marks the flows that loop",
     await page
-      .locator(".preview-error", { hasText: "circular link" })
-      .waitFor({ timeout: 15000 })
+      .waitForFunction(
+        () => document.querySelectorAll(".react-flow .skc-flow.looped").length === 2,
+        undefined,
+        {
+          timeout: 15000,
+        },
+      )
       .then(() => true)
       .catch(() => false),
   );

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
+import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -66,6 +67,7 @@ const nodeTypes: NodeTypes = {
   tltitle: TimelineTitleSlot,
   kbcolumn: KanbanColumnSlot,
   kbcard: KanbanCardSlot,
+  sknode: SankeyNodeSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -78,6 +80,7 @@ const edgeTypes: EdgeTypes = {
   parallel: RoutedEdge,
   routed: RoutedEdge,
   mindmap: MindmapEdgeSlot,
+  skflow: SankeyFlowSlot,
 };
 
 /**
@@ -105,6 +108,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   mindmap: { type: "mindmap", shape: "default" },
   timeline: { type: "tlperiod" },
   kanban: { type: "kbcard" },
+  sankey: { type: "sknode" },
 };
 
 /**

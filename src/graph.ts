@@ -20,6 +20,7 @@ import { readEdgeStyles } from "./model/edgeStyle";
  */
 export function annotateParallel(kind: DiagramKind, edges: FlowEdge[]): FlowEdge[] {
   if (kind === "sequence") return edges; // messages are stacked by order
+  if (kind === "sankey") return edges; // bands are placed by the layout
   const keyOf = (e: FlowEdge) =>
     `${[e.source, e.target].sort().join("~")}|${e.sourceHandle ?? ""}|${e.targetHandle ?? ""}`;
   const groups = new Map<string, string[]>();

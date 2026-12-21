@@ -615,6 +615,12 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "tlsection":
     case "tltitle":
       return <TimelineFields node={node} />;
+    case "sknode":
+      return (
+        <Suspense fallback={null}>
+          <SankeyNodeFieldsLazy node={node} />
+        </Suspense>
+      );
     case "kbcard":
     case "kbcolumn":
       return <KanbanFields node={node} />;
@@ -1332,11 +1338,25 @@ const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX
   ),
 };
 
+// A sankey diagram's node and flow fields, loaded with its canvas views.
+const SankeyNodeFieldsLazy = lazy(() =>
+  import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyNodeFields })),
+);
+const SankeyFlowFieldsLazy = lazy(() =>
+  import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyFlowFields })),
+);
+
+/** What a node is called in the panel's title: its name where its id is only a place. */
+function nodeName(node: AnyNode): string {
+  return node.type === "sknode" ? String(node.data.label) : node.id;
+}
+
 export function Inspector() {
   const t = useT();
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
   const unsupported = useGraphStore((s) => s.unsupported);
+  const kind = useGraphStore((s) => s.kind);
 
   const node = nodes.find((n) => n.selected);
   const edge = edges.find((e) => e.selected);
@@ -1375,9 +1395,23 @@ export function Inspector() {
         <div className="panel-title">
           {node.type === "group"
             ? t("insp.groupTitle", { id: node.id })
-            : t("insp.nodeTitle", { id: node.id })}
+            : t("insp.nodeTitle", { id: nodeName(node) })}
         </div>
         <NodeFields node={node} />
+      </section>
+    );
+  }
+  if (edge && kind === "sankey") {
+    const name = (id: string) =>
+      nodeName(nodes.find((n) => n.id === id) ?? ({ id } as AnyNode));
+    return (
+      <section className="inspector">
+        <div className="panel-title">
+          {t("insp.edgeTitle", { source: name(edge.source), target: name(edge.target) })}
+        </div>
+        <Suspense fallback={null}>
+          <SankeyFlowFieldsLazy edge={edge} />
+        </Suspense>
       </section>
     );
   }
@@ -1389,6 +1423,16 @@ export function Inspector() {
         </div>
         <EdgeFields edge={edge} />
       </section>
+    );
+  }
+  // A sankey diagram with nothing picked: its flows as a table, which is
+  // the quickest way to type many — the editor it had before its canvas.
+  if (kind === "sankey") {
+    const Editor = FORM_EDITORS.sankey;
+    return (
+      <Suspense fallback={null}>
+        <Editor />
+      </Suspense>
     );
   }
   return <DiagramMeta />;

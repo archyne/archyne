@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
+import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -25,7 +26,14 @@ import { MessageEdge, ParticipantNodeView } from "./SequenceView";
 import { C4NodeView, JunctionNodeView, ServiceNodeView } from "./ArchView";
 import { NoteNodeView } from "./NoteNode";
 import { RoutedEdge } from "./RoutedEdge";
-import { loadKanban, loadMindmap, loadTimeline, parseDiagram } from "../model/diagram";
+import {
+  laidOutFromOrder,
+  loadKanban,
+  loadMindmap,
+  loadSankey,
+  loadTimeline,
+  parseDiagram,
+} from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../store";
@@ -57,6 +65,7 @@ const nodeTypes: NodeTypes = {
   tltitle: TimelineTitleSlot,
   kbcolumn: KanbanColumnSlot,
   kbcard: KanbanCardSlot,
+  sknode: SankeyNodeSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -69,6 +78,7 @@ const edgeTypes: EdgeTypes = {
   parallel: RoutedEdge,
   routed: RoutedEdge,
   mindmap: MindmapEdgeSlot,
+  skflow: SankeyFlowSlot,
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
@@ -168,9 +178,7 @@ export function CanvasPreview({ code }: { code: string }) {
         // the bare nodes — as this first did — laid every architecture
         // diagram out as a column of boxes overlapping their own groups.
         const stored =
-          parsed.kind === "mindmap" || parsed.kind === "timeline" || parsed.kind === "kanban"
-            ? null
-            : readPositions(code);
+          laidOutFromOrder(parsed.kind) ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
         if (parsed.kind === "mindmap") {
           // Laid out from its tree, as the editor lays it out.
@@ -191,6 +199,9 @@ export function CanvasPreview({ code }: { code: string }) {
         } else if (parsed.kind === "kanban") {
           const kanban = await loadKanban();
           nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "sankey") {
+          const sankey = await loadSankey();
+          nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
         } else if (!stored) {
           const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
