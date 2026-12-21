@@ -106,6 +106,7 @@ import {
   timelineModule,
   kanbanModule,
   sankeyModule,
+  gitGraphModule,
   laidOutFromOrder,
   parseDiagram,
   presentEdge,
@@ -508,6 +509,7 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   kanban:
     "kanban\n  Todo\n    [Write the brief]\n    [Book the venue]@{ priority: 'High' }\n  [In progress]\n    [Design the poster]@{ assigned: 'Ana' }\n  Done\n    [Pick a date]\n",
   sankey: NEW_SANKEY,
+  gitgraph: NEW_GITGRAPH,
 };
 
 /**
@@ -866,6 +868,15 @@ export interface GraphState {
     id: string,
     patch: { source?: string; target?: string; value?: string },
   ) => void;
+  /**
+   * Git graph: the file an edit of its steps made (see `kinds/gitgraph.ts`),
+   * and the commit it made picked — one step of undo.
+   */
+  gitApply: (edit: { code: string; line: number }) => void;
+  /** Git graph: a commit after the selected one, on its branch, or at the end. */
+  gitAddCommit: () => void;
+  /** Git graph: a branch off the selected commit, or off the end, with a commit on it. */
+  gitAddBranch: () => void;
   /** Sankey: nodes and flows gone, a node's flows with it — one step of undo. */
   removeSankey: (ids: string[]) => void;
   /**
@@ -1234,7 +1245,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const timeline = kind === "timeline" ? timelineModule() : null;
     const kanban = kind === "kanban" ? kanbanModule() : null;
     const sankey = kind === "sankey" ? sankeyModule() : null;
-    if (!mindmap && !timeline && !kanban && !sankey) return;
+    const git = kind === "gitgraph" ? gitGraphModule() : null;
+    if (!mindmap && !timeline && !kanban && !sankey && !git) return;
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
@@ -1245,7 +1257,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         ? timeline.canonicalIds(get().nodes)
         : kanban
           ? kanban.canonicalIds(get().nodes)
-          : sankey!.canonicalIds(get().nodes, get().edges);
+          : sankey
+            ? sankey.canonicalIds(get().nodes, get().edges)
+            : git!.canonicalIds(get().nodes, get().direction);
     const selected = new Set(
       [...get().nodes, ...get().edges]
         .filter((n) => n.selected)
@@ -1453,6 +1467,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const timeline = parsed.kind === "timeline" ? timelineModule() : null;
         const kanban = parsed.kind === "kanban" ? kanbanModule() : null;
         const sankey = parsed.kind === "sankey" ? sankeyModule() : null;
+        const git = parsed.kind === "gitgraph" ? gitGraphModule() : null;
         let positions =
           laidOutFromOrder(parsed.kind) || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
@@ -1467,6 +1482,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (sankey) {
           positions = sankey.layoutSankey(parsed.nodes);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (git) {
+          positions = git.layoutGitGraph(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
           positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
@@ -2090,6 +2108,13 @@ export const useGraphStore = create<GraphState>((set, get) => {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
         return;
       }
+      if (seed.type === "gtcommit" || seed.type === "gtbranch") {
+        if (get().kind === "gitgraph") {
+          if (seed.type === "gtcommit") get().gitAddCommit();
+          else get().gitAddBranch();
+        }
+        return;
+      }
       if (seed.type === "sknode") {
         if (get().kind === "sankey") get().addSankeyFlow();
         return;
@@ -2523,6 +2548,45 @@ export const useGraphStore = create<GraphState>((set, get) => {
         ),
       });
       regenerate();
+    },
+
+    gitApply: (edit) => {
+      if (get().kind !== "gitgraph") return;
+      fitAfterRelayout = true;
+      void get()
+        .applyCode(edit.code, { record: true })
+        .then(() => {
+          if (get().kind === "gitgraph") get().selectOnly(`g${edit.line}`, "node");
+        });
+    },
+
+    gitAddCommit: () => {
+      const git = gitGraphModule();
+      if (!git || get().kind !== "gitgraph") return;
+      const picked = get().nodes.find((n) => n.selected && n.type === "gtcommit");
+      get().gitApply(
+        git.addCommitAfter(get().code, picked?.type === "gtcommit" ? picked.data.line : null),
+      );
+    },
+
+    gitAddBranch: () => {
+      const git = gitGraphModule();
+      if (!git || get().kind !== "gitgraph") return;
+      const picked = get().nodes.find((n) => n.selected && n.type === "gtcommit");
+      const taken = new Set(
+        get()
+          .nodes.filter((n) => n.type === "gtbranch")
+          .map((n) => String(n.data.label)),
+      );
+      let name = "feature";
+      for (let k = 2; taken.has(name); k++) name = `feature-${k}`;
+      get().gitApply(
+        git.addBranchFrom(
+          get().code,
+          picked?.type === "gtcommit" ? picked.data.line : null,
+          name,
+        ),
+      );
     },
 
     removeSankey: (ids) => {

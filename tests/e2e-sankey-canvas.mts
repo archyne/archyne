@@ -117,7 +117,8 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   await page.waitForTimeout(300);
   check(
     "and still picked",
-    (await inspector(page).getByLabel("Name", { exact: true }).inputValue()) === "National grid",
+    (await inspector(page).getByLabel("Name", { exact: true }).inputValue()) ===
+      "National grid",
   );
   const toHomes = inspector(page).getByLabel("To Homes");
   await toHomes.fill("50");
@@ -145,9 +146,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   check("its amount set", await waitCode(page, /\nSolar,National grid,30\n/), await code(page));
   await page.waitForTimeout(300);
   const before = await code(page);
-  await inspector(page)
-    .getByLabel("From")
-    .selectOption({ label: "Homes" });
+  await inspector(page).getByLabel("From").selectOption({ label: "Homes" });
   await page.waitForTimeout(300);
   check(
     "moved to come back round: refused",
@@ -173,7 +172,11 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   await page.mouse.down();
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 12 });
   await page.mouse.up();
-  check("dragged from bar to bar", await waitCode(page, /\nLosses,Industry,10\n/), await code(page));
+  check(
+    "dragged from bar to bar",
+    await waitCode(page, /\nLosses,Industry,10\n/),
+    await code(page),
+  );
   await page.locator(".react-flow__pane").click({ position: { x: 900, y: 700 } });
   await page.getByRole("button", { name: "Flow", exact: true }).click();
   check(
@@ -222,5 +225,7 @@ await page.screenshot({ path: "e2e-out/sankey-canvas-e2e.png" });
 }
 
 await browser.close();
-console.log(failed ? "\nSOME CASES FAIL" : "\nsankey diagrams on the canvas behave as described");
+console.log(
+  failed ? "\nSOME CASES FAIL" : "\nsankey diagrams on the canvas behave as described",
+);
 process.exit(failed ? 1 : 0);

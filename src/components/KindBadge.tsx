@@ -15,6 +15,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   timeline: "TL",
   kanban: "KB",
   sankey: "SK",
+  gitgraph: "GG",
 };
 
 /**

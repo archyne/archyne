@@ -385,6 +385,67 @@ const FAMILIES: Array<{
     ],
     wants: "Salary",
   },
+  {
+    // Two commits on main and one on a branch, as the git layout leaves them.
+    kind: "gitgraph",
+    nodes: [
+      {
+        ...node("b:main", "gtbranch", { label: "main", lane: 0, length: 152 }, -12),
+        position: { x: -70, y: -12 },
+        style: { width: 46, height: 24 },
+        width: 46,
+        height: 24,
+      } as AnyNode,
+      ...[
+        ["g1", "init", 0, 0, "main"],
+        ["g4", "login", 64, 72, "feature"],
+        ["g6", "", 128, 0, "main"],
+      ].map(
+        ([id, label, x, y, branch]) =>
+          ({
+            ...node(
+              id as string,
+              "gtcommit",
+              {
+                label,
+                line: Number((id as string).slice(1)),
+                branch,
+                lane: y ? 1 : 0,
+                kind: id === "g6" ? "merge" : "commit",
+                commitType: "",
+                tag: id === "g4" ? "v1" : "",
+              },
+              (y as number) - 10,
+            ),
+            position: { x: (x as number) - 10, y: (y as number) - 10 },
+            style: { width: 20, height: 20 },
+            width: 20,
+            height: 20,
+          }) as AnyNode,
+      ),
+    ],
+    edges: [
+      {
+        id: "l:1-4",
+        source: "g1",
+        target: "g4",
+        data: { label: "", gt: { mode: "branch", lane: 1, cross: "target" } },
+      },
+      {
+        id: "l:1-6",
+        source: "g1",
+        target: "g6",
+        data: { label: "", gt: { mode: "line", lane: 0 } },
+      },
+      {
+        id: "l:4-6",
+        source: "g4",
+        target: "g6",
+        data: { label: "", gt: { mode: "merge", lane: 1, cross: "source" } },
+      },
+    ] as FlowEdge[],
+    wants: "login",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -399,7 +460,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

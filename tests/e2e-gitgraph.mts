@@ -1,8 +1,10 @@
 /**
- * Git graphs, edited as their steps beside Mermaid's drawing:
+ * Git graphs' steps, edited as a list — in the inspector when nothing on the
+ * canvas is picked, and as the editor of a file Mermaid refuses (see
+ * e2e-gitgraph-canvas for the canvas):
  *
- *   - New… → Git graph opens one, drawn read-only, its steps listed, each
- *     with the branch it happens on;
+ *   - New… → Git graph opens one, drawn on the canvas, its steps listed,
+ *     each with the branch it happens on;
  *   - a step's fields change its line and nothing else, and the drawing
  *     follows;
  *   - a new branch is made and switched to in one go; a merge offers the
@@ -49,7 +51,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
@@ -65,7 +67,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1100 } });
   console.log("A new one");
   await page.goto(`${BASE}/`);
   await ready(page);
-  await page.getByRole("combobox", { name: "New diagram" }).selectOption("gitGraph");
+  await page.getByRole("combobox", { name: "New diagram" }).selectOption("gitgraph");
   check("New… → Git graph", await waitCode(page, /^gitGraph\n/));
   await editor(page).waitFor({ timeout: 20000 });
   check("its steps are listed", (await editor(page).locator(".git-step").count()) === 9);
@@ -85,7 +87,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1100 } });
       ]),
     JSON.stringify(await lanes(page)),
   );
-  check("Mermaid draws it", await drawn(page, "login form"));
+  check("the canvas draws it", await drawn(page, "login form"));
 }
 
 {

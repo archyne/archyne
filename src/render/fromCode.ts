@@ -29,6 +29,7 @@ import {
   loadKanban,
   loadMindmap,
   loadSankey,
+  loadGitGraph,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -111,8 +112,7 @@ export interface PreparedGraph {
 export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
-  const stored =
-    laidOutFromOrder(parsed.kind) ? null : readPositions(code);
+  const stored = laidOutFromOrder(parsed.kind) ? null : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
   if (parsed.kind === "mindmap") {
     // A mindmap is laid out from its tree, never by ELK (kinds/mindmap.ts).
@@ -147,11 +147,12 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     const sankey = await loadSankey();
     nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
   }
-  if (
-    !stored &&
-    parsed.kind !== "sequence" &&
-    !laidOutFromOrder(parsed.kind)
-  ) {
+  if (parsed.kind === "gitgraph") {
+    // Laid out from its steps (kinds/gitgraph.ts).
+    const git = await loadGitGraph();
+    nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+  }
+  if (!stored && parsed.kind !== "sequence" && !laidOutFromOrder(parsed.kind)) {
     const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);
   }

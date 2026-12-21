@@ -296,7 +296,24 @@ const SANKEY_ITEMS: Item[] = [
   {
     labelKey: "sk.flow",
     seed: { type: "sknode" },
-    preview: "M4,3 h4 v18 h-4 Z M40,6 h4 v12 h-4 Z M8,5 C24,5 24,8 40,8 L40,16 C24,16 24,19 8,19 Z",
+    preview:
+      "M4,3 h4 v18 h-4 Z M40,6 h4 v12 h-4 Z M8,5 C24,5 24,8 40,8 L40,16 C24,16 24,19 8,19 Z",
+  },
+];
+
+/** A git graph's two pieces: a commit after the selected one, and a branch off it. */
+const GIT_ITEMS: Item[] = [
+  {
+    labelKey: "git.addCommit",
+    seed: { type: "gtcommit" },
+    preview:
+      "M2,12 H46 M14,12 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M34,12 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0",
+  },
+  {
+    labelKey: "git.addBranch",
+    seed: { type: "gtbranch" },
+    preview:
+      "M2,6 H46 M10,6 C18,6 18,18 26,18 H46 M10,6 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M34,18 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0",
   },
 ];
 
@@ -746,7 +763,9 @@ export function Palette() {
                       ? KANBAN_ITEMS
                       : kind === "sankey"
                         ? SANKEY_ITEMS
-                        : SEQ_ITEMS;
+                        : kind === "gitgraph"
+                          ? GIT_ITEMS
+                          : SEQ_ITEMS;
 
   const groupLabel =
     kind === "flowchart"
@@ -776,7 +795,9 @@ export function Palette() {
                 ? "palette.kanbanHint"
                 : kind === "sankey"
                   ? "palette.sankeyHint"
-                  : "palette.hint",
+                  : kind === "gitgraph"
+                    ? "palette.gitgraphHint"
+                    : "palette.hint",
         )}
       </div>
       <div className="palette-grid">

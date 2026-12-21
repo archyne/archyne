@@ -263,6 +263,22 @@ Budget,Food,500
 Budget,Savings,300`,
     marks: ["Salary", "Rent"],
   },
+  gitgraph: {
+    document: `gitGraph
+  commit id: "init"
+  branch feature
+  checkout feature
+  commit id: "login"`,
+    request: "merge the feature into main and tag it v1",
+    answer: `gitGraph
+  commit id: "init"
+  branch feature
+  checkout feature
+  commit id: "login"
+  checkout main
+  merge feature tag: "v1"`,
+    marks: ["init", "login"],
+  },
 };
 
 /**

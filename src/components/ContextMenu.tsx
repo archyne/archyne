@@ -28,6 +28,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   timeline: { type: "tlperiod" },
   kanban: { type: "kbcard" },
   sankey: { type: "sknode" },
+  gitgraph: { type: "gtcommit" },
 };
 
 /**

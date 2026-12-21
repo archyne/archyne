@@ -1,0 +1,127 @@
+/* A git graph's commits, branch labels and lanes on the canvas. Loaded with
+   its canvas views, so only when a git graph is open; kept out of
+   styles.css, which build-box-model.mjs reads. A lane's colour comes from
+   `render/gitgraph.ts` as `--gt`. Prefixed `gtc-` apart from the steps
+   editor's `git-` classes, which can be open beside it. */
+
+.gtc-commit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+}
+
+.gtc-commit svg {
+  display: block;
+  overflow: visible;
+}
+
+.gtc-commit.selected svg {
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+/* The id under the commit, or beside it when the history runs down. */
+.gtc-id {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+
+.gtc-id.beside {
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+}
+
+.gtc-tag {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border: 1px solid var(--gt);
+  border-radius: 3px;
+  background: var(--panel);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.gtc-branch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--gt);
+  /* Its ink is set inline, by `inkOn`: whichever reads on the lane colour. */
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gtc-branch.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+/* The lane, from the label on; behind the commits, and never in the way. */
+.gtc-lane {
+  position: absolute;
+  background: var(--gt);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.gtc-handle {
+  opacity: 0;
+  pointer-events: none;
+  left: 50% !important;
+  top: 50% !important;
+}
+
+/* The inspector's fields for a commit or a branch. */
+.gtc-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.gtc-on {
+  margin: 6px 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.gtc-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.gtc-pair label {
+  min-width: 0;
+}
+
+.gtc-pair select,
+.gtc-pair input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.gtc-problem {
+  margin: 6px 12px 0;
+  font-size: 12px;
+  color: var(--danger);
+}

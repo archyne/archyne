@@ -29,6 +29,7 @@ export const SUPPORTED = new Set<DiagramKind>([
   "timeline",
   "kanban",
   "sankey",
+  "gitgraph",
 ]);
 
 /** Whether this family has a drawing here, for callers deciding a route. */

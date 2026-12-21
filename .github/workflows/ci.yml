@@ -385,6 +385,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Git graphs on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:gitgraph-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Packet diagrams, edited by field width
         if: matrix.shard == 'rest'
         run: npm run test:e2e:packet

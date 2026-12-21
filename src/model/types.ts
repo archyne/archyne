@@ -15,7 +15,8 @@ export type DiagramKind =
   | "mindmap"
   | "timeline"
   | "kanban"
-  | "sankey";
+  | "sankey"
+  | "gitgraph";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -589,12 +590,55 @@ export interface SankeyNodeData extends Record<string, unknown> {
 
 export type SankeyNodeNode = Node<SankeyNodeData, "sknode">;
 
+/**
+ * The file a git graph on the canvas was read from, shared by every node of
+ * it: a commit is a step among steps that are not nodes (`branch`,
+ * `checkout`), so the canvas writes back by editing these lines — see
+ * `kinds/gitgraph.ts`.
+ */
+export interface GitDoc {
+  code: string;
+  /** The lines of the steps that made a commit, each a node. */
+  commitLines: number[];
+}
+
+/** A commit on the canvas: a commit, a merge or a cherry-pick. */
+export interface GitCommitData extends Record<string, unknown> {
+  /** Its id as written; "" when Mermaid names it. */
+  label: string;
+  /** The step's line in the file. */
+  line: number;
+  branch: string;
+  lane: number;
+  kind: "commit" | "merge" | "pick";
+  /** NORMAL, HIGHLIGHT or REVERSE, as written — not `type`, which is the node's. */
+  commitType: string;
+  tag: string;
+  /** A cherry-pick: the id it copies. */
+  picked?: string;
+  doc: GitDoc;
+}
+
+/** A branch's name, at the start of its lane, and the lane drawn from it. */
+export interface GitBranchData extends Record<string, unknown> {
+  label: string;
+  lane: number;
+  /** How long the lane runs, from the label's end. */
+  length: number;
+  doc: GitDoc;
+}
+
+export type GitCommitNode = Node<GitCommitData, "gtcommit">;
+export type GitBranchNode = Node<GitBranchData, "gtbranch">;
+
 export type TimelinePeriodNode = Node<TimelinePeriodData, "tlperiod">;
 export type TimelineSectionNode = Node<TimelineSectionData, "tlsection">;
 export type TimelineTitleNode = Node<TimelineTitleData, "tltitle">;
 
 export type AnyNode =
   | SankeyNodeNode
+  | GitCommitNode
+  | GitBranchNode
   | KanbanColumnNode
   | KanbanCardNode
   | TimelinePeriodNode
@@ -665,6 +709,17 @@ export interface FlowEdgeData extends Record<string, unknown> {
   style?: EdgeStyle;
   /** A sankey flow: see `SankeyFlowInfo`. */
   sk?: SankeyFlowInfo;
+  /**
+   * A git graph's link from a commit to the next: along a lane, turning off
+   * it to start a branch, into another to merge, or dashed from what a
+   * cherry-pick copies.
+   */
+  gt?: {
+    mode: "line" | "branch" | "merge" | "pick";
+    lane: number;
+    /** Where it crosses between lanes: at the commit it leaves, or the one it reaches. */
+    cross?: "source" | "target";
+  };
 }
 
 /**
@@ -712,7 +767,9 @@ export type NodeSeed =
   | { type: "tlsection" }
   | { type: "kbcard" }
   | { type: "kbcolumn" }
-  | { type: "sknode" };
+  | { type: "sknode" }
+  | { type: "gtcommit" }
+  | { type: "gtbranch" };
 
 /* ---------- sizing ---------- */
 

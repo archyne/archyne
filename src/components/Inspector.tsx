@@ -615,6 +615,18 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "tlsection":
     case "tltitle":
       return <TimelineFields node={node} />;
+    case "gtcommit":
+      return (
+        <Suspense fallback={null}>
+          <GitCommitFieldsLazy node={node} />
+        </Suspense>
+      );
+    case "gtbranch":
+      return (
+        <Suspense fallback={null}>
+          <GitBranchFieldsLazy node={node} />
+        </Suspense>
+      );
     case "sknode":
       return (
         <Suspense fallback={null}>
@@ -1346,9 +1358,19 @@ const SankeyFlowFieldsLazy = lazy(() =>
   import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyFlowFields })),
 );
 
+// A git graph's commit and branch fields, loaded with its canvas views.
+const GitCommitFieldsLazy = lazy(() =>
+  import("./gitgraph/GitFields").then((m) => ({ default: m.GitCommitFields })),
+);
+const GitBranchFieldsLazy = lazy(() =>
+  import("./gitgraph/GitFields").then((m) => ({ default: m.GitBranchFields })),
+);
+
 /** What a node is called in the panel's title: its name where its id is only a place. */
 function nodeName(node: AnyNode): string {
-  return node.type === "sknode" ? String(node.data.label) : node.id;
+  if (node.type === "sknode" || node.type === "gtbranch") return String(node.data.label);
+  if (node.type === "gtcommit") return node.data.label || node.data.kind;
+  return node.id;
 }
 
 export function Inspector() {
@@ -1427,8 +1449,9 @@ export function Inspector() {
   }
   // A sankey diagram with nothing picked: its flows as a table, which is
   // the quickest way to type many — the editor it had before its canvas.
-  if (kind === "sankey") {
-    const Editor = FORM_EDITORS.sankey;
+  // A git graph the same: its steps as a list, problems named.
+  if (kind === "sankey" || kind === "gitgraph") {
+    const Editor = FORM_EDITORS[kind === "sankey" ? "sankey" : "gitGraph"];
     return (
       <Suspense fallback={null}>
         <Editor />
