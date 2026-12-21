@@ -460,8 +460,8 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant, XY, sankey and radar charts edited beside
-Mermaid's drawing. Anything else Mermaid can draw — packet, block — opens
+and gantt, pie, quadrant, XY, sankey and radar charts and user journeys
+edited beside Mermaid's drawing. Anything else Mermaid can draw — packet, block — opens
 read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -584,6 +584,13 @@ read-only, rendered rather than refused.
   replaces them. The scale, the number of rings, circles or polygons and
   the legend are fields below. Curves keep the form they were written in,
   values in order or keyed by axis. **New… → Radar chart** starts one.
+- **User journeys** (`journey`) — drawn by Mermaid, and edited as their
+  sections and tasks: each task's score picked from Mermaid's five faces
+  (radio buttons, so the arrow keys move along them), its actors as chips
+  that offer the names already in the journey. Below, every actor with the
+  way the journey went for them — a line through their scores and the
+  average — renamed there in every task at once. **New… → User journey**
+  starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

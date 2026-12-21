@@ -265,6 +265,7 @@ export function Toolbar() {
       <option value="xychart">{t("new.xychart")}</option>
       <option value="sankey">{t("new.sankey")}</option>
       <option value="radar">{t("new.radar")}</option>
+      <option value="journey">{t("new.journey")}</option>
     </select>
   );
 

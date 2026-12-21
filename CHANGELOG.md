@@ -241,6 +241,20 @@ CSS class names and internal store shape are _not_ public API.
   Mermaid's lexer takes them: no sign, no exponent. **New… → Radar chart**
   starts one; the editor loads when one is first opened.
 
+- **User journeys, edited as their tasks and actors.** A `journey` stays
+  Mermaid's drawing, and beside it are its sections and tasks. A task's
+  score is picked from Mermaid's five faces, drawn as Mermaid draws them;
+  they are radio buttons, so the arrow keys move along them. Its actors are
+  chips, added from a field that offers the names already in the journey
+  and keeps the focus for the next one. Below, every actor with the way the
+  journey went for them — a line through their scores, task by task, and
+  the average — and renaming one there renames them in every task. Tasks
+  are added (with the actors of the one before), moved and deleted;
+  sections added and deleted with their tasks. A colon typed into a task or
+  section name, which Mermaid would misread or refuse, is written `∶`; an
+  actor's comma, which would make two actors, a space. **New… → User
+  journey** starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
