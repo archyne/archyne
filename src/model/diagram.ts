@@ -104,6 +104,7 @@ const FORM_HEADERS: Array<[RegExp, string]> = [
   [/^gitGraph\b/, "gitGraph"],
   [/^packet(-beta)?\b/, "packet"],
   [/^block(-beta)?\b/, "block"],
+  [/^treemap(-beta)?\b/, "treemap"],
 ];
 
 /**

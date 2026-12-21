@@ -437,6 +437,22 @@ export const NEW_BLOCK = `block-beta
   api --> db
 `;
 
+/** A treemap to start from, edited as the outline it is written as. */
+export const NEW_TREEMAP = `treemap-beta
+title Monthly budget
+"Home"
+    "Rent": 1200
+    "Bills"
+        "Power": 80
+        "Internet": 40
+"Food"
+    "Groceries": 400
+    "Eating out": 150
+"Leisure"
+    "Travel": 300
+    "Books": 40
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -452,6 +468,7 @@ export const FORM_FAMILIES = {
   gitGraph: NEW_GITGRAPH,
   packet: NEW_PACKET,
   block: NEW_BLOCK,
+  treemap: NEW_TREEMAP,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 

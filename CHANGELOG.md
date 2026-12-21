@@ -293,6 +293,20 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Treemaps, edited as an outline.** A `treemap-beta` stays Mermaid's
+  drawing, and beside it is the outline it is written as: each part a row,
+  as deep as it nests, a leaf with its value, a section with the total of
+  what it holds, and every row's share of its section. Rows are edited in
+  place and from the keyboard like an outliner — Enter adds a part after,
+  Alt with the arrows moves one in and out of a section, earlier and
+  later, keeping what was typed — and the same moves are buttons for the
+  row picked. A part added inside a leaf takes its value, so nothing in the
+  drawing changes size. Styles (`classDef`) are listed with a fill colour
+  and their CSS, given to the picked part, renamed with every part in them
+  following. Rows indented under a leaf — which Mermaid draws beside it,
+  not inside — are pointed out with a fix, and so are spaces at the end of
+  a line, over which Mermaid refuses the whole file. Every tree read here
+  is checked against the one Mermaid builds. **New… → Treemap** starts one.
 
 ### Changed
 
