@@ -478,6 +478,37 @@ export const messages: Messages = {
   "new.quadrantChart": "Grafico a quadranti",
   "new.xychart": "Grafico XY (barre e linee)",
   "new.sankey": "Diagramma di Sankey",
+  "new.radar": "Grafico radar",
+  "radar.bannerTitle": "Grafico radar",
+  "radar.bannerBody":
+    "Disegnato da Mermaid; trascina i punti sul radar a destra, scrivi i valori nella tabella oppure modifica il codice.",
+  "radar.paletteHint":
+    "Trascina i punti di una curva lungo i loro assi sul radar a destra, oppure scrivi i valori nella tabella: un asse per riga, una curva per colonna.",
+  "rd.heading": "Grafico radar",
+  "rd.editing": "Curva in modifica",
+  "rd.plot": "Valori di {name} sul radar",
+  "rd.help":
+    "Trascina un punto lungo il suo asse. Selezionato, le frecce lo spostano di un passo (Maiusc per dieci), Inizio e Fine agli estremi della scala.",
+  "rd.values": "Valori",
+  "rd.axis": "Asse",
+  "rd.axisN": "Asse {n}",
+  "rd.curveName": "Nome della curva {n}",
+  "rd.newAxis": "Nuovo asse",
+  "rd.addAxis": "Aggiungi asse",
+  "rd.newCurve": "Nuova curva",
+  "rd.addCurve": "Aggiungi curva",
+  "rd.pasteLabel":
+    "Una tabella da un foglio di calcolo o CSV: assi nella prima colonna, una curva in ciascuna delle altre, i nomi in una prima riga facoltativa",
+  "rd.pasteHint":
+    "{rows} assi e {cols} curve riconosciuti. Sostituiscono assi e curve del grafico.",
+  "rd.scale": "Scala",
+  "rd.min": "Da",
+  "rd.max": "A",
+  "rd.ticks": "Anelli",
+  "rd.graticule": "Anelli disegnati come",
+  "rd.circles": "Cerchi",
+  "rd.polygons": "Poligoni",
+  "rd.legend": "Mostra la legenda",
   "sankey.bannerTitle": "Diagramma di Sankey",
   "sankey.bannerBody":
     "Disegnato da Mermaid; modifica i flussi nella tabella a destra (o incollali da un foglio di calcolo) oppure il codice.",

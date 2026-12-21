@@ -475,6 +475,37 @@ export const messages: Messages = {
   "new.quadrantChart": "Gráfico de cuadrantes",
   "new.xychart": "Gráfico XY (barras y líneas)",
   "new.sankey": "Diagrama de Sankey",
+  "new.radar": "Gráfico de radar",
+  "radar.bannerTitle": "Gráfico de radar",
+  "radar.bannerBody":
+    "Lo dibuja Mermaid; arrastra sus puntos en el radar de la derecha, escribe los valores en la tabla o edita el código.",
+  "radar.paletteHint":
+    "Arrastra los puntos de una curva por sus ejes en el radar de la derecha, o escribe valores en la tabla: un eje por fila, una curva por columna.",
+  "rd.heading": "Gráfico de radar",
+  "rd.editing": "Curva en edición",
+  "rd.plot": "Valores de {name} en el radar",
+  "rd.help":
+    "Arrastra un punto por su eje. Con el foco, las flechas lo mueven un paso (Mayús para diez), Inicio y Fin a los extremos de la escala.",
+  "rd.values": "Valores",
+  "rd.axis": "Eje",
+  "rd.axisN": "Eje {n}",
+  "rd.curveName": "Nombre de la curva {n}",
+  "rd.newAxis": "Nuevo eje",
+  "rd.addAxis": "Añadir eje",
+  "rd.newCurve": "Nueva curva",
+  "rd.addCurve": "Añadir curva",
+  "rd.pasteLabel":
+    "Una tabla de una hoja de cálculo o CSV: ejes en la primera columna, una curva en cada una de las demás, nombres en una primera fila opcional",
+  "rd.pasteHint":
+    "{rows} ejes y {cols} curvas reconocidos. Sustituyen los ejes y curvas del gráfico.",
+  "rd.scale": "Escala",
+  "rd.min": "Desde",
+  "rd.max": "Hasta",
+  "rd.ticks": "Anillos",
+  "rd.graticule": "Anillos dibujados como",
+  "rd.circles": "Círculos",
+  "rd.polygons": "Polígonos",
+  "rd.legend": "Mostrar la leyenda",
   "sankey.bannerTitle": "Diagrama de Sankey",
   "sankey.bannerBody":
     "Lo dibuja Mermaid; edita sus flujos en la tabla de la derecha (o pégalos de una hoja de cálculo) o el código.",

@@ -1,0 +1,188 @@
+/* The radar chart editor. Loaded with it, so only when a radar chart is
+   open; kept out of styles.css, which build-box-model.mjs reads. A curve's
+   colour is set on it as `--rd`. */
+
+.rd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 10px 12px 0;
+}
+
+.rd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rd-chip::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rd);
+}
+
+.rd-chip.active {
+  border-color: var(--rd);
+  background: var(--panel-2);
+}
+
+.rd-plot {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 4px auto 0;
+  overflow: visible;
+  touch-action: none;
+}
+
+.rd-ring {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.rd-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.rd-axis-label {
+  fill: var(--text-dim);
+  font-size: 10px;
+}
+
+.rd-curve {
+  fill: var(--rd);
+  fill-opacity: 0.08;
+  stroke: var(--rd);
+  stroke-width: 1.5;
+  stroke-opacity: 0.6;
+  pointer-events: none;
+}
+
+.rd-curve.active {
+  fill-opacity: 0.2;
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.rd-handle {
+  cursor: grab;
+  outline: none;
+}
+
+.rd-hit {
+  fill: transparent;
+}
+
+.rd-dot {
+  fill: var(--rd);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.rd-handle:focus-visible .rd-dot,
+.rd-handle:hover .rd-dot {
+  stroke: var(--text);
+}
+
+.rd-handle:focus-visible .rd-hit {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.rd-hint {
+  margin: 0;
+  padding: 4px 12px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.rd-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.rd-scroll {
+  margin: 6px 12px 0;
+  overflow-x: auto;
+}
+
+.rd-table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.rd-table th,
+.rd-table td {
+  padding: 2px;
+  text-align: start;
+  font-weight: 400;
+}
+
+.rd-table input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 64px;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.rd-table tbody th input {
+  width: 104px;
+}
+
+.rd-cell {
+  width: 64px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.rd-curve-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rd-swatch {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.rd-table .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.rd-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rd-paste .mm-actions {
+  padding: 0 12px;
+}
+
+.rd-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}

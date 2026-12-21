@@ -226,6 +226,21 @@ CSS class names and internal store shape are _not_ public API.
   **New… → Sankey diagram** starts one; the editor loads when one is first
   opened.
 
+- **Radar charts, edited on a radar.** A `radar-beta` stays Mermaid's
+  drawing, and beside it is a radar of its curves: drag one of the picked
+  curve's points along its axis and it is written at the value it was let
+  go at, rounded to a step that suits the scale. Each point is a slider —
+  the arrow keys move it a step, Shift ten, Home and End to the ends of the
+  scale — so it works without a pointer and reads as one to a screen
+  reader. Every value is also in a table, an axis to a row and a curve to a
+  column, where axes and curves are added, renamed and removed and a table
+  pasted from a spreadsheet replaces them. The scale, rings (how many;
+  circles or polygons) and legend are fields below. A curve keeps the form
+  it was written in, values in order or keyed by axis, and an axis or curve
+  sharing a line with others keeps sharing it. Values are written as
+  Mermaid's lexer takes them: no sign, no exponent. **New… → Radar chart**
+  starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
@@ -239,6 +254,10 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- A table pasted into the XY chart editor from a CSV file split a quoted
+  cell at its comma, so `"2,5"` became two cells. Pasted rows are now read
+  as CSV reads them — a quoted cell holds commas and doubled quotes — in
+  the XY and radar editors alike.
 - The inspector's buttons for mindmaps, timelines and kanban boards, and a
   gantt chart's sections, sat against the panel's left edge; they line up
   with the fields above them now.

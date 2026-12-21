@@ -380,6 +380,16 @@ Grid,Industry,40
 Grid,Losses,15
 `;
 
+/** A radar chart to start from, its values dragged on a radar or typed in a table. */
+export const NEW_RADAR = `radar-beta
+  title Two laptops compared
+  axis speed["Speed"], battery["Battery"], screen["Screen"]
+  axis weight["Lightness"], price["Price"]
+  curve a["Model A"]{8, 6, 9, 5, 4}
+  curve b["Model B"]{6, 9, 6, 8, 7}
+  max 10
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -390,6 +400,7 @@ export const FORM_FAMILIES = {
   quadrantChart: NEW_QUADRANT,
   xychart: NEW_XY,
   sankey: NEW_SANKEY,
+  radar: NEW_RADAR,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 

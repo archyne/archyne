@@ -481,6 +481,37 @@ export const en = {
   "new.quadrantChart": "Quadrant chart",
   "new.xychart": "XY chart (bars and lines)",
   "new.sankey": "Sankey diagram",
+  "new.radar": "Radar chart",
+  "radar.bannerTitle": "Radar chart",
+  "radar.bannerBody":
+    "Drawn by Mermaid; drag its points on the radar on the right, type the values in the table, or edit the code.",
+  "radar.paletteHint":
+    "Drag a curve's points along their axes on the radar on the right, or type values in the table: an axis to a row, a curve to a column.",
+  "rd.heading": "Radar chart",
+  "rd.editing": "Curve being edited",
+  "rd.plot": "Values of {name} on the radar",
+  "rd.help":
+    "Drag a point along its axis. Focused, the arrow keys move it a step (Shift for ten), Home and End to the ends of the scale.",
+  "rd.values": "Values",
+  "rd.axis": "Axis",
+  "rd.axisN": "Axis {n}",
+  "rd.curveName": "Name of curve {n}",
+  "rd.newAxis": "New axis",
+  "rd.addAxis": "Add axis",
+  "rd.newCurve": "New curve",
+  "rd.addCurve": "Add curve",
+  "rd.pasteLabel":
+    "A table from a spreadsheet or CSV: axes in the first column, a curve in each other, names in an optional first row",
+  "rd.pasteHint":
+    "{rows} axes and {cols} curves recognised. They replace the chart's axes and curves.",
+  "rd.scale": "Scale",
+  "rd.min": "From",
+  "rd.max": "To",
+  "rd.ticks": "Rings",
+  "rd.graticule": "Rings drawn as",
+  "rd.circles": "Circles",
+  "rd.polygons": "Polygons",
+  "rd.legend": "Show the legend",
   "sankey.bannerTitle": "Sankey diagram",
   "sankey.bannerBody":
     "Drawn by Mermaid; edit its flows in the table on the right — or paste them from a spreadsheet — or the code.",

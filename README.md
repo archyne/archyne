@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `radar`, `packet`
+Diagram families Archyne has no visual editor for — `packet`, `block`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -460,9 +460,9 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant, XY and sankey charts edited beside Mermaid's
-drawing. Anything else Mermaid can draw — radar, packet — opens read-only,
-rendered rather than refused.
+and gantt, pie, quadrant, XY, sankey and radar charts edited beside
+Mermaid's drawing. Anything else Mermaid can draw — packet, block — opens
+read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -575,6 +575,15 @@ rendered rather than refused.
   then refuses ("circular link") — is named, with the rest of its loop,
   before you see the error. Rows pasted from a spreadsheet or a CSV replace
   the flows. **New… → Sankey diagram** starts one.
+- **Radar charts** (`radar-beta`) — drawn by Mermaid, and edited on a radar
+  beside it: **drag** a curve's point along its axis, or focus it and use
+  the **arrow keys** (Shift for ten steps, Home and End for the ends of the
+  scale) — each point is a slider to a screen reader. Every value is also
+  in a table, an axis to a row and a curve to a column; axes and curves are
+  added, renamed and removed there, and a table pasted from a spreadsheet
+  replaces them. The scale, the number of rings, circles or polygons and
+  the legend are fields below. Curves keep the form they were written in,
+  values in order or keyed by axis. **New… → Radar chart** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
