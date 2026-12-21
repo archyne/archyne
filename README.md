@@ -93,7 +93,7 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `sankey`, `radar`
+Diagram families Archyne has no visual editor for — `radar`, `packet`
 and friends — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
@@ -460,9 +460,9 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant and XY charts edited beside Mermaid's drawing.
-Anything else Mermaid can draw — sankey, radar — opens read-only, rendered
-rather than refused.
+and gantt, pie, quadrant, XY and sankey charts edited beside Mermaid's
+drawing. Anything else Mermaid can draw — radar, packet — opens read-only,
+rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -567,6 +567,14 @@ rather than refused.
   names in an optional first row — and replaces the data, each series
   keeping its kind. Axis titles, the y range and horizontal orientation are
   fields below. **New… → XY chart** starts one.
+- **Sankey diagrams** (`sankey-beta`) — drawn by Mermaid, their flows edited
+  as a table of from, to and amount, each end offering the node names
+  already in use. Each node is listed with what flows in and out, flagged
+  when the two differ; renaming a node there renames it in every flow. A
+  flow that loops back — which Mermaid's parser accepts and its drawing
+  then refuses ("circular link") — is named, with the rest of its loop,
+  before you see the error. Rows pasted from a spreadsheet or a CSV replace
+  the flows. **New… → Sankey diagram** starts one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

@@ -368,6 +368,18 @@ export const NEW_XY = `xychart-beta
   line "Target" [25, 28, 31, 34, 37, 40]
 `;
 
+/** A sankey diagram to start from, its flows edited as a table. */
+export const NEW_SANKEY = `sankey-beta
+
+%% source,target,value
+Solar,Grid,40
+Wind,Grid,25
+Gas,Grid,35
+Grid,Homes,45
+Grid,Industry,40
+Grid,Losses,15
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -377,6 +389,7 @@ export const FORM_FAMILIES = {
   pie: NEW_PIE,
   quadrantChart: NEW_QUADRANT,
   xychart: NEW_XY,
+  sankey: NEW_SANKEY,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 
