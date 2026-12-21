@@ -93,8 +93,8 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `block`, `treemap`
-and friends — still open, rendered read-only, with the Mermaid code fully
+Diagram families Archyne has no visual editor for — `treemap` and the
+newest betas — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
 
 ### Offline, and as an installed app
@@ -461,9 +461,9 @@ the other version.
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
 and gantt, pie, quadrant, XY, sankey and radar charts, user journeys, git
-graphs and packet diagrams edited beside Mermaid's drawing. Anything else
-Mermaid can draw — block, treemap — opens read-only, rendered rather than
-refused.
+graphs, packet and block diagrams edited beside Mermaid's drawing. Anything
+else Mermaid can draw — treemap, the newest betas — opens read-only,
+rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -607,6 +607,14 @@ refused.
   0, so they are never typed — and a ruler of 32-bit rows shows where each
   field falls, as the drawing will. A file with gaps or overlaps says where
   and closes them in one click. **New… → Packet diagram** starts one.
+- **Block diagrams** (`block-beta`) — drawn by Mermaid, and edited as the
+  grid they are: blocks set out in the diagram's columns, each as wide as
+  it spans, groups holding grids of their own, spaces left blank. Pick a
+  block — by pointer or by keyboard — to change its label, shape (all
+  fourteen), width, id and place; add blocks, spaces and groups; link
+  blocks below. Renaming an id renames it in its links and styles, and a
+  deleted block takes its links with it. **New… → Block diagram** starts
+  one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

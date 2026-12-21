@@ -281,6 +281,19 @@ CSS class names and internal store shape are _not_ public API.
   **Close the gaps** lays every field end to end. **New… → Packet diagram**
   starts one; the editor loads when one is first opened.
 
+- **Block diagrams, edited as a grid.** A `block-beta` stays Mermaid's
+  drawing, and beside it is the grid it describes: blocks in the diagram's
+  columns, each as wide as it spans, groups holding grids of their own,
+  spaces left blank, a block arrow carried as written. A block is a button —
+  picked by pointer or keyboard — and its label, shape (all fourteen of
+  Mermaid's), width, id and place are fields below; blocks, spaces and
+  groups are added, a new block picked so it can be named. Renaming an id
+  renames it in its links and `style` lines; deleting a block or a group
+  takes its links with it. Links are listed with their ends and label.
+  Several items may share a line: a change rewrites the lines it touches,
+  and labels are always written quoted, as Mermaid needs them. **New… →
+  Block diagram** starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**

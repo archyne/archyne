@@ -426,6 +426,17 @@ export const NEW_PACKET = `packet-beta
   64-95: "Data"
 `;
 
+/** A block diagram to start from, edited as the grid it is. */
+export const NEW_BLOCK = `block-beta
+  columns 3
+  web["Web app"] api["API"]:2
+  block:data["Data"]:3
+    db[("Postgres")] cache["Redis"]
+  end
+  web --> api
+  api --> db
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -440,6 +451,7 @@ export const FORM_FAMILIES = {
   journey: NEW_JOURNEY,
   gitGraph: NEW_GITGRAPH,
   packet: NEW_PACKET,
+  block: NEW_BLOCK,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 
