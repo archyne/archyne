@@ -209,6 +209,22 @@ export type GitProblem =
   | { key: "git.pickHere"; id: string }
   | { key: "git.duplicateId"; id: string };
 
+/** A commit the steps made: a commit, a merge, or a cherry-pick. */
+export interface GitCommit {
+  /** The line of the step that made it. */
+  line: number;
+  /** Its id as written, or `#n` for one Mermaid names itself. */
+  key: string;
+  /** Its id as written, or "" for none. */
+  id: string;
+  branch: string;
+  kind: "commit" | "merge" | "pick";
+  /** The commits it follows: none for the first, two for a merge. */
+  parents: string[];
+  /** A cherry-pick: the commit it copies. */
+  picked?: string;
+}
+
 export interface GitWalk {
   /** For each step, by line index: the branch it happens on, and what is wrong with it. */
   at: Map<number, { branch: string; problem?: GitProblem; warning?: boolean }>;
@@ -216,6 +232,10 @@ export interface GitWalk {
   branches: string[];
   /** Every commit id written, for cherry-picks to choose from. */
   ids: string[];
+  /** Every commit made, in order — what a drawing of the history draws. */
+  commits: GitCommit[];
+  /** A branch's `order:`, where it was given one. */
+  order: Map<string, number>;
 }
 
 /**
@@ -227,6 +247,8 @@ export function simulate(lines: GitLine[]): GitWalk {
   const heads = new Map<string, string | null>([["main", null]]);
   const commitBranch = new Map<string, string>();
   const ids: string[] = [];
+  const commits: GitCommit[] = [];
+  const order = new Map<string, number>();
   const at: GitWalk["at"] = new Map();
   let current = "main";
   let n = 0;
@@ -239,6 +261,15 @@ export function simulate(lines: GitLine[]): GitWalk {
         const id = attr(step, "id");
         const duplicate = id !== "" && commitBranch.has(id);
         const key = id && !duplicate ? id : fresh();
+        const head = heads.get(current);
+        commits.push({
+          line: index,
+          key,
+          id: duplicate ? "" : id,
+          branch: current,
+          kind: "commit",
+          parents: head ? [head] : [],
+        });
         commitBranch.set(key, current);
         heads.set(current, key);
         if (id && !duplicate) ids.push(id);
@@ -256,6 +287,8 @@ export function simulate(lines: GitLine[]): GitWalk {
           break;
         }
         heads.set(step.branch, heads.get(current) ?? null);
+        const rank = Number(attr(step, "order"));
+        if (attr(step, "order") !== "" && Number.isFinite(rank)) order.set(step.branch, rank);
         at.set(index, { branch: here });
         break;
       }
@@ -278,6 +311,14 @@ export function simulate(lines: GitLine[]): GitWalk {
           fail({ key: "git.mergeNothing", branch: other });
         else {
           const id = attr(step, "id") || fresh();
+          commits.push({
+            line: index,
+            key: id,
+            id: attr(step, "id"),
+            branch: current,
+            kind: "merge",
+            parents: [heads.get(current)!, heads.get(other)!],
+          });
           commitBranch.set(id, current);
           heads.set(current, id);
           at.set(index, { branch: here });
@@ -290,6 +331,16 @@ export function simulate(lines: GitLine[]): GitWalk {
         else if (commitBranch.get(id) === current) fail({ key: "git.pickHere", id });
         else {
           const key = fresh();
+          const head = heads.get(current);
+          commits.push({
+            line: index,
+            key,
+            id: "",
+            branch: current,
+            kind: "pick",
+            parents: head ? [head, id] : [],
+            picked: id,
+          });
           commitBranch.set(key, current);
           heads.set(current, key);
           at.set(index, { branch: here });
@@ -298,7 +349,7 @@ export function simulate(lines: GitLine[]): GitWalk {
       }
     }
   }
-  return { at, branches: [...heads.keys()], ids };
+  return { at, branches: [...heads.keys()], ids, commits, order };
 }
 
 /** A branch name not yet used: `feature`, `feature-2`, … */

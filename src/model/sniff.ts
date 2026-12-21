@@ -25,6 +25,7 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^timeline\b/, "timeline"],
   [/^kanban\b/, "kanban"],
   [/^sankey(-beta)?\b/, "sankey"],
+  [/^gitGraph\b/, "gitgraph"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

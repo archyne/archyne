@@ -293,6 +293,21 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Git graphs on the canvas.** The thirteenth family edited on the canvas:
+  commits on a lane per branch, in the order made and in Mermaid's lane
+  order (`order:` and all), marked as Mermaid marks a merge, a highlight, a
+  reverse and a cherry-pick, ids under them and tags over them, in any of
+  the three directions. A commit picked is renamed (and the cherry-picks
+  that name it follow), tagged and retyped; a commit is added after it, a
+  branch off it — the steps after it staying on the branch they were on —
+  another branch merged in, or a copy cherry-picked onto another branch,
+  offering only the branches that exist at that point. Enter adds a commit;
+  Alt and an arrow move one a step, past a switch of branch onto the other.
+  A branch's label picked renames it in every step, or commits on it. Links
+  between lanes are routed never to run through a commit or an id. With
+  nothing picked, the steps list is in the inspector, and it is still what
+  opens a file Mermaid refuses. Every edit is an edit of the steps, the
+  rest of the file kept as written; the renderer draws git graphs too.
 - **Sankey diagrams on the canvas.** The twelfth family edited on the
   canvas: nodes as bars, each as tall as what passes through it, flows as
   bands as wide as their amounts, coloured from source to target and laid
@@ -333,6 +348,13 @@ CSS class names and internal store shape are _not_ public API.
   one over 2.5 KB — so a jump is still caught however many families there
   are. The SVG text escape moved to `render/svgText.ts`, shared by every
   family's drawing.
+- **`archyne-render`'s budget is the core's plus each family's.** A total
+  raised by hand at every family had become a ritual: `npm run size:render`
+  now holds the core — routing, labels, what every drawing shares — to
+  28 KB and each family's own modules to 2.5 KB. Git graphs add 2.1 KB.
+- **A new diagram is shown whole.** New… left it wherever the last one had
+  been, at full size in a corner, with a sankey diagram's names or a git
+  graph's tags cut off; it is fitted to the view, as an opened file is.
 - **The renderer loads at the first export, not with the page.** It carries
   a drawing for every family, and most sessions export nothing: the first
   download went from 291.8 to 285.5 KB gzipped with sankey diagrams in it,

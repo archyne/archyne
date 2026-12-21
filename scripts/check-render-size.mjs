@@ -49,11 +49,15 @@ const FORBIDDEN = ["react", "react-dom", "@xyflow/react", "zustand", "mermaid", 
  *
  * Raised from 30 to 31 KB in December 2026, when sankey diagrams came onto
  * the canvas — every family is to — and the renderer learned to draw them:
- * 29.9 KB went to 30.8. From here the total grows by what each family brings,
- * and a family is held to `FAMILY_BUDGET_GZIP` below, so a jump is still
- * flagged however many there are.
+ * 29.9 KB went to 30.8.
+ *
+ * Split in two the same month, when git graphs followed and raising a total
+ * by hand at every family had become a ritual: the total is the core —
+ * routing, labels, the first families' shapes, what every drawing shares —
+ * plus each family's own modules. The core has this budget; each family has
+ * `FAMILY_BUDGET_GZIP`. The core was 26.8 KB when it was split off.
  */
-const BUDGET_GZIP = 31 * 1024;
+const CORE_BUDGET_GZIP = 28 * 1024;
 
 /**
  * What one family may add. Its drawing lives in modules of its own — the
@@ -68,6 +72,7 @@ const FAMILIES = {
   timeline: ["src/render/timeline.ts"],
   kanban: ["src/render/kanban.ts"],
   sankey: ["src/render/sankey.ts", "src/render/sankeySvg.ts"],
+  gitgraph: ["src/render/gitgraph.ts", "src/render/gitSvg.ts"],
 };
 
 const result = await build({
@@ -121,16 +126,10 @@ for (const name of FORBIDDEN) {
     failed = true;
   }
 }
-if (gzip > BUDGET_GZIP) {
-  console.error(
-    `\n✗ ${(gzip / 1024).toFixed(1)} KB gzipped is over the ${(BUDGET_GZIP / 1024).toFixed(0)} KB budget`,
-  );
-  failed = true;
-}
-
 // Each family on its own: its modules bundled with every import that is not
 // one of them left external, so what is measured is what the family brings.
 console.log("  by family (its own modules):");
+let families = 0;
 for (const [family, files] of Object.entries(FAMILIES)) {
   const own = new Set(files.map((f) => resolve(root, f)));
   const isOwn = (dir, path) =>
@@ -161,6 +160,7 @@ for (const [family, files] of Object.entries(FAMILIES)) {
     ],
   });
   const size = gzipSync(alone.outputFiles[0].contents).byteLength;
+  families += size;
   const over = size > FAMILY_BUDGET_GZIP;
   console.log(`    ${(size / 1024).toFixed(1)} KB  ${family}${over ? "  ✗" : ""}`);
   if (over) {
@@ -169,6 +169,17 @@ for (const [family, files] of Object.entries(FAMILIES)) {
     );
     failed = true;
   }
+}
+
+// The rest is the core. Compressed apart, the families weigh a little more
+// than inside the whole, so this errs toward a lighter core, never a heavier.
+const core = gzip - families;
+console.log(`    ${(core / 1024).toFixed(1)} KB  the core (the rest)`);
+if (core > CORE_BUDGET_GZIP) {
+  console.error(
+    `\n✗ the core is ${(core / 1024).toFixed(1)} KB gzipped, over its ${(CORE_BUDGET_GZIP / 1024).toFixed(0)} KB budget`,
+  );
+  failed = true;
 }
 
 // A sanity check on the entry itself, so a rename cannot make this pass vacuously.

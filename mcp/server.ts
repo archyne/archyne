@@ -65,6 +65,9 @@ async function structureOf(code: string) {
       parent: n.parentId,
       ...n.data,
       direction: undefined,
+      // A git graph's commits each carry the file they came from, for the
+      // canvas to write back into; a caller has the file already.
+      doc: undefined,
     })),
     edges: parsed.edges.map((e) => ({
       source: e.source,

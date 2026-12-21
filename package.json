@@ -97,6 +97,7 @@
     "test:e2e:radar": "tsx tests/e2e-radar.mts",
     "test:e2e:journey": "tsx tests/e2e-journey.mts",
     "test:e2e:gitgraph": "tsx tests/e2e-gitgraph.mts",
+    "test:e2e:gitgraph-canvas": "tsx tests/e2e-gitgraph-canvas.mts",
     "test:e2e:packet": "tsx tests/e2e-packet.mts",
     "test:e2e:block": "tsx tests/e2e-block.mts",
     "test:e2e:treemap": "tsx tests/e2e-treemap.mts",

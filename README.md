@@ -459,10 +459,11 @@ the other version.
 
 ## Current scope
 
-Twelve Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant, XY and radar charts, user journeys, git graphs,
-packet and block diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid can draw — the newest betas — opens
-read-only, rendered rather than refused.
+Thirteen Mermaid diagram families, all with visual editing and two-way
+sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
+and block diagrams and treemaps edited beside Mermaid's drawing. Anything
+else Mermaid can draw — the newest betas — opens read-only, rendered rather
+than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
@@ -546,6 +547,20 @@ read-only, rendered rather than refused.
   node with what flows in and out, and rows pasted from a spreadsheet or a
   CSV replace them. Comments and untouched lines are kept as written.
   Loaded only when a sankey diagram is opened.
+- **Git graphs** (`gitGraph`) — commits on a lane per branch, in the order
+  made and in Mermaid's lane order, each marked as Mermaid marks it (merge,
+  highlight, reverse, cherry-pick), with its id and tag; left to right, top
+  to bottom or bottom to top. Pick a commit to rename, tag or retype it —
+  the cherry-picks that name it follow — and to add a commit after it, a
+  branch off it (the steps after it stay where they were), another branch
+  merged in, or a copy cherry-picked onto another branch: only branches that
+  exist at that point are offered. **Enter** adds a commit, **Alt+arrows**
+  move one a step — past a switch of branch, onto the other. Pick a branch's
+  label to rename it in every step or commit on it. Links between lanes
+  never run through a commit or an id. With nothing picked, the steps are a
+  list beside the canvas; a file Mermaid refuses — a switch to a branch not
+  yet made, a merge with nothing new — opens there, the step marked with
+  why. Loaded only when a git graph is opened.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical
@@ -595,15 +610,6 @@ read-only, rendered rather than refused.
   way the journey went for them — a line through their scores and the
   average — renamed there in every task at once. **New… → User journey**
   starts one.
-- **Git graphs** (`gitGraph`) — drawn by Mermaid, and edited as the steps
-  they are written in: commit, branch, switch, merge, cherry-pick, each
-  showing the branch it happens on. Mermaid refuses a whole file over one
-  step git would refuse — a switch to a branch not yet made, a merge of a
-  branch into itself or of one with nothing new — and the editor walks the
-  steps the same way, so the step is marked with the reason and the editor
-  stays open to fix it. **New branch** makes a branch and switches to it;
-  **Merge** offers the branch just worked on. **New… → Git graph** starts
-  one.
 - **Packet diagrams** (`packet-beta`) — drawn by Mermaid, and edited as
   their fields: a name and a width in bits each, in order. The bit numbers
   follow — Mermaid refuses a file whose fields are not end to end from bit

@@ -33,6 +33,7 @@ import { labelRuns, plainLines, type Run } from "../model/markdownLabel";
 import { branchColours, linkPath, linkWidth, mindmapFont, shapePath } from "./mindmap";
 import { periodParts, sectionColours, TL, TL_FONTS } from "./timeline";
 import { sankeyMarkup } from "./sankeySvg";
+import { gitMarkup } from "./gitSvg";
 import { canRender, SUPPORTED } from "./families";
 import { esc, n } from "./svgText";
 import {
@@ -1414,8 +1415,21 @@ export function renderSvg(
           ? kanbanMarkup(nodes, boxes, theme)
           : null;
   const sankey = kind === "sankey" ? sankeyMarkup(nodes, edges, boxes, theme) : null;
+  // A git graph's direction is its nodes': the layout put them that way.
+  const gitDir = nodes.find((nd) => nd.type === "gtcommit")?.data.direction;
+  const git =
+    kind === "gitgraph"
+      ? gitMarkup(
+          nodes,
+          edges,
+          boxes,
+          theme,
+          gitDir === "TB" || gitDir === "TD" || gitDir === "BT",
+          gitDir === "BT",
+        )
+      : null;
   const routes =
-    sequence || mindmap !== null || sankey
+    sequence || mindmap !== null || sankey || git
       ? new Map<string, Point[]>()
       : allRoutes(nodes, edges, kind);
 
@@ -1438,6 +1452,7 @@ export function renderSvg(
     grow(b.x + b.w, b.y + b.h);
   }
   for (const points of routes.values()) for (const p of points) grow(p.x, p.y);
+  for (const [x, y] of git?.extent ?? []) grow(x, y);
   if (sankey && Number.isFinite(sankey.minX)) {
     grow(sankey.minX, y1);
     grow(sankey.maxX, y1);
@@ -1481,7 +1496,7 @@ export function renderSvg(
   // for all of them together. The canvas asks the same question of the same
   // module, so a diagram exports with its labels where they were on screen.
   const placed =
-    sequence || mindmap !== null || sankey ? new Map() : allLabels(nodes, edges, kind);
+    sequence || mindmap !== null || sankey || git ? new Map() : allLabels(nodes, edges, kind);
   const labelMarkup = edges
     .map((edge) => {
       const at = placed.get(edge.id);
@@ -1526,7 +1541,7 @@ export function renderSvg(
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.
-    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : (mindmap ?? edgeMarkup + nodeMarkup + labelMarkup)}</g>` +
+    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : git ? git.markup : (mindmap ?? edgeMarkup + nodeMarkup + labelMarkup)}</g>` +
     `</svg>`
   );
 }

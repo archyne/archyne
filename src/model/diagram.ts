@@ -39,12 +39,25 @@ type MindmapModule = typeof import("./kinds/mindmap");
 type TimelineModule = typeof import("./kinds/timeline");
 type KanbanModule = typeof import("./kinds/kanban");
 type SankeyModule = typeof import("./kinds/sankey");
+type GitModule = typeof import("./kinds/gitgraph");
 const lazyKinds: {
   mindmap?: MindmapModule;
   timeline?: TimelineModule;
   kanban?: KanbanModule;
   sankey?: SankeyModule;
+  gitgraph?: GitModule;
 } = {};
+
+/** The git graph module, loading it if this is the first git graph. */
+export async function loadGitGraph(): Promise<GitModule> {
+  lazyKinds.gitgraph ??= await import("./kinds/gitgraph");
+  return lazyKinds.gitgraph;
+}
+
+/** The git graph module if a git graph has been opened, else null. */
+export function gitGraphModule(): GitModule | null {
+  return lazyKinds.gitgraph ?? null;
+}
 
 /** The sankey module, loading it if this is the first sankey diagram. */
 export async function loadSankey(): Promise<SankeyModule> {
@@ -74,7 +87,13 @@ export function kanbanModule(): KanbanModule | null {
  * arrangement to choose and none written down.
  */
 export function laidOutFromOrder(kind: DiagramKind): boolean {
-  return kind === "mindmap" || kind === "timeline" || kind === "kanban" || kind === "sankey";
+  return (
+    kind === "mindmap" ||
+    kind === "timeline" ||
+    kind === "kanban" ||
+    kind === "sankey" ||
+    kind === "gitgraph"
+  );
 }
 
 /** The timeline module, loading it if this is the first timeline. */
@@ -259,6 +278,9 @@ async function parseDiagramLocked(
   } else if (type === "sankey") {
     kind = "sankey";
     parsed = (await loadSankey()).parseSankey(code);
+  } else if (type === "gitGraph") {
+    kind = "gitgraph";
+    parsed = (await loadGitGraph()).parseGitGraph(code);
   } else {
     throw new UnsupportedDiagramError(type);
   }
@@ -353,6 +375,12 @@ export function serializeDiagram({
       out = kanban.serializeKanban(nodes);
       break;
     }
+    case "gitgraph": {
+      const git = gitGraphModule();
+      if (!git) throw new Error("A git graph was serialized before one was parsed");
+      out = git.serializeGitGraph(nodes, direction);
+      break;
+    }
     case "sankey": {
       const sankey = sankeyModule();
       if (!sankey) throw new Error("A sankey diagram was serialized before one was parsed");
@@ -434,6 +462,21 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
   // moving the branch, and deleting one alone would orphan a branch.
   // A sankey flow is a band, drawn by its own edge type from where the
   // layout put it; its value is in the inspector, not on a label.
+  // A git graph's links are its history: not picked, not deleted — a
+  // commit is — and drawn by their own type between commits' centres.
+  if (kind === "gitgraph") {
+    return {
+      ...base,
+      type: "gtlink",
+      label: undefined,
+      selectable: false,
+      focusable: false,
+      deletable: false,
+      sourceHandle: "c",
+      targetHandle: "c",
+    };
+  }
+
   if (kind === "sankey") {
     // Leaving the right of a bar, arriving at the left of another: the
     // handles are named, so a flow names them too or is not drawn at all.
@@ -597,6 +640,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
     case "mindmap":
     case "timeline":
     case "kanban":
+      return { label: "" };
+    case "gitgraph":
       return { label: "" };
     case "sankey":
       return { label: "", sk: { value: "10" } };

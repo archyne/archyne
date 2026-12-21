@@ -13,6 +13,7 @@ import { sharedCodeIn } from "./share";
 import { consumeLaunchedFiles } from "./pwa/launch";
 import { startHistory } from "./history/recorder";
 import { measureNode } from "./measureNode";
+import { gitGraphModule } from "./model/diagram";
 import {
   buildExport,
   DEFAULT_EXPORT_OPTIONS,
@@ -281,7 +282,8 @@ export default function App() {
         s.kind !== "mindmap" &&
         s.kind !== "timeline" &&
         s.kind !== "kanban" &&
-        s.kind !== "sankey"
+        s.kind !== "sankey" &&
+        s.kind !== "gitgraph"
       ) {
         return;
       }
@@ -294,6 +296,22 @@ export default function App() {
         e.stopPropagation();
         run();
       };
+      // A git graph: Enter a commit after this one, Alt and an arrow to move
+      // it a step back or on — past a checkout, onto the other branch.
+      if (s.kind === "gitgraph") {
+        const node = chosen[0];
+        if (node.type !== "gtcommit") return;
+        const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+        const on = e.key === "ArrowRight" || e.key === "ArrowDown";
+        if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.gitAddCommit());
+        } else if (e.altKey && (back || on)) {
+          const git = gitGraphModule();
+          const moved = git?.moveCommit(s.code, node.data.line, back ? -1 : 1);
+          if (moved) act(() => s.gitApply(moved));
+        }
+        return;
+      }
       // A sankey diagram: Enter a node fed by this one.
       if (s.kind === "sankey") {
         if (chosen[0].type === "sknode" && e.key === "Enter" && !e.altKey && !e.shiftKey) {

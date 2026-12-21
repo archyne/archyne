@@ -84,7 +84,13 @@ export async function switchTo(id: string): Promise<void> {
 
 /** Create a document and switch to it. Returns its id. */
 export async function createDoc(kind?: DiagramKind): Promise<string> {
-  return addDoc(nextUntitledName(), kind ? NEW_DIAGRAM[kind] : SAMPLE, Boolean(kind));
+  const id = await addDoc(nextUntitledName(), kind ? NEW_DIAGRAM[kind] : SAMPLE, Boolean(kind));
+  // Shown whole, as an opened file is: the canvas fits itself only when it
+  // first appears, and a new diagram came up wherever the last one was left
+  // — at full size in a corner, what hangs past its boxes (a sankey's names,
+  // a git graph's tags) cut off.
+  useGraphStore.getState().requestFit();
+  return id;
 }
 
 /**

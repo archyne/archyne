@@ -28,7 +28,8 @@ Grid,Losses,15
 %% the end
 `;
 
-const read = (code: string) => parseSankey(code) as { nodes: SankeyNodeNode[]; edges: FlowEdge[] };
+const read = (code: string) =>
+  parseSankey(code) as { nodes: SankeyNodeNode[]; edges: FlowEdge[] };
 const byName = (nodes: AnyNode[], name: string) => nodes.find((n) => n.data.label === name)!;
 
 describe("reading", () => {
@@ -46,9 +47,9 @@ describe("reading", () => {
     ).getGraph();
     expect(nodes.map((n) => n.data.label).sort()).toEqual(graph.nodes.map((n) => n.id).sort());
     const label = (id: string) => String(nodes.find((n) => n.id === id)!.data.label);
-    expect(edges.map((e) => [label(e.source), label(e.target), Number(e.data!.sk!.value)])).toEqual(
-      graph.links.map((l) => [l.source, l.target, l.value]),
-    );
+    expect(
+      edges.map((e) => [label(e.source), label(e.target), Number(e.data!.sk!.value)]),
+    ).toEqual(graph.links.map((l) => [l.source, l.target, l.value]));
   });
 
   it("knows what passes through each node", () => {
@@ -147,7 +148,10 @@ describe("layout", () => {
     const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
     expect(sum(out.map((s) => s.w!))).toBeCloseTo(grid.data.h, 5);
     expect(out.map((s) => s.sy).sort((a, b) => a! - b!)[0]).toBe(0);
-    expect(Math.max(...into.map((s) => s.ty! + s.w!))).toBeCloseTo(sum(into.map((s) => s.w!)), 5);
+    expect(Math.max(...into.map((s) => s.ty! + s.w!))).toBeCloseTo(
+      sum(into.map((s) => s.w!)),
+      5,
+    );
   });
 
   it("lays out a file with a loop, and marks it", () => {

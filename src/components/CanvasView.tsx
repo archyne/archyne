@@ -3,6 +3,7 @@ import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
 import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
+import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -68,6 +69,8 @@ const nodeTypes: NodeTypes = {
   kbcolumn: KanbanColumnSlot,
   kbcard: KanbanCardSlot,
   sknode: SankeyNodeSlot,
+  gtcommit: GitCommitSlot,
+  gtbranch: GitBranchSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -81,6 +84,7 @@ const edgeTypes: EdgeTypes = {
   routed: RoutedEdge,
   mindmap: MindmapEdgeSlot,
   skflow: SankeyFlowSlot,
+  gtlink: GitLinkSlot,
 };
 
 /**
@@ -109,6 +113,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   timeline: { type: "tlperiod" },
   kanban: { type: "kbcard" },
   sankey: { type: "sknode" },
+  gitgraph: { type: "gtcommit" },
 };
 
 /**

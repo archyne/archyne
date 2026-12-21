@@ -3,6 +3,7 @@ import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
 import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
+import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -31,6 +32,7 @@ import {
   loadKanban,
   loadMindmap,
   loadSankey,
+  loadGitGraph,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -66,6 +68,8 @@ const nodeTypes: NodeTypes = {
   kbcolumn: KanbanColumnSlot,
   kbcard: KanbanCardSlot,
   sknode: SankeyNodeSlot,
+  gtcommit: GitCommitSlot,
+  gtbranch: GitBranchSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -79,6 +83,7 @@ const edgeTypes: EdgeTypes = {
   routed: RoutedEdge,
   mindmap: MindmapEdgeSlot,
   skflow: SankeyFlowSlot,
+  gtlink: GitLinkSlot,
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
@@ -177,8 +182,7 @@ export function CanvasPreview({ code }: { code: string }) {
         // to lay one out, and `placeNodes` is what gives it one. Handing it
         // the bare nodes — as this first did — laid every architecture
         // diagram out as a column of boxes overlapping their own groups.
-        const stored =
-          laidOutFromOrder(parsed.kind) ? null : readPositions(code);
+        const stored = laidOutFromOrder(parsed.kind) ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
         if (parsed.kind === "mindmap") {
           // Laid out from its tree, as the editor lays it out.
@@ -202,6 +206,9 @@ export function CanvasPreview({ code }: { code: string }) {
         } else if (parsed.kind === "sankey") {
           const sankey = await loadSankey();
           nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "gitgraph") {
+          const git = await loadGitGraph();
+          nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
         } else if (!stored) {
           const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
