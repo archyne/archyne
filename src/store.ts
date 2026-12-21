@@ -403,6 +403,19 @@ export const NEW_JOURNEY = `journey
     Pick it up: 5: Customer, Barista
 `;
 
+/** A git graph to start from, its steps edited as a list that knows what git would refuse. */
+export const NEW_GITGRAPH = `gitGraph
+  commit id: "init"
+  commit id: "readme"
+  branch feature
+  checkout feature
+  commit id: "login form"
+  commit id: "validation"
+  checkout main
+  commit id: "hotfix" type: HIGHLIGHT
+  merge feature tag: "v1.0"
+`;
+
 /**
  * The families Mermaid draws and Archyne edits beside the drawing, keyed by
  * Mermaid's own name for each, with the document "New…" starts each from.
@@ -415,6 +428,7 @@ export const FORM_FAMILIES = {
   sankey: NEW_SANKEY,
   radar: NEW_RADAR,
   journey: NEW_JOURNEY,
+  gitGraph: NEW_GITGRAPH,
 } as const;
 export type FormFamily = keyof typeof FORM_FAMILIES;
 
@@ -1446,7 +1460,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
             nodes: [],
             edges: [],
             seqItems: [],
-            parseError: null,
+            // A form-edited family Mermaid refused: its editor stays, with
+            // the reason shown where every parse error is.
+            parseError: err.invalid ?? null,
             warning: null,
             code,
           });

@@ -53,7 +53,7 @@ export function Viewer({ code, options }: { code: string | null; options: ViewOp
         // pie…) still draws, through Mermaid.
         if (alive) {
           setDrawn(
-            err instanceof UnsupportedDiagramError
+            err instanceof UnsupportedDiagramError && !err.invalid
               ? { state: "mermaid" }
               : { state: "error", message: err instanceof Error ? err.message : String(err) },
           );

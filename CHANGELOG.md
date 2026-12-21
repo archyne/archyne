@@ -255,6 +255,20 @@ CSS class names and internal store shape are _not_ public API.
   actor's comma, which would make two actors, a space. **New… → User
   journey** starts one; the editor loads when one is first opened.
 
+- **Git graphs, edited as their steps.** A `gitGraph` stays Mermaid's
+  drawing, and beside it are its steps — commit, branch, switch, merge,
+  cherry-pick — each with the fields it takes and the branch it happens on.
+  Mermaid builds the history while it parses and refuses the whole file
+  over a single step git would refuse: a switch to a branch not yet made, a
+  branch made twice, a merge of a branch into itself, of one that does not
+  exist, of one with no commits or nothing new, a cherry-pick of a commit
+  already on the branch or of one that does not exist. The editor walks the
+  steps the same way and marks each such step with the reason, a total at
+  the top; a repeated commit id, which Mermaid takes, is noted. **New
+  branch** makes a branch and switches to it in one go; **Merge** offers
+  the branch most recently made. Direction is set there too. **New… → Git
+  graph** starts one; the editor loads when one is first opened.
+
 ### Changed
 
 - **The first download is 43% smaller: 276 KB instead of 481 KB gzipped.**
@@ -268,6 +282,10 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- A gantt, pie or other chart edited beside Mermaid's drawing lost its
+  editor the moment its text stopped parsing — the list that could fix it
+  gone, the panel showing only the error. The family is now recognised by
+  its header, so the editor stays open with the error shown beside it.
 - A table pasted into the XY chart editor from a CSV file split a quoted
   cell at its comma, so `"2,5"` became two cells. Pasted rows are now read
   as CSV reads them — a quoted cell holds commas and doubled quotes — in

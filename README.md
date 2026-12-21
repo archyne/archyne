@@ -460,8 +460,8 @@ the other version.
 ## Current scope
 
 Eleven Mermaid diagram families, all with visual editing and two-way sync,
-and gantt, pie, quadrant, XY, sankey and radar charts and user journeys
-edited beside Mermaid's drawing. Anything else Mermaid can draw — packet, block — opens
+and gantt, pie, quadrant, XY, sankey and radar charts, user journeys and
+git graphs edited beside Mermaid's drawing. Anything else Mermaid can draw — packet, block — opens
 read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -591,6 +591,15 @@ read-only, rendered rather than refused.
   way the journey went for them — a line through their scores and the
   average — renamed there in every task at once. **New… → User journey**
   starts one.
+- **Git graphs** (`gitGraph`) — drawn by Mermaid, and edited as the steps
+  they are written in: commit, branch, switch, merge, cherry-pick, each
+  showing the branch it happens on. Mermaid refuses a whole file over one
+  step git would refuse — a switch to a branch not yet made, a merge of a
+  branch into itself or of one with nothing new — and the editor walks the
+  steps the same way, so the step is marked with the reason and the editor
+  stays open to fix it. **New branch** makes a branch and switches to it;
+  **Merge** offers the branch just worked on. **New… → Git graph** starts
+  one.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
