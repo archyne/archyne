@@ -268,6 +268,7 @@ export function Toolbar() {
       <option value="journey">{t("new.journey")}</option>
       <option value="gitGraph">{t("new.gitGraph")}</option>
       <option value="packet">{t("new.packet")}</option>
+      <option value="block">{t("new.block")}</option>
     </select>
   );
 

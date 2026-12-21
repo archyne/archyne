@@ -385,6 +385,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Block diagrams, edited as a grid
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:block
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The import shard, beside the other importers.
       - name: Markdown and zip collections, exported and read back
         if: matrix.shard == 'import'
