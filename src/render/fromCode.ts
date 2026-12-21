@@ -30,6 +30,7 @@ import {
   loadMindmap,
   loadSankey,
   loadGitGraph,
+  loadBlock,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -151,6 +152,11 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     // Laid out from its steps (kinds/gitgraph.ts).
     const git = await loadGitGraph();
     nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "block") {
+    // Laid out from its grid (kinds/block.ts).
+    const block = await loadBlock();
+    nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
   }
   if (!stored && parsed.kind !== "sequence" && !laidOutFromOrder(parsed.kind)) {
     const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;

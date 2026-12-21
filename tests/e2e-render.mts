@@ -446,6 +446,42 @@ const FAMILIES: Array<{
     ] as FlowEdge[],
     wants: "login",
   },
+  {
+    // A group holding a block, and a block beside it, as the grid leaves them.
+    kind: "block",
+    nodes: [
+      {
+        ...node("data", "group", { label: "Data", subgraphId: "data" }, 0),
+        position: { x: 140, y: 0 },
+        style: { width: 150, height: 90 },
+        width: 150,
+        height: 90,
+      } as AnyNode,
+      {
+        ...node("web", "shape", { label: "Web app", shape: "square", direction: "TB" }, 0),
+        style: { width: 120, height: 52 },
+        width: 120,
+        height: 52,
+      } as AnyNode,
+      {
+        ...node("db", "shape", { label: "Postgres", shape: "cylinder", direction: "TB" }, 26),
+        position: { x: 12, y: 26 },
+        parentId: "data",
+        style: { width: 120, height: 52 },
+        width: 120,
+        height: 52,
+      } as AnyNode,
+    ],
+    edges: [
+      {
+        id: "e1",
+        source: "web",
+        target: "db",
+        data: { label: "", stroke: "normal", arrow: "arrow_point" },
+      } as FlowEdge,
+    ],
+    wants: "Postgres",
+  },
 ];
 
 for (const family of FAMILIES) {

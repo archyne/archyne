@@ -456,6 +456,7 @@ export const messages: Messages = {
   "kind.kanban": "Kanban-Board",
   "kind.sankey": "Sankey-Diagramm",
   "kind.gitgraph": "Git-Graph",
+  "kind.block": "Blockdiagramm",
   "kb.card": "Karte",
   "kb.column": "Spalte",
   "kb.assigned": "Zugewiesen an",
@@ -524,6 +525,13 @@ export const messages: Messages = {
   "blk.delete": "Löschen",
   "blk.addBlockInside": "Block darin hinzufügen",
   "blk.deleteGroup": "Gruppe mit Inhalt löschen",
+  "palette.blockHint":
+    "Blöcke stehen in den Spalten des Rasters. Füge neben dem gewählten einen Block oder eine Gruppe hinzu, ziehe von einem Block zu einem anderen, um sie zu verbinden; Enter fügt einen Block hinzu, Alt mit den Pfeilen tauscht ihn mit dem Nachbarn.",
+  "blc.block": "Block",
+  "blc.addAfter": "Block hinzufügen",
+  "blc.deleteLink": "Verbindung löschen",
+  "blc.arrowNote":
+    "Ein Blockpfeil, so belassen wie geschrieben: Platz und Breite hier, sein Text im Code.",
   "blk.shape.rect": "Rechteck",
   "blk.shape.round": "Abgerundet",
   "blk.shape.stadium": "Stadion",

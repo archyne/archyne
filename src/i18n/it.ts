@@ -453,6 +453,7 @@ export const messages: Messages = {
   "kind.kanban": "Bacheca kanban",
   "kind.sankey": "Diagramma sankey",
   "kind.gitgraph": "Grafo git",
+  "kind.block": "Diagramma a blocchi",
   "kb.card": "Scheda",
   "kb.column": "Colonna",
   "kb.assigned": "Assegnata a",
@@ -521,6 +522,13 @@ export const messages: Messages = {
   "blk.delete": "Elimina",
   "blk.addBlockInside": "Aggiungi un blocco dentro",
   "blk.deleteGroup": "Elimina il gruppo e il suo contenuto",
+  "palette.blockHint":
+    "I blocchi stanno nelle colonne della griglia. Aggiungi un blocco o un gruppo accanto a quello selezionato, trascina da un blocco a un altro per collegarli; Invio aggiunge un blocco, Alt con le frecce lo scambia con il vicino.",
+  "blc.block": "Blocco",
+  "blc.addAfter": "Aggiungi blocco",
+  "blc.deleteLink": "Elimina collegamento",
+  "blc.arrowNote":
+    "Una freccia-blocco, tenuta com'è scritta: qui posto e larghezza, il testo nel codice.",
   "blk.shape.rect": "Rettangolo",
   "blk.shape.round": "Arrotondato",
   "blk.shape.stadium": "Stadio",

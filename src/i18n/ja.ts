@@ -444,6 +444,7 @@ export const messages: Messages = {
   "kind.kanban": "かんばんボード",
   "kind.sankey": "サンキー図",
   "kind.gitgraph": "Git グラフ",
+  "kind.block": "ブロック図",
   "kb.card": "カード",
   "kb.column": "列",
   "kb.assigned": "担当者",
@@ -511,6 +512,13 @@ export const messages: Messages = {
   "blk.delete": "削除",
   "blk.addBlockInside": "中にブロックを追加",
   "blk.deleteGroup": "グループと中身を削除",
+  "palette.blockHint":
+    "ブロックはグリッドの列に並びます。選択中のブロックの隣にブロックやグループを追加し、ブロックから別のブロックへドラッグして結びます。Enter でブロックを追加、Alt と矢印キーで隣と入れ替えます。",
+  "blc.block": "ブロック",
+  "blc.addAfter": "ブロックを追加",
+  "blc.deleteLink": "リンクを削除",
+  "blc.arrowNote":
+    "書かれたまま保持されるブロック矢印です。位置と幅はここで、テキストはコードで。",
   "blk.shape.rect": "長方形",
   "blk.shape.round": "角丸",
   "blk.shape.stadium": "スタジアム",

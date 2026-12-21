@@ -40,13 +40,26 @@ type TimelineModule = typeof import("./kinds/timeline");
 type KanbanModule = typeof import("./kinds/kanban");
 type SankeyModule = typeof import("./kinds/sankey");
 type GitModule = typeof import("./kinds/gitgraph");
+type BlockModule = typeof import("./kinds/block");
 const lazyKinds: {
   mindmap?: MindmapModule;
   timeline?: TimelineModule;
   kanban?: KanbanModule;
   sankey?: SankeyModule;
   gitgraph?: GitModule;
+  block?: BlockModule;
 } = {};
+
+/** The block diagram module, loading it if this is the first block diagram. */
+export async function loadBlock(): Promise<BlockModule> {
+  lazyKinds.block ??= await import("./kinds/block");
+  return lazyKinds.block;
+}
+
+/** The block diagram module if a block diagram has been opened, else null. */
+export function blockModule(): BlockModule | null {
+  return lazyKinds.block ?? null;
+}
 
 /** The git graph module, loading it if this is the first git graph. */
 export async function loadGitGraph(): Promise<GitModule> {
@@ -92,7 +105,8 @@ export function laidOutFromOrder(kind: DiagramKind): boolean {
     kind === "timeline" ||
     kind === "kanban" ||
     kind === "sankey" ||
-    kind === "gitgraph"
+    kind === "gitgraph" ||
+    kind === "block"
   );
 }
 
@@ -281,6 +295,9 @@ async function parseDiagramLocked(
   } else if (type === "gitGraph") {
     kind = "gitgraph";
     parsed = (await loadGitGraph()).parseGitGraph(code);
+  } else if (type === "block") {
+    kind = "block";
+    parsed = (await loadBlock()).parseBlock(code);
   } else {
     throw new UnsupportedDiagramError(type);
   }
@@ -373,6 +390,12 @@ export function serializeDiagram({
       const kanban = kanbanModule();
       if (!kanban) throw new Error("A board was serialized before one was parsed");
       out = kanban.serializeKanban(nodes);
+      break;
+    }
+    case "block": {
+      const block = blockModule();
+      if (!block) throw new Error("A block diagram was serialized before one was parsed");
+      out = block.serializeBlock(nodes, edges);
       break;
     }
     case "gitgraph": {
@@ -643,6 +666,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "" };
     case "gitgraph":
       return { label: "" };
+    case "block":
+      return { label: "", stroke: "normal", arrow: "arrow_point" };
     case "sankey":
       return { label: "", sk: { value: "10" } };
   }

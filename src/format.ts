@@ -41,6 +41,8 @@ interface Blocks {
  */
 const BLOCKS: Record<string, Blocks> = {
   flowchart: { open: /^subgraph\b/, close: /^end(\s|$)/, middle: null },
+  // A block diagram's group: `block:id["Label"]:2` … `end`, or a bare `block`.
+  block: { open: /^block(:|\s*$)/, close: /^end(\s|$)/, middle: null },
   sequence: {
     open: /^(loop|alt|opt|par|critical|break|rect|box)\b/,
     close: /^end(\s|$)/,
@@ -58,6 +60,7 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^C4(Context|Container|Component|Dynamic|Deployment)\b/, "c4"],
   [/^requirementDiagram\b/, "requirement"],
   [/^timeline\b/, "timeline"],
+  [/^block(-beta)?\b/, "block"],
 ];
 
 /**

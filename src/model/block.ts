@@ -439,6 +439,18 @@ export function addItem(lines: BlockLine[], open: number, token: Token): BlockLi
   return [...lines.slice(0, at), line, ...lines.slice(at)];
 }
 
+/** A new item just after the one at `ref`, on its line: beside it in the grid. */
+export function insertAfter(
+  lines: BlockLine[],
+  ref: { line: number; token: number },
+  token: Token,
+): BlockLine[] {
+  const l = lines[ref.line];
+  if (l?.kind !== "items") return lines;
+  const tokens = [...l.tokens.slice(0, ref.token + 1), token, ...l.tokens.slice(ref.token + 1)];
+  return lines.map((x, i) => (i === ref.line ? itemsLine(l.indent, tokens) : x));
+}
+
 /** A new group at the end of a grid, holding one block. */
 export function addGroup(
   lines: BlockLine[],

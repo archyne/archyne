@@ -7,6 +7,7 @@ import { NodeResizer, useInternalNode, type NodeProps } from "@xyflow/react";
 import type { AnyNode, Shape, ShapeNode as ShapeNodeType } from "../model/types";
 import { IMG_SIZE, defaultSize } from "../model/types";
 import { GROUP_MIN, useGraphStore } from "../store";
+import { laidOutFromOrder } from "../model/diagram";
 import { NodeResize } from "./NodeResize";
 import { IconView } from "./ArchView";
 import { SideHandles } from "./SideHandles";
@@ -147,6 +148,8 @@ function shapeSvg(shape: Shape, w: number, h: number) {
 
 export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) {
   const classDefs = useGraphStore((s) => s.classDefs);
+  // A block diagram's block is as big as its grid cells: nothing to drag.
+  const fixedSize = useGraphStore((s) => laidOutFromOrder(s.kind));
   // The shape is drawn from real numbers rather than stretched, so a resized
   // diamond keeps its points sharp instead of scaling its strokes with it.
   //
@@ -227,7 +230,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
       }
       onDoubleClick={rename.begin}
     >
-      <NodeResize id={id} visible={selected} picture={bare} />
+      <NodeResize id={id} visible={selected && !fixedSize} picture={bare} />
       {/* Nothing to draw when the frame is off — and drawing it anyway would
           put a shape back on selection, since `.shape-node.selected` colours
           the outline the fill and stroke had blanked. */}
@@ -294,6 +297,8 @@ export function GroupNodeView({
 }: NodeProps<import("../model/types").GroupNode>) {
   const resizeEnd = useGraphStore((s) => s.onNodeDragStop);
   const setNodeSize = useGraphStore((s) => s.setNodeSize);
+  // A block diagram's group is as big as its grid: nothing to drag.
+  const fixedSize = useGraphStore((s) => laidOutFromOrder(s.kind));
   // A container's name is a flowchart subgraph title, which mermaid lets
   // hold a `<br>` like any other flowchart label.
   const rename = useRename(id, data.label, {
@@ -340,7 +345,7 @@ export function GroupNodeView({
       style={paint}
     >
       <NodeResizer
-        isVisible={selected}
+        isVisible={selected && !fixedSize}
         minWidth={GROUP_MIN.width}
         minHeight={GROUP_MIN.height}
         onResize={(_, p) => setNodeSize(id, p.width, p.height, p.x, p.y)}

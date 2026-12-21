@@ -4,6 +4,14 @@ import { TEMPLATES } from "./templates";
 import { NEW_DIAGRAM } from "./store";
 
 describe("formatMermaid", () => {
+  it("indents a block diagram's groups, nested, to their end", () => {
+    const flat =
+      'block-beta\ncolumns 2\nblock:data["Data"]:2\ndb cache\nblock\nq\nend\nend\na --> db\n';
+    expect(formatMermaid(flat)).toBe(
+      'block-beta\n  columns 2\n  block:data["Data"]:2\n    db cache\n    block\n      q\n    end\n  end\n  a --> db\n',
+    );
+  });
+
   it("indents statements one level under the header", () => {
     expect(formatMermaid("flowchart TD\na --> b\n")).toBe("flowchart TD\n  a --> b\n");
   });

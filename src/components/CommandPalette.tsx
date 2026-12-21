@@ -42,6 +42,7 @@ const KINDS: DiagramKind[] = [
   "kanban",
   "sankey",
   "gitgraph",
+  "block",
 ];
 
 const THEMES = [
