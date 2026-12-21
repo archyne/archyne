@@ -1,3 +1,4 @@
+import { flowLike } from "./model/types";
 import { create } from "zustand";
 import {
   applyNodeChanges,
@@ -272,7 +273,7 @@ export function alignableSelection(nodes: AnyNode[]): AnyNode[] {
  */
 export function canGroup(kind: DiagramKind): boolean {
   return (
-    kind === "flowchart" ||
+    flowLike(kind) ||
     kind === "state" ||
     kind === "architecture" ||
     kind === "c4" ||
@@ -513,6 +514,24 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   sankey: NEW_SANKEY,
   gitgraph: NEW_GITGRAPH,
   block: NEW_BLOCK,
+  swimlane: `swimlane-beta
+  subgraph customer[Customer]
+    order([Place order])
+    pay[Pay]
+  end
+  subgraph shop[Shop]
+    check{In stock?}
+    pack[Pack the parcel]
+  end
+  subgraph courier[Courier]
+    ship[Deliver]
+  end
+  order --> check
+  check -->|yes| pay
+  check -->|no| order
+  pay --> pack
+  pack --> ship
+`,
   usecase: `usecase-beta
   direction LR
   actor Customer, Clerk(Shop clerk)
@@ -1517,7 +1536,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           positions = block.layoutBlock(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
-          positions = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
+          positions = (
+            await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+          ).positions;
           if (overtaken()) return;
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         }
@@ -3169,7 +3190,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     pasteImage: (picture, at) => {
       const { kind, direction } = get();
-      if (kind !== "flowchart") return false;
+      if (!flowLike(kind)) return false;
       const node: ShapeNode = {
         id: freshId("img"),
         type: "shape",

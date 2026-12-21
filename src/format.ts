@@ -64,6 +64,8 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^timeline\b/, "timeline"],
   [/^block(-beta)?\b/, "block"],
   [/^usecase-beta\b/, "usecase"],
+  // The flowchart grammar under another header: its lanes are subgraphs.
+  [/^swimlane-beta\b/, "flowchart"],
 ];
 
 /**

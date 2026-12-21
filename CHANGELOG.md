@@ -293,6 +293,18 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Swimlane diagrams on the canvas.** Mermaid's `swimlane-beta` is its
+  flowchart grammar with another layout: the top-level subgraphs are lanes.
+  So it is edited as a flowchart is — shapes, icons, labels, styles,
+  inspector and palette — and written back under its own header, the
+  direction on it. What differs is the layout: the steps are ranked along
+  the flow with the lanes set aside, then each is placed in its lane, the
+  lanes bands side by side and as long as the whole process; two steps of
+  one lane that would overlap sit side by side and widen it; a step in no
+  lane gets a band after the rest. Top to bottom the lanes are columns,
+  left to right rows. Dragging a step into another lane moves it there in
+  the file; Auto-layout is one button, the lanes being the one arrangement.
+  The renderer draws swimlanes as it draws flowcharts.
 - **Use case diagrams on the canvas.** Mermaid's newest beta, and the
   fifteenth family on the canvas: actors as figures, use cases as ellipses
   or boxes, system boundaries as frames, notes, and every relationship as

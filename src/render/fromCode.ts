@@ -159,7 +159,9 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
   }
   if (!stored && parsed.kind !== "sequence" && !laidOutFromOrder(parsed.kind)) {
-    const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
+    const laid = (
+      await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+    ).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);
   }
   // The document's own node looks, corners and connection styles: without

@@ -44,6 +44,7 @@ const KINDS: DiagramKind[] = [
   "gitgraph",
   "block",
   "usecase",
+  "swimlane",
 ];
 
 const THEMES = [

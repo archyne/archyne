@@ -1,3 +1,4 @@
+import { flowLike } from "../model/types";
 import {
   alignableSelection,
   canGroup,
@@ -149,7 +150,7 @@ function isStyled(n: AnyNode, kind: DiagramKind): n is Styled {
     n.type === "requirement" ||
     // A flowchart subgraph takes a `style` statement as a node does; the
     // other families' containers have none to write.
-    (n.type === "group" && kind === "flowchart")
+    (n.type === "group" && flowLike(kind))
   );
 }
 
@@ -1012,7 +1013,7 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
             ))}
           </select>
         </label>
-      ) : kind === "flowchart" ? (
+      ) : flowLike(kind) ? (
         <FormattedLabelField
           label={d.label}
           markdown={Boolean(d.markdown)}

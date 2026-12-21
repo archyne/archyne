@@ -309,6 +309,30 @@ Budget,Savings,300`,
   Enrol ..>:include Pay`,
     marks: ["Student", "Enrol in a course"],
   },
+  swimlane: {
+    document: `swimlane-beta
+  subgraph sales[Sales]
+    quote[Write a quote]
+  end
+  subgraph legal[Legal]
+    review[Review terms]
+  end
+  quote --> review`,
+    request: "after legal, the customer signs",
+    answer: `swimlane-beta
+  subgraph sales[Sales]
+    quote[Write a quote]
+  end
+  subgraph legal[Legal]
+    review[Review terms]
+  end
+  subgraph customer[Customer]
+    sign[Sign]
+  end
+  quote --> review
+  review --> sign`,
+    marks: ["Write a quote", "Review terms"],
+  },
 };
 
 /**

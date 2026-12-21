@@ -18,6 +18,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   gitgraph: "GG",
   block: "BL",
   usecase: "UC",
+  swimlane: "SW",
 };
 
 /**

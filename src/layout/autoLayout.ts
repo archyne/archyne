@@ -3,6 +3,7 @@ import type ELKType from "elkjs/lib/elk-api";
 import type { AnyNode, DiagramKind, Direction, FlowEdge } from "../model/types";
 import { isGroup } from "../model/types";
 import { measureNode } from "../measureNode";
+import { laneLayout } from "./laneLayout";
 import type { PositionMap } from "../model/positions";
 import { betterScore, layoutScore, placedNodes, type Score } from "./choose";
 
@@ -347,6 +348,14 @@ export async function autoLayout(
   style: Arrangement = "layered",
   kind: DiagramKind = "flowchart",
 ): Promise<{ positions: PositionMap; arranged: LayoutStyle; routes: Routes }> {
+  // A swimlane's lanes are bands across the page, not boxes round their
+  // steps: the flow is ranked here, and the lanes are laid out from it.
+  if (kind === "swimlane") {
+    const { positions } = await laneLayout(nodes, edges, direction, (n, e, d) =>
+      autoLayout(n, e, d, "layered"),
+    );
+    return { positions, arranged: "layered", routes: {} };
+  }
   if (style === "auto") {
     const { positions, winner, routes } = await chooseLayout(nodes, edges, direction, kind);
     return { positions, arranged: winner, routes };

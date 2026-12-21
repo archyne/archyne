@@ -4881,6 +4881,9 @@ body.resizing-side {
 .doc-kind.k-usecase {
   background: #6aa84f;
 }
+.doc-kind.k-swimlane {
+  background: #45818e;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */

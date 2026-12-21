@@ -217,7 +217,9 @@ export function CanvasPreview({ code }: { code: string }) {
           const block = await loadBlock();
           nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
         } else if (!stored) {
-          const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
+          const laid = (
+            await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+          ).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
         }
         // Its node looks, corners and connection styles too, or an imported

@@ -458,6 +458,10 @@ export const en = {
   "kind.gitgraph": "Git graph",
   "kind.block": "Block diagram",
   "kind.usecase": "Use case diagram",
+  "kind.swimlane": "Swimlane diagram",
+  "sw.lane": "Lane",
+  "palette.swimlaneHint":
+    "Each lane is a band across the page: drop a step into the lane that does it, and drag from one step to the next. Auto-layout puts the steps back in order along the lanes.",
   "kb.card": "Card",
   "kb.column": "Column",
   "kb.assigned": "Assigned to",

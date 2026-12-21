@@ -452,6 +452,10 @@ export const messages: Messages = {
   "kind.gitgraph": "Grafo git",
   "kind.block": "Diagrama de bloques",
   "kind.usecase": "Diagrama de casos de uso",
+  "kind.swimlane": "Diagrama de carriles",
+  "sw.lane": "Carril",
+  "palette.swimlaneHint":
+    "Cada carril es una franja a lo largo de la página: suelta un paso en el carril de quien lo hace y arrastra de un paso al siguiente. El diseño automático vuelve a ordenar los pasos a lo largo de los carriles.",
   "kb.card": "Tarjeta",
   "kb.column": "Columna",
   "kb.assigned": "Asignada a",

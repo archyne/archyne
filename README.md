@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Fifteen Mermaid diagram families, all with visual editing and two-way
+Sixteen Mermaid diagram families, all with visual editing and two-way
 sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
 diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -583,6 +583,13 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   edit the file where each thing is written: metadata, stereotypes,
   comments and the rest stay as they were. Loaded only when a use case
   diagram is opened.
+- **Swimlane diagrams** (`swimlane-beta`) — Mermaid's flowchart with lanes:
+  each top-level subgraph is a lane, a band across the page as long as the
+  whole process, and every step sits in its lane where it happens in the
+  flow. Everything a flowchart's canvas does works here — the shapes, the
+  icons, labels, styles — and dragging a step into another lane moves it
+  there in the file. **Auto-layout** puts the steps back in order along the
+  lanes: columns top to bottom, rows left to right.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical
