@@ -1305,7 +1305,7 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
 
 // A gantt chart's task list, a pie chart's slices, a quadrant chart's plot,
 // an XY chart's table, a sankey diagram's flows, a radar chart's radar, a
-// user journey's tasks:
+// user journey's tasks, a git graph's steps:
 // each loaded when the first chart of its kind is opened.
 const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX.Element>> = {
   gantt: lazy(() => import("./gantt/GanttEditor").then((m) => ({ default: m.GanttEditor }))),
@@ -1321,6 +1321,7 @@ const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX
   journey: lazy(() =>
     import("./journey/JourneyEditor").then((m) => ({ default: m.JourneyEditor })),
   ),
+  gitGraph: lazy(() => import("./gitgraph/GitEditor").then((m) => ({ default: m.GitEditor }))),
 };
 
 export function Inspector() {

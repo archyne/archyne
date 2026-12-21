@@ -27,6 +27,21 @@ describe("unsupported diagram families", () => {
     expect(s.code).toBe(GANTT);
   });
 
+  it("keeps a form-edited family's editor open when Mermaid refuses the file", async () => {
+    // Mermaid throws while parsing a git graph that merges a branch into
+    // itself, before it says what the file is. The family is still known.
+    const refused = "gitGraph\n  commit\n  merge main\n";
+    await load(refused);
+    const s = useGraphStore.getState();
+    expect(s.unsupported).toBe("gitGraph");
+    expect(s.parseError).toMatch(/merge branch 'main' into itself/);
+    expect(s.code).toBe(refused);
+    // And a file Mermaid refuses that is no such family is still a parse error.
+    await load("flowchart LR\n  a -->\n");
+    expect(useGraphStore.getState().unsupported).toBeNull();
+    expect(useGraphStore.getState().parseError).not.toBeNull();
+  });
+
   it("drops the previous graph so the canvas cannot be edited into it", async () => {
     await load(FLOWCHART);
     expect(useGraphStore.getState().nodes.length).toBe(2);

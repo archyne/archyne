@@ -92,8 +92,48 @@ export function mindmapModule(): MindmapModule | null {
  * message text. The app renders these read-only instead of refusing to open
  * them — Mermaid is already bundled and can draw them.
  */
+/** The headers of the families edited beside Mermaid's drawing, and Mermaid's name for each. */
+const FORM_HEADERS: Array<[RegExp, string]> = [
+  [/^gantt\b/, "gantt"],
+  [/^pie\b/, "pie"],
+  [/^quadrantChart\b/, "quadrantChart"],
+  [/^xychart(-beta)?\b/, "xychart"],
+  [/^sankey(-beta)?\b/, "sankey"],
+  [/^radar-beta\b/, "radar"],
+  [/^journey\b/, "journey"],
+  [/^gitGraph\b/, "gitGraph"],
+];
+
+/**
+ * Which form-edited family a file is, by its header — the first line that
+ * is not front matter, a directive, a comment or blank — or null.
+ */
+export function formFamilyOf(code: string): string | null {
+  const lines = code.replace(/\r\n?/g, "\n").split("\n");
+  let i = 0;
+  if (lines[0]?.trim() === "---") {
+    i = lines.findIndex((l, k) => k > 0 && l.trim() === "---") + 1;
+    if (i === 0) return null;
+  }
+  for (; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t || t.startsWith("%%")) continue;
+    return FORM_HEADERS.find(([re]) => re.test(t))?.[1] ?? null;
+  }
+  return null;
+}
+
 export class UnsupportedDiagramError extends Error {
-  constructor(readonly diagramType: string) {
+  /**
+   * `invalid`: the file is one of the families edited beside Mermaid's
+   * drawing (gantt, pie, …) but Mermaid refused it, with this message. The
+   * family is still known — so its editor stays open to fix it with — and
+   * the drawing is not.
+   */
+  constructor(
+    readonly diagramType: string,
+    readonly invalid?: string,
+  ) {
     super(
       `Unsupported diagram type "${diagramType}". Visual editing supports: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, architecture-beta, C4, requirementDiagram, mindmap, timeline, kanban.`,
     );
@@ -131,7 +171,23 @@ async function parseDiagramLocked(
   mermaid: Awaited<ReturnType<typeof getMermaid>>,
   code: string,
 ): Promise<ParsedDiagram> {
-  const diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
+  let diagram: Awaited<ReturnType<typeof mermaid.mermaidAPI.getDiagramFromText>>;
+  try {
+    diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
+  } catch (err) {
+    // Mermaid builds some families' content while it parses, and throws for
+    // what it cannot build — a git graph's merge of a branch into itself —
+    // before saying what the file is. For a family Archyne edits as a list,
+    // that is a mistake to show in its editor, not a file of no known kind.
+    const family = formFamilyOf(code);
+    if (family) {
+      throw new UnsupportedDiagramError(
+        family,
+        err instanceof Error ? err.message : String(err),
+      );
+    }
+    throw err;
+  }
   const type: string = (diagram as { type?: string }).type ?? "";
   const db = (diagram as unknown as { db: Record<string, (...a: unknown[]) => unknown> }).db;
   const direction = normalizeDirection(db.getDirection?.());

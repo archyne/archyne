@@ -154,7 +154,8 @@ function defineElement(): void {
           svg = (await render(code, { theme })).svg;
         } catch (err) {
           if (!(
-            err instanceof UnsupportedFamilyError || err instanceof UnsupportedDiagramError
+            err instanceof UnsupportedFamilyError ||
+            (err instanceof UnsupportedDiagramError && !err.invalid)
           )) {
             throw err;
           }

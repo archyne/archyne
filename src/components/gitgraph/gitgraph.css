@@ -1,0 +1,117 @@
+/* The git graph step editor. Loaded with it, so only when a git graph is
+   open; kept out of styles.css, which build-box-model.mjs reads. A step's
+   branch colour is set on its lane as `--git`. */
+
+.git-warning {
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--danger);
+  border-radius: var(--r);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.git-steps {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.git-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+.git-step.bad {
+  border-color: var(--danger);
+}
+
+.git-step.warn {
+  border-style: dashed;
+}
+
+.git-step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.git-lane {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.git-lane::before {
+  content: "";
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--git);
+}
+
+.git-step-head .git-op {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.git-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.git-step .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.git-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+/* Inside a step, not a row of the inspector: no inset of their own. */
+.inspector .git-field {
+  padding: 0;
+  font-size: 10px;
+}
+
+.git-field.wide {
+  grid-column: 1 / -1;
+}
+
+.git-field input,
+.git-field select {
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.git-problem {
+  margin: 0;
+  font-size: 11px;
+  color: var(--danger);
+}
+
+.git-step.warn .git-problem {
+  color: var(--text-dim);
+}
