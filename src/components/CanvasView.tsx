@@ -114,6 +114,7 @@ const edgeTypes: EdgeTypes = {
 const MINIMAP_SIZE = { width: 148, height: 104 };
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  wardley: { type: "fam", what: "component" },
   gantt: { type: "fam", what: "task" },
   flowchart: { type: "shape", shape: "square" },
   state: { type: "state", stateType: "normal" },

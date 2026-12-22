@@ -1,5 +1,6 @@
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
 import type { PaletteName } from "./boxModel";
+import { wardleyMarkup } from "./wardleySvg";
 import { ganttMarkup } from "./ganttSvg";
 
 /**
@@ -17,5 +18,6 @@ export const FAMILY_MARKUP: Partial<
     ) => string
   >
 > = {
+  wardley: wardleyMarkup,
   gantt: ganttMarkup,
 };

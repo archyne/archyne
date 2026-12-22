@@ -1,0 +1,135 @@
+/* A Wardley map's components, notes and links, and the map behind them.
+   Loaded with the views. */
+
+.react-flow__node-wlmap {
+  pointer-events: none;
+}
+
+.wlc-map {
+  display: block;
+  overflow: visible;
+}
+
+.wlc-node {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+}
+
+.wlc-mark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  box-sizing: border-box;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  background: var(--node-fill);
+}
+
+/* A pipeline's component is a square. */
+.wlc-pipeline .wlc-mark {
+  width: 9.6px;
+  height: 9.6px;
+  margin: -4.8px 0 0 -4.8px;
+  border-radius: 0;
+}
+
+/* How it is sourced: a wider disc behind its mark. */
+.wlc-build .wlc-mark,
+.wlc-buy .wlc-mark,
+.wlc-outsource .wlc-mark,
+.wlc-market .wlc-mark {
+  box-shadow:
+    0 0 0 6px var(--wl-source),
+    0 0 0 7px var(--text);
+}
+
+.wlc-build {
+  --wl-source: #eeeeee;
+}
+
+.wlc-buy {
+  --wl-source: #cccccc;
+}
+
+.wlc-outsource {
+  --wl-source: #666666;
+}
+
+.wlc-market {
+  --wl-source: #ffffff;
+}
+
+.wlc-inertia {
+  position: absolute;
+  top: 2px;
+  width: 6px;
+  height: 12px;
+  background: var(--text);
+}
+
+.wlc-label {
+  position: absolute;
+  white-space: nowrap;
+  line-height: 1;
+  color: var(--text);
+}
+
+.wlc-anchor .wlc-label {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.wlc-node.selected .wlc-mark,
+.wlc-anchor.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+.wlc-note {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  line-height: 16px;
+  color: var(--text);
+}
+
+.wlc-note.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.wlc-handle {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  border: 1.5px solid var(--bg);
+  opacity: 0;
+}
+
+.wlc-node:hover .wlc-handle,
+.wlc-node.selected .wlc-handle {
+  opacity: 1;
+}
+
+.wlc-link {
+  stroke: var(--text) !important;
+  stroke-width: 1;
+}
+
+.wlc-link.selected {
+  stroke: var(--accent) !important;
+  stroke-width: 2;
+}
+
+.wlc-link-label {
+  fill: var(--text);
+}
