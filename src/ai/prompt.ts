@@ -517,6 +517,18 @@ Budget,Savings,300`,
   "Daisies" : 20`,
     marks: ["Roses", "Tulips"],
   },
+  xychart: {
+    document: `xychart-beta
+  title "Visitors"
+  x-axis [Mon, Tue, Wed]
+  bar "Visits" [120, 150, 90]`,
+    request: "add Thursday with 200 visits",
+    answer: `xychart-beta
+  title "Visitors"
+  x-axis [Mon, Tue, Wed, Thu]
+  bar "Visits" [120, 150, 90, 200]`,
+    marks: ["Mon", "Visits"],
+  },
 };
 
 /**

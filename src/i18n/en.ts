@@ -461,6 +461,14 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.xychart": "XY chart",
+  "palette.xychartHint":
+    "Bars and lines over the categories, laid out as Mermaid lays them out. Pick a bar or a point on a line to change its value — type it, or drag it along the value axis — or rename its category; Enter adds a category after it, Alt with ← or → moves it along the axis. With nothing picked, the data is a table in the inspector.",
+  "xyc.readOnly":
+    "This chart's series could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
+  "xyc.valueIn": "{series} in {category}",
+  "xyc.drag": "Drag it along the value axis to change its value.",
+  "xyc.series": "Series",
   "kind.pie": "Pie chart",
   "palette.pieHint":
     "Each slice is a wedge as big as its share, clockwise from the top in the order written. Pick one to rename it or change its value; Enter adds a slice after it, Alt with ↑ or ↓ moves it round the pie. With nothing picked, the slices are a table in the inspector.",

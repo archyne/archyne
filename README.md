@@ -459,9 +459,8 @@ the other version.
 
 ## Current scope
 
-Twenty-nine Mermaid diagram families, all with visual editing and two-way
-sync, and XY and radar charts and user journeys edited beside Mermaid's
-drawing. Anything else Mermaid
+Thirty Mermaid diagram families, all with visual editing and two-way
+sync, and radar charts and user journeys edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -685,14 +684,17 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   holds the title, the axes, the quadrants' names and the plot the chart
   had before its canvas. Comments, `classDef`s and a point's styling stay
   as written.
-- **XY charts** (`xychart-beta`) — bars and lines, drawn by Mermaid, their
-  data edited as a table: a row per category, a column per series, each
-  series bars or a line. **Enter** goes down a column as in a spreadsheet;
-  rows move up and down with their values; **Paste data…** takes a table
-  copied from a spreadsheet or a CSV — categories in the first column, series
-  names in an optional first row — and replaces the data, each series
-  keeping its kind. Axis titles, the y range and horizontal orientation are
-  fields below. **New… → XY chart** starts one.
+- **XY charts** (`xychart-beta`, `xychart`) — on the canvas, laid out by
+  Mermaid's own chart builder: the title, the axes with their labels, ticks
+  and titles, the legend, a bar per value and each line with a point on
+  every value. A bar or a point picked is given another value — typed, or
+  dragged along the value axis, held inside the y range when the chart gives
+  one — its category renamed, its series renamed or turned from bars to a
+  line; **Enter** adds a category after it, **Alt+←/→** move it along the
+  axis, **Delete** removes it with its value in every series. With nothing
+  picked, the data is a table in the inspector as before: **Paste data…**
+  takes a table copied from a spreadsheet or a CSV, and axis titles, the y
+  range and horizontal orientation are fields below.
 - **Radar charts** (`radar-beta`) — drawn by Mermaid, and edited on a radar
   beside it: **drag** a curve's point along its axis, or focus it and use
   the **arrow keys** (Shift for ten steps, Home and End for the ends of the

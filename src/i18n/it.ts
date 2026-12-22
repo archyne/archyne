@@ -458,6 +458,14 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.xychart": "Grafico XY",
+  "palette.xychartHint":
+    "Barre e linee sulle categorie, disposte come le dispone Mermaid. Scegli una barra o un punto di una linea per cambiarne il valore — scrivendolo o trascinandolo lungo l'asse dei valori — o rinominarne la categoria; Invio aggiunge una categoria dopo, Alt con ← o → la sposta lungo l'asse. Senza selezione, i dati sono una tabella nell'inspector.",
+  "xyc.readOnly":
+    "Le serie di questo grafico non corrispondono alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
+  "xyc.valueIn": "{series} in {category}",
+  "xyc.drag": "Trascinalo lungo l'asse dei valori per cambiarne il valore.",
+  "xyc.series": "Serie",
   "kind.pie": "Grafico a torta",
   "palette.pieHint":
     "Ogni fetta è uno spicchio grande quanto la sua parte, in senso orario dall'alto nell'ordine scritto. Sceglila per rinominarla o cambiarne il valore; Invio aggiunge una fetta dopo, Alt con ↑ o ↓ la sposta lungo la torta. Senza selezione, le fette sono una tabella nell'inspector.",

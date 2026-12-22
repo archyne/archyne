@@ -55,6 +55,7 @@ export interface FamilyModule {
 }
 
 const LOADERS: Partial<Record<DiagramKind, () => Promise<FamilyModule>>> = {
+  xychart: () => import("./kinds/xychart"),
   pie: () => import("./kinds/pie"),
   railroad: () => import("./kinds/railroad"),
   cynefin: () => import("./kinds/cynefin"),
@@ -69,6 +70,7 @@ const LOADERS: Partial<Record<DiagramKind, () => Promise<FamilyModule>>> = {
 
 /** Mermaid's name for each family (`diagram.type`), and the kind it is here. */
 export const FAMILY_OF_TYPE: Record<string, DiagramKind> = {
+  xychart: "xychart",
   pie: "pie",
   railroad: "railroad",
   railroadEbnf: "railroad",

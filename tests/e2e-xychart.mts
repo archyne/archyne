@@ -47,7 +47,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
@@ -67,7 +67,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   await editor(page).waitFor({ timeout: 20000 });
   check("a row per category", (await editor(page).locator("tbody tr").count()) === 6);
   check("a column per series", (await editor(page).locator(".xy-series-name").count()) === 2);
-  check("Mermaid draws it", await drawn(page, "Monthly sales"));
+  check("drawn on the canvas", await drawn(page, "Monthly sales"));
 }
 
 {

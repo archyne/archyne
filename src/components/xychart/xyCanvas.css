@@ -1,0 +1,52 @@
+/* An XY chart on the canvas. The picture and each line's box cover the
+   whole chart: they take no clicks, so the bars and points under them can
+   be picked. */
+
+.react-flow__node.react-flow__node-xypicture,
+.react-flow__node.react-flow__node-xyline,
+.xyc-picture,
+.xyc-line {
+  pointer-events: none !important;
+}
+
+.xyc-picture,
+.xyc-line,
+.xyc-bar,
+.xyc-point {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.xyc-axis {
+  stroke: var(--text);
+}
+
+.xyc-text {
+  fill: var(--text);
+}
+
+.xyc-hit {
+  fill: transparent;
+}
+
+.xyc-bar,
+.xyc-point {
+  cursor: grab;
+}
+
+.xyc-bar.selected .xyc-hit {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.xyc-point circle {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.xyc-point.selected circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

@@ -461,6 +461,14 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.xychart": "XY-Diagramm",
+  "palette.xychartHint":
+    "Balken und Linien über den Kategorien, angeordnet wie Mermaid sie anordnet. Wählen Sie einen Balken oder einen Punkt einer Linie, um seinen Wert zu ändern — eintippen oder entlang der Werteachse ziehen — oder seine Kategorie umzubenennen; Enter fügt danach eine Kategorie hinzu, Alt mit ← oder → verschiebt sie entlang der Achse. Ohne Auswahl stehen die Daten als Tabelle im Inspektor.",
+  "xyc.readOnly":
+    "Die Reihen dieses Diagramms ließen sich nicht seinen Zeilen zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
+  "xyc.valueIn": "{series} in {category}",
+  "xyc.drag": "Ziehen Sie ihn entlang der Werteachse, um seinen Wert zu ändern.",
+  "xyc.series": "Reihe",
   "kind.pie": "Kreisdiagramm",
   "palette.pieHint":
     "Jedes Stück ist ein Keil so groß wie sein Anteil, im Uhrzeigersinn von oben in der geschriebenen Reihenfolge. Wählen Sie eines, um es umzubenennen oder seinen Wert zu ändern; Enter fügt ein Stück danach hinzu, Alt mit ↑ oder ↓ verschiebt es im Kreis. Ohne Auswahl stehen die Stücke als Tabelle im Inspektor.",

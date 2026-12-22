@@ -114,6 +114,7 @@ const edgeTypes: EdgeTypes = {
 const MINIMAP_SIZE = { width: 148, height: 104 };
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  xychart: { type: "fam", what: "next" },
   pie: { type: "fam", what: "slice" },
   railroad: { type: "fam", what: "rule" },
   agentflow: { type: "shape", shape: "round" },

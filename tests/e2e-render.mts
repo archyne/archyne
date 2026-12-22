@@ -1063,6 +1063,72 @@ const FAMILIES: Array<{
     ],
     wants: "100%",
   },
+  {
+    // A title behind one bar.
+    kind: "xychart",
+    nodes: [
+      {
+        ...node(
+          "xy-picture",
+          "xypicture",
+          {
+            label: "",
+            back: {
+              texts: [
+                {
+                  x: 100,
+                  y: 20,
+                  text: "Monthly sales",
+                  size: 20,
+                  anchor: "middle",
+                  hang: false,
+                  rotate: 0,
+                  plot: null,
+                },
+              ],
+              paths: [],
+              rects: [],
+            },
+            scale: null,
+            horizontal: false,
+            editable: true,
+            drawn: [1],
+          },
+          0,
+        ),
+        style: { width: 200, height: 200 },
+        width: 200,
+        height: 200,
+      } as AnyNode,
+      {
+        ...node(
+          "xy4-0",
+          "xybar",
+          {
+            label: "Jan",
+            value: 3,
+            line: 4,
+            row: 0,
+            series: "Sales",
+            plot: 0,
+            horizontal: false,
+            pin: 0,
+            rx: 0,
+            ry: 0,
+            rw: 40,
+            rh: 120,
+            named: true,
+            editable: true,
+          },
+          0,
+        ),
+        style: { width: 40, height: 120 },
+        width: 40,
+        height: 120,
+      } as AnyNode,
+    ],
+    wants: "Monthly sales",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -1077,7 +1143,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path, g[data-id^='xy'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

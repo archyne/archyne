@@ -4890,6 +4890,9 @@ body.resizing-side {
 .doc-kind.k-eventmodeling {
   background: #b45f06;
 }
+.doc-kind.k-xychart {
+  background: #93c47d;
+}
 .doc-kind.k-pie {
   background: #f6b26b;
 }

@@ -400,6 +400,17 @@ CSS class names and internal store shape are _not_ public API.
   line, a slice added after it with Enter, moved round the pie with Alt
   and ↑ or ↓, or deleted. With nothing picked, the slices' table is in the
   inspector as before. The renderer draws pie charts too.
+- **XY charts on the canvas.** Laid out by Mermaid's own chart builder —
+  the title, the axes with their labels, ticks and titles, the legend, a
+  bar per value and each line — so the canvas and Mermaid's drawing agree.
+  A bar, or a point on a line, is picked and given another value: typed, or
+  dragged along the value axis, rounded as finely as the values written and
+  held inside the y range when the chart gives one. Its category is renamed
+  in the x axis, its series renamed or turned from bars to a line; Enter
+  adds a category after it, Alt and ← or → move it along the axis, Delete
+  removes it with its value in every series. Horizontal charts too. With
+  nothing picked, the data's table is in the inspector as before. The
+  renderer draws XY charts too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from
