@@ -461,6 +461,16 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.gantt": "Gantt chart",
+  "palette.ganttHint":
+    "A row per task, its bar from its start to its end. Pick a task and press Enter for one after it; Alt with ↑ or ↓ moves it among its section's tasks; drag a bar along the axis to start it on another day.",
+  "gantt.section": "Section",
+  "gantt.readOnly":
+    "This chart's tasks could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
+  "gantt.dropAfter":
+    "This task starts after another, so it was not moved: change its start in the inspector to pin it to a date.",
+  "gantt.dropFormat":
+    "This chart's date format is not one a drag can write, so the task was not moved: change its start in the inspector.",
   "palette.eventmodelingHint":
     "Frames run left to right in the order written, each in its lane: screens and automations, commands and read models, events. Pick a frame and press Enter for the one that usually follows; Alt with the arrows moves it along the timeline; drag from one frame to a later one for a ->>.",
   "em.ui": "Screen / UI",

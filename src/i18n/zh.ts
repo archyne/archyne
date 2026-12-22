@@ -442,6 +442,15 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.gantt": "甘特图",
+  "palette.ganttHint":
+    "每个任务一行，条形从开始到结束。选中任务按 Enter 在其后添加；Alt 加 ↑ 或 ↓ 在本节任务间移动；沿时间轴拖动条形可改到另一天开始。",
+  "gantt.section": "分节",
+  "gantt.readOnly": "此图的任务无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "gantt.dropAfter":
+    "此任务在另一任务之后开始，因此未移动：请在检查器中修改其开始，将其固定到日期。",
+  "gantt.dropFormat":
+    "此图的日期格式无法通过拖动写入，因此任务未移动：请在检查器中修改其开始。",
   "palette.eventmodelingHint":
     "帧按书写顺序从左到右排列，各在其泳道中：界面与自动化、命令与读模型、事件。选中一个帧按 Enter 添加通常紧随其后的帧；Alt 加方向键沿时间线移动它；从一个帧拖到后面的帧即添加 ->>。",
   "em.ui": "界面 / UI",

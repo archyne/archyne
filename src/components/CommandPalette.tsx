@@ -47,6 +47,7 @@ const KINDS: DiagramKind[] = [
   "swimlane",
   "ishikawa",
   "eventmodeling",
+  "gantt",
 ];
 
 const THEMES = [

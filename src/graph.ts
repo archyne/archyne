@@ -8,6 +8,7 @@
  * `window` while it is evaluating, so a renderer could not call them without
  * booting the editor. Same reason `boxes.ts` exists.
  */
+import { isFamily } from "./model/families";
 import type { AnyNode, DiagramKind, FlowEdge } from "./model/types";
 import type { PositionMap } from "./model/positions";
 import { readNodeStyles } from "./model/nodeStyle";
@@ -21,6 +22,7 @@ import { readEdgeStyles } from "./model/edgeStyle";
 export function annotateParallel(kind: DiagramKind, edges: FlowEdge[]): FlowEdge[] {
   if (kind === "sequence") return edges; // messages are stacked by order
   if (kind === "sankey") return edges; // bands are placed by the layout
+  if (isFamily(kind)) return edges; // placed by their own modules
   const keyOf = (e: FlowEdge) =>
     `${[e.source, e.target].sort().join("~")}|${e.sourceHandle ?? ""}|${e.targetHandle ?? ""}`;
   const groups = new Map<string, string[]>();

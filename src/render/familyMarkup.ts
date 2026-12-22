@@ -1,0 +1,21 @@
+import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
+import type { PaletteName } from "./boxModel";
+import { ganttMarkup } from "./ganttSvg";
+
+/**
+ * How `renderSvg` draws each of the families in `model/families.ts`: from
+ * the nodes their modules placed, with the geometry the canvas draws with.
+ */
+export const FAMILY_MARKUP: Partial<
+  Record<
+    DiagramKind,
+    (
+      nodes: AnyNode[],
+      edges: FlowEdge[],
+      boxes: Map<string, { x: number; y: number; w: number; h: number }>,
+      theme: PaletteName,
+    ) => string
+  >
+> = {
+  gantt: ganttMarkup,
+};

@@ -791,12 +791,12 @@ describe("unsupported kinds", () => {
     // A distinct type rather than a message match: the app has to tell
     // "cannot edit this" apart from "does not parse", and renders the former
     // read-only instead of refusing the file.
-    await expect(parseDiagram('pie\n  "a": 1\n')).rejects.toThrow(UnsupportedDiagramError);
+    await expect(parseDiagram("info\n")).rejects.toThrow(UnsupportedDiagramError);
   });
 
   it("carries the diagram type so the UI can name it", async () => {
-    await expect(parseDiagram("gantt\n  title X\n")).rejects.toMatchObject({
-      diagramType: "gantt",
+    await expect(parseDiagram("info\n")).rejects.toMatchObject({
+      diagramType: "info",
     });
   });
 });

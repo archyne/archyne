@@ -1,0 +1,60 @@
+import { createElement, lazy, Suspense, type ComponentType } from "react";
+import type { EdgeTypes, NodeTypes } from "@xyflow/react";
+import type { AnyNode, DiagramKind, FlowEdge } from "../../model/types";
+import type { MessageKey } from "../../i18n/en";
+
+/**
+ * The canvas side of the families in `model/families.ts`: their node and
+ * edge views, their inspector fields and their palette items, each view
+ * loaded the first time one is drawn — see `mindmap/lazy.tsx`.
+ *
+ * Plain TypeScript rather than a component file, so the canvas can import
+ * these maps without costing React's fast refresh (`registry.tsx` holds the
+ * one component).
+ */
+
+type Loader = () => Promise<Record<string, unknown>>;
+
+/** A lazy React Flow slot for the export `name` of what `load` loads. */
+function slot<P extends object>(load: Loader, name: string): ComponentType<P> {
+  const View = lazy(() => load().then((m) => ({ default: m[name] as ComponentType<P> })));
+  return function Slot(props: P) {
+    return createElement(Suspense, { fallback: null }, createElement(View, props));
+  };
+}
+
+const gantt = () => import("../gantt/GnViews");
+const ganttFields = () => import("../gantt/GnFields");
+
+export const FAMILY_NODE_TYPES: NodeTypes = {
+  gnchart: slot(gantt, "GnChartView"),
+  gntask: slot(gantt, "GnTaskView"),
+};
+
+export const FAMILY_EDGE_TYPES: EdgeTypes = {};
+
+/** The inspector's fields for a node or edge, by its type. */
+export const FAMILY_FIELDS: Record<
+  string,
+  ComponentType<{ node?: AnyNode; edge?: FlowEdge }>
+> = {
+  gntask: slot(ganttFields, "GnTaskFields"),
+};
+
+/** What each family's palette adds: `what` is handed to its module's `add`. */
+export const FAMILY_PALETTE: Partial<
+  Record<DiagramKind, Array<{ labelKey: MessageKey; what: string; preview: string }>>
+> = {
+  gantt: [
+    { labelKey: "gantt.task", what: "task", preview: "M6,8 h24 v8 h-24 Z" },
+    { labelKey: "gantt.milestone", what: "milestone", preview: "M24,5 l7,7 l-7,7 l-7,-7 Z" },
+    {
+      labelKey: "gantt.section",
+      what: "section",
+      preview: "M4,4 h40 v16 h-40 Z M10,9 h14 v6 h-14 Z",
+    },
+  ],
+};
+
+/** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
+export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = { gantt: "gantt" };

@@ -14,6 +14,7 @@ import type { DiagramKind } from "./types";
 
 /** The header each family begins with, longest first so `graph` cannot win. */
 const HEADERS: Array<[RegExp, DiagramKind]> = [
+  [/^gantt\b/, "gantt"],
   [/^architecture-beta\b/, "architecture"],
   [/^sequenceDiagram\b/, "sequence"],
   [/^stateDiagram(-v2)?\b/, "state"],

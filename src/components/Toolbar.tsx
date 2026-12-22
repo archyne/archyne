@@ -1,5 +1,6 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { FORM_FAMILIES, formFamily, useGraphStore } from "../store";
+import { isFamily } from "../model/families";
 import { laidOutFromOrder } from "../model/diagram";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
@@ -54,6 +55,7 @@ const KINDS: DiagramKind[] = [
   "swimlane",
   "ishikawa",
   "eventmodeling",
+  "gantt",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -168,7 +170,8 @@ export function Toolbar() {
     kind !== "sankey" &&
     kind !== "block" &&
     kind !== "ishikawa" &&
-    kind !== "eventmodeling" ? (
+    kind !== "eventmodeling" &&
+    !isFamily(kind) ? (
       <select
         className="tb-compact"
         value={direction === "TD" ? "TB" : direction}
@@ -275,7 +278,6 @@ export function Toolbar() {
         </option>
       ))}
       {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
-      <option value="gantt">{t("new.gantt")}</option>
       <option value="pie">{t("new.pie")}</option>
       <option value="quadrantChart">{t("new.quadrantChart")}</option>
       <option value="xychart">{t("new.xychart")}</option>

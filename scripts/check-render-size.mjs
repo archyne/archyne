@@ -68,6 +68,7 @@ const CORE_BUDGET_GZIP = 28 * 1024;
  */
 const FAMILY_BUDGET_GZIP = 2.5 * 1024;
 const FAMILIES = {
+  gantt: ["src/render/gantt.ts", "src/render/ganttSvg.ts"],
   mindmap: ["src/render/mindmap.ts"],
   timeline: ["src/render/timeline.ts"],
   kanban: ["src/render/kanban.ts"],

@@ -1,3 +1,4 @@
+import { familyModule, isFamily } from "./model/families";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { Toolbar } from "./components/Toolbar";
@@ -291,7 +292,8 @@ export default function App() {
         s.kind !== "gitgraph" &&
         s.kind !== "block" &&
         s.kind !== "ishikawa" &&
-        s.kind !== "eventmodeling"
+        s.kind !== "eventmodeling" &&
+        !isFamily(s.kind)
       ) {
         return;
       }
@@ -306,6 +308,20 @@ export default function App() {
       };
       // An event model: Enter the frame that usually follows this one, Alt
       // and an arrow to move it along the timeline.
+      // The families in model/families.ts: Enter what usually comes next,
+      // Alt and an arrow to move the node picked, as their modules say.
+      if (isFamily(s.kind)) {
+        const family = familyModule(s.kind);
+        const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+        const on = e.key === "ArrowRight" || e.key === "ArrowDown";
+        if (e.key === "Enter" && !e.altKey && !e.shiftKey && family?.add) {
+          act(() => s.famAdd("next"));
+        } else if (e.altKey && (back || on) && family?.move) {
+          const moved = family.move(s.code, chosen[0], back ? -1 : 1);
+          if (moved) act(() => s.docApply(moved));
+        }
+        return;
+      }
       if (s.kind === "eventmodeling") {
         const node = chosen[0];
         if (node.type !== "emframe") return;

@@ -7,6 +7,8 @@ import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
 import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
 import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
+import { FAMILY_EDGE_TYPES, FAMILY_NODE_TYPES } from "./families/catalogue";
+import { isFamily, placedBy } from "../model/families";
 import {
   ConnectionMode,
   ReactFlow,
@@ -82,6 +84,7 @@ const nodeTypes: NodeTypes = {
   ikbones: IkBonesSlot,
   emframe: EmFrameSlot,
   emlanes: EmLanesSlot,
+  ...FAMILY_NODE_TYPES,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -97,6 +100,7 @@ const edgeTypes: EdgeTypes = {
   skflow: SankeyFlowSlot,
   gtlink: GitLinkSlot,
   emrel: EmRelationSlot,
+  ...FAMILY_EDGE_TYPES,
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
@@ -225,6 +229,8 @@ export function CanvasPreview({ code }: { code: string }) {
         } else if (parsed.kind === "ishikawa") {
           const ishikawa = await loadIshikawa();
           nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+        } else if (isFamily(parsed.kind)) {
+          nodes = placeNodes(parsed.nodes, placedBy(parsed.nodes), parsed.kind);
         } else if (parsed.kind === "eventmodeling") {
           const em = await loadEventModeling();
           nodes = placeNodes(parsed.nodes, em.layoutEventModeling(parsed.nodes), parsed.kind);

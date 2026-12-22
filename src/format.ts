@@ -62,6 +62,8 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^C4(Context|Container|Component|Dynamic|Deployment)\b/, "c4"],
   [/^requirementDiagram\b/, "requirement"],
   [/^timeline\b/, "timeline"],
+  // A gantt chart's tasks go under their sections as a timeline's periods do.
+  [/^gantt\b/, "timeline"],
   [/^block(-beta)?\b/, "block"],
   [/^usecase-beta\b/, "usecase"],
   // The flowchart grammar under another header: its lanes are subgraphs.

@@ -21,7 +21,8 @@ export type DiagramKind =
   | "usecase"
   | "swimlane"
   | "ishikawa"
-  | "eventmodeling";
+  | "eventmodeling"
+  | "gantt";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -705,6 +706,38 @@ export interface EmLanesData extends Record<string, unknown> {
 
 export type EmFrameNode = Node<EmFrameData, "emframe">;
 export type EmLanesNode = Node<EmLanesData, "emlanes">;
+
+/** A gantt chart's task: as written, and as Mermaid worked it out. */
+export interface GnTaskData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** Its id, start and end as written: `a1`, `after a1`, `3d`. */
+  tid: string;
+  start: string;
+  end: string;
+  tags: string[];
+  milestone: boolean;
+  vert: boolean;
+  done: boolean;
+  active: boolean;
+  crit: boolean;
+  section: number;
+  /** Where its name is written: inside its bar, or beside it. */
+  labelAt: "in" | "right" | "left";
+  /** Where the layout put it: a drag is measured from here. */
+  x: number;
+  /** Whether the file's tasks could be matched to Mermaid's, so it can be edited. */
+  editable: boolean;
+}
+
+/** A gantt chart's picture behind its tasks: bands, sections, axis, excluded days. */
+export interface GnChartData extends Record<string, unknown> {
+  label: string;
+  chart: import("../render/gantt").GnChart;
+}
+
+export type GnTaskNode = Node<GnTaskData, "gntask">;
+export type GnChartNode = Node<GnChartData, "gnchart">;
 export type UcCaseNode = Node<UcCaseData, "uccase">;
 export type GitBranchNode = Node<GitBranchData, "gtbranch">;
 
@@ -720,6 +753,8 @@ export type AnyNode =
   | IkBonesNode
   | EmFrameNode
   | EmLanesNode
+  | GnTaskNode
+  | GnChartNode
   | UcCaseNode
   | GitBranchNode
   | KanbanColumnNode
@@ -870,7 +905,9 @@ export type NodeSeed =
   | { type: "uccase"; shape: "ellipse" | "rect" }
   | { type: "ikcategory" }
   | { type: "ikcause" }
-  | { type: "emframe"; entity: "ui" | "pcr" | "cmd" | "rmo" | "evt" };
+  | { type: "emframe"; entity: "ui" | "pcr" | "cmd" | "rmo" | "evt" }
+  /** Something new in one of the families in `model/families.ts`. */
+  | { type: "fam"; what: string };
 
 /* ---------- sizing ---------- */
 

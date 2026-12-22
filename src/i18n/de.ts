@@ -461,6 +461,16 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.gantt": "Gantt-Diagramm",
+  "palette.ganttHint":
+    "Eine Zeile pro Aufgabe, ihr Balken vom Anfang bis zum Ende. Wählen Sie eine Aufgabe und drücken Sie Enter für eine danach; Alt mit ↑ oder ↓ verschiebt sie innerhalb ihres Abschnitts; ziehen Sie einen Balken entlang der Achse, um ihn an einem anderen Tag beginnen zu lassen.",
+  "gantt.section": "Abschnitt",
+  "gantt.readOnly":
+    "Die Aufgaben dieses Diagramms ließen sich nicht seinen Zeilen zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
+  "gantt.dropAfter":
+    "Diese Aufgabe beginnt nach einer anderen und wurde nicht verschoben: ändern Sie ihren Beginn im Inspektor, um sie auf ein Datum festzulegen.",
+  "gantt.dropFormat":
+    "Das Datumsformat dieses Diagramms kann beim Ziehen nicht geschrieben werden; die Aufgabe wurde nicht verschoben: ändern Sie ihren Beginn im Inspektor.",
   "palette.eventmodelingHint":
     "Frames laufen in der geschriebenen Reihenfolge von links nach rechts, jeder in seiner Bahn: Bildschirme und Automatisierungen, Befehle und Read Models, Ereignisse. Wählen Sie einen Frame und drücken Sie Enter für den, der üblicherweise folgt; Alt mit den Pfeilen verschiebt ihn auf der Zeitachse; ziehen Sie von einem Frame zu einem späteren für ein ->>.",
   "em.ui": "Bildschirm / UI",

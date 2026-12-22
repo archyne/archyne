@@ -628,6 +628,67 @@ const FAMILIES: Array<{
     ],
     wants: "AddItem",
   },
+  {
+    // A section of one task on its band, and the axis under it.
+    kind: "gantt",
+    nodes: [
+      {
+        ...node(
+          "gn-chart",
+          "gnchart",
+          {
+            label: "",
+            chart: {
+              w: 750,
+              h: 124,
+              bands: [{ y: 48, h: 24, style: 0 }],
+              sections: [{ label: "Plan", y: 60 }],
+              ticks: [{ x: 75, label: "2026-01-05" }],
+              excluded: [],
+              axisY: 74,
+              title: "Plan",
+              t0: 0,
+              x0: 75,
+              msPerPx: 1,
+            },
+          },
+          0,
+        ),
+        style: { width: 750, height: 124 },
+        width: 750,
+        height: 124,
+      } as AnyNode,
+      {
+        ...node(
+          "gn4",
+          "gntask",
+          {
+            label: "Research",
+            line: 4,
+            tid: "r1",
+            start: "2026-01-05",
+            end: "5d",
+            tags: [],
+            milestone: false,
+            vert: false,
+            done: false,
+            active: false,
+            crit: false,
+            section: 0,
+            labelAt: "in",
+            x: 75,
+            editable: true,
+          },
+          50,
+        ),
+        position: { x: 75, y: 50 },
+        style: { width: 150, height: 20 },
+        width: 150,
+        height: 20,
+      } as AnyNode,
+    ],
+    wants: "Research",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -642,7 +703,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

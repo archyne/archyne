@@ -1,3 +1,4 @@
+import { FAMILY_PALETTE } from "./families/catalogue";
 import { flowLike } from "../model/types";
 import { useEffect, useState } from "react";
 import { formFamily, useGraphStore } from "../store";
@@ -850,7 +851,13 @@ export function Palette() {
                               ? IK_ITEMS
                               : kind === "eventmodeling"
                                 ? EM_ITEMS
-                                : SEQ_ITEMS;
+                                : FAMILY_PALETTE[kind]
+                                  ? FAMILY_PALETTE[kind].map((p) => ({
+                                      labelKey: p.labelKey,
+                                      seed: { type: "fam" as const, what: p.what },
+                                      preview: p.preview,
+                                    }))
+                                  : SEQ_ITEMS;
 
   const groupLabel =
     kind === "swimlane"
@@ -876,27 +883,29 @@ export function Palette() {
       <div className="panel-title">{t("palette.sectionShapes")}</div>
       <div className="palette-hint">
         {t(
-          kind === "eventmodeling"
-            ? "palette.eventmodelingHint"
-            : kind === "ishikawa"
-              ? "palette.ishikawaHint"
-              : kind === "swimlane"
-                ? "palette.swimlaneHint"
-                : kind === "mindmap"
-                  ? "palette.mindmapHint"
-                  : kind === "timeline"
-                    ? "palette.timelineHint"
-                    : kind === "kanban"
-                      ? "palette.kanbanHint"
-                      : kind === "sankey"
-                        ? "palette.sankeyHint"
-                        : kind === "gitgraph"
-                          ? "palette.gitgraphHint"
-                          : kind === "block"
-                            ? "palette.blockHint"
-                            : kind === "usecase"
-                              ? "palette.usecaseHint"
-                              : "palette.hint",
+          FAMILY_PALETTE[kind]
+            ? (`palette.${kind}Hint` as MessageKey)
+            : kind === "eventmodeling"
+              ? "palette.eventmodelingHint"
+              : kind === "ishikawa"
+                ? "palette.ishikawaHint"
+                : kind === "swimlane"
+                  ? "palette.swimlaneHint"
+                  : kind === "mindmap"
+                    ? "palette.mindmapHint"
+                    : kind === "timeline"
+                      ? "palette.timelineHint"
+                      : kind === "kanban"
+                        ? "palette.kanbanHint"
+                        : kind === "sankey"
+                          ? "palette.sankeyHint"
+                          : kind === "gitgraph"
+                            ? "palette.gitgraphHint"
+                            : kind === "block"
+                              ? "palette.blockHint"
+                              : kind === "usecase"
+                                ? "palette.usecaseHint"
+                                : "palette.hint",
         )}
       </div>
       <div className="palette-grid">

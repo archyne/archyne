@@ -24,6 +24,7 @@
  * overlapping their own groups. `CanvasPreview` learned this the hard way and
  * says so at the same line; this is the same sequence, deliberately.
  */
+import { isFamily, placedBy } from "../model/families";
 import {
   laidOutFromOrder,
   loadKanban,
@@ -159,6 +160,10 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     // Laid out from its tree (kinds/ishikawa.ts).
     const ishikawa = await loadIshikawa();
     nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+  }
+  if (isFamily(parsed.kind)) {
+    // Placed by their own modules (model/families.ts).
+    nodes = placeNodes(parsed.nodes, placedBy(parsed.nodes), parsed.kind);
   }
   if (parsed.kind === "eventmodeling") {
     // Laid out from its order (kinds/eventmodeling.ts).

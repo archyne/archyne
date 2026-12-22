@@ -293,6 +293,26 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
+  dates Mermaid works out: a row per task in the order written, each
+  section on a band of its colour with its name at the left, a bar from
+  each task's start to its end in Mermaid's colours, a milestone a diamond,
+  a `vert` marker a line, excluded days shaded and the axis ticked in the
+  chart's `axisFormat`. Mermaid fills the page it is put on; here a day has
+  a width, so a plan of a week and one of a year are both readable. A task
+  is renamed, given a status, made critical or a milestone, given another
+  id, start or end in its line; Enter adds a task after it, Alt and ↑/↓
+  move it among its section's tasks, and a bar dragged along the axis
+  starts on the day (or, with times in the date format, the hour) it was
+  let go at, an end written as a date moving with it. A task that starts
+  after another is not moved by a drag — its start says what it follows —
+  and says so. With nothing picked, the task list is in the inspector as
+  before, and still opens a file Mermaid refuses. The renderer draws gantt
+  charts too, and the formatter indents tasks under their sections.
+  Behind it, `model/families.ts`: the families drawn from what Mermaid
+  works out answer the store, the canvas and the renderer through one
+  interface (parse, write back, add, move, drop, connect), so each of the
+  ones still to come is a module rather than a branch in thirty files.
 - **Event models on the canvas.** Mermaid's `eventmodeling`, laid out as
   Mermaid lays one out: a band for each lane — screens and automations,
   commands and read models, events — the frames left to right in the order

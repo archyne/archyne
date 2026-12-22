@@ -206,6 +206,7 @@ import { absoluteBoxes, boxOf, type Box } from "./boxes";
 import { annotateParallel, placeNodes, withStoredLooks } from "./graph";
 import { cornersAfterMove } from "./reconnect";
 import { t } from "./i18n";
+import { familyModule, isFamily, placedBy, type FamilyEdit } from "./model/families";
 
 /**
  * Mermaid's architecture renderer takes one connection per ordered pair of
@@ -496,6 +497,7 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  gantt: NEW_GANTT,
   flowchart: 'flowchart TD\n  a["Start"] --> b["Next step"]\n',
   state: "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Working : start\n  Working --> [*]\n",
   er: 'erDiagram\n  CUSTOMER {\n    string name PK\n  }\n  CUSTOMER ||--o{ ORDER : "places"\n',
@@ -961,6 +963,13 @@ export interface GraphState {
   emApply: (edit: { code: string; line: number }) => void;
   /** Event model: a frame of this kind after the selected one, or at the end. */
   emAdd: (entity: "ui" | "pcr" | "cmd" | "rmo" | "evt") => void;
+  /**
+   * One of the families in `model/families.ts`: the file an edit of its
+   * lines made, and the node it names picked — one step of undo.
+   */
+  docApply: (edit: FamilyEdit) => void;
+  /** One of those families: something new (`what`, as its palette says) after the node picked. */
+  famAdd: (what: string) => void;
   /** Block diagram: a block, space or group near the selected node, or at the end. */
   blockAdd: (what: "block" | "space" | "group") => void;
   /** Sankey: nodes and flows gone, a node's flows with it — one step of undo. */
@@ -1335,7 +1344,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const block = kind === "block" ? blockModule() : null;
     const ishikawa = kind === "ishikawa" ? ishikawaModule() : null;
     const em = kind === "eventmodeling" ? eventModelingModule() : null;
-    if (!mindmap && !timeline && !kanban && !sankey && !git && !block && !ishikawa && !em) {
+    const fam = isFamily(kind) ? familyModule(kind) : null;
+    if (
+      !mindmap &&
+      !timeline &&
+      !kanban &&
+      !sankey &&
+      !git &&
+      !block &&
+      !ishikawa &&
+      !em &&
+      !fam
+    ) {
       return;
     }
     // A branch added, moved or gone can land off-screen; the view follows it.
@@ -1356,7 +1376,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
                 ? block.canonicalIds(get().nodes, get().edges)
                 : ishikawa
                   ? ishikawa.canonicalIds(get().nodes)
-                  : em!.canonicalIds(get().nodes, get().edges);
+                  : em
+                    ? em.canonicalIds(get().nodes, get().edges)
+                    : fam!.canonicalIds(get().nodes, get().edges);
     const selected = new Set(
       [...get().nodes, ...get().edges]
         .filter((n) => n.selected)
@@ -1591,6 +1613,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (em) {
           positions = em.layoutEventModeling(parsed.nodes);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (isFamily(parsed.kind)) {
+          positions = placedBy(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (block) {
           positions = block.layoutBlock(parsed.nodes);
@@ -1861,6 +1886,17 @@ export const useGraphStore = create<GraphState>((set, get) => {
           return;
         }
       }
+      if (isFamily(kind)) {
+        const family = familyModule(kind);
+        const nodes = get().nodes;
+        const source = nodes.find((n) => n.id === conn.source);
+        const target = nodes.find((n) => n.id === conn.target);
+        const edit = source && target && family?.connect?.(get().code, source, target);
+        if (!edit) return;
+        if ("refused" in edit) set({ warning: t(edit.refused) });
+        else get().docApply(edit);
+        return;
+      }
       if (kind === "eventmodeling") {
         // A `->>` written on the frame it leads into, from one written
         // earlier: Mermaid draws no other.
@@ -1996,6 +2032,23 @@ export const useGraphStore = create<GraphState>((set, get) => {
     setReconnecting: (on) => set({ reconnecting: on }),
 
     onNodeDragStop: (dragged) => {
+      // One of the families in model/families.ts: a drop means what its
+      // module says it means; anything else, and it goes back.
+      if (isFamily(get().kind)) {
+        const family = familyModule(get().kind);
+        const node = dragged && get().nodes.find((n) => n.id === dragged.id);
+        const edit = node && family?.dropped?.(get().code, node, node.position, get().nodes);
+        if (edit && "code" in edit) {
+          get().docApply(edit);
+          return;
+        }
+        // Back where it was; the reason after the re-read, which clears warnings.
+        const why = edit ? t(edit.refused) : null;
+        void get()
+          .applyCode(get().code, { record: false })
+          .then(() => why && set({ warning: why }));
+        return;
+      }
       // A kanban card lands in the column it was dropped over, at the place
       // among that column's cards its middle came to rest at.
       if (get().kind === "kanban") {
@@ -2261,6 +2314,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { direction } = get();
       if (seed.type === "mindmap") {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
+        return;
+      }
+      if (seed.type === "fam") {
+        if (isFamily(get().kind)) get().famAdd(seed.what);
         return;
       }
       if (seed.type === "emframe") {
@@ -2800,6 +2857,28 @@ export const useGraphStore = create<GraphState>((set, get) => {
         .then(() => {
           if (get().kind === "block" && edit.select) get().selectOnly(edit.select, "node");
         });
+    },
+
+    docApply: (edit) => {
+      const kind = get().kind;
+      if (!isFamily(kind)) return;
+      void get()
+        .applyCode(edit.code, { record: true })
+        .then(() => {
+          if (get().kind === kind && edit.select) get().selectOnly(edit.select, "node");
+        });
+    },
+
+    famAdd: (what) => {
+      const kind = get().kind;
+      const family = isFamily(kind) ? familyModule(kind) : null;
+      if (!family?.add) return;
+      const picked = get().nodes.find((n) => n.selected) ?? null;
+      const edit = family.add(get().code, picked, what);
+      if (edit) {
+        fitAfterRelayout = true;
+        get().docApply(edit);
+      }
     },
 
     emApply: (edit) => {

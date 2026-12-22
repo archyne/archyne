@@ -12,7 +12,7 @@ import {
   writeGantt,
   type GanttTask,
 } from "./gantt";
-import { parseDiagram, UnsupportedDiagramError } from "./diagram";
+import { parseDiagram } from "./diagram";
 
 const PLAN = `gantt
     title Launch plan
@@ -112,8 +112,6 @@ describe("editing it", () => {
       start: "after b1",
       end: "1d",
     });
-    await expect(parseDiagram(writeGantt(lines))).rejects.toBeInstanceOf(
-      UnsupportedDiagramError,
-    );
+    await expect(parseDiagram(writeGantt(lines))).resolves.toMatchObject({ kind: "gantt" });
   });
 });
