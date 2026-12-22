@@ -461,6 +461,16 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.railroad": "Syntaxdiagramm",
+  "palette.railroadHint":
+    "Jede Regel wird als ihr Gleis gezeichnet: Terminale in abgerundeten Kästen, andere Regeln in eckigen, Auswahlen verzweigend, optionale Teile umgangen, Wiederholungen zurückschleifend. Wählen Sie eine Regel, um sie umzubenennen, ihre Definition neu zu schreiben oder sie zu verschieben.",
+  "railroad.rule": "Regel",
+  "railroad.name": "Name",
+  "railroad.definition": "Definition",
+  "railroad.definitionHint":
+    'terminal("x"), nonterminal("regel"), sequence(…), choice(…), optional(…), oneOrMore(…), zeroOrMore(…), special("…"). Eine umbenannte Regel wird in jedem nonterminal mit umbenannt.',
+  "railroad.readOnly":
+    "Die Regeln dieses Dialekts werden hier gezeichnet und im Code bearbeitet.",
   "kind.agentflow": "Agentenfluss",
   "palette.agentflowHint":
     "Die Arbeit eines Agenten als Schritte: Aufgaben, Werkzeuge, Entscheidungen, Eingaben und Aktionen, jeweils in der Form, die Mermaids agentflow ihnen gibt. Ziehen Sie von einem Schritt zum nächsten, um sie zu verbinden; ein Fluss gruppiert Schritte.",

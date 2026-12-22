@@ -453,6 +453,15 @@ export const messages: Messages = {
   "kind.swimlane": "مخطط المسارات",
   "kind.ishikawa": "مخطط عظم السمكة",
   "kind.eventmodeling": "نموذج أحداث",
+  "kind.railroad": "مخطط سكة حديد",
+  "palette.railroadHint":
+    "تُرسم كل قاعدة كمسارها: الطرفيات في مربعات مدوّرة، والقواعد الأخرى في مربعات قائمة، والخيارات متفرعة، والأجزاء الاختيارية بمسار التفافي، والتكرارات بحلقة عائدة. اختر قاعدة لإعادة تسميتها أو إعادة كتابة تعريفها أو نقلها.",
+  "railroad.rule": "قاعدة",
+  "railroad.name": "الاسم",
+  "railroad.definition": "التعريف",
+  "railroad.definitionHint":
+    'terminal("x")، nonterminal("rule")، sequence(…)، choice(…)، optional(…)، oneOrMore(…)، zeroOrMore(…)، special("…"). إعادة تسمية قاعدة تعيد تسمية كل nonterminal يسمّيها.',
+  "railroad.readOnly": "قواعد هذه اللهجة تُرسم هنا وتُحرَّر في الشيفرة.",
   "kind.agentflow": "تدفق الوكلاء",
   "palette.agentflowHint":
     "عمل الوكيل خطواتٍ: مهام وأدوات وقرارات ومدخلات وإجراءات، كلٌّ بالشكل الذي يمنحه agentflow في Mermaid. اسحب من خطوة إلى التالية لربطهما؛ ويجمع التدفق الخطوات.",

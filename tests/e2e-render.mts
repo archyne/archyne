@@ -1001,6 +1001,40 @@ const FAMILIES: Array<{
     ],
     wants: "New market",
   },
+  {
+    // A rule of one terminal, its markers and track.
+    kind: "railroad",
+    nodes: [
+      {
+        ...node(
+          "rr0",
+          "rrrule",
+          {
+            label: "digit",
+            index: 0,
+            definition: 'terminal("0")',
+            editable: true,
+            drawing: {
+              lines: ["M 75 20 L 90 20", "M 130 20 L 135 20"],
+              boxes: [{ kind: "terminal", x: 90, y: 1, w: 40, h: 38, text: "0" }],
+              markers: [
+                { x: 70, y: 20 },
+                { x: 140, y: 20 },
+              ],
+              name: { x: 0, y: 20, text: "digit =" },
+              w: 145,
+              h: 59,
+            },
+          },
+          0,
+        ),
+        style: { width: 145, height: 59 },
+        width: 145,
+        height: 59,
+      } as AnyNode,
+    ],
+    wants: "digit =",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -1015,7 +1049,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

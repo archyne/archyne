@@ -30,7 +30,8 @@ export type DiagramKind =
   | "treemap"
   | "treeview"
   | "venn"
-  | "cynefin";
+  | "cynefin"
+  | "railroad";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -926,6 +927,19 @@ export interface CfPictureData extends Record<string, unknown> {
 }
 
 export type CfItemNode = Node<CfItemData, "cfitem">;
+
+/** A railroad diagram's rule: its name, its place among the rules, its track. */
+export interface RrRuleData extends Record<string, unknown> {
+  label: string;
+  index: number;
+  drawing: import("../render/railroad").RrDrawing;
+  /** Its definition as written, between `=` and `;` — `railroad-beta` only. */
+  definition: string;
+  editable: boolean;
+}
+
+export type RrRuleNode = Node<RrRuleData, "rrrule">;
+export type RrTitleNode = Node<{ label: string } & Record<string, unknown>, "rrtitle">;
 export type CfPictureNode = Node<CfPictureData, "cfpicture">;
 export type VnPictureNode = Node<VnPictureData, "vnpicture">;
 export type TvTreeNode = Node<TvTreeData, "tvtree">;
@@ -958,6 +972,8 @@ export type AnyNode =
   | TvNodeNode
   | VnAreaNode
   | CfItemNode
+  | RrRuleNode
+  | RrTitleNode
   | CfPictureNode
   | VnPictureNode
   | TvTreeNode

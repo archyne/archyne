@@ -461,6 +461,15 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.railroad": "Railroad diagram",
+  "palette.railroadHint":
+    "Each rule is drawn as its track: terminals in rounded boxes, other rules in square ones, choices branching, optional parts bypassed, repetitions looping back. Pick a rule to rename it, rewrite its definition, or move it.",
+  "railroad.rule": "Rule",
+  "railroad.name": "Name",
+  "railroad.definition": "Definition",
+  "railroad.definitionHint":
+    'terminal("x"), nonterminal("rule"), sequence(…), choice(…), optional(…), oneOrMore(…), zeroOrMore(…), special("…"). Renaming a rule renames every nonterminal naming it.',
+  "railroad.readOnly": "This dialect's rules are drawn here and edited in the code.",
   "kind.agentflow": "Agent flow",
   "palette.agentflowHint":
     "An agent's work as steps: tasks, tools, decisions, inputs and actions, each the shape Mermaid's agentflow gives it. Drag from one step to the next to connect them; a Flow groups steps.",

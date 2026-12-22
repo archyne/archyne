@@ -497,6 +497,12 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  railroad: `railroad-beta
+  title Numbers
+  digit = choice(terminal("0"), terminal("1"), terminal("2"));
+  number = sequence(optional(terminal("-")), oneOrMore(nonterminal("digit")));
+  list = sequence(nonterminal("number"), zeroOrMore(sequence(terminal(","), nonterminal("number"))));
+`,
   agentflow: `agentflow LR
   ask[/Customer asks/] --> plan(Plan the reply)
   plan --> enough{Enough to answer?}

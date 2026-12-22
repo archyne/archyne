@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Twenty-seven Mermaid diagram families, all with visual editing and two-way
+Twenty-eight Mermaid diagram families, all with visual editing and two-way
 sync, and pie, XY and radar charts and user journeys edited beside
 Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -662,6 +662,14 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   agentflow gives it, and flows grouping them (written `flow … end`). A
   shape the canvas has no drawing of — a document, `@{ shape: lin-doc }` —
   is drawn as a box and written back as it was.
+- **Railroad diagrams** (`railroad-beta`, and its EBNF, ABNF and PEG
+  dialects) — each rule drawn as its track, laid out as Mermaid lays it
+  out: terminals in rounded boxes, other rules in square ones, choices
+  branching, optional parts bypassed, repetitions looping back. A
+  `railroad-beta` rule picked is renamed (every `nonterminal` naming it
+  with it), its definition rewritten, a rule added after it with
+  **Enter**, moved with **Alt+↑/↓** or deleted; a dialect's rules are
+  drawn and edited in the code.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

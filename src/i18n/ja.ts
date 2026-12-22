@@ -449,6 +449,15 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.railroad": "鉄道ダイアグラム",
+  "palette.railroadHint":
+    "各規則はその線路として描かれます：終端記号は角丸の箱、ほかの規則は角の箱、選択は分岐し、省略可能な部分は迂回し、繰り返しはループで戻ります。規則を選ぶと名前の変更、定義の書き換え、移動ができます。",
+  "railroad.rule": "規則",
+  "railroad.name": "名前",
+  "railroad.definition": "定義",
+  "railroad.definitionHint":
+    'terminal("x")、nonterminal("rule")、sequence(…)、choice(…)、optional(…)、oneOrMore(…)、zeroOrMore(…)、special("…")。規則の名前を変えると、それを指すすべての nonterminal も変わります。',
+  "railroad.readOnly": "この方言の規則はここに描かれ、コードで編集します。",
   "kind.agentflow": "エージェントフロー",
   "palette.agentflowHint":
     "エージェントの作業をステップで表します：タスク、ツール、判断、入力、アクション。それぞれ Mermaid の agentflow が与える形です。ステップから次へドラッグして接続し、フローでステップをまとめます。",

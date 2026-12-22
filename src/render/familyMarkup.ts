@@ -1,5 +1,6 @@
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
 import type { PaletteName } from "./boxModel";
+import { railroadMarkup } from "./railroadSvg";
 import { cynefinMarkup } from "./cynefinSvg";
 import { vennMarkup } from "./vennSvg";
 import { treeviewMarkup } from "./treeviewSvg";
@@ -24,6 +25,7 @@ export const FAMILY_MARKUP: Partial<
     ) => string
   >
 > = {
+  railroad: railroadMarkup,
   cynefin: cynefinMarkup,
   venn: vennMarkup,
   treeview: treeviewMarkup,
