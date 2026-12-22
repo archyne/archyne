@@ -4890,6 +4890,9 @@ body.resizing-side {
 .doc-kind.k-eventmodeling {
   background: #b45f06;
 }
+.doc-kind.k-treemap {
+  background: #e69138;
+}
 .doc-kind.k-packet {
   background: #76a5af;
 }

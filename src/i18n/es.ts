@@ -455,6 +455,13 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.treemap": "Mapa de árbol",
+  "palette.treemapHint":
+    "Cada sección es una caja con sus partes, cada hoja tan grande como su valor. Elige una: Tab añade una parte dentro, Intro una después, Alt con ↑ o ↓ la mueve más allá de su hermana. Sin selección, el esquema está en el inspector.",
+  "treemap.item": "Elemento",
+  "treemap.section": "Sección",
+  "treemap.name": "Nombre",
+  "treemap.value": "Valor",
   "kind.packet": "Diagrama de paquete",
   "palette.packetHint":
     "Cada campo es una caja tan ancha como sus bits, en filas de 32. Elige uno y pulsa Intro para un campo después; Alt con ← o → lo mueve por el paquete y los números de bit le siguen. Sin selección, los campos están en el inspector.",

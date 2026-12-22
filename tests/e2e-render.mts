@@ -859,6 +859,54 @@ const FAMILIES: Array<{
     ],
     wants: "Source port",
   },
+  {
+    // A section and the leaf it holds.
+    kind: "treemap",
+    nodes: [
+      {
+        ...node(
+          "tm2",
+          "tmsection",
+          {
+            label: "Home",
+            line: 2,
+            value: null,
+            total: 1200,
+            colour: 0,
+            size: 12,
+            showValues: true,
+            cls: "",
+          },
+          0,
+        ),
+        style: { width: 300, height: 200 },
+        width: 300,
+        height: 200,
+      } as AnyNode,
+      {
+        ...node(
+          "tm3",
+          "tmleaf",
+          {
+            label: "Rent",
+            line: 3,
+            value: 1200,
+            total: 1200,
+            colour: 0,
+            size: 16,
+            showValues: true,
+            cls: "",
+          },
+          35,
+        ),
+        position: { x: 10, y: 35 },
+        style: { width: 280, height: 155 },
+        width: 280,
+        height: 155,
+      } as AnyNode,
+    ],
+    wants: "Rent",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -873,7 +921,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

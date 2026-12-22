@@ -428,6 +428,20 @@ Budget,Savings,300`,
   16-31: "Reading"`,
     marks: ["Kind", "Length"],
   },
+  treemap: {
+    document: `treemap-beta
+"Garden"
+    "Roses": 12
+    "Tulips": 30`,
+    request: "add a vegetable patch section with 20 carrots",
+    answer: `treemap-beta
+"Garden"
+    "Roses": 12
+    "Tulips": 30
+"Vegetable patch"
+    "Carrots": 20`,
+    marks: ["Roses", "Tulips"],
+  },
 };
 
 /**

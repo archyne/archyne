@@ -59,6 +59,7 @@ const KINDS: DiagramKind[] = [
   "wardley",
   "quadrant",
   "packet",
+  "treemap",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -285,7 +286,6 @@ export function Toolbar() {
       <option value="xychart">{t("new.xychart")}</option>
       <option value="radar">{t("new.radar")}</option>
       <option value="journey">{t("new.journey")}</option>
-      <option value="treemap">{t("new.treemap")}</option>
     </select>
   );
 

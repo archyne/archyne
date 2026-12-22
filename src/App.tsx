@@ -314,7 +314,10 @@ export default function App() {
         const family = familyModule(s.kind);
         const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
         const on = e.key === "ArrowRight" || e.key === "ArrowDown";
-        if (e.key === "Enter" && !e.altKey && !e.shiftKey && family?.add) {
+        if (e.key === "Tab" && !e.altKey && !e.shiftKey && family?.inside) {
+          const edit = family.inside(s.code, chosen[0]);
+          if (edit) act(() => s.docApply(edit));
+        } else if (e.key === "Enter" && !e.altKey && !e.shiftKey && family?.add) {
           act(() => s.famAdd("next"));
         } else if (e.altKey && (back || on) && family?.move) {
           const moved = family.move(s.code, chosen[0], back ? -1 : 1);

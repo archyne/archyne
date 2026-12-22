@@ -2,7 +2,7 @@
  * Treemaps, edited as the outline they are written as, beside Mermaid's
  * drawing:
  *
- *   - New… → Treemap opens one, drawn read-only, its parts as rows as deep as
+ *   - New… → Treemap opens one, drawn on the canvas, its parts as rows as deep as
  *     they nest, a section showing the total of what it holds;
  *   - a part renamed and revalued in its row, by its line alone;
  *   - from the keyboard, like an outliner: Enter adds a part after, Alt with
@@ -61,7 +61,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
