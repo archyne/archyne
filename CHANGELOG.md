@@ -293,6 +293,21 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Wardley maps on the canvas.** Mermaid's `wardley-beta`, drawn as Mermaid
+  draws it from what Mermaid reads: evolution along the bottom through its
+  stages, visibility up the side, each component a circle where its line
+  puts it, anchors in bold, a pipeline's box under its square, evolve
+  arrows dashed and red, inertia, sourcing, notes, annotations and
+  accelerators. A component, anchor or note is dragged to where it belongs
+  and its coordinates are rewritten in its line, in the style the file
+  uses (`0.42` or `42.0`); a pipeline's component moves along its
+  pipeline. A drag from one component to another links them; Enter adds
+  what the picked one needs, below it and linked to it; the palette adds a
+  component, an anchor or a note. Renaming a component renames it in every
+  link, evolve and pipeline that names it, the other end of a link left as
+  written; deleting one takes its links, evolve and pipeline. A link is
+  picked and made dashed, given a flow and a label, or deleted. The
+  renderer draws Wardley maps too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

@@ -48,6 +48,7 @@ const KINDS: DiagramKind[] = [
   "ishikawa",
   "eventmodeling",
   "gantt",
+  "wardley",
 ];
 
 const THEMES = [

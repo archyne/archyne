@@ -689,6 +689,93 @@ const FAMILIES: Array<{
     ],
     wants: "Research",
   },
+  {
+    // A map's frame, two components and the link between them.
+    kind: "wardley",
+    nodes: [
+      {
+        ...node(
+          "wl-map",
+          "wlmap",
+          {
+            label: "",
+            xLabel: "Evolution",
+            yLabel: "Visibility",
+            map: {
+              w: 900,
+              h: 600,
+              title: "Tea",
+              stages: [{ x: 148, label: "Genesis" }],
+              bounds: [249],
+              pipelines: [],
+              steps: [],
+              trends: [],
+              annotations: [],
+              accelerators: [],
+            },
+          },
+          0,
+        ),
+        style: { width: 900, height: 600 },
+        width: 900,
+        height: 600,
+      } as AnyNode,
+      {
+        ...node(
+          "wl2",
+          "wlnode",
+          {
+            label: "Cup of Tea",
+            role: "component",
+            line: 2,
+            inertia: false,
+            strategy: "",
+            evolve: false,
+            dx: 8,
+            dy: -8,
+            editable: true,
+          },
+          150,
+        ),
+        position: { x: 600, y: 150 },
+        style: { width: 16, height: 16 },
+        width: 16,
+        height: 16,
+      } as AnyNode,
+      {
+        ...node(
+          "wl3",
+          "wlnode",
+          {
+            label: "Kettle",
+            role: "component",
+            line: 3,
+            inertia: true,
+            strategy: "build",
+            evolve: false,
+            dx: 18,
+            dy: -18,
+            editable: true,
+          },
+          350,
+        ),
+        position: { x: 300, y: 350 },
+        style: { width: 16, height: 16 },
+        width: 16,
+        height: 16,
+      } as AnyNode,
+    ],
+    edges: [
+      {
+        id: "wle4",
+        source: "wl2",
+        target: "wl3",
+        type: "wllink",
+        data: { label: "", wl: { dashed: false, flow: "", label: "", line: 4 } },
+      },
+    ],
+    wants: "Kettle",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -703,7 +790,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

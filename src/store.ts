@@ -497,6 +497,28 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  wardley: `wardley-beta
+  title Tea shop
+  anchor Business [0.95, 0.63]
+  anchor Public [0.95, 0.78]
+  component Cup of Tea [0.79, 0.61]
+  component Cup [0.73, 0.78]
+  component Tea [0.63, 0.81]
+  component Hot Water [0.52, 0.80]
+  component Water [0.38, 0.82]
+  component Kettle [0.43, 0.35] inertia
+  component Power [0.10, 0.70]
+  Business -> Cup of Tea
+  Public -> Cup of Tea
+  Cup of Tea -> Cup
+  Cup of Tea -> Tea
+  Cup of Tea -> Hot Water
+  Hot Water -> Water
+  Hot Water -> Kettle
+  Kettle -> Power
+  evolve Kettle 0.62
+  note "Standardising power lets kettles evolve" [0.30, 0.49]
+`,
   gantt: NEW_GANTT,
   flowchart: 'flowchart TD\n  a["Start"] --> b["Next step"]\n',
   state: "stateDiagram-v2\n  [*] --> Idle\n  Idle --> Working : start\n  Working --> [*]\n",
@@ -2865,7 +2887,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
       void get()
         .applyCode(edit.code, { record: true })
         .then(() => {
-          if (get().kind === kind && edit.select) get().selectOnly(edit.select, "node");
+          if (get().kind !== kind || !edit.select) return;
+          const isEdge = get().edges.some((e) => e.id === edit.select);
+          get().selectOnly(edit.select, isEdge ? "edge" : "node");
         });
     },
 

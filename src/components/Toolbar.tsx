@@ -56,6 +56,7 @@ const KINDS: DiagramKind[] = [
   "ishikawa",
   "eventmodeling",
   "gantt",
+  "wardley",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the

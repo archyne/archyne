@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Nineteen Mermaid diagram families, all with visual editing and two-way
+Twenty Mermaid diagram families, all with visual editing and two-way
 sync, and pie, quadrant, XY and radar charts, user journeys, packet
 diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -623,6 +623,16 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   nothing picked, the task list is in the inspector. Only the line a change
   touches is rewritten — the rest of the plan, its comments and its `click`
   lines stay exactly as written.
+- **Wardley maps** (`wardley-beta`) — drawn as Mermaid draws them: evolution
+  along the bottom through its stages, visibility up the side, each
+  component a circle where its line puts it, anchors in bold, pipelines,
+  evolve arrows, inertia, sourcing, notes, annotations and accelerators. A
+  component is **dragged** to where it belongs and its coordinates are
+  rewritten in the style the file uses (`0.42` or `42.0`); a drag from one
+  component to another links them; **Enter** adds what the picked one
+  needs, below it and linked. Renaming a component renames it in every
+  link, evolve and pipeline that names it; deleting one takes its links. A
+  link picked can be dashed, given a flow and a label.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

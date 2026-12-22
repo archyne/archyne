@@ -380,6 +380,24 @@ Budget,Savings,300`,
     Tiling :crit, k3, after k2, 2d`,
     marks: ["Strip out", "Plumbing"],
   },
+  wardley: {
+    document: `wardley-beta
+  anchor Reader [0.95, 0.50]
+  component Library [0.70, 0.40]
+  component Catalogue [0.50, 0.60]
+  Reader -> Library
+  Library -> Catalogue`,
+    request: "add shelving under the library, quite commoditised",
+    answer: `wardley-beta
+  anchor Reader [0.95, 0.50]
+  component Library [0.70, 0.40]
+  component Catalogue [0.50, 0.60]
+  component Shelving [0.40, 0.85]
+  Reader -> Library
+  Library -> Catalogue
+  Library -> Shelving`,
+    marks: ["Reader", "Catalogue"],
+  },
 };
 
 /**

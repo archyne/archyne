@@ -25,13 +25,20 @@ function slot<P extends object>(load: Loader, name: string): ComponentType<P> {
 
 const gantt = () => import("../gantt/GnViews");
 const ganttFields = () => import("../gantt/GnFields");
+const wardley = () => import("../wardley/WlViews");
+const wardleyFields = () => import("../wardley/WlFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
   gntask: slot(gantt, "GnTaskView"),
+  wlmap: slot(wardley, "WlMapView"),
+  wlnode: slot(wardley, "WlNodeView"),
+  wlnote: slot(wardley, "WlNoteView"),
 };
 
-export const FAMILY_EDGE_TYPES: EdgeTypes = {};
+export const FAMILY_EDGE_TYPES: EdgeTypes = {
+  wllink: slot(wardley, "WlLink"),
+};
 
 /** The inspector's fields for a node or edge, by its type. */
 export const FAMILY_FIELDS: Record<
@@ -39,6 +46,9 @@ export const FAMILY_FIELDS: Record<
   ComponentType<{ node?: AnyNode; edge?: FlowEdge }>
 > = {
   gntask: slot(ganttFields, "GnTaskFields"),
+  wlnode: slot(wardleyFields, "WlNodeFields"),
+  wlnote: slot(wardleyFields, "WlNodeFields"),
+  wllink: slot(wardleyFields, "WlLinkFields"),
 };
 
 /** What each family's palette adds: `what` is handed to its module's `add`. */
@@ -53,6 +63,15 @@ export const FAMILY_PALETTE: Partial<
       what: "section",
       preview: "M4,4 h40 v16 h-40 Z M10,9 h14 v6 h-14 Z",
     },
+  ],
+  wardley: [
+    {
+      labelKey: "wardley.component",
+      what: "component",
+      preview: "M24,12 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M31,7 h10",
+    },
+    { labelKey: "wardley.anchor", what: "anchor", preview: "M12,8 h24 M12,12 h24 M12,16 h24" },
+    { labelKey: "wardley.note", what: "note", preview: "M10,9 h28 M10,15 h20" },
   ],
 };
 

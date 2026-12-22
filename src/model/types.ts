@@ -22,7 +22,8 @@ export type DiagramKind =
   | "swimlane"
   | "ishikawa"
   | "eventmodeling"
-  | "gantt";
+  | "gantt"
+  | "wardley";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -737,6 +738,49 @@ export interface GnChartData extends Record<string, unknown> {
 }
 
 export type GnTaskNode = Node<GnTaskData, "gntask">;
+
+/** A Wardley map's component, anchor, pipeline or component of one. */
+export interface WlNodeData extends Record<string, unknown> {
+  label: string;
+  role: "component" | "anchor" | "pipeline" | "pcomp";
+  line: number;
+  inertia: boolean;
+  /** How it is sourced: build, buy, outsource, market, or "". */
+  strategy: string;
+  /** Whether it has an evolve arrow. */
+  evolve: boolean;
+  /** Where its name is written, from its middle. */
+  dx: number;
+  dy: number;
+  editable: boolean;
+}
+
+/** A Wardley map's note: its words, where they are written. */
+export interface WlNoteData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  editable: boolean;
+}
+
+/** A Wardley map's frame: axes, stages, pipelines, evolve arrows and the rest drawn behind. */
+export interface WlMapData extends Record<string, unknown> {
+  label: string;
+  map: import("../render/wardley").WlMap;
+  xLabel: string;
+  yLabel: string;
+}
+
+/** A Wardley map's link: dashed or not, the way its flow goes, its label, its line. */
+export interface WlLinkInfo {
+  dashed: boolean;
+  flow: "" | "forward" | "backward" | "bidirectional";
+  label: string;
+  line: number;
+}
+
+export type WlNodeNode = Node<WlNodeData, "wlnode">;
+export type WlNoteNode = Node<WlNoteData, "wlnote">;
+export type WlMapNode = Node<WlMapData, "wlmap">;
 export type GnChartNode = Node<GnChartData, "gnchart">;
 export type UcCaseNode = Node<UcCaseData, "uccase">;
 export type GitBranchNode = Node<GitBranchData, "gtbranch">;
@@ -754,6 +798,9 @@ export type AnyNode =
   | EmFrameNode
   | EmLanesNode
   | GnTaskNode
+  | WlNodeNode
+  | WlNoteNode
+  | WlMapNode
   | GnChartNode
   | UcCaseNode
   | GitBranchNode
@@ -849,6 +896,8 @@ export interface FlowEdgeData extends Record<string, unknown> {
   };
   /** An event model's relation: written with `->>`, or drawn from the order. */
   em?: { explicit: boolean };
+  /** A Wardley map's link. */
+  wl?: WlLinkInfo;
 }
 
 /**

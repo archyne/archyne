@@ -3,6 +3,7 @@ import { useT } from "../i18n";
 
 /** Two letters per family: short enough for a tab, distinct from each other. */
 const KIND_TAG: Record<DiagramKind, string> = {
+  wardley: "WM",
   gantt: "GN",
   flowchart: "FL",
   state: "ST",

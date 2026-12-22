@@ -4890,6 +4890,9 @@ body.resizing-side {
 .doc-kind.k-eventmodeling {
   background: #b45f06;
 }
+.doc-kind.k-wardley {
+  background: #a64d79;
+}
 .doc-kind.k-gantt {
   background: #6aa84f;
 }
