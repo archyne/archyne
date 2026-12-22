@@ -442,6 +442,17 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.venn": "韦恩图",
+  "palette.vennHint":
+    "每个集合是一个圆，大小与其规模相应；圆相交处是它们共有的部分。从一个集合拖到另一个以写出它们的并集；选中一个可设置标签或大小。",
+  "venn.set": "集合",
+  "venn.label": "标签",
+  "venn.size": "大小",
+  "venn.of": "{sets} 共有",
+  "venn.delete": "删除",
+  "venn.readOnly": "无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "venn.unionSelf": "集合不能与自身合并。",
+  "venn.unionExists": "这两个集合已有并集。",
   "kind.treeview": "树状视图",
   "palette.treeviewHint":
     "文件夹树，每个节点的深度由缩进决定；以 / 结尾的名称是文件夹。选中后：Tab 在其中添加文件，Enter 在其后添加，Alt 加 ↑ 或 ↓ 越过同级移动；删除文件夹会删除其中内容。",

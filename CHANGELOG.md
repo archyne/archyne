@@ -347,6 +347,16 @@ CSS class names and internal store shape are _not_ public API.
   and a folder deleted takes what is in it. A tree written with
   box-drawing characters is drawn and not edited, Mermaid turning those
   into indents before it reads them. The renderer draws tree views too.
+- **Venn diagrams on the canvas.** Mermaid's `venn-beta`, laid out as Mermaid
+  lays it out — venn.js at Mermaid's size, the pairwise overlaps of a
+  three-way one filled in as Mermaid fills them — each set a circle as big
+  as its size in its colour (a style's fill, stroke and opacity kept), each
+  written overlap's label where the circles cross, text nodes in a grid in
+  their area, the title over all. A set or overlap is relabelled or given
+  another size in its line; a drag from one set to another writes their
+  union; deleting a set takes every union, text and style that names it.
+  The renderer draws Venn diagrams too. `@upsetjs/venn.js`, already
+  installed under Mermaid, is a dependency of its own now.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

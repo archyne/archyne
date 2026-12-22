@@ -1,0 +1,78 @@
+/* A Venn diagram's sets and overlaps, and the picture behind them. A set's
+   circle takes clicks on its disc; the labels of overlaps sit on top. */
+
+.react-flow__node-vnpicture {
+  pointer-events: none;
+}
+
+.vnc-picture {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.vnc-title,
+.vnc-text {
+  fill: var(--text);
+}
+
+.vnc-title {
+  font-weight: 600;
+}
+
+.vnc-set {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, var(--vn-stroke) 95%, transparent);
+  background: color-mix(in srgb, var(--vn) var(--vn-opacity), transparent);
+}
+
+/* Only the disc is the set's: the corners of its box are other sets'. */
+.react-flow__node-vnset {
+  border-radius: 50%;
+}
+
+.vnc-set.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+.vnc-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  line-height: 1;
+  color: var(--text);
+}
+
+.vnc-union {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.vnc-union .vnc-label {
+  color: var(--text);
+}
+
+.vnc-union.selected {
+  outline: 2px solid var(--accent);
+}
+
+.vnc-handle {
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border: 1.5px solid var(--bg);
+  opacity: 0;
+}
+
+.vnc-set:hover .vnc-handle,
+.vnc-set.selected .vnc-handle {
+  opacity: 1;
+}

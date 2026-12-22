@@ -461,6 +461,18 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.venn": "Venn diagram",
+  "palette.vennHint":
+    "Each set is a circle, as big as its size; where circles cross is what they share. Drag from one set to another to write their union; pick one to give it a label or a size.",
+  "venn.set": "Set",
+  "venn.label": "Label",
+  "venn.size": "Size",
+  "venn.of": "Shared by {sets}",
+  "venn.delete": "Delete",
+  "venn.readOnly":
+    "This could not be matched to its line, so it is drawn but not edited here: edit it in the code.",
+  "venn.unionSelf": "A set cannot be joined with itself.",
+  "venn.unionExists": "Those two sets already have their union.",
   "kind.treeview": "Tree view",
   "palette.treeviewHint":
     "A folder tree, each node as deep as it is indented; a name ending in / is a folder. Pick one: Tab adds a file inside it, Enter one after it, Alt with ↑ or ↓ moves it past its sibling; deleting a folder takes what is in it.",

@@ -954,6 +954,35 @@ const FAMILIES: Array<{
     ],
     wants: "main.ts",
   },
+  {
+    // One set's circle and its name.
+    kind: "venn",
+    nodes: [
+      {
+        ...node(
+          "vn2",
+          "vnset",
+          {
+            label: "Design",
+            sets: ["Design"],
+            line: 2,
+            size: 20,
+            colour: "#4e79a7",
+            stroke: "",
+            opacity: 0.1,
+            ink: "",
+            tx: 100,
+            ty: 100,
+          },
+          0,
+        ),
+        style: { width: 200, height: 200 },
+        width: 200,
+        height: 200,
+      } as AnyNode,
+    ],
+    wants: "Design",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -968,7 +997,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

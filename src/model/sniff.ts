@@ -14,6 +14,7 @@ import type { DiagramKind } from "./types";
 
 /** The header each family begins with, longest first so `graph` cannot win. */
 const HEADERS: Array<[RegExp, DiagramKind]> = [
+  [/^venn-beta\b/, "venn"],
   [/^treeView-beta\b/, "treeview"],
   [/^treemap(-beta)?\b/, "treemap"],
   [/^packet(-beta)?\b/, "packet"],

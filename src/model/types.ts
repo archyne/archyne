@@ -27,7 +27,8 @@ export type DiagramKind =
   | "quadrant"
   | "packet"
   | "treemap"
-  | "treeview";
+  | "treeview"
+  | "venn";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -862,6 +863,33 @@ export interface TvTreeData extends Record<string, unknown> {
 }
 
 export type TvNodeNode = Node<TvNodeData, "tvnode">;
+
+/** A Venn diagram's set (a circle) or union (a label where circles cross). */
+export interface VnAreaData extends Record<string, unknown> {
+  label: string;
+  sets: string[];
+  line: number;
+  size: number;
+  colour: string;
+  stroke: string;
+  opacity: number;
+  ink: string;
+  /** Where its label goes, from its box's corner. */
+  tx: number;
+  ty: number;
+}
+
+/** A Venn diagram's title, styled overlaps and text nodes, behind its sets. */
+export interface VnPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  w: number;
+  fills: Array<{ path: string; fill: string; dy: number }>;
+  texts: Array<{ x: number; y: number; text: string }>;
+}
+
+export type VnAreaNode = Node<VnAreaData, "vnset" | "vnunion">;
+export type VnPictureNode = Node<VnPictureData, "vnpicture">;
 export type TvTreeNode = Node<TvTreeData, "tvtree">;
 export type TmTitleNode = Node<{ label: string } & Record<string, unknown>, "tmtitle">;
 export type PkChartNode = Node<PkChartData, "pkchart">;
@@ -890,6 +918,8 @@ export type AnyNode =
   | PkBlockNode
   | TmBoxNode
   | TvNodeNode
+  | VnAreaNode
+  | VnPictureNode
   | TvTreeNode
   | TmTitleNode
   | PkChartNode
