@@ -16,6 +16,7 @@ export interface MenuState {
 }
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  agentflow: { type: "shape", shape: "round" },
   cynefin: { type: "fam", what: "item" },
   venn: { type: "fam", what: "set" },
   treeview: { type: "fam", what: "file" },

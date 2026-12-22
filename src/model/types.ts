@@ -22,6 +22,7 @@ export type DiagramKind =
   | "swimlane"
   | "ishikawa"
   | "eventmodeling"
+  | "agentflow"
   | "gantt"
   | "wardley"
   | "quadrant"
@@ -176,6 +177,11 @@ export interface ShapeNodeData extends Record<string, unknown> {
    * icon pack the reader may not have, which is the problem `img` solves.
    */
   icon?: string;
+  /**
+   * A shape written as `@{ shape: … }` that the canvas has no drawing of
+   * (`lin-doc`): drawn as a box, written back as it was while it stays one.
+   */
+  extShape?: string;
 }
 
 /** classDef name → style declarations ("fill:#f9f", "stroke:#333", …). */
@@ -1189,5 +1195,5 @@ export function labelSize(styles: string[] | undefined): number {
  * the same nodes, edges, inspector and palette, another layout.
  */
 export function flowLike(kind: DiagramKind): boolean {
-  return kind === "flowchart" || kind === "swimlane";
+  return kind === "flowchart" || kind === "swimlane" || kind === "agentflow";
 }

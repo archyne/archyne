@@ -63,6 +63,7 @@ const KINDS: DiagramKind[] = [
   "treeview",
   "venn",
   "cynefin",
+  "agentflow",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the

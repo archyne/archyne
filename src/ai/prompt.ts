@@ -484,6 +484,17 @@ Budget,Savings,300`,
     "Pest control"`,
     marks: ["Choosing a garden layout", "Watering"],
   },
+  agentflow: {
+    document: `agentflow LR
+  order[/Order comes in/] --> check{In stock?}
+  check -->|yes| pack(Pack it)`,
+    request: "when it is not in stock, look it up with the supplier tool",
+    answer: `agentflow LR
+  order[/Order comes in/] --> check{In stock?}
+  check -->|yes| pack(Pack it)
+  check -->|no| supplier[[Ask the supplier]]`,
+    marks: ["Order comes in", "Pack it"],
+  },
 };
 
 /**

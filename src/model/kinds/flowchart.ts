@@ -111,6 +111,11 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
         label: unplaceholder(String(v.text ?? id)),
         ...(v.labelType === "markdown" ? { markdown: true } : {}),
         shape: normalizeShape(v.type),
+        // A shape the canvas has no drawing for (`@{ shape: lin-doc }`):
+        // drawn as a box, written back as it was.
+        ...(typeof v.type === "string" && v.type && normalizeShape(v.type) !== v.type
+          ? { extShape: v.type }
+          : {}),
         direction,
         ...(classes.length ? { classes } : {}),
         ...(styles.length ? { styles } : {}),
@@ -294,8 +299,12 @@ export function serializeFlowchart(
   const emitNode = (n: AnyNode, indent: string) => {
     if (n.type !== "shape") return;
     const picture = pictureDecl(n.data);
+    const ext =
+      !picture && n.data.extShape && n.data.shape === "square"
+        ? `@{ shape: ${n.data.extShape}, label: "${n.data.label.replace(/"/g, "#quot;")}" }`
+        : null;
     lines.push(
-      `${indent}${n.id}${picture ?? bracket(n.data.shape, n.data.label, n.data.markdown)}`,
+      `${indent}${n.id}${picture ?? ext ?? bracket(n.data.shape, n.data.label, n.data.markdown)}`,
     );
   };
 

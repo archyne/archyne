@@ -350,6 +350,10 @@ async function parseDiagramLocked(
   } else if (type === "eventmodeling") {
     kind = "eventmodeling";
     parsed = (await loadEventModeling()).parseEventModeling(code);
+  } else if (type === "agentflow") {
+    // The flowchart grammar under another header, its groups `flow … end`.
+    kind = "agentflow";
+    parsed = parseFlowchart(db);
   } else if (type === "swimlane") {
     // The flowchart grammar under another header; the lanes are its subgraphs.
     kind = "swimlane";
@@ -469,6 +473,12 @@ export function serializeDiagram({
       out = em.serializeEventModeling(nodes, edges);
       break;
     }
+    case "agentflow":
+      // A flowchart, written under its own header, its groups `flow`.
+      out = serializeFlowchart(direction, nodes, edges, classDefs)
+        .replace(/^flowchart (\w+)/, "agentflow $1")
+        .replace(/^(\s*)subgraph\b/gm, "$1flow");
+      break;
     case "swimlane":
       // A flowchart, written under its own header — the direction on it.
       out = serializeFlowchart(direction, nodes, edges, classDefs).replace(
@@ -832,6 +842,7 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
     case "usecase":
       return { label: "", uc: { rel: "association", arrowType: 0 } };
     case "swimlane":
+    case "agentflow":
       return { label: "", stroke: "normal", arrow: "arrow_point" };
     case "ishikawa":
       return { label: "" };

@@ -41,6 +41,8 @@ interface Blocks {
  */
 const BLOCKS: Record<string, Blocks> = {
   flowchart: { open: /^subgraph\b/, close: /^end(\s|$)/, middle: null },
+  // An agent flow's groups are `flow … end`.
+  agentflow: { open: /^flow\b/, close: /^end(\s|$)/, middle: null },
   // A block diagram's group: `block:id["Label"]:2` … `end`, or a bare `block`.
   block: { open: /^block(:|\s*$)/, close: /^end(\s|$)/, middle: null },
   // A use case diagram's system boundary: `systemBoundary shop[Shop]` … `end`.
@@ -68,6 +70,7 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^usecase-beta\b/, "usecase"],
   // The flowchart grammar under another header: its lanes are subgraphs.
   [/^swimlane-beta\b/, "flowchart"],
+  [/^agentflow(-beta)?\b/, "agentflow"],
 ];
 
 /**

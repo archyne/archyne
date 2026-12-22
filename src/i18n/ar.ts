@@ -453,6 +453,15 @@ export const messages: Messages = {
   "kind.swimlane": "مخطط المسارات",
   "kind.ishikawa": "مخطط عظم السمكة",
   "kind.eventmodeling": "نموذج أحداث",
+  "kind.agentflow": "تدفق الوكلاء",
+  "palette.agentflowHint":
+    "عمل الوكيل خطواتٍ: مهام وأدوات وقرارات ومدخلات وإجراءات، كلٌّ بالشكل الذي يمنحه agentflow في Mermaid. اسحب من خطوة إلى التالية لربطهما؛ ويجمع التدفق الخطوات.",
+  "af.task": "مهمة",
+  "af.tool": "أداة",
+  "af.decision": "قرار",
+  "af.input": "مُدخل",
+  "af.action": "إجراء",
+  "af.flow": "تدفق",
   "kind.cynefin": "إطار كنفين",
   "palette.cynefinHint":
     "كل عنصر شارة في مجاله. اسحبه إلى مجال آخر لنقله؛ واختر واحدًا واضغط Enter لعنصر بعده. ومن دون تحديد، تكون الانتقالات بين المجالات في المفتش.",

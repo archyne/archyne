@@ -433,6 +433,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Agent flows on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:agentflow-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Cynefin frameworks on the canvas
         if: matrix.shard == 'rest'
         run: npm run test:e2e:cynefin-canvas
