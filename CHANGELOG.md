@@ -379,6 +379,17 @@ CSS class names and internal store shape are _not_ public API.
   node written with a shape the canvas has no drawing of
   (`@{ shape: lin-doc }`) used to come back a plain box on the next save;
   it is drawn as a box and written back as it was while it stays one.
+- **Railroad diagrams on the canvas.** Mermaid's `railroad-beta` and its
+  EBNF, ABNF and PEG dialects, each rule drawn as its track, laid out as
+  Mermaid's railroad renderer lays it out: the rule's name and markers,
+  terminals in rounded boxes, other rules in square ones, specials between
+  question marks, choices branching and joining on arcs, optional parts
+  with a bypass over them, repetitions with a loop under them. A
+  `railroad-beta` rule is renamed — every `nonterminal` naming it renamed
+  with it — its definition rewritten in the inspector, a rule added after
+  it with Enter, moved with Alt and ↑ or ↓, or deleted, in its own text,
+  comments kept; a dialect's rules are drawn and edited in the code. The
+  renderer draws railroad diagrams too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

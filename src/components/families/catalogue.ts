@@ -39,6 +39,8 @@ const venn = () => import("../venn/VnViews");
 const vennFields = () => import("../venn/VnFields");
 const cynefin = () => import("../cynefin/CfViews");
 const cynefinFields = () => import("../cynefin/CfFields");
+const railroad = () => import("../railroad/RrViews");
+const railroadFields = () => import("../railroad/RrFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -60,6 +62,8 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   vnunion: slot(venn, "VnAreaView"),
   cfpicture: slot(cynefin, "CfPictureView"),
   cfitem: slot(cynefin, "CfItemView"),
+  rrrule: slot(railroad, "RrRuleView"),
+  rrtitle: slot(railroad, "RrTitleView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -83,6 +87,7 @@ export const FAMILY_FIELDS: Record<
   vnset: slot(vennFields, "VnAreaFields"),
   vnunion: slot(vennFields, "VnAreaFields"),
   cfitem: slot(cynefinFields, "CfItemFields"),
+  rrrule: slot(railroadFields, "RrRuleFields"),
 };
 
 /** A family's own panel with nothing picked, for one without a form of its own. */
@@ -152,6 +157,14 @@ export const FAMILY_PALETTE: Partial<
     },
   ],
   cynefin: [{ labelKey: "cynefin.item", what: "item", preview: "M8,7 h32 v10 h-32 Z" }],
+  railroad: [
+    {
+      labelKey: "railroad.rule",
+      what: "rule",
+      preview:
+        "M2,12 H10 M10,6 h12 v12 h-12 Z M22,12 H30 M30,6 h12 a6,6 0 0 1 0,12 h-12 a6,6 0 0 1 0,-12 M44,12 H46",
+    },
+  ],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */

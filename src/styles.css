@@ -4890,6 +4890,9 @@ body.resizing-side {
 .doc-kind.k-eventmodeling {
   background: #b45f06;
 }
+.doc-kind.k-railroad {
+  background: #8e7cc3;
+}
 .doc-kind.k-agentflow {
   background: #674ea7;
 }

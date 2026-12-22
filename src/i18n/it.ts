@@ -458,6 +458,16 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.railroad": "Diagramma a binari",
+  "palette.railroadHint":
+    "Ogni regola è disegnata come il suo binario: terminali in riquadri arrotondati, altre regole in riquadri squadrati, scelte che si diramano, parti facoltative aggirate, ripetizioni che tornano indietro. Scegli una regola per rinominarla, riscriverne la definizione o spostarla.",
+  "railroad.rule": "Regola",
+  "railroad.name": "Nome",
+  "railroad.definition": "Definizione",
+  "railroad.definitionHint":
+    'terminal("x"), nonterminal("regola"), sequence(…), choice(…), optional(…), oneOrMore(…), zeroOrMore(…), special("…"). Rinominare una regola rinomina ogni nonterminal che la nomina.',
+  "railroad.readOnly":
+    "Le regole di questo dialetto sono disegnate qui e si modificano nel codice.",
   "kind.agentflow": "Flusso di agenti",
   "palette.agentflowHint":
     "Il lavoro di un agente come passi: attività, strumenti, decisioni, input e azioni, ognuno con la forma che gli dà agentflow di Mermaid. Trascina da un passo al successivo per collegarli; un Flusso raggruppa i passi.",

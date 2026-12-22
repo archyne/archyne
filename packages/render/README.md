@@ -250,12 +250,12 @@ look different.
 
 ## Families
 
-All twenty-seven that Archyne edits on the canvas: flowchart, state, ER, class,
+All twenty-eight that Archyne edits on the canvas: flowchart, state, ER, class,
 C4, architecture, sequence, SysML requirements, mindmaps, timelines, kanban
 boards, sankey diagrams, git graphs, block, use case, swimlane and fishbone
 diagrams, event models, gantt charts, Wardley maps, quadrant charts,
-packet diagrams, treemaps, tree views, Venn diagrams, Cynefin frameworks
-and agent flows. `canRender(kind)` says so, and `renderSvg` throws
+packet diagrams, treemaps, tree views, Venn diagrams, Cynefin frameworks,
+agent flows and railroad diagrams. `canRender(kind)` says so, and `renderSvg` throws
 `UnsupportedFamilyError` for a kind it does not know rather than returning half
 a picture.
 

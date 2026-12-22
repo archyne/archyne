@@ -495,6 +495,15 @@ Budget,Savings,300`,
   check -->|no| supplier[[Ask the supplier]]`,
     marks: ["Order comes in", "Pack it"],
   },
+  railroad: {
+    document: `railroad-beta
+  greeting = choice(terminal("hi"), terminal("hello"));`,
+    request: "add a rule for a farewell: bye or goodbye",
+    answer: `railroad-beta
+  greeting = choice(terminal("hi"), terminal("hello"));
+  farewell = choice(terminal("bye"), terminal("goodbye"));`,
+    marks: ["greeting", "hello"],
+  },
 };
 
 /**

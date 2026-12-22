@@ -442,6 +442,15 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.railroad": "铁路图",
+  "palette.railroadHint":
+    "每条规则绘制为其轨道：终结符为圆角框，其他规则为方框，选择会分叉，可选部分有旁路，重复会回环。选中规则可重命名、改写其定义或移动。",
+  "railroad.rule": "规则",
+  "railroad.name": "名称",
+  "railroad.definition": "定义",
+  "railroad.definitionHint":
+    'terminal("x")、nonterminal("rule")、sequence(…)、choice(…)、optional(…)、oneOrMore(…)、zeroOrMore(…)、special("…")。重命名规则会同时重命名引用它的每个 nonterminal。',
+  "railroad.readOnly": "此方言的规则在这里绘制，在代码中编辑。",
   "kind.agentflow": "智能体流程",
   "palette.agentflowHint":
     "将智能体的工作表示为步骤：任务、工具、决策、输入和动作，各用 Mermaid agentflow 赋予的形状。从一个步骤拖到下一个以连接；流程用于把步骤分组。",

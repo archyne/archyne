@@ -1,0 +1,33 @@
+/* A railroad diagram's rules on the canvas. */
+
+.react-flow__node-rrtitle {
+  pointer-events: none;
+}
+
+.rrc-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rrc-rule {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+
+.rrc-rule svg {
+  display: block;
+  overflow: visible;
+}
+
+.rrc-rule.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.rr-definition {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  min-height: 80px;
+}

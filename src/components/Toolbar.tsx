@@ -64,6 +64,7 @@ const KINDS: DiagramKind[] = [
   "venn",
   "cynefin",
   "agentflow",
+  "railroad",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
