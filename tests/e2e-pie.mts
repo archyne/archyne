@@ -1,7 +1,7 @@
 /**
  * Pie charts, edited as a table of slices beside Mermaid's drawing of them:
  *
- *   - New… → Pie chart opens one, drawn read-only, its slices in the panel
+ *   - New… → Pie chart opens one, drawn on the canvas, its slices in the panel
  *     with their shares;
  *   - a slice's label or value changes its line and nothing else, and the
  *     drawing follows;
@@ -47,7 +47,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )

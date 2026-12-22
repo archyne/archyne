@@ -41,6 +41,8 @@ const cynefin = () => import("../cynefin/CfViews");
 const cynefinFields = () => import("../cynefin/CfFields");
 const railroad = () => import("../railroad/RrViews");
 const railroadFields = () => import("../railroad/RrFields");
+const pie = () => import("../pie/PiViews");
+const pieFields = () => import("../pie/PiFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -64,6 +66,8 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   cfitem: slot(cynefin, "CfItemView"),
   rrrule: slot(railroad, "RrRuleView"),
   rrtitle: slot(railroad, "RrTitleView"),
+  pipicture: slot(pie, "PiPictureView"),
+  pislice: slot(pie, "PiSliceView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -88,6 +92,7 @@ export const FAMILY_FIELDS: Record<
   vnunion: slot(vennFields, "VnAreaFields"),
   cfitem: slot(cynefinFields, "CfItemFields"),
   rrrule: slot(railroadFields, "RrRuleFields"),
+  pislice: slot(pieFields, "PiSliceFields"),
 };
 
 /** A family's own panel with nothing picked, for one without a form of its own. */
@@ -165,6 +170,7 @@ export const FAMILY_PALETTE: Partial<
         "M2,12 H10 M10,6 h12 v12 h-12 Z M22,12 H30 M30,6 h12 a6,6 0 0 1 0,12 h-12 a6,6 0 0 1 0,-12 M44,12 H46",
     },
   ],
+  pie: [{ labelKey: "pie.slice", what: "slice", preview: "M24,12 L24,2 A10,10 0 0 1 33,16 Z" }],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
@@ -173,4 +179,5 @@ export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = {
   quadrant: "quadrantChart",
   packet: "packet",
   treemap: "treemap",
+  pie: "pie",
 };

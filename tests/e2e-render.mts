@@ -1035,6 +1035,34 @@ const FAMILIES: Array<{
     ],
     wants: "digit =",
   },
+  {
+    // One slice: the whole pie, its share on it.
+    kind: "pie",
+    nodes: [
+      {
+        ...node(
+          "pi2",
+          "pislice",
+          {
+            label: "All",
+            value: 1,
+            line: 2,
+            colour: 0,
+            path: "M225,40 A185,185 0 1 1 225,410 A185,185 0 1 1 225,40 Z",
+            tx: 225,
+            ty: 86,
+            share: "100%",
+            editable: true,
+          },
+          0,
+        ),
+        style: { width: 450, height: 450 },
+        width: 450,
+        height: 450,
+      } as AnyNode,
+    ],
+    wants: "100%",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -1049,7 +1077,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

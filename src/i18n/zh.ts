@@ -442,6 +442,11 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.pie": "饼图",
+  "palette.pieHint":
+    "每个扇区是与其占比相应的楔形，从顶部按书写顺序顺时针排列。选中可重命名或修改其值；Enter 在其后添加扇区，Alt 加 ↑ 或 ↓ 沿饼图移动。未选中时，扇区以表格形式在检查器中。",
+  "piec.readOnly": "此图的扇区无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "piec.share": "占饼图的 {share}。",
   "kind.railroad": "铁路图",
   "palette.railroadHint":
     "每条规则绘制为其轨道：终结符为圆角框，其他规则为方框，选择会分叉，可选部分有旁路，重复会回环。选中规则可重命名、改写其定义或移动。",

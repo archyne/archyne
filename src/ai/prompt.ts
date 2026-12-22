@@ -504,6 +504,19 @@ Budget,Savings,300`,
   farewell = choice(terminal("bye"), terminal("goodbye"));`,
     marks: ["greeting", "hello"],
   },
+  pie: {
+    document: `pie
+  title Garden
+  "Roses" : 12
+  "Tulips" : 30`,
+    request: "add daisies, twenty of them",
+    answer: `pie
+  title Garden
+  "Roses" : 12
+  "Tulips" : 30
+  "Daisies" : 20`,
+    marks: ["Roses", "Tulips"],
+  },
 };
 
 /**

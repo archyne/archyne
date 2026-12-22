@@ -390,6 +390,16 @@ CSS class names and internal store shape are _not_ public API.
   it with Enter, moved with Alt and ↑ or ↓, or deleted, in its own text,
   comments kept; a dialect's rules are drawn and edited in the code. The
   renderer draws railroad diagrams too.
+- **Pie charts on the canvas.** Drawn as Mermaid draws them: a 450-square
+  pie, a wedge per slice clockwise from the top in the order written (one
+  under 1% kept out of the pie and in the legend), its share on it, a ring
+  round them, the title over the pie and the legend to its right, with
+  values when the chart says `showData`, a donut's hole when its config
+  gives one. A wedge — the only part of its slice's box that takes a click,
+  so every slice can be picked — is renamed or given another value in its
+  line, a slice added after it with Enter, moved round the pie with Alt
+  and ↑ or ↓, or deleted. With nothing picked, the slices' table is in the
+  inspector as before. The renderer draws pie charts too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

@@ -455,6 +455,12 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.pie": "Gráfico circular",
+  "palette.pieHint":
+    "Cada porción es una cuña tan grande como su parte, en sentido horario desde arriba en el orden escrito. Elige una para renombrarla o cambiar su valor; Intro añade una porción después, Alt con ↑ o ↓ la mueve por el círculo. Sin selección, las porciones son una tabla en el inspector.",
+  "piec.readOnly":
+    "Las porciones de este gráfico no se pudieron emparejar con sus líneas, así que se dibuja pero no se edita aquí: edítalo en el código.",
+  "piec.share": "{share} del círculo.",
   "kind.railroad": "Diagrama de vías",
   "palette.railroadHint":
     "Cada regla se dibuja como su vía: terminales en cajas redondeadas, otras reglas en cajas cuadradas, elecciones que se ramifican, partes opcionales con desvío, repeticiones que vuelven atrás. Elige una regla para renombrarla, reescribir su definición o moverla.",

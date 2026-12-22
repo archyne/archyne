@@ -17,6 +17,7 @@ import type { DiagramKind } from "../model/types";
  * and one parsed but not drawn should say so rather than come back empty.
  */
 export const SUPPORTED = new Set<DiagramKind>([
+  "pie",
   "railroad",
   "agentflow",
   "cynefin",

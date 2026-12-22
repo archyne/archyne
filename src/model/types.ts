@@ -31,7 +31,8 @@ export type DiagramKind =
   | "treeview"
   | "venn"
   | "cynefin"
-  | "railroad";
+  | "railroad"
+  | "pie";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -939,6 +940,30 @@ export interface RrRuleData extends Record<string, unknown> {
 }
 
 export type RrRuleNode = Node<RrRuleData, "rrrule">;
+
+/** A pie chart's slice: its label and value, its line, its wedge and share. */
+export interface PiSliceData extends Record<string, unknown> {
+  label: string;
+  value: number;
+  line: number;
+  /** Its colour, by its place among the slices. */
+  colour: number;
+  path: string;
+  tx: number;
+  ty: number;
+  share: string;
+  editable: boolean;
+}
+
+/** A pie chart's title and legend, around its slices. */
+export interface PiPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  legend: Array<{ x: number; y: number; text: string }>;
+}
+
+export type PiSliceNode = Node<PiSliceData, "pislice">;
+export type PiPictureNode = Node<PiPictureData, "pipicture">;
 export type RrTitleNode = Node<{ label: string } & Record<string, unknown>, "rrtitle">;
 export type CfPictureNode = Node<CfPictureData, "cfpicture">;
 export type VnPictureNode = Node<VnPictureData, "vnpicture">;
@@ -973,6 +998,8 @@ export type AnyNode =
   | VnAreaNode
   | CfItemNode
   | RrRuleNode
+  | PiSliceNode
+  | PiPictureNode
   | RrTitleNode
   | CfPictureNode
   | VnPictureNode

@@ -65,6 +65,7 @@ const KINDS: DiagramKind[] = [
   "cynefin",
   "agentflow",
   "railroad",
+  "pie",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -287,7 +288,6 @@ export function Toolbar() {
         </option>
       ))}
       {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
-      <option value="pie">{t("new.pie")}</option>
       <option value="xychart">{t("new.xychart")}</option>
       <option value="radar">{t("new.radar")}</option>
       <option value="journey">{t("new.journey")}</option>

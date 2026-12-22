@@ -461,6 +461,12 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.pie": "Pie chart",
+  "palette.pieHint":
+    "Each slice is a wedge as big as its share, clockwise from the top in the order written. Pick one to rename it or change its value; Enter adds a slice after it, Alt with ↑ or ↓ moves it round the pie. With nothing picked, the slices are a table in the inspector.",
+  "piec.readOnly":
+    "This chart's slices could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
+  "piec.share": "{share} of the pie.",
   "kind.railroad": "Railroad diagram",
   "palette.railroadHint":
     "Each rule is drawn as its track: terminals in rounded boxes, other rules in square ones, choices branching, optional parts bypassed, repetitions looping back. Pick a rule to rename it, rewrite its definition, or move it.",
