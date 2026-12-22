@@ -449,6 +449,14 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.xychart": "XY グラフ",
+  "palette.xychartHint":
+    "カテゴリの上の棒と線を、Mermaid と同じ配置で表示します。棒または線上の点を選ぶと値を変えられます（入力するか、値の軸に沿ってドラッグ）。カテゴリ名も変えられます。Enter で後ろにカテゴリを追加、Alt と ← / → で軸に沿って移動。何も選ばないと、データはインスペクターの表にあります。",
+  "xyc.readOnly":
+    "このグラフの系列を行と対応付けられないため、描画はしますがここでは編集できません。コードで編集してください。",
+  "xyc.valueIn": "{category} の {series}",
+  "xyc.drag": "値の軸に沿ってドラッグすると値が変わります。",
+  "xyc.series": "系列",
   "kind.pie": "円グラフ",
   "palette.pieHint":
     "各スライスは割合に応じたくさび形で、上から時計回りに書かれた順に並びます。選ぶと名前や値を変えられます。Enter で後ろにスライスを追加、Alt と ↑ / ↓ で円の中を移動。何も選ばないと、スライスはインスペクターの表にあります。",

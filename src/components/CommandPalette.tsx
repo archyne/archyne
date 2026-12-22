@@ -58,6 +58,7 @@ const KINDS: DiagramKind[] = [
   "agentflow",
   "railroad",
   "pie",
+  "xychart",
 ];
 
 const THEMES = [

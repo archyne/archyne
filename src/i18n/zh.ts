@@ -442,6 +442,13 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.xychart": "XY 图表",
+  "palette.xychartHint":
+    "类别上的柱和线，按 Mermaid 的方式布局。选中一根柱或线上的一个点可修改其值——输入或沿数值轴拖动——或重命名其类别；Enter 在其后添加类别，Alt 加 ← 或 → 沿轴移动。未选中时，数据以表格形式在检查器中。",
+  "xyc.readOnly": "此图的系列无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "xyc.valueIn": "{category} 的 {series}",
+  "xyc.drag": "沿数值轴拖动以修改其值。",
+  "xyc.series": "系列",
   "kind.pie": "饼图",
   "palette.pieHint":
     "每个扇区是与其占比相应的楔形，从顶部按书写顺序顺时针排列。选中可重命名或修改其值；Enter 在其后添加扇区，Alt 加 ↑ 或 ↓ 沿饼图移动。未选中时，扇区以表格形式在检查器中。",

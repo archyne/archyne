@@ -43,6 +43,8 @@ const railroad = () => import("../railroad/RrViews");
 const railroadFields = () => import("../railroad/RrFields");
 const pie = () => import("../pie/PiViews");
 const pieFields = () => import("../pie/PiFields");
+const xychart = () => import("../xychart/XyViews");
+const xychartFields = () => import("../xychart/XyFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -68,6 +70,10 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   rrtitle: slot(railroad, "RrTitleView"),
   pipicture: slot(pie, "PiPictureView"),
   pislice: slot(pie, "PiSliceView"),
+  xypicture: slot(xychart, "XyPictureView"),
+  xyline: slot(xychart, "XyLineView"),
+  xybar: slot(xychart, "XyBarView"),
+  xypoint: slot(xychart, "XyPointView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -93,6 +99,8 @@ export const FAMILY_FIELDS: Record<
   cfitem: slot(cynefinFields, "CfItemFields"),
   rrrule: slot(railroadFields, "RrRuleFields"),
   pislice: slot(pieFields, "PiSliceFields"),
+  xybar: slot(xychartFields, "XyValueFields"),
+  xypoint: slot(xychartFields, "XyValueFields"),
 };
 
 /** A family's own panel with nothing picked, for one without a form of its own. */
@@ -171,6 +179,19 @@ export const FAMILY_PALETTE: Partial<
     },
   ],
   pie: [{ labelKey: "pie.slice", what: "slice", preview: "M24,12 L24,2 A10,10 0 0 1 33,16 Z" }],
+  xychart: [
+    {
+      labelKey: "xy.category",
+      what: "next",
+      preview: "M6,20 h36 M14,20 v-10 h6 v10 M28,20 v-14 h6 v14",
+    },
+    {
+      labelKey: "xy.bar",
+      what: "bar",
+      preview: "M6,20 h36 M10,20 v-6 h6 v6 M21,20 v-10 h6 v10 M32,20 v-14 h6 v14",
+    },
+    { labelKey: "xy.line", what: "line", preview: "M6,18 L16,12 L26,14 L40,5" },
+  ],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
@@ -180,4 +201,5 @@ export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = {
   packet: "packet",
   treemap: "treemap",
   pie: "pie",
+  xychart: "xychart",
 };

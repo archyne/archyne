@@ -1,6 +1,7 @@
 import type { Node, Edge } from "@xyflow/react";
 import type { EdgeStyle } from "./edgeStyle";
 import type { NodeStyle } from "./nodeStyle";
+import type { XyBack, XyScale } from "../render/xychart";
 
 /** Diagram families the editor supports on the shared canvas. */
 export type DiagramKind =
@@ -32,7 +33,8 @@ export type DiagramKind =
   | "venn"
   | "cynefin"
   | "railroad"
-  | "pie";
+  | "pie"
+  | "xychart";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -963,6 +965,52 @@ export interface PiPictureData extends Record<string, unknown> {
 }
 
 export type PiSliceNode = Node<PiSliceData, "pislice">;
+
+/** An XY chart's bar or point on a line: its row (category) in its series, its value. */
+export interface XyPointData extends Record<string, unknown> {
+  /** Its category, as the x axis names it. */
+  label: string;
+  value: number;
+  /** Its series' line, and its row among the categories. */
+  line: number;
+  row: number;
+  series: string;
+  plot: number;
+  horizontal: boolean;
+  /** Where its value sits along the value axis, from its box's top (or left). */
+  pin: number;
+  /** A bar's rectangle in its box (the box is never thinner than can be picked). */
+  rx: number;
+  ry: number;
+  rw: number;
+  rh: number;
+  /** Its category can be renamed (the x axis lists them). */
+  named: boolean;
+  editable: boolean;
+}
+
+/** An XY chart's line: its path, behind its points. */
+export interface XyLineData extends Record<string, unknown> {
+  label: string;
+  path: string;
+  plot: number;
+}
+
+/** What is behind an XY chart's bars and lines: titles, axes, legend. */
+export interface XyPictureData extends Record<string, unknown> {
+  label: string;
+  back: XyBack;
+  scale: XyScale | null;
+  horizontal: boolean;
+  editable: boolean;
+  /** How many values each row drew. */
+  drawn: number[];
+}
+
+export type XyBarNode = Node<XyPointData, "xybar">;
+export type XyPointNode = Node<XyPointData, "xypoint">;
+export type XyLineNode = Node<XyLineData, "xyline">;
+export type XyPictureNode = Node<XyPictureData, "xypicture">;
 export type PiPictureNode = Node<PiPictureData, "pipicture">;
 export type RrTitleNode = Node<{ label: string } & Record<string, unknown>, "rrtitle">;
 export type CfPictureNode = Node<CfPictureData, "cfpicture">;
@@ -999,6 +1047,10 @@ export type AnyNode =
   | CfItemNode
   | RrRuleNode
   | PiSliceNode
+  | XyBarNode
+  | XyPointNode
+  | XyLineNode
+  | XyPictureNode
   | PiPictureNode
   | RrTitleNode
   | CfPictureNode
