@@ -460,6 +460,37 @@ export const messages: Messages = {
   "kind.usecase": "Anwendungsfalldiagramm",
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
+  "kind.eventmodeling": "Event-Modell",
+  "palette.eventmodelingHint":
+    "Frames laufen in der geschriebenen Reihenfolge von links nach rechts, jeder in seiner Bahn: Bildschirme und Automatisierungen, Befehle und Read Models, Ereignisse. Wählen Sie einen Frame und drücken Sie Enter für den, der üblicherweise folgt; Alt mit den Pfeilen verschiebt ihn auf der Zeitachse; ziehen Sie von einem Frame zu einem späteren für ein ->>.",
+  "em.ui": "Bildschirm / UI",
+  "em.pcr": "Automatisierung",
+  "em.cmd": "Befehl",
+  "em.rmo": "Read Model",
+  "em.evt": "Ereignis",
+  "em.name": "Name",
+  "em.nameHint":
+    "Als ein Wort geschrieben: „Add item“ wird AddItem. Shop.AddItem legt ihn in die Bahn Shop.",
+  "em.kind": "Art",
+  "em.reset": "Reset-Frame: nichts davor führt zu ihm",
+  "em.data": "Daten",
+  "em.dataBlock": "Seine Daten sind der Block {name}, im Code zu bearbeiten.",
+  "em.id": "Frame {id}",
+  "em.attached": "{notes} Notizen, {scenarios} Szenarien, im Code erhalten",
+  "em.addNext": "{kind} danach hinzufügen",
+  "em.earlier": "Früher",
+  "em.later": "Später",
+  "em.delete": "Löschen",
+  "em.relation": "Geschrieben als ->> {from} am Frame, zu dem sie führt.",
+  "em.deleteRelation": "Beziehung löschen",
+  "em.readOnly":
+    "Ein Frame in dieser Datei läuft über mehr als eine Zeile; er wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie ihn im Code.",
+  "em.hint":
+    "Pfeile ohne ->> ergeben sich aus der Reihenfolge: in jeden Frame vom nächsten davor in einer anderen Bahn. Ein Reset-Frame beginnt neu.",
+  "em.connectLater":
+    "Ein Frame kann nur einem früher geschriebenen folgen: Mermaid zeichnet kein ->> zu einem späteren Frame. Verschieben Sie ihn zuerst nach vorn.",
+  "em.connectSelf": "Ein Frame kann nicht sich selbst folgen.",
+  "em.connectAlready": "Dieser Frame folgt bereits diesem.",
   "palette.ishikawaHint":
     "Die Wirkung ist der Kopf; jede Kategorie eine Gräte, ihre Ursachen daran. Wähle einen Knoten und füge darin eine Ursache hinzu — Tab — oder einen Knoten danach — Enter; Alt mit den Pfeilen verschiebt ihn am Nachbarn vorbei.",
   "ik.effect": "Wirkung",

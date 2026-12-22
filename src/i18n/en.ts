@@ -460,6 +460,37 @@ export const en = {
   "kind.usecase": "Use case diagram",
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
+  "kind.eventmodeling": "Event model",
+  "palette.eventmodelingHint":
+    "Frames run left to right in the order written, each in its lane: screens and automations, commands and read models, events. Pick a frame and press Enter for the one that usually follows; Alt with the arrows moves it along the timeline; drag from one frame to a later one for a ->>.",
+  "em.ui": "Screen / UI",
+  "em.pcr": "Automation",
+  "em.cmd": "Command",
+  "em.rmo": "Read model",
+  "em.evt": "Event",
+  "em.name": "Name",
+  "em.nameHint":
+    "Written as one word: “Add item” becomes AddItem. Shop.AddItem puts it in the Shop lane.",
+  "em.kind": "Kind",
+  "em.reset": "Reset frame: nothing before it leads into it",
+  "em.data": "Data",
+  "em.dataBlock": "Its data is the block {name}, edited in the code.",
+  "em.id": "Frame {id}",
+  "em.attached": "{notes} notes, {scenarios} scenarios, kept in the code",
+  "em.addNext": "Add {kind} after",
+  "em.earlier": "Earlier",
+  "em.later": "Later",
+  "em.delete": "Delete",
+  "em.relation": "Written as ->> {from} on the frame it leads into.",
+  "em.deleteRelation": "Delete relation",
+  "em.readOnly":
+    "A frame in this file runs over more than one line, so it is drawn but not edited here: edit it in the code.",
+  "em.hint":
+    "Arrows without ->> are drawn from the order: into each frame from the nearest one before it in another lane. A reset frame starts afresh.",
+  "em.connectLater":
+    "A frame can only follow one written before it: Mermaid draws no ->> to a later frame. Move it earlier first.",
+  "em.connectSelf": "A frame cannot follow itself.",
+  "em.connectAlready": "That frame already follows this one.",
   "palette.ishikawaHint":
     "The effect is the head; each category a bone, its causes along it. Pick a node and add a cause inside it — Tab — or a node after it — Enter; Alt with the arrows moves one past its neighbour.",
   "ik.effect": "Effect",

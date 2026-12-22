@@ -53,6 +53,7 @@ const KINDS: DiagramKind[] = [
   "usecase",
   "swimlane",
   "ishikawa",
+  "eventmodeling",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -166,7 +167,8 @@ export function Toolbar() {
     kind !== "kanban" &&
     kind !== "sankey" &&
     kind !== "block" &&
-    kind !== "ishikawa" ? (
+    kind !== "ishikawa" &&
+    kind !== "eventmodeling" ? (
       <select
         className="tb-compact"
         value={direction === "TD" ? "TB" : direction}

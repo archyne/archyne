@@ -34,6 +34,7 @@ export const SUPPORTED = new Set<DiagramKind>([
   "usecase",
   "swimlane",
   "ishikawa",
+  "eventmodeling",
 ]);
 
 /** Whether this family has a drawing here, for callers deciding a route. */

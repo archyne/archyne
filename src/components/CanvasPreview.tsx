@@ -6,6 +6,7 @@ import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
 import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
 import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
+import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -37,6 +38,7 @@ import {
   loadGitGraph,
   loadBlock,
   loadIshikawa,
+  loadEventModeling,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -78,6 +80,8 @@ const nodeTypes: NodeTypes = {
   uccase: UcCaseSlot,
   iknode: IkNodeSlot,
   ikbones: IkBonesSlot,
+  emframe: EmFrameSlot,
+  emlanes: EmLanesSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -92,6 +96,7 @@ const edgeTypes: EdgeTypes = {
   mindmap: MindmapEdgeSlot,
   skflow: SankeyFlowSlot,
   gtlink: GitLinkSlot,
+  emrel: EmRelationSlot,
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
@@ -220,6 +225,9 @@ export function CanvasPreview({ code }: { code: string }) {
         } else if (parsed.kind === "ishikawa") {
           const ishikawa = await loadIshikawa();
           nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "eventmodeling") {
+          const em = await loadEventModeling();
+          nodes = placeNodes(parsed.nodes, em.layoutEventModeling(parsed.nodes), parsed.kind);
         } else if (parsed.kind === "block") {
           const block = await loadBlock();
           nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);

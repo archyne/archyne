@@ -20,6 +20,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   usecase: "UC",
   swimlane: "SW",
   ishikawa: "IK",
+  eventmodeling: "EM",
 };
 
 /**

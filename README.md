@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Seventeen Mermaid diagram families, all with visual editing and two-way
+Eighteen Mermaid diagram families, all with visual editing and two-way
 sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
 diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -599,6 +599,17 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   sibling, and deleting takes what is under it. With nothing picked, the
   effect is in the inspector. Laid out from the outline every time;
   comments and indentation are kept as written.
+- **Event models** (`eventmodeling`) — a system told as a timeline, laid
+  out as Mermaid lays one out: screens and automations, commands and read
+  models, events, each in its lane (a lane of its own for each namespace),
+  the frames left to right in the order written, and the relations Mermaid
+  draws — the `->>` written, and from the order the rest. A frame is
+  renamed, retyped, given data or made a reset frame in its line; **Enter**
+  adds the frame that usually follows it (a command after a screen, an
+  event after a command…), **Alt+arrows** move it along the timeline, and
+  a drag to a later frame writes a `->>`. Notes, scenarios and data blocks
+  are kept as written. Unlike Mermaid 12.3, frames never land on one
+  another, and a namespace's frames share its lane.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical

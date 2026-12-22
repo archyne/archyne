@@ -104,6 +104,7 @@
     "test:e2e:usecase-canvas": "tsx tests/e2e-usecase-canvas.mts",
     "test:e2e:swimlane-canvas": "tsx tests/e2e-swimlane-canvas.mts",
     "test:e2e:ishikawa-canvas": "tsx tests/e2e-ishikawa-canvas.mts",
+    "test:e2e:eventmodeling-canvas": "tsx tests/e2e-eventmodeling-canvas.mts",
     "test:e2e:treemap": "tsx tests/e2e-treemap.mts",
     "test:e2e:icons": "tsx tests/e2e-icons.mts",
     "test:e2e:import": "tsx tests/e2e-import.mts",

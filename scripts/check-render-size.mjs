@@ -75,6 +75,7 @@ const FAMILIES = {
   gitgraph: ["src/render/gitgraph.ts", "src/render/gitSvg.ts"],
   usecase: ["src/render/usecase.ts", "src/render/ucSvg.ts"],
   ishikawa: ["src/render/ishikawa.ts", "src/render/ikSvg.ts"],
+  eventmodeling: ["src/render/eventmodeling.ts", "src/render/emSvg.ts"],
 };
 
 const result = await build({

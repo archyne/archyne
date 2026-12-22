@@ -20,7 +20,8 @@ export type DiagramKind =
   | "block"
   | "usecase"
   | "swimlane"
-  | "ishikawa";
+  | "ishikawa"
+  | "eventmodeling";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -676,6 +677,34 @@ export interface IkBonesData extends Record<string, unknown> {
 
 export type IkNodeNode = Node<IkNodeData, "iknode">;
 export type IkBonesNode = Node<IkBonesData, "ikbones">;
+
+/** An event model's frame: what it is, its name as written, and its line. */
+export interface EmFrameData extends Record<string, unknown> {
+  /** The name as written: `AddItem`, or `Shop.AddItem` with its namespace. */
+  label: string;
+  entity: "ui" | "pcr" | "cmd" | "rmo" | "evt";
+  /** `rf`: a reset frame, which no frame before it leads into. */
+  reset: boolean;
+  /** The frame's id in the file, `01`. */
+  fid: string;
+  line: number;
+  /** Its data as shown: written inline, or a data block it names. */
+  data?: string;
+  /** Inline data as written between the braces; absent when it has none or names a block. */
+  inline?: string;
+  /** The data block it names, `[[Item]]`. */
+  dataRef?: string;
+}
+
+/** The lanes behind an event model's frames, in canvas coordinates. */
+export interface EmLanesData extends Record<string, unknown> {
+  label: string;
+  lanes: Array<{ y: number; height: number; label: string }>;
+  width: number;
+}
+
+export type EmFrameNode = Node<EmFrameData, "emframe">;
+export type EmLanesNode = Node<EmLanesData, "emlanes">;
 export type UcCaseNode = Node<UcCaseData, "uccase">;
 export type GitBranchNode = Node<GitBranchData, "gtbranch">;
 
@@ -689,6 +718,8 @@ export type AnyNode =
   | UcActorNode
   | IkNodeNode
   | IkBonesNode
+  | EmFrameNode
+  | EmLanesNode
   | UcCaseNode
   | GitBranchNode
   | KanbanColumnNode
@@ -781,6 +812,8 @@ export interface FlowEdgeData extends Record<string, unknown> {
     /** Where it crosses between lanes: at the commit it leaves, or the one it reaches. */
     cross?: "source" | "target";
   };
+  /** An event model's relation: written with `->>`, or drawn from the order. */
+  em?: { explicit: boolean };
 }
 
 /**
@@ -836,7 +869,8 @@ export type NodeSeed =
   | { type: "ucactor" }
   | { type: "uccase"; shape: "ellipse" | "rect" }
   | { type: "ikcategory" }
-  | { type: "ikcause" };
+  | { type: "ikcause" }
+  | { type: "emframe"; entity: "ui" | "pcr" | "cmd" | "rmo" | "evt" };
 
 /* ---------- sizing ---------- */
 

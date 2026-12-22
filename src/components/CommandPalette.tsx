@@ -46,6 +46,7 @@ const KINDS: DiagramKind[] = [
   "usecase",
   "swimlane",
   "ishikawa",
+  "eventmodeling",
 ];
 
 const THEMES = [

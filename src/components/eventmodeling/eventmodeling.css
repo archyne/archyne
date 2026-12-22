@@ -1,0 +1,130 @@
+/* An event model's lanes, frames and relations. Loaded with the views, so
+   only when one is open; kept out of styles.css, which build-box-model.mjs
+   reads. Frames are in Mermaid's colours under either theme. */
+
+:root {
+  --em-lane: #1a1c24;
+  --em-lane-stroke: #262935;
+}
+
+:root[data-theme="light"] {
+  --em-lane: rgb(250, 250, 250);
+  --em-lane-stroke: rgb(240, 240, 240);
+}
+
+.react-flow__node-emlanes {
+  pointer-events: none;
+}
+
+.em-lanes {
+  display: block;
+  overflow: visible;
+}
+
+.em-lane {
+  fill: var(--em-lane);
+  stroke: var(--em-lane-stroke);
+}
+
+.em-lane-label {
+  fill: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.em-frame {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid;
+  border-radius: 3px;
+  color: #161827;
+  text-align: center;
+}
+
+/* A reset frame starts afresh: nothing before it leads into it. */
+.em-frame.reset {
+  border-style: dashed;
+  border-width: 2px;
+}
+
+.em-frame.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+/* Wrapped only where the layout wrapped it: a name has no spaces, and is
+   as wide as the box was made for it. */
+.em-name {
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.em-data {
+  align-self: stretch;
+  overflow: hidden;
+  margin: 8px 0 0;
+  font-family: "Cascadia Code", Consolas, monospace;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.em-handle {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border: 1.5px solid var(--bg);
+  opacity: 0;
+}
+
+.em-frame:hover .em-handle,
+.em-frame.selected .em-handle {
+  opacity: 1;
+}
+
+.em-rel {
+  stroke: var(--edge) !important;
+  stroke-width: 1.25;
+}
+
+.em-rel.selected {
+  stroke: var(--accent) !important;
+  stroke-width: 2;
+}
+
+.em-head {
+  fill: var(--edge);
+}
+
+.em-head.selected {
+  fill: var(--accent);
+}
+
+/* The inspector's fields. */
+.em-hint {
+  margin: 8px 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.em-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.em-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
