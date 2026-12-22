@@ -293,6 +293,20 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Fishbone (Ishikawa) diagrams on the canvas.** An effect and its causes,
+  drawn as Mermaid draws them: the effect the head on the right, the spine
+  running left with its arrowhead at the head, each category a bone
+  slanting off it — above, then below, a pair at a time leftwards — and its
+  causes along the bone, written to its left with a tick to it, a cause's
+  own causes indented under it. The outline is read as Mermaid reads it,
+  levels counted from the first category's indent, and every tree in the
+  tests is checked against Mermaid's. Edited like a mindmap: Tab adds a
+  cause inside the node picked, Enter a node after it (after the effect, a
+  first category), Alt and an arrow move one past its sibling, a deletion
+  takes what is under it; the palette adds a category or a cause. With
+  nothing picked, the inspector holds the effect — a fishbone takes no acc
+  lines. Laid out from its outline every time; comments and indentation
+  stay as written. The renderer draws fishbones too.
 - **Swimlane diagrams on the canvas.** Mermaid's `swimlane-beta` is its
   flowchart grammar with another layout: the top-level subgraphs are lanes.
   So it is edited as a flowchart is — shapes, icons, labels, styles,

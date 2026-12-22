@@ -32,6 +32,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   block: { type: "blblock" },
   usecase: { type: "uccase", shape: "ellipse" },
   swimlane: { type: "shape", shape: "square" },
+  ishikawa: { type: "ikcause" },
 };
 
 /**

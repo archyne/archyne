@@ -19,6 +19,7 @@ const KIND_TAG: Record<DiagramKind, string> = {
   block: "BL",
   usecase: "UC",
   swimlane: "SW",
+  ishikawa: "IK",
 };
 
 /**

@@ -5,6 +5,7 @@ import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
 import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
 import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
+import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
 import {
   ConnectionMode,
   ReactFlow,
@@ -35,6 +36,7 @@ import {
   loadSankey,
   loadGitGraph,
   loadBlock,
+  loadIshikawa,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -74,6 +76,8 @@ const nodeTypes: NodeTypes = {
   gtbranch: GitBranchSlot,
   ucactor: UcActorSlot,
   uccase: UcCaseSlot,
+  iknode: IkNodeSlot,
+  ikbones: IkBonesSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -213,6 +217,9 @@ export function CanvasPreview({ code }: { code: string }) {
         } else if (parsed.kind === "gitgraph") {
           const git = await loadGitGraph();
           nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "ishikawa") {
+          const ishikawa = await loadIshikawa();
+          nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
         } else if (parsed.kind === "block") {
           const block = await loadBlock();
           nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);

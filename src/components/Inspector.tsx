@@ -616,6 +616,12 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "tlsection":
     case "tltitle":
       return <TimelineFields node={node} />;
+    case "iknode":
+      return (
+        <Suspense fallback={null}>
+          <IkNodeFieldsLazy node={node} />
+        </Suspense>
+      );
     case "ucactor":
     case "uccase":
       return (
@@ -1366,6 +1372,14 @@ const SankeyFlowFieldsLazy = lazy(() =>
   import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyFlowFields })),
 );
 
+// A fishbone's node fields, and with nothing picked its effect.
+const IkNodeFieldsLazy = lazy(() =>
+  import("./ishikawa/IkFields").then((m) => ({ default: m.IkNodeFields })),
+);
+const IkMetaLazy = lazy(() =>
+  import("./ishikawa/IkFields").then((m) => ({ default: m.IkMeta })),
+);
+
 // A use case diagram's actor, use case and relationship fields.
 const UsecaseNodeFieldsLazy = lazy(() =>
   import("./usecase/UsecaseFields").then((m) => ({ default: m.UsecaseNodeFields })),
@@ -1396,7 +1410,8 @@ function nodeName(node: AnyNode): string {
     node.type === "sknode" ||
     node.type === "gtbranch" ||
     node.type === "ucactor" ||
-    node.type === "uccase"
+    node.type === "uccase" ||
+    node.type === "iknode"
   ) {
     return String(node.data.label);
   }
@@ -1518,6 +1533,14 @@ export function Inspector() {
   // the quickest way to type many — the editor it had before its canvas.
   // A git graph the same: its steps as a list, problems named; a block
   // diagram its grid.
+  // A fishbone takes no acc lines; its subject is its effect.
+  if (kind === "ishikawa") {
+    return (
+      <Suspense fallback={null}>
+        <IkMetaLazy />
+      </Suspense>
+    );
+  }
   if (kind === "sankey" || kind === "gitgraph" || kind === "block") {
     const Editor = FORM_EDITORS[kind === "gitgraph" ? "gitGraph" : kind];
     return (

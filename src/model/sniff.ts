@@ -29,6 +29,7 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^block(-beta)?\b/, "block"],
   [/^usecase-beta\b/, "usecase"],
   [/^swimlane-beta\b/, "swimlane"],
+  [/^ishikawa(-beta)?\b/, "ishikawa"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

@@ -45,6 +45,7 @@ const KINDS: DiagramKind[] = [
   "block",
   "usecase",
   "swimlane",
+  "ishikawa",
 ];
 
 const THEMES = [

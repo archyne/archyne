@@ -333,6 +333,24 @@ Budget,Savings,300`,
   review --> sign`,
     marks: ["Write a quote", "Review terms"],
   },
+  ishikawa: {
+    document: `ishikawa-beta
+  Slow checkout
+    Software
+      Payment provider timeouts
+    People
+      Untrained cashiers`,
+    request: "add a hardware category with old card readers",
+    answer: `ishikawa-beta
+  Slow checkout
+    Software
+      Payment provider timeouts
+    People
+      Untrained cashiers
+    Hardware
+      Old card readers`,
+    marks: ["Slow checkout", "Payment provider timeouts"],
+  },
 };
 
 /**

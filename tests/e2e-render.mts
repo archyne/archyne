@@ -515,6 +515,62 @@ const FAMILIES: Array<{
     ],
     wants: "Check out",
   },
+  {
+    // An effect, one category and one cause, where the fishbone layout puts them.
+    kind: "ishikawa",
+    nodes: [
+      {
+        ...node(
+          "ik-bones",
+          "ikbones",
+          {
+            label: "",
+            strokes: [
+              { x1: -160, y1: 0, x2: 0, y2: 0, role: "spine" },
+              { x1: -40, y1: 0, x2: -83, y2: -96, role: "bone" },
+              { x1: -72, y1: -72, x2: -62, y2: -72, role: "tick" },
+            ],
+          },
+          -124,
+        ),
+        position: { x: -160, y: -124 },
+        style: { width: 300, height: 146 },
+        width: 300,
+        height: 146,
+      } as AnyNode,
+      {
+        ...node(
+          "ik1",
+          "iknode",
+          { label: "Late deliveries", role: "head", depth: 0, line: 1 },
+          -22,
+        ),
+        style: { width: 140, height: 44 },
+        width: 140,
+        height: 44,
+      } as AnyNode,
+      {
+        ...node(
+          "ik2",
+          "iknode",
+          { label: "People", role: "category", depth: 1, line: 2 },
+          -124,
+        ),
+        position: { x: -118, y: -124 },
+        style: { width: 70, height: 28 },
+        width: 70,
+        height: 28,
+      } as AnyNode,
+      {
+        ...node("ik3", "iknode", { label: "Untrained", role: "cause", depth: 2, line: 3 }, -84),
+        position: { x: -140, y: -84 },
+        style: { width: 68, height: 24 },
+        width: 68,
+        height: 24,
+      } as AnyNode,
+    ],
+    wants: "Untrained",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -529,7 +585,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };
