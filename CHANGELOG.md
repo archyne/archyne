@@ -411,6 +411,19 @@ CSS class names and internal store shape are _not_ public API.
   removes it with its value in every series. Horizontal charts too. With
   nothing picked, the data's table is in the inspector as before. The
   renderer draws XY charts too.
+- **Radar charts on the canvas.** Drawn as Mermaid draws them: a 600-square
+  chart, its rings — circles, or polygons through the axes — an axis per
+  axis clockwise from the top with its label just past the end, each curve
+  through its values as Mermaid's closed round curve or a polygon, the
+  title over it and the legend at its top right. Each value is a point on
+  its axis, dragged along it for another value — rounded as finely as the
+  curve's values, held inside the scale when the chart sets a `max` — or
+  picked to type one or rename its axis; Enter adds an axis after it, Alt
+  and ← or → move it round, Delete removes it with its value in every
+  curve. A curve is picked by its area — the only part of its box that
+  takes a click — renamed or deleted. With nothing picked, the radar and
+  table are in the inspector as before. The renderer draws radar charts
+  too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

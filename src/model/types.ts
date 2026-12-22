@@ -34,7 +34,8 @@ export type DiagramKind =
   | "cynefin"
   | "railroad"
   | "pie"
-  | "xychart";
+  | "xychart"
+  | "radar";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -1007,6 +1008,44 @@ export interface XyPictureData extends Record<string, unknown> {
   drawn: number[];
 }
 
+/** A radar chart's rings, axes, title and legend, behind its curves. */
+export interface RdPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  axes: string[];
+  ticks: number;
+  polygon: boolean;
+  /** The curves' labels, when the legend is shown. */
+  legend: string[];
+  min: number;
+  max: number;
+  /** Which curves are drawn (a curve with a value too few or too many is not). */
+  drawn: boolean[];
+  editable: boolean;
+}
+
+/** A radar chart's curve: its place among the curves, its shape. */
+export interface RdCurveData extends Record<string, unknown> {
+  label: string;
+  curve: number;
+  path: string;
+  editable: boolean;
+}
+
+/** A curve's value on an axis: the point it passes through there. */
+export interface RdPointData extends Record<string, unknown> {
+  /** The axis's label. */
+  label: string;
+  curve: number;
+  curveLabel: string;
+  axis: number;
+  value: number;
+  editable: boolean;
+}
+
+export type RdPictureNode = Node<RdPictureData, "rdpicture">;
+export type RdCurveNode = Node<RdCurveData, "rdcurve">;
+export type RdPointNode = Node<RdPointData, "rdpoint">;
 export type XyBarNode = Node<XyPointData, "xybar">;
 export type XyPointNode = Node<XyPointData, "xypoint">;
 export type XyLineNode = Node<XyLineData, "xyline">;
@@ -1047,6 +1086,9 @@ export type AnyNode =
   | CfItemNode
   | RrRuleNode
   | PiSliceNode
+  | RdPictureNode
+  | RdCurveNode
+  | RdPointNode
   | XyBarNode
   | XyPointNode
   | XyLineNode

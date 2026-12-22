@@ -45,6 +45,8 @@ const pie = () => import("../pie/PiViews");
 const pieFields = () => import("../pie/PiFields");
 const xychart = () => import("../xychart/XyViews");
 const xychartFields = () => import("../xychart/XyFields");
+const radar = () => import("../radar/RdViews");
+const radarFields = () => import("../radar/RdFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -74,6 +76,9 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   xyline: slot(xychart, "XyLineView"),
   xybar: slot(xychart, "XyBarView"),
   xypoint: slot(xychart, "XyPointView"),
+  rdpicture: slot(radar, "RdPictureView"),
+  rdcurve: slot(radar, "RdCurveView"),
+  rdpoint: slot(radar, "RdPointView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -101,6 +106,8 @@ export const FAMILY_FIELDS: Record<
   pislice: slot(pieFields, "PiSliceFields"),
   xybar: slot(xychartFields, "XyValueFields"),
   xypoint: slot(xychartFields, "XyValueFields"),
+  rdcurve: slot(radarFields, "RdCurveFields"),
+  rdpoint: slot(radarFields, "RdPointFields"),
 };
 
 /** A family's own panel with nothing picked, for one without a form of its own. */
@@ -192,6 +199,10 @@ export const FAMILY_PALETTE: Partial<
     },
     { labelKey: "xy.line", what: "line", preview: "M6,18 L16,12 L26,14 L40,5" },
   ],
+  radar: [
+    { labelKey: "rd.axis", what: "axis", preview: "M24,12 L24,2 M24,12 L33,17 M24,12 L15,17" },
+    { labelKey: "rdc.curve", what: "curve", preview: "M24,4 L32,15 L17,17 Z" },
+  ],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
@@ -202,4 +213,5 @@ export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = {
   treemap: "treemap",
   pie: "pie",
   xychart: "xychart",
+  radar: "radar",
 };

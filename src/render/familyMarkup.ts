@@ -1,5 +1,6 @@
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
 import type { PaletteName } from "./boxModel";
+import { radarMarkup } from "./radarSvg";
 import { xychartMarkup } from "./xychartSvg";
 import { pieMarkup } from "./pieSvg";
 import { railroadMarkup } from "./railroadSvg";
@@ -27,6 +28,7 @@ export const FAMILY_MARKUP: Partial<
     ) => string
   >
 > = {
+  radar: radarMarkup,
   xychart: xychartMarkup,
   pie: pieMarkup,
   railroad: railroadMarkup,

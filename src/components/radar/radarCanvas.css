@@ -1,0 +1,61 @@
+/* A radar chart on the canvas. The picture and every curve's box cover the
+   whole chart: only a curve's shape takes a click, so the curves under it
+   and the points over it can be picked too. */
+
+.react-flow__node.react-flow__node-rdpicture,
+.react-flow__node.react-flow__node-rdcurve,
+.rdc-picture,
+.rdc-curve {
+  pointer-events: none !important;
+}
+
+.rdc-picture,
+.rdc-curve,
+.rdc-point {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.rdc-ring {
+  fill: var(--text);
+  fill-opacity: 0.05;
+  stroke: var(--text);
+  stroke-opacity: 0.3;
+  stroke-width: 1;
+}
+
+.rdc-axis {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.rdc-text {
+  fill: var(--text);
+}
+
+.rdc-shape {
+  pointer-events: visiblePainted;
+  fill-opacity: 0.5;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.rdc-curve.selected .rdc-shape {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.rdc-point {
+  cursor: grab;
+}
+
+.rdc-point circle {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.rdc-point.selected circle {
+  stroke: var(--accent);
+  stroke-width: 3;
+}

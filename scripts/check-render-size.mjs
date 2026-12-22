@@ -68,6 +68,7 @@ const CORE_BUDGET_GZIP = 28 * 1024;
  */
 const FAMILY_BUDGET_GZIP = 2.5 * 1024;
 const FAMILIES = {
+  radar: ["src/render/radar.ts", "src/render/radarSvg.ts"],
   xychart: ["src/render/xychart.ts", "src/render/xychartSvg.ts"],
   pie: ["src/render/pie.ts", "src/render/pieSvg.ts"],
   railroad: ["src/render/railroad.ts", "src/render/railroadSvg.ts"],

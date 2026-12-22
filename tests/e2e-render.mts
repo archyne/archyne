@@ -1129,6 +1129,46 @@ const FAMILIES: Array<{
     ],
     wants: "Monthly sales",
   },
+  {
+    // One curve, three axes behind it.
+    kind: "radar",
+    nodes: [
+      {
+        ...node(
+          "rd-picture",
+          "rdpicture",
+          {
+            label: "",
+            title: "Grades",
+            axes: ["Math", "Science", "English"],
+            ticks: 5,
+            polygon: false,
+            legend: ["Alice"],
+            min: 0,
+            max: 100,
+            drawn: [true],
+            editable: true,
+          },
+          0,
+        ),
+        style: { width: 700, height: 700 },
+        width: 700,
+        height: 700,
+      } as AnyNode,
+      {
+        ...node(
+          "rdc0",
+          "rdcurve",
+          { label: "Alice", curve: 0, path: "M350,100 L550,450 L150,450 Z", editable: true },
+          0,
+        ),
+        style: { width: 700, height: 700 },
+        width: 700,
+        height: 700,
+      } as AnyNode,
+    ],
+    wants: "Science",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -1143,7 +1183,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path, g[data-id^='xy'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path, g[data-id^='xy'] rect, g[data-id^='rd'] path",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

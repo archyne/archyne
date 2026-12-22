@@ -449,6 +449,17 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.radar": "レーダーチャート",
+  "palette.radarHint":
+    "各カーブは軸ごとの値を通る形で、Mermaid と同じように描かれます。点を軸に沿ってドラッグすると値が変わり、選ぶと値を入力したり軸の名前を変えたりできます。Enter で後ろに軸を追加、Alt と ← / → で回して移動。カーブは面を選ぶと名前の変更や削除ができます。何も選ばないと、値はインスペクターの表にあります。",
+  "rdc.readOnly":
+    "このグラフのカーブを行と対応付けられないため、描画はしますがここでは編集できません。コードで編集してください。",
+  "rdc.valueOn": "{axis} の {curve}",
+  "rdc.drag": "点を軸に沿ってドラッグすると値が変わります。",
+  "rdc.curve": "カーブ",
+  "rdc.curveHint": "値は点です。軸に沿ってドラッグしてください。",
+  "rdc.deleteAxis": "軸 {name} を削除",
+  "rdc.deleteCurve": "{name} を削除",
   "kind.xychart": "XY グラフ",
   "palette.xychartHint":
     "カテゴリの上の棒と線を、Mermaid と同じ配置で表示します。棒または線上の点を選ぶと値を変えられます（入力するか、値の軸に沿ってドラッグ）。カテゴリ名も変えられます。Enter で後ろにカテゴリを追加、Alt と ← / → で軸に沿って移動。何も選ばないと、データはインスペクターの表にあります。",
