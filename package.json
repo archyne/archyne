@@ -105,6 +105,7 @@
     "test:e2e:swimlane-canvas": "tsx tests/e2e-swimlane-canvas.mts",
     "test:e2e:ishikawa-canvas": "tsx tests/e2e-ishikawa-canvas.mts",
     "test:e2e:eventmodeling-canvas": "tsx tests/e2e-eventmodeling-canvas.mts",
+    "test:e2e:journey-canvas": "tsx tests/e2e-journey-canvas.mts",
     "test:e2e:radar-canvas": "tsx tests/e2e-radar-canvas.mts",
     "test:e2e:xychart-canvas": "tsx tests/e2e-xychart-canvas.mts",
     "test:e2e:pie-canvas": "tsx tests/e2e-pie-canvas.mts",

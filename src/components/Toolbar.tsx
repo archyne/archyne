@@ -68,6 +68,7 @@ const KINDS: DiagramKind[] = [
   "pie",
   "xychart",
   "radar",
+  "journey",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -290,7 +291,6 @@ export function Toolbar() {
         </option>
       ))}
       {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
-      <option value="journey">{t("new.journey")}</option>
     </select>
   );
 

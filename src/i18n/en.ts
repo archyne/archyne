@@ -461,6 +461,12 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.journey": "User journey",
+  "palette.journeyHint":
+    "The tasks left to right under their sections, each with a face — higher the better it went — as Mermaid lays them out. Drag a face up or down to score its task, or a task to another place in the journey; Enter adds a task after the one picked, Alt with ← or → moves it in its section. With nothing picked, the tasks and actors are in the inspector.",
+  "jyc.readOnly":
+    "This journey's tasks could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
+  "jyc.drag": "Drag its face up or down to score it.",
   "kind.radar": "Radar chart",
   "palette.radarHint":
     "Each curve is a shape through its values, an axis to each, drawn as Mermaid draws it. Drag a point along its axis to change the value, or pick it to type one or rename its axis; Enter adds an axis after it, Alt with ← or → moves it round. Pick a curve by its area to rename or delete it. With nothing picked, the values are a table in the inspector.",

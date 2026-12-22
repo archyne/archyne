@@ -47,6 +47,8 @@ const xychart = () => import("../xychart/XyViews");
 const xychartFields = () => import("../xychart/XyFields");
 const radar = () => import("../radar/RdViews");
 const radarFields = () => import("../radar/RdFields");
+const journey = () => import("../journey/JyViews");
+const journeyFields = () => import("../journey/JyFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -79,6 +81,10 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   rdpicture: slot(radar, "RdPictureView"),
   rdcurve: slot(radar, "RdCurveView"),
   rdpoint: slot(radar, "RdPointView"),
+  jypicture: slot(journey, "JyPictureView"),
+  jysection: slot(journey, "JySectionView"),
+  jytask: slot(journey, "JyTaskView"),
+  jyface: slot(journey, "JyFaceView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -108,6 +114,9 @@ export const FAMILY_FIELDS: Record<
   xypoint: slot(xychartFields, "XyValueFields"),
   rdcurve: slot(radarFields, "RdCurveFields"),
   rdpoint: slot(radarFields, "RdPointFields"),
+  jysection: slot(journeyFields, "JySectionFields"),
+  jytask: slot(journeyFields, "JyTaskFields"),
+  jyface: slot(journeyFields, "JyTaskFields"),
 };
 
 /** A family's own panel with nothing picked, for one without a form of its own. */
@@ -203,6 +212,14 @@ export const FAMILY_PALETTE: Partial<
     { labelKey: "rd.axis", what: "axis", preview: "M24,12 L24,2 M24,12 L33,17 M24,12 L15,17" },
     { labelKey: "rdc.curve", what: "curve", preview: "M24,4 L32,15 L17,17 Z" },
   ],
+  journey: [
+    { labelKey: "jr.task", what: "task", preview: "M10,6 h28 v12 h-28 Z" },
+    {
+      labelKey: "tl.section",
+      what: "section",
+      preview: "M4,3 h40 v7 h-40 Z M4,13 h18 v8 h-18 Z M26,13 h18 v8 h-18 Z",
+    },
+  ],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
@@ -214,4 +231,5 @@ export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = {
   pie: "pie",
   xychart: "xychart",
   radar: "radar",
+  journey: "journey",
 };

@@ -1,0 +1,69 @@
+/* A user journey on the canvas. The picture behind takes no clicks. */
+
+.react-flow__node.react-flow__node-jypicture,
+.jyc-picture {
+  pointer-events: none !important;
+}
+
+.jyc-picture,
+.jyc-box,
+.jyc-face {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.jyc-title,
+.jyc-text {
+  fill: var(--text);
+}
+
+.jyc-drop {
+  stroke: var(--text);
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}
+
+.jyc-arrow {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.jyc-label {
+  fill: #ffffff;
+}
+
+.jyc-box {
+  cursor: pointer;
+}
+
+.jyc-box.selected > rect {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.jyc-face {
+  cursor: grab;
+}
+
+.jyc-head {
+  fill: #fff8dc;
+  stroke: #999999;
+  stroke-width: 2;
+}
+
+.jyc-face.selected .jyc-head {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.jyc-eye {
+  fill: #666666;
+}
+
+.jyc-mouth {
+  fill: none;
+  stroke: #666666;
+  stroke-width: 1.5;
+}

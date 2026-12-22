@@ -458,6 +458,12 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.journey": "Percorso utente",
+  "palette.journeyHint":
+    "Le attività da sinistra a destra sotto le loro sezioni, ognuna con una faccina — più in alto, meglio è andata — disposte come le dispone Mermaid. Trascina una faccina in su o in giù per dare un punteggio alla sua attività, o un'attività in un altro punto del percorso; Invio aggiunge un'attività dopo quella scelta, Alt con ← o → la sposta nella sua sezione. Senza selezione, attività e attori sono nell'inspector.",
+  "jyc.readOnly":
+    "Le attività di questo percorso non corrispondono alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
+  "jyc.drag": "Trascina la sua faccina in su o in giù per darle un punteggio.",
   "kind.radar": "Grafico radar",
   "palette.radarHint":
     "Ogni curva è una forma che passa per i suoi valori, uno per asse, disegnata come la disegna Mermaid. Trascina un punto lungo il suo asse per cambiarne il valore, o sceglilo per scriverlo o rinominarne l'asse; Invio aggiunge un asse dopo, Alt con ← o → lo sposta intorno. Scegli una curva dalla sua area per rinominarla o eliminarla. Senza selezione, i valori sono una tabella nell'inspector.",

@@ -433,6 +433,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: User journeys on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:journey-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Radar charts on the canvas
         if: matrix.shard == 'rest'
         run: npm run test:e2e:radar-canvas

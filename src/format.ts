@@ -66,6 +66,8 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^timeline\b/, "timeline"],
   // A gantt chart's tasks go under their sections as a timeline's periods do.
   [/^gantt\b/, "timeline"],
+  // So do a user journey's.
+  [/^journey\b/, "timeline"],
   [/^block(-beta)?\b/, "block"],
   [/^usecase-beta\b/, "usecase"],
   // The flowchart grammar under another header: its lanes are subgraphs.

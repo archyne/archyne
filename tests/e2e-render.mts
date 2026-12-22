@@ -1169,6 +1169,33 @@ const FAMILIES: Array<{
     ],
     wants: "Science",
   },
+  {
+    // One task, under its section.
+    kind: "journey",
+    nodes: [
+      {
+        ...node(
+          "jy4",
+          "jytask",
+          {
+            label: "Make tea",
+            line: 4,
+            fill: 0,
+            score: 5,
+            people: [{ name: "Me", colour: 0 }],
+            lines: ["Make tea"],
+            order: 0,
+            editable: true,
+          },
+          0,
+        ),
+        style: { width: 150, height: 50 },
+        width: 150,
+        height: 50,
+      } as AnyNode,
+    ],
+    wants: "Make tea",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -1183,7 +1210,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path, g[data-id^='xy'] rect, g[data-id^='rd'] path",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect, g[data-id^='rr'] rect, g[data-id^='pi'] path, g[data-id^='xy'] rect, g[data-id^='rd'] path, g[data-id^='jy'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

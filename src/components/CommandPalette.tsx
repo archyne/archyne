@@ -60,6 +60,7 @@ const KINDS: DiagramKind[] = [
   "pie",
   "xychart",
   "radar",
+  "journey",
 ];
 
 const THEMES = [

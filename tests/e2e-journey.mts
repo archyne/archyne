@@ -48,7 +48,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
@@ -80,7 +80,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1100 } });
     "each with its score picked",
     await task(page, "Look for oat milk").getByRole("radio", { name: "2, bad" }).isChecked(),
   );
-  check("Mermaid draws it", await drawn(page, "Look for oat milk"));
+  check("drawn on the canvas", await drawn(page, "Look for oat milk"));
 }
 
 {
