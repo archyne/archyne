@@ -398,6 +398,23 @@ Budget,Savings,300`,
   Library -> Shelving`,
     marks: ["Reader", "Catalogue"],
   },
+  quadrant: {
+    document: `quadrantChart
+  title Reading list
+  x-axis Short --> Long
+  y-axis Light --> Deep
+  Essays: [0.2, 0.7]
+  Novels: [0.8, 0.4]`,
+    request: "add a long, deep history book",
+    answer: `quadrantChart
+  title Reading list
+  x-axis Short --> Long
+  y-axis Light --> Deep
+  Essays: [0.2, 0.7]
+  Novels: [0.8, 0.4]
+  History: [0.85, 0.9]`,
+    marks: ["Essays", "Novels"],
+  },
 };
 
 /**

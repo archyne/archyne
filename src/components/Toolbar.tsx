@@ -57,6 +57,7 @@ const KINDS: DiagramKind[] = [
   "eventmodeling",
   "gantt",
   "wardley",
+  "quadrant",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the
@@ -280,7 +281,6 @@ export function Toolbar() {
       ))}
       {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
       <option value="pie">{t("new.pie")}</option>
-      <option value="quadrantChart">{t("new.quadrantChart")}</option>
       <option value="xychart">{t("new.xychart")}</option>
       <option value="radar">{t("new.radar")}</option>
       <option value="journey">{t("new.journey")}</option>

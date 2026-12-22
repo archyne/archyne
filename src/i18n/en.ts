@@ -461,6 +461,13 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.quadrant": "Quadrant chart",
+  "palette.quadrantHint":
+    "Each point is where it is on the chart: drag it to move it. Pick one and press Enter for a point beside it. With nothing picked, the title, axes and quadrants are in the inspector.",
+  "quadrant.x": "Across (0 to 1)",
+  "quadrant.y": "Up (0 to 1)",
+  "quadrant.readOnly":
+    "This chart's points could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
   "kind.wardley": "Wardley map",
   "palette.wardleyHint":
     "Each component is where it is on the map: up for what the user sees, right for how evolved it is. Drag one to move it; drag from one to another to link them; Enter adds a component the picked one needs, linked to it.",

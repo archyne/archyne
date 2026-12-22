@@ -461,6 +461,13 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.quadrant": "Quadrantendiagramm",
+  "palette.quadrantHint":
+    "Jeder Punkt steht dort, wo er im Diagramm ist: ziehen Sie ihn, um ihn zu verschieben. Wählen Sie einen und drücken Sie Enter für einen Punkt daneben. Ohne Auswahl stehen Titel, Achsen und Quadranten im Inspektor.",
+  "quadrant.x": "Waagerecht (0 bis 1)",
+  "quadrant.y": "Senkrecht (0 bis 1)",
+  "quadrant.readOnly":
+    "Die Punkte dieses Diagramms ließen sich nicht seinen Zeilen zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
   "kind.wardley": "Wardley-Map",
   "palette.wardleyHint":
     "Jede Komponente steht dort, wo sie auf der Karte ist: oben, was der Nutzer sieht, rechts, wie entwickelt sie ist. Ziehen Sie eine, um sie zu verschieben; ziehen Sie von einer zur anderen, um sie zu verbinden; Enter fügt eine Komponente hinzu, die die gewählte braucht, mit ihr verbunden.",

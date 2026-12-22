@@ -1,7 +1,7 @@
 /**
- * Quadrant charts, edited on a plot beside Mermaid's drawing of them:
+ * Quadrant charts, edited on the plot in the inspector with nothing picked:
  *
- *   - New… → Quadrant chart opens one, drawn read-only, its points on the
+ *   - New… → Quadrant chart opens one, drawn on the canvas, its points on the
  *     plot where Mermaid puts them;
  *   - a point dragged on the plot lands at the coordinates it was let go
  *     at, its line alone rewritten, and the drawing follows;
@@ -48,7 +48,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
@@ -70,7 +70,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   console.log("A new one");
   await page.goto(`${BASE}/`);
   await ready(page);
-  await page.getByRole("combobox", { name: "New diagram" }).selectOption("quadrantChart");
+  await page.getByRole("combobox", { name: "New diagram" }).selectOption("quadrant");
   check("New… → Quadrant chart", await waitCode(page, /^quadrantChart\n/));
   await editor(page).waitFor({ timeout: 20000 });
   check("its points are on the plot", (await editor(page).locator(".qd-point").count()) === 4);
@@ -173,7 +173,7 @@ await page.screenshot({ path: "e2e-out/quadrant-e2e.png" });
     await p.addInitScript((theme) => localStorage.setItem("graph:theme", theme), theme);
     await p.goto(`${BASE}/`);
     await ready(p);
-    await p.getByRole("combobox", { name: "New diagram" }).selectOption("quadrantChart");
+    await p.getByRole("combobox", { name: "New diagram" }).selectOption("quadrant");
     await editor(p).waitFor({ timeout: 20000 });
     await point(p, "Dark mode").focus();
     await p.addScriptTag({ path: axePath });

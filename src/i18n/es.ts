@@ -455,6 +455,13 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.quadrant": "Gráfico de cuadrantes",
+  "palette.quadrantHint":
+    "Cada punto está donde está en el gráfico: arrástralo para moverlo. Elige uno y pulsa Intro para un punto a su lado. Sin selección, el título, los ejes y los cuadrantes están en el inspector.",
+  "quadrant.x": "En horizontal (de 0 a 1)",
+  "quadrant.y": "En vertical (de 0 a 1)",
+  "quadrant.readOnly":
+    "Los puntos de este gráfico no se pudieron emparejar con sus líneas, así que se dibuja pero no se edita aquí: edítalo en el código.",
   "kind.wardley": "Mapa de Wardley",
   "palette.wardleyHint":
     "Cada componente está donde está en el mapa: arriba lo que el usuario ve, a la derecha cuán evolucionado está. Arrástralo para moverlo; arrastra de uno a otro para enlazarlos; Intro añade un componente que necesita el elegido, enlazado a él.",

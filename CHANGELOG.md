@@ -308,6 +308,15 @@ CSS class names and internal store shape are _not_ public API.
   written; deleting one takes its links, evolve and pipeline. A link is
   picked and made dashed, given a flow and a label, or deleted. The
   renderer draws Wardley maps too.
+- **Quadrant charts on the canvas.** Every quadrant, label, the border and
+  every point where Mermaid's own QuadrantBuilder puts them, in each
+  theme's colours, a point's class or styling colour and size kept. A
+  point is dragged to where it belongs, its coordinates rewritten as
+  Mermaid's lexer takes them; picked, it is renamed or its place typed;
+  Enter adds a point beside it and the palette one in the middle. With
+  nothing picked, the inspector holds the title, axes, quadrant names and
+  plot as before, and it still opens a file Mermaid refuses. The renderer
+  draws quadrant charts too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

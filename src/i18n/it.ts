@@ -458,6 +458,13 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.quadrant": "Grafico a quadranti",
+  "palette.quadrantHint":
+    "Ogni punto sta dove si trova sul grafico: trascinalo per spostarlo. Scegline uno e premi Invio per un punto accanto. Senza selezione, titolo, assi e quadranti sono nell'inspector.",
+  "quadrant.x": "In orizzontale (da 0 a 1)",
+  "quadrant.y": "In verticale (da 0 a 1)",
+  "quadrant.readOnly":
+    "I punti di questo grafico non corrispondono alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
   "kind.wardley": "Mappa di Wardley",
   "palette.wardleyHint":
     "Ogni componente sta dove si trova sulla mappa: in alto ciò che l'utente vede, a destra quanto è evoluto. Trascinalo per spostarlo; trascina da uno all'altro per collegarli; Invio aggiunge un componente di cui quello scelto ha bisogno, collegato a esso.",
