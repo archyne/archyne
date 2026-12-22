@@ -37,6 +37,8 @@ const treeview = () => import("../treeview/TvViews");
 const treeviewFields = () => import("../treeview/TvFields");
 const venn = () => import("../venn/VnViews");
 const vennFields = () => import("../venn/VnFields");
+const cynefin = () => import("../cynefin/CfViews");
+const cynefinFields = () => import("../cynefin/CfFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -56,6 +58,8 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   vnpicture: slot(venn, "VnPictureView"),
   vnset: slot(venn, "VnAreaView"),
   vnunion: slot(venn, "VnAreaView"),
+  cfpicture: slot(cynefin, "CfPictureView"),
+  cfitem: slot(cynefin, "CfItemView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -78,6 +82,12 @@ export const FAMILY_FIELDS: Record<
   tvnode: slot(treeviewFields, "TvNodeFields"),
   vnset: slot(vennFields, "VnAreaFields"),
   vnunion: slot(vennFields, "VnAreaFields"),
+  cfitem: slot(cynefinFields, "CfItemFields"),
+};
+
+/** A family's own panel with nothing picked, for one without a form of its own. */
+export const FAMILY_META: Partial<Record<DiagramKind, ComponentType>> = {
+  cynefin: slot(cynefinFields, "CfMeta"),
 };
 
 /** What each family's palette adds: `what` is handed to its module's `add`. */
@@ -141,6 +151,7 @@ export const FAMILY_PALETTE: Partial<
         "M18,12 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M30,12 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0",
     },
   ],
+  cynefin: [{ labelKey: "cynefin.item", what: "item", preview: "M8,7 h32 v10 h-32 Z" }],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */

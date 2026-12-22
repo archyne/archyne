@@ -468,6 +468,22 @@ Budget,Savings,300`,
   union Tea,Coffee ["Both"]: 4`,
     marks: ["Tea", "Coffee"],
   },
+  cynefin: {
+    document: `cynefin-beta
+  complex
+    "Choosing a garden layout"
+  clear
+    "Watering"`,
+    request: "add pest control to complicated",
+    answer: `cynefin-beta
+  complex
+    "Choosing a garden layout"
+  clear
+    "Watering"
+  complicated
+    "Pest control"`,
+    marks: ["Choosing a garden layout", "Watering"],
+  },
 };
 
 /**

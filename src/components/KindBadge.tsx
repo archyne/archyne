@@ -3,6 +3,7 @@ import { useT } from "../i18n";
 
 /** Two letters per family: short enough for a tab, distinct from each other. */
 const KIND_TAG: Record<DiagramKind, string> = {
+  cynefin: "CY",
   venn: "VN",
   treeview: "TV",
   treemap: "TM",

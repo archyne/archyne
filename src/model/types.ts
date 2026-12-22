@@ -28,7 +28,8 @@ export type DiagramKind =
   | "packet"
   | "treemap"
   | "treeview"
-  | "venn";
+  | "venn"
+  | "cynefin";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -889,6 +890,37 @@ export interface VnPictureData extends Record<string, unknown> {
 }
 
 export type VnAreaNode = Node<VnAreaData, "vnset" | "vnunion">;
+
+/** A Cynefin framework's item: its words, its domain, its line. */
+export interface CfItemData extends Record<string, unknown> {
+  label: string;
+  domain: "complex" | "complicated" | "chaotic" | "clear" | "confusion";
+  line: number;
+  editable: boolean;
+}
+
+/** A Cynefin framework's domains, boundaries and transitions, behind its items. */
+export interface CfPictureData extends Record<string, unknown> {
+  label: string;
+  w: number;
+  h: number;
+  pad: number;
+  title: string;
+  described: boolean;
+  paths: { fold: string; boundary: string; cliff: string; confusion: string };
+  arrows: Array<{ d: string; lx: number; ly: number; label: string }>;
+  overflow: Array<{
+    x: number;
+    y: number;
+    w: number;
+    text: string;
+    domain: CfItemData["domain"];
+  }>;
+  drawn: number[];
+}
+
+export type CfItemNode = Node<CfItemData, "cfitem">;
+export type CfPictureNode = Node<CfPictureData, "cfpicture">;
 export type VnPictureNode = Node<VnPictureData, "vnpicture">;
 export type TvTreeNode = Node<TvTreeData, "tvtree">;
 export type TmTitleNode = Node<{ label: string } & Record<string, unknown>, "tmtitle">;
@@ -919,6 +951,8 @@ export type AnyNode =
   | TmBoxNode
   | TvNodeNode
   | VnAreaNode
+  | CfItemNode
+  | CfPictureNode
   | VnPictureNode
   | TvTreeNode
   | TmTitleNode

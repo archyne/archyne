@@ -105,6 +105,7 @@
     "test:e2e:swimlane-canvas": "tsx tests/e2e-swimlane-canvas.mts",
     "test:e2e:ishikawa-canvas": "tsx tests/e2e-ishikawa-canvas.mts",
     "test:e2e:eventmodeling-canvas": "tsx tests/e2e-eventmodeling-canvas.mts",
+    "test:e2e:cynefin-canvas": "tsx tests/e2e-cynefin-canvas.mts",
     "test:e2e:venn-canvas": "tsx tests/e2e-venn-canvas.mts",
     "test:e2e:treeview-canvas": "tsx tests/e2e-treeview-canvas.mts",
     "test:e2e:treemap-canvas": "tsx tests/e2e-treemap-canvas.mts",

@@ -54,6 +54,7 @@ const KINDS: DiagramKind[] = [
   "treemap",
   "treeview",
   "venn",
+  "cynefin",
 ];
 
 const THEMES = [

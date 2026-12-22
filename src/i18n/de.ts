@@ -461,6 +461,27 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.cynefin": "Cynefin-Framework",
+  "palette.cynefinHint":
+    "Jedes Element ist ein Etikett in seiner Domäne. Ziehen Sie es in eine andere Domäne, um es dorthin zu verschieben; wählen Sie eines und drücken Sie Enter für ein Element danach. Ohne Auswahl stehen die Übergänge zwischen Domänen im Inspektor.",
+  "cynefin.item": "Element",
+  "cynefin.complex": "Komplex",
+  "cynefin.complicated": "Kompliziert",
+  "cynefin.clear": "Klar",
+  "cynefin.chaotic": "Chaotisch",
+  "cynefin.confusion": "Verwirrung",
+  "cynefin.inDomain": "In {domain}: ziehen Sie es in eine andere Domäne, um es zu verschieben.",
+  "cynefin.transitions": "Übergänge",
+  "cynefin.noTransitions": "Noch keine Übergänge.",
+  "cynefin.removeTransition": "Übergang von {from} nach {to} entfernen",
+  "cynefin.from": "Von",
+  "cynefin.to": "Nach",
+  "cynefin.why": "Warum (optional)",
+  "cynefin.addTransition": "Übergang hinzufügen",
+  "cynefin.hint":
+    "Wählen Sie ein Element, um es umzubenennen, oder ziehen Sie es in eine andere Domäne.",
+  "cynefin.readOnly":
+    "Dieses Element wird nicht aus seiner eigenen Zeile gezeichnet und daher hier nicht bearbeitet: bearbeiten Sie es im Code.",
   "kind.venn": "Venn-Diagramm",
   "palette.vennHint":
     "Jede Menge ist ein Kreis, so groß wie ihre Größe; wo sich Kreise schneiden, ist, was sie teilen. Ziehen Sie von einer Menge zur anderen, um ihre Vereinigung zu schreiben; wählen Sie eine, um ihr eine Beschriftung oder Größe zu geben.",

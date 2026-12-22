@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Twenty-five Mermaid diagram families, all with visual editing and two-way
+Twenty-six Mermaid diagram families, all with visual editing and two-way
 sync, and pie, XY and radar charts and user journeys edited beside
 Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -648,6 +648,14 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   relabelled or given another size; a **drag** from one set to another
   writes their union; deleting a set takes every union, text and style that
   names it.
+- **Cynefin frameworks** (`cynefin-beta`) — drawn as Mermaid draws them:
+  the four domains in their quarters with what is done in each, the fold,
+  boundary and cliff between them, Confusion in the middle, each item a
+  badge under its domain's name, transitions as curved arrows. An item is
+  **dragged into another domain** to move it there in the file, renamed,
+  added after with **Enter**, moved among its domain's with **Alt+↑/↓** or
+  deleted; with nothing picked, the transitions are added and removed in
+  the inspector.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

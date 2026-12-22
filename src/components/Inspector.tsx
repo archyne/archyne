@@ -1,5 +1,5 @@
 import { FamilyFields } from "./families/registry";
-import { FAMILY_FORM } from "./families/catalogue";
+import { FAMILY_FORM, FAMILY_META } from "./families/catalogue";
 import { isFamily } from "../model/families";
 import { flowLike } from "../model/types";
 import {
@@ -1597,6 +1597,9 @@ export function Inspector() {
       </Suspense>
     );
   }
+  // A family on the canvas with a panel of its own for nothing picked: that.
+  const Meta = FAMILY_META[kind];
+  if (Meta) return <Meta />;
   // A family on the canvas that has a form of its own: that form.
   const ownForm = FAMILY_FORM[kind];
   if (ownForm) {
