@@ -459,8 +459,8 @@ the other version.
 
 ## Current scope
 
-Thirty-one Mermaid diagram families, all with visual editing and two-way
-sync, and user journeys edited beside Mermaid's drawing. Anything else Mermaid
+Thirty-two Mermaid diagram families, all with visual editing and two-way
+sync. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -707,13 +707,17 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   a slider to a screen reader there, a table pasted from a spreadsheet
   replacing the values — and the scale, rings and legend below. Curves keep
   the form they were written in, values in order or keyed by axis.
-- **User journeys** (`journey`) — drawn by Mermaid, and edited as their
-  sections and tasks: each task's score picked from Mermaid's five faces
-  (radio buttons, so the arrow keys move along them), its actors as chips
-  that offer the names already in the journey. Below, every actor with the
-  way the journey went for them — a line through their scores and the
-  average — renamed there in every task at once. **New… → User journey**
-  starts one.
+- **User journeys** (`journey`) — on the canvas as Mermaid lays them out:
+  the actors' legend down the left, the tasks left to right under their
+  sections' bands with their actors' dots on them, a dashed line down from
+  each to its face — higher the better it went — and the arrow of time. A
+  **face dragged** up or down scores its task; a **task dragged** to another
+  place in the journey moves there, into that place's section. A task
+  picked is renamed, scored or given its actors; **Enter** adds a task after
+  it, **Alt+←/→** move it in its section, **Delete** removes it. A section
+  is renamed, given a task, or deleted with its tasks. With nothing picked,
+  the inspector has the sections and tasks with Mermaid's five faces as
+  before, and every actor with the way the journey went for them.
 - **Packet diagrams** (`packet-beta`) — on the canvas as Mermaid draws them:
   rows of 32 bits, each field a box as wide as its bits, a field that runs
   past the end of a row carried into the next, its first and last bit over

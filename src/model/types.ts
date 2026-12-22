@@ -35,7 +35,8 @@ export type DiagramKind =
   | "railroad"
   | "pie"
   | "xychart"
-  | "radar";
+  | "radar"
+  | "journey";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -1046,6 +1047,54 @@ export interface RdPointData extends Record<string, unknown> {
 export type RdPictureNode = Node<RdPictureData, "rdpicture">;
 export type RdCurveNode = Node<RdCurveData, "rdcurve">;
 export type RdPointNode = Node<RdPointData, "rdpoint">;
+
+/** A user journey's title, actors' legend, task lines and arrow, behind its tasks. */
+export interface JyPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  left: number;
+  actors: string[];
+  /** Each task's middle and the top of its dashed line. */
+  drops: number[];
+  arrowEnd: number;
+  editable: boolean;
+}
+
+/** A user journey's section: its band over its tasks. */
+export interface JySectionData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  fill: number;
+  lines: string[];
+  editable: boolean;
+}
+
+/** A user journey's task: its box, its actors' dots on it. */
+export interface JyTaskData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  fill: number;
+  score: number;
+  /** Its actors, by their place in the legend. */
+  people: Array<{ name: string; colour: number }>;
+  lines: string[];
+  /** Its place among all the tasks. */
+  order: number;
+  editable: boolean;
+}
+
+/** A task's face: how it went, higher the better. */
+export interface JyFaceData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  score: number;
+  editable: boolean;
+}
+
+export type JyPictureNode = Node<JyPictureData, "jypicture">;
+export type JySectionNode = Node<JySectionData, "jysection">;
+export type JyTaskNode = Node<JyTaskData, "jytask">;
+export type JyFaceNode = Node<JyFaceData, "jyface">;
 export type XyBarNode = Node<XyPointData, "xybar">;
 export type XyPointNode = Node<XyPointData, "xypoint">;
 export type XyLineNode = Node<XyLineData, "xyline">;
@@ -1089,6 +1138,10 @@ export type AnyNode =
   | RdPictureNode
   | RdCurveNode
   | RdPointNode
+  | JyPictureNode
+  | JySectionNode
+  | JyTaskNode
+  | JyFaceNode
   | XyBarNode
   | XyPointNode
   | XyLineNode

@@ -442,6 +442,11 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.journey": "用户旅程",
+  "palette.journeyHint":
+    "任务在其分区下从左到右排列，每个都有一张脸——越高表示越顺利——按 Mermaid 的方式布局。上下拖动脸可为其任务打分，拖动任务可移到旅程中的其他位置；Enter 在选中的任务后添加任务，Alt 加 ← 或 → 在其分区内移动。未选中时，任务和参与者在检查器中。",
+  "jyc.readOnly": "此旅程的任务无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "jyc.drag": "上下拖动它的脸来打分。",
   "kind.radar": "雷达图",
   "palette.radarHint":
     "每条曲线是穿过其各轴数值的形状，按 Mermaid 的方式绘制。沿轴拖动点可修改数值，选中可输入数值或重命名其轴；Enter 在其后添加轴，Alt 加 ← 或 → 绕圈移动。点击曲线的区域可重命名或删除它。未选中时，数值以表格形式在检查器中。",

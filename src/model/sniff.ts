@@ -14,6 +14,7 @@ import type { DiagramKind } from "./types";
 
 /** The header each family begins with, longest first so `graph` cannot win. */
 const HEADERS: Array<[RegExp, DiagramKind]> = [
+  [/^journey\b/, "journey"],
   [/^radar-beta\b/, "radar"],
   [/^xychart(?:-beta)?\b/, "xychart"],
   [/^pie\b/, "pie"],

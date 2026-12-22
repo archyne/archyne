@@ -4890,6 +4890,9 @@ body.resizing-side {
 .doc-kind.k-eventmodeling {
   background: #b45f06;
 }
+.doc-kind.k-journey {
+  background: #c27ba0;
+}
 .doc-kind.k-radar {
   background: #76a5af;
 }

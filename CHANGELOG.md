@@ -424,6 +424,18 @@ CSS class names and internal store shape are _not_ public API.
   takes a click — renamed or deleted. With nothing picked, the radar and
   table are in the inspector as before. The renderer draws radar charts
   too.
+- **User journeys on the canvas.** Laid out as Mermaid lays them out: the
+  actors' legend down the left, the tasks 200 apart left to right under
+  their sections' bands, each with its actors' dots, a dashed line down to
+  its face — a smile, a straight mouth or a frown, higher the better it
+  went — and the arrow of time across. A face is dragged up or down to
+  score its task; a task is dragged to another place in the journey and
+  moves there, into that place's section. A task picked is renamed, scored
+  or given its actors; Enter adds a task after it, Alt and ← or → move it
+  in its section, Delete removes it. A section is renamed, given a task, or
+  deleted with its tasks. With nothing picked, the journey's editor is in
+  the inspector as before. The formatter indents a journey's tasks under
+  their sections, and the renderer draws user journeys too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

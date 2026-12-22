@@ -455,6 +455,12 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.journey": "Recorrido de usuario",
+  "palette.journeyHint":
+    "Las tareas de izquierda a derecha bajo sus secciones, cada una con una cara — más arriba, mejor fue — dispuestas como las dispone Mermaid. Arrastra una cara arriba o abajo para puntuar su tarea, o una tarea a otro lugar del recorrido; Intro añade una tarea tras la elegida, Alt con ← o → la mueve en su sección. Sin selección, las tareas y los actores están en el inspector.",
+  "jyc.readOnly":
+    "Las tareas de este recorrido no se pudieron emparejar con sus líneas, así que se dibuja pero no se edita aquí: edítalo en el código.",
+  "jyc.drag": "Arrastra su cara arriba o abajo para puntuarla.",
   "kind.radar": "Gráfico radar",
   "palette.radarHint":
     "Cada curva es una forma que pasa por sus valores, uno por eje, dibujada como la dibuja Mermaid. Arrastra un punto por su eje para cambiar el valor, o elígelo para escribirlo o renombrar su eje; Intro añade un eje después, Alt con ← o → lo mueve alrededor. Elige una curva por su área para renombrarla o eliminarla. Sin selección, los valores son una tabla en el inspector.",

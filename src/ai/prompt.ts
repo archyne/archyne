@@ -542,6 +542,21 @@ Budget,Savings,300`,
   max 10`,
     marks: ["Quality", "Ours"],
   },
+  journey: {
+    document: `journey
+  title Checking in
+  section Arrive
+    Find the desk: 3: Guest
+    Queue: 2: Guest`,
+    request: "add getting the key, which goes well",
+    answer: `journey
+  title Checking in
+  section Arrive
+    Find the desk: 3: Guest
+    Queue: 2: Guest
+    Get the key: 5: Guest`,
+    marks: ["Find the desk", "Queue"],
+  },
 };
 
 /**

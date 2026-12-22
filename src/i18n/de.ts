@@ -461,6 +461,12 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.journey": "User Journey",
+  "palette.journeyHint":
+    "Die Aufgaben von links nach rechts unter ihren Abschnitten, jede mit einem Gesicht — je höher, desto besser lief es — angeordnet wie Mermaid sie anordnet. Ziehen Sie ein Gesicht nach oben oder unten, um seine Aufgabe zu bewerten, oder eine Aufgabe an eine andere Stelle der Journey; Enter fügt nach der gewählten eine Aufgabe hinzu, Alt mit ← oder → verschiebt sie in ihrem Abschnitt. Ohne Auswahl stehen Aufgaben und Akteure im Inspektor.",
+  "jyc.readOnly":
+    "Die Aufgaben dieser Journey ließen sich nicht ihren Zeilen zuordnen; sie wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie sie im Code.",
+  "jyc.drag": "Ziehen Sie ihr Gesicht nach oben oder unten, um sie zu bewerten.",
   "kind.radar": "Netzdiagramm",
   "palette.radarHint":
     "Jede Kurve ist eine Form durch ihre Werte, einer je Achse, gezeichnet wie Mermaid sie zeichnet. Ziehen Sie einen Punkt entlang seiner Achse, um den Wert zu ändern, oder wählen Sie ihn, um einen einzutippen oder seine Achse umzubenennen; Enter fügt danach eine Achse hinzu, Alt mit ← oder → verschiebt sie im Kreis. Wählen Sie eine Kurve an ihrer Fläche, um sie umzubenennen oder zu löschen. Ohne Auswahl stehen die Werte als Tabelle im Inspektor.",
