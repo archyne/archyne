@@ -1,7 +1,7 @@
 /**
  * Packet diagrams, their fields edited by width beside Mermaid's drawing:
  *
- *   - New… → Packet diagram opens one, drawn read-only, its fields listed
+ *   - New… → Packet diagram opens one, drawn on the canvas, its fields listed
  *     with the bits each covers, and laid out on a ruler of 32-bit rows;
  *   - a field widened, moved, added or removed, the bit numbers following;
  *   - a file with a gap keeps the editor open, says where, and closes it;
@@ -45,7 +45,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )

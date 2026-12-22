@@ -442,6 +442,11 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.packet": "数据包图",
+  "palette.packetHint":
+    "每个字段是与其位数等宽的方框，每行 32 位。选中一个按 Enter 在其后添加字段；Alt 加 ← 或 → 沿数据包移动，位编号随之更新。未选中时，字段在检查器中列出。",
+  "packet.readOnly": "此数据包的字段无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "packet.delete": "删除字段",
   "kind.quadrant": "象限图",
   "palette.quadrantHint":
     "每个点位于它在图上的位置：拖动即可移动。选中一个点按 Enter 在旁边添加。未选中时，标题、坐标轴和象限在检查器中。",

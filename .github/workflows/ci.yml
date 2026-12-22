@@ -433,6 +433,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Packet diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:packet-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Quadrant charts on the canvas
         if: matrix.shard == 'rest'
         run: npm run test:e2e:quadrant-canvas

@@ -497,6 +497,7 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  packet: NEW_PACKET,
   quadrant: NEW_QUADRANT,
   wardley: `wardley-beta
   title Tea shop

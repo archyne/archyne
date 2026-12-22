@@ -461,6 +461,12 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.packet": "Packet diagram",
+  "palette.packetHint":
+    "Each field is a box as wide as its bits, in rows of 32. Pick one and press Enter for a field after it; Alt with ← or → moves it along the packet, the bit numbers following. With nothing picked, the fields are listed in the inspector.",
+  "packet.readOnly":
+    "This packet's fields could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
+  "packet.delete": "Delete field",
   "kind.quadrant": "Quadrant chart",
   "palette.quadrantHint":
     "Each point is where it is on the chart: drag it to move it. Pick one and press Enter for a point beside it. With nothing picked, the title, axes and quadrants are in the inspector.",

@@ -29,6 +29,8 @@ const wardley = () => import("../wardley/WlViews");
 const wardleyFields = () => import("../wardley/WlFields");
 const quadrant = () => import("../quadrant/QdViews");
 const quadrantFields = () => import("../quadrant/QdFields");
+const packet = () => import("../packet/PkViews");
+const packetFields = () => import("../packet/PkFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -38,6 +40,8 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   wlnote: slot(wardley, "WlNoteView"),
   qdchart: slot(quadrant, "QdChartView"),
   qdpoint: slot(quadrant, "QdPointView"),
+  pkchart: slot(packet, "PkChartView"),
+  pkblock: slot(packet, "PkBlockView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -54,6 +58,7 @@ export const FAMILY_FIELDS: Record<
   wlnote: slot(wardleyFields, "WlNodeFields"),
   wllink: slot(wardleyFields, "WlLinkFields"),
   qdpoint: slot(quadrantFields, "QdPointFields"),
+  pkblock: slot(packetFields, "PkBlockFields"),
 };
 
 /** What each family's palette adds: `what` is handed to its module's `add`. */
@@ -86,10 +91,18 @@ export const FAMILY_PALETTE: Partial<
         "M4,4 h40 v16 h-40 Z M24,4 v16 M4,12 h40 M31,8 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0",
     },
   ],
+  packet: [
+    {
+      labelKey: "pk.field",
+      what: "field",
+      preview: "M4,6 h18 v12 h-18 Z M26,6 h18 v12 h-18 Z",
+    },
+  ],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
 export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = {
   gantt: "gantt",
   quadrant: "quadrantChart",
+  packet: "packet",
 };
