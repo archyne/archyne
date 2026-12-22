@@ -31,6 +31,8 @@ const quadrant = () => import("../quadrant/QdViews");
 const quadrantFields = () => import("../quadrant/QdFields");
 const packet = () => import("../packet/PkViews");
 const packetFields = () => import("../packet/PkFields");
+const treemap = () => import("../treemap/TmViews");
+const treemapFields = () => import("../treemap/TmFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -42,6 +44,9 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   qdpoint: slot(quadrant, "QdPointView"),
   pkchart: slot(packet, "PkChartView"),
   pkblock: slot(packet, "PkBlockView"),
+  tmsection: slot(treemap, "TmBoxView"),
+  tmleaf: slot(treemap, "TmBoxView"),
+  tmtitle: slot(treemap, "TmTitleView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -59,6 +64,8 @@ export const FAMILY_FIELDS: Record<
   wllink: slot(wardleyFields, "WlLinkFields"),
   qdpoint: slot(quadrantFields, "QdPointFields"),
   pkblock: slot(packetFields, "PkBlockFields"),
+  tmsection: slot(treemapFields, "TmBoxFields"),
+  tmleaf: slot(treemapFields, "TmBoxFields"),
 };
 
 /** What each family's palette adds: `what` is handed to its module's `add`. */
@@ -98,6 +105,18 @@ export const FAMILY_PALETTE: Partial<
       preview: "M4,6 h18 v12 h-18 Z M26,6 h18 v12 h-18 Z",
     },
   ],
+  treemap: [
+    {
+      labelKey: "treemap.item",
+      what: "item",
+      preview: "M4,4 h24 v16 h-24 Z M30,4 h14 v16 h-14 Z",
+    },
+    {
+      labelKey: "treemap.section",
+      what: "section",
+      preview: "M4,3 h40 v18 h-40 Z M4,8 h40 M8,11 h16 v7 h-16 Z",
+    },
+  ],
 };
 
 /** The form a family had before its canvas, shown with nothing picked (`FORM_FAMILIES`). */
@@ -105,4 +124,5 @@ export const FAMILY_FORM: Partial<Record<DiagramKind, string>> = {
   gantt: "gantt",
   quadrant: "quadrantChart",
   packet: "packet",
+  treemap: "treemap",
 };

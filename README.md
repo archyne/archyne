@@ -459,9 +459,9 @@ the other version.
 
 ## Current scope
 
-Twenty-two Mermaid diagram families, all with visual editing and two-way
-sync, and pie, XY and radar charts, user journeys and treemaps edited
-beside Mermaid's drawing. Anything else Mermaid
+Twenty-three Mermaid diagram families, all with visual editing and two-way
+sync, and pie, XY and radar charts and user journeys edited beside
+Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -681,15 +681,14 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   along the packet. With nothing picked, the inspector lists the fields as
   before, with what Mermaid would refuse named and a button to close the
   gaps.
-- **Treemaps** (`treemap-beta`) — drawn by Mermaid, and edited as the
-  outline they are written as: a row per part, as deep as it nests, a leaf
-  with its value, a section with its total, each row's share of its
-  section beside it. Edit rows in place and from the keyboard like an
-  outliner — **Enter** adds a part, **Alt+arrows** move one in, out,
-  earlier and later — or with the buttons for the row picked; give parts a
-  style with a fill colour. Rows Mermaid would draw beside a leaf rather
-  than inside it, and line-end spaces it refuses, are pointed out and
-  fixed in one click. **New… → Treemap** starts one.
+- **Treemaps** (`treemap-beta`) — on the canvas, laid out as Mermaid lays
+  them out (d3's squarified treemap, the same room for a section's header
+  and round what it holds): each section a box with its name and total,
+  each leaf as big as its value. A part picked is renamed or given another
+  value; **Tab** adds a part inside it, **Enter** one after it, **Alt+↑/↓**
+  move it past its sibling, and deleting a section takes what it holds.
+  With nothing picked, the outline the treemap had before its canvas is in
+  the inspector, with its problems named and fixed, and its styles.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

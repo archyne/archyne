@@ -35,6 +35,8 @@ export interface FamilyModule {
   canonicalIds(nodes: AnyNode[], edges: FlowEdge[]): Map<string, string>;
   /** Something new, from the palette (`what`) or Enter (`"next"`), after the node picked. */
   add?(code: string, picked: AnyNode | null, what: string): FamilyEdit | null;
+  /** Tab: something new inside the node picked. */
+  inside?(code: string, picked: AnyNode): FamilyEdit | null;
   /** The node picked moved one place earlier (-1) or later (+1). */
   move?(code: string, picked: AnyNode, delta: -1 | 1): FamilyEdit | null;
   /** A node dragged and let go at `at`: what that means for the file, or why not. */
@@ -53,6 +55,7 @@ export interface FamilyModule {
 }
 
 const LOADERS: Partial<Record<DiagramKind, () => Promise<FamilyModule>>> = {
+  treemap: () => import("./kinds/treemap"),
   packet: () => import("./kinds/packet"),
   quadrant: () => import("./kinds/quadrant"),
   wardley: () => import("./kinds/wardley"),
@@ -61,6 +64,7 @@ const LOADERS: Partial<Record<DiagramKind, () => Promise<FamilyModule>>> = {
 
 /** Mermaid's name for each family (`diagram.type`), and the kind it is here. */
 export const FAMILY_OF_TYPE: Record<string, DiagramKind> = {
+  treemap: "treemap",
   packet: "packet",
   quadrantChart: "quadrant",
   wardley: "wardley",

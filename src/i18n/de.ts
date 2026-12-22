@@ -461,6 +461,13 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.treemap": "Treemap",
+  "palette.treemapHint":
+    "Jeder Abschnitt ist ein Kasten mit seinen Teilen, jedes Blatt so groß wie sein Wert. Wählen Sie eines: Tab fügt einen Teil darin hinzu, Enter einen danach, Alt mit ↑ oder ↓ verschiebt es am Geschwister vorbei. Ohne Auswahl steht die Gliederung im Inspektor.",
+  "treemap.item": "Element",
+  "treemap.section": "Abschnitt",
+  "treemap.name": "Name",
+  "treemap.value": "Wert",
   "kind.packet": "Paketdiagramm",
   "palette.packetHint":
     "Jedes Feld ist ein Kasten so breit wie seine Bits, in Zeilen zu 32. Wählen Sie eines und drücken Sie Enter für ein Feld danach; Alt mit ← oder → verschiebt es im Paket, die Bitnummern folgen. Ohne Auswahl stehen die Felder im Inspektor.",

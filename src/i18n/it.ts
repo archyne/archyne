@@ -458,6 +458,13 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.treemap": "Treemap",
+  "palette.treemapHint":
+    "Ogni sezione è un riquadro che contiene le sue parti, ogni foglia grande quanto il suo valore. Scegline uno: Tab aggiunge una parte dentro, Invio una dopo, Alt con ↑ o ↓ lo sposta oltre il fratello. Senza selezione, la struttura è nell'inspector.",
+  "treemap.item": "Elemento",
+  "treemap.section": "Sezione",
+  "treemap.name": "Nome",
+  "treemap.value": "Valore",
   "kind.packet": "Diagramma di pacchetto",
   "palette.packetHint":
     "Ogni campo è un riquadro largo quanto i suoi bit, in righe da 32. Scegline uno e premi Invio per un campo dopo; Alt con ← o → lo sposta lungo il pacchetto, e i numeri dei bit seguono. Senza selezione, i campi sono elencati nell'inspector.",

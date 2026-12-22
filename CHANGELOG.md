@@ -327,6 +327,16 @@ CSS class names and internal store shape are _not_ public API.
   by its width), and Alt with ← or → moves it along the packet. With
   nothing picked, the field list is in the inspector as before. The
   renderer draws packet diagrams too.
+- **Treemaps on the canvas.** Laid out as Mermaid lays them out — d3's
+  squarified treemap at Mermaid's size, the same room for each section's
+  header and round what it holds, largest first — each section a box with
+  its name and total over what it holds, each leaf as big as its value,
+  its name sized to fit. A part picked is renamed or given another value;
+  Tab adds a part inside it (a leaf becoming a section), Enter one after
+  it, Alt with ↑ or ↓ moves it past its sibling, and a section deleted
+  takes what it holds. With nothing picked, the outline is in the
+  inspector as before. The renderer draws treemaps too. `d3-hierarchy`,
+  already installed under Mermaid, is now a dependency of its own.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

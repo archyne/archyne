@@ -1,0 +1,75 @@
+/* A treemap's sections and leaves on the canvas. Prefixed `tmc-` apart from
+   the outline's treemap.css. A section's colour washes its header; a
+   leaf's, paler, its box — Mermaid's opacities. */
+
+.react-flow__node-tmtitle {
+  pointer-events: none;
+}
+
+.tmc-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tmc-section,
+.tmc-leaf {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+}
+
+.tmc-section {
+  border: 2px solid color-mix(in srgb, var(--tm) 40%, transparent);
+  background: color-mix(in srgb, var(--tm) 12%, transparent);
+}
+
+.tmc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 10px 0 6px;
+  background: color-mix(in srgb, var(--tm) 60%, transparent);
+}
+
+.tmc-section .tmc-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tmc-total {
+  font-size: 10px;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.tmc-leaf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid var(--tm);
+  background: color-mix(in srgb, var(--tm) 30%, transparent);
+}
+
+.tmc-leaf .tmc-name,
+.tmc-value {
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tmc-section.selected,
+.tmc-leaf.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

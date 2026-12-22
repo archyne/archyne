@@ -51,6 +51,7 @@ const KINDS: DiagramKind[] = [
   "wardley",
   "quadrant",
   "packet",
+  "treemap",
 ];
 
 const THEMES = [

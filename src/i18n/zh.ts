@@ -442,6 +442,13 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.treemap": "矩形树图",
+  "palette.treemapHint":
+    "每个分区是容纳其部分的方框，每个叶子的大小与其值成正比。选中后：Tab 在其中添加部分，Enter 在其后添加，Alt 加 ↑ 或 ↓ 越过同级移动。未选中时，大纲在检查器中。",
+  "treemap.item": "项目",
+  "treemap.section": "分区",
+  "treemap.name": "名称",
+  "treemap.value": "值",
   "kind.packet": "数据包图",
   "palette.packetHint":
     "每个字段是与其位数等宽的方框，每行 32 位。选中一个按 Enter 在其后添加字段；Alt 加 ← 或 → 沿数据包移动，位编号随之更新。未选中时，字段在检查器中列出。",

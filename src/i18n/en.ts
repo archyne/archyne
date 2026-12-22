@@ -461,6 +461,13 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.treemap": "Treemap",
+  "palette.treemapHint":
+    "Each section is a box holding its parts, each leaf as big as its value. Pick one: Tab adds a part inside it, Enter one after it, Alt with ↑ or ↓ moves it past its sibling. With nothing picked, the outline is in the inspector.",
+  "treemap.item": "Item",
+  "treemap.section": "Section",
+  "treemap.name": "Name",
+  "treemap.value": "Value",
   "kind.packet": "Packet diagram",
   "palette.packetHint":
     "Each field is a box as wide as its bits, in rows of 32. Pick one and press Enter for a field after it; Alt with ← or → moves it along the packet, the bit numbers following. With nothing picked, the fields are listed in the inspector.",

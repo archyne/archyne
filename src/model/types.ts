@@ -25,7 +25,8 @@ export type DiagramKind =
   | "gantt"
   | "wardley"
   | "quadrant"
-  | "packet";
+  | "packet"
+  | "treemap";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -824,6 +825,24 @@ export interface PkChartData extends Record<string, unknown> {
 }
 
 export type PkBlockNode = Node<PkBlockData, "pkblock">;
+
+/** A treemap's section or leaf: its name, its line, its value or what it holds in all. */
+export interface TmBoxData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** A leaf's value as written; null for a section. */
+  value: number | null;
+  total: number;
+  /** Its colour, by the order Mermaid's scale meets the sections; -1 for none. */
+  colour: number;
+  /** The type size its name fits at; 0 when it fits at none and is not shown. */
+  size: number;
+  showValues: boolean;
+  cls: string;
+}
+
+export type TmBoxNode = Node<TmBoxData, "tmsection" | "tmleaf">;
+export type TmTitleNode = Node<{ label: string } & Record<string, unknown>, "tmtitle">;
 export type PkChartNode = Node<PkChartData, "pkchart">;
 export type QdChartNode = Node<QdChartData, "qdchart">;
 export type WlNoteNode = Node<WlNoteData, "wlnote">;
@@ -848,6 +867,8 @@ export type AnyNode =
   | WlNodeNode
   | QdPointNode
   | PkBlockNode
+  | TmBoxNode
+  | TmTitleNode
   | PkChartNode
   | QdChartNode
   | WlNoteNode
