@@ -459,9 +459,9 @@ the other version.
 
 ## Current scope
 
-Twenty-one Mermaid diagram families, all with visual editing and two-way
-sync, and pie, XY and radar charts, user journeys, packet
-diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
+Twenty-two Mermaid diagram families, all with visual editing and two-way
+sync, and pie, XY and radar charts, user journeys and treemaps edited
+beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -672,12 +672,15 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   way the journey went for them — a line through their scores and the
   average — renamed there in every task at once. **New… → User journey**
   starts one.
-- **Packet diagrams** (`packet-beta`) — drawn by Mermaid, and edited as
-  their fields: a name and a width in bits each, in order. The bit numbers
-  follow — Mermaid refuses a file whose fields are not end to end from bit
-  0, so they are never typed — and a ruler of 32-bit rows shows where each
-  field falls, as the drawing will. A file with gaps or overlaps says where
-  and closes them in one click. **New… → Packet diagram** starts one.
+- **Packet diagrams** (`packet-beta`) — on the canvas as Mermaid draws them:
+  rows of 32 bits, each field a box as wide as its bits, a field that runs
+  past the end of a row carried into the next, its first and last bit over
+  it. A field picked is renamed or made wider or narrower, and every field
+  after it is renumbered so the packet stays contiguous from bit 0, which is
+  what Mermaid wants; **Enter** adds a field after it and **Alt+←/→** move it
+  along the packet. With nothing picked, the inspector lists the fields as
+  before, with what Mermaid would refuse named and a button to close the
+  gaps.
 - **Treemaps** (`treemap-beta`) — drawn by Mermaid, and edited as the
   outline they are written as: a row per part, as deep as it nests, a leaf
   with its value, a section with its total, each row's share of its

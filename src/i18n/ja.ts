@@ -449,6 +449,12 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.packet": "パケット図",
+  "palette.packetHint":
+    "各フィールドはビット数ぶんの幅の箱で、32ビットずつの行に並びます。選んで Enter で後ろにフィールドを追加、Alt と ← / → でパケット内を移動し、ビット番号も追従します。何も選ばないと、フィールドはインスペクターに一覧されます。",
+  "packet.readOnly":
+    "このパケットのフィールドを行と対応付けられないため、描画はしますがここでは編集できません。コードで編集してください。",
+  "packet.delete": "フィールドを削除",
   "kind.quadrant": "4象限チャート",
   "palette.quadrantHint":
     "各点はチャート上の位置にあります。ドラッグで移動します。点を選んで Enter で隣に点を追加。何も選ばないと、タイトル・軸・象限はインスペクターにあります。",

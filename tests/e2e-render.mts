@@ -825,6 +825,40 @@ const FAMILIES: Array<{
     ],
     wants: "Dark mode",
   },
+  {
+    // A field in the first row, its bits over it.
+    kind: "packet",
+    nodes: [
+      {
+        ...node("pk-chart", "pkchart", { label: "", title: "UDP", titleY: 70, w: 1026 }, 0),
+        style: { width: 1026, height: 94 },
+        width: 1026,
+        height: 94,
+      } as AnyNode,
+      {
+        ...node(
+          "pk2",
+          "pkblock",
+          {
+            label: "Source port",
+            line: 2,
+            part: 0,
+            lead: 0,
+            trail: 15,
+            showBits: true,
+            bits: 16,
+            editable: true,
+          },
+          15,
+        ),
+        position: { x: 1, y: 15 },
+        style: { width: 507, height: 32 },
+        width: 507,
+        height: 32,
+      } as AnyNode,
+    ],
+    wants: "Source port",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -839,7 +873,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

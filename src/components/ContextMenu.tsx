@@ -16,6 +16,7 @@ export interface MenuState {
 }
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  packet: { type: "fam", what: "field" },
   quadrant: { type: "fam", what: "point" },
   wardley: { type: "fam", what: "component" },
   gantt: { type: "fam", what: "task" },

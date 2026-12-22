@@ -19,11 +19,11 @@ file, not a replacement for reading it — and edits go both ways: move a node
 and the file is rewritten, type in a text editor open on the same file and the
 canvas redraws.
 
-Twenty-one diagram families can be edited on the canvas: flowchart,
+Twenty-two diagram families can be edited on the canvas: flowchart,
 sequence, class, state, entity-relationship, C4, `architecture-beta`,
 SysML requirements, mindmaps, timelines, kanban boards, sankey diagrams,
 git graphs, block, use case, swimlane and fishbone diagrams, event models,
-gantt charts, Wardley maps and quadrant charts. Anything else Mermaid can draw opens read-only,
+gantt charts, Wardley maps, quadrant charts and packet diagrams. Anything else Mermaid can draw opens read-only,
 rendered rather than refused.
 
 ## Mermaid inside Markdown

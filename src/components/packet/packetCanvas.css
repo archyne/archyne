@@ -1,0 +1,54 @@
+/* A packet diagram's fields on the canvas. Prefixed `pkc-` apart from the
+   form's packet.css. */
+
+.react-flow__node-pkchart {
+  pointer-events: none;
+}
+
+.pkc-chart {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.pkc-block {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid;
+  font-size: 12px;
+}
+
+.pkc-block.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+.pkc-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  padding: 0 2px;
+}
+
+.pkc-bits {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.pkc-bits.single {
+  justify-content: center;
+}

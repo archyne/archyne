@@ -24,7 +24,8 @@ export type DiagramKind =
   | "eventmodeling"
   | "gantt"
   | "wardley"
-  | "quadrant";
+  | "quadrant"
+  | "packet";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -798,6 +799,32 @@ export interface QdChartData extends Record<string, unknown> {
 }
 
 export type QdPointNode = Node<QdPointData, "qdpoint">;
+
+/** A packet diagram's field, or the part of one carried into the next row. */
+export interface PkBlockData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** 0 the field itself; 1 and on, its continuations in the rows after. */
+  part: number;
+  /** The bit numbers over it. */
+  lead: number;
+  trail: number;
+  showBits: boolean;
+  /** The whole field's width, in bits. */
+  bits: number;
+  editable: boolean;
+}
+
+/** A packet diagram's title, under its rows. */
+export interface PkChartData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  titleY: number;
+  w: number;
+}
+
+export type PkBlockNode = Node<PkBlockData, "pkblock">;
+export type PkChartNode = Node<PkChartData, "pkchart">;
 export type QdChartNode = Node<QdChartData, "qdchart">;
 export type WlNoteNode = Node<WlNoteData, "wlnote">;
 export type WlMapNode = Node<WlMapData, "wlmap">;
@@ -820,6 +847,8 @@ export type AnyNode =
   | GnTaskNode
   | WlNodeNode
   | QdPointNode
+  | PkBlockNode
+  | PkChartNode
   | QdChartNode
   | WlNoteNode
   | WlMapNode

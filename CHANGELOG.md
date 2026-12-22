@@ -317,6 +317,16 @@ CSS class names and internal store shape are _not_ public API.
   nothing picked, the inspector holds the title, axes, quadrant names and
   plot as before, and it still opens a file Mermaid refuses. The renderer
   draws quadrant charts too.
+- **Packet diagrams on the canvas.** Drawn as Mermaid draws them, from the
+  rows Mermaid breaks the fields into: each field a box as wide as its
+  bits, one that runs past the end of a row carried into the next, its
+  first and last bit over it (from the right, with a descending bit order),
+  the title under the rows. A field picked is renamed or given another
+  width, the fields after it renumbered so the packet stays contiguous from
+  bit 0; Enter adds a field after it, written the way it is (by its bits or
+  by its width), and Alt with ← or → moves it along the packet. With
+  nothing picked, the field list is in the inspector as before. The
+  renderer draws packet diagrams too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

@@ -455,6 +455,12 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.packet": "Diagrama de paquete",
+  "palette.packetHint":
+    "Cada campo es una caja tan ancha como sus bits, en filas de 32. Elige uno y pulsa Intro para un campo después; Alt con ← o → lo mueve por el paquete y los números de bit le siguen. Sin selección, los campos están en el inspector.",
+  "packet.readOnly":
+    "Los campos de este paquete no se pudieron emparejar con sus líneas, así que se dibuja pero no se edita aquí: edítalo en el código.",
+  "packet.delete": "Eliminar campo",
   "kind.quadrant": "Gráfico de cuadrantes",
   "palette.quadrantHint":
     "Cada punto está donde está en el gráfico: arrástralo para moverlo. Elige uno y pulsa Intro para un punto a su lado. Sin selección, el título, los ejes y los cuadrantes están en el inspector.",

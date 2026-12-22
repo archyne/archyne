@@ -415,6 +415,19 @@ Budget,Savings,300`,
   History: [0.85, 0.9]`,
     marks: ["Essays", "Novels"],
   },
+  packet: {
+    document: `packet-beta
+  title Sensor frame
+  0-7: "Kind"
+  8-15: "Length"`,
+    request: "add a 16-bit reading after the length",
+    answer: `packet-beta
+  title Sensor frame
+  0-7: "Kind"
+  8-15: "Length"
+  16-31: "Reading"`,
+    marks: ["Kind", "Length"],
+  },
 };
 
 /**
