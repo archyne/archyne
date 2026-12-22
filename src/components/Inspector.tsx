@@ -622,6 +622,12 @@ function NodeFields({ node }: { node: AnyNode }) {
           <IkNodeFieldsLazy node={node} />
         </Suspense>
       );
+    case "emframe":
+      return (
+        <Suspense fallback={null}>
+          <EmFrameFieldsLazy node={node} />
+        </Suspense>
+      );
     case "ucactor":
     case "uccase":
       return (
@@ -1380,6 +1386,17 @@ const IkMetaLazy = lazy(() =>
   import("./ishikawa/IkFields").then((m) => ({ default: m.IkMeta })),
 );
 
+// An event model's frame and relation fields, and with nothing picked its key.
+const EmFrameFieldsLazy = lazy(() =>
+  import("./eventmodeling/EmFields").then((m) => ({ default: m.EmFrameFields })),
+);
+const EmRelationFieldsLazy = lazy(() =>
+  import("./eventmodeling/EmFields").then((m) => ({ default: m.EmRelationFields })),
+);
+const EmMetaLazy = lazy(() =>
+  import("./eventmodeling/EmFields").then((m) => ({ default: m.EmMeta })),
+);
+
 // A use case diagram's actor, use case and relationship fields.
 const UsecaseNodeFieldsLazy = lazy(() =>
   import("./usecase/UsecaseFields").then((m) => ({ default: m.UsecaseNodeFields })),
@@ -1411,7 +1428,8 @@ function nodeName(node: AnyNode): string {
     node.type === "gtbranch" ||
     node.type === "ucactor" ||
     node.type === "uccase" ||
-    node.type === "iknode"
+    node.type === "iknode" ||
+    node.type === "emframe"
   ) {
     return String(node.data.label);
   }
@@ -1505,6 +1523,20 @@ export function Inspector() {
       </section>
     );
   }
+  if (edge && kind === "eventmodeling") {
+    const name = (id: string) =>
+      nodeName(nodes.find((n) => n.id === id) ?? ({ id } as AnyNode));
+    return (
+      <section className="inspector">
+        <div className="panel-title">
+          {t("insp.edgeTitle", { source: name(edge.source), target: name(edge.target) })}
+        </div>
+        <Suspense fallback={null}>
+          <EmRelationFieldsLazy edge={edge} />
+        </Suspense>
+      </section>
+    );
+  }
   if (edge && kind === "sankey") {
     const name = (id: string) =>
       nodeName(nodes.find((n) => n.id === id) ?? ({ id } as AnyNode));
@@ -1538,6 +1570,14 @@ export function Inspector() {
     return (
       <Suspense fallback={null}>
         <IkMetaLazy />
+      </Suspense>
+    );
+  }
+  // Nor does an event model: Mermaid refuses them there.
+  if (kind === "eventmodeling") {
+    return (
+      <Suspense fallback={null}>
+        <EmMetaLazy />
       </Suspense>
     );
   }

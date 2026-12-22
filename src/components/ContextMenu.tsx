@@ -33,6 +33,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   usecase: { type: "uccase", shape: "ellipse" },
   swimlane: { type: "shape", shape: "square" },
   ishikawa: { type: "ikcause" },
+  eventmodeling: { type: "emframe", entity: "evt" },
 };
 
 /**

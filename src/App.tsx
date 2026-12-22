@@ -13,7 +13,12 @@ import { sharedCodeIn } from "./share";
 import { consumeLaunchedFiles } from "./pwa/launch";
 import { startHistory } from "./history/recorder";
 import { measureNode } from "./measureNode";
-import { blockModule, gitGraphModule, ishikawaModule } from "./model/diagram";
+import {
+  blockModule,
+  eventModelingModule,
+  gitGraphModule,
+  ishikawaModule,
+} from "./model/diagram";
 import {
   buildExport,
   DEFAULT_EXPORT_OPTIONS,
@@ -285,7 +290,8 @@ export default function App() {
         s.kind !== "sankey" &&
         s.kind !== "gitgraph" &&
         s.kind !== "block" &&
-        s.kind !== "ishikawa"
+        s.kind !== "ishikawa" &&
+        s.kind !== "eventmodeling"
       ) {
         return;
       }
@@ -298,6 +304,23 @@ export default function App() {
         e.stopPropagation();
         run();
       };
+      // An event model: Enter the frame that usually follows this one, Alt
+      // and an arrow to move it along the timeline.
+      if (s.kind === "eventmodeling") {
+        const node = chosen[0];
+        if (node.type !== "emframe") return;
+        const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+        const on = e.key === "ArrowRight" || e.key === "ArrowDown";
+        const em = eventModelingModule();
+        if (!em) return;
+        if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.emAdd(em.NEXT_ENTITY[node.data.entity]));
+        } else if (e.altKey && (back || on)) {
+          const moved = em.moveFrame(s.code, node.data.line, back ? -1 : 1);
+          if (moved) act(() => s.emApply(moved));
+        }
+        return;
+      }
       // A fishbone, as a mindmap: Tab a cause inside, Enter a node after,
       // Alt and an arrow to move one past its sibling.
       if (s.kind === "ishikawa") {

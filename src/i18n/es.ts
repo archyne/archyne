@@ -454,6 +454,37 @@ export const messages: Messages = {
   "kind.usecase": "Diagrama de casos de uso",
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
+  "kind.eventmodeling": "Modelo de eventos",
+  "palette.eventmodelingHint":
+    "Los frames van de izquierda a derecha en el orden escrito, cada uno en su carril: pantallas y automatizaciones, comandos y modelos de lectura, eventos. Elige un frame y pulsa Intro para el que suele seguir; Alt con las flechas lo mueve por la línea de tiempo; arrastra de un frame a uno posterior para un ->>.",
+  "em.ui": "Pantalla / UI",
+  "em.pcr": "Automatización",
+  "em.cmd": "Comando",
+  "em.rmo": "Modelo de lectura",
+  "em.evt": "Evento",
+  "em.name": "Nombre",
+  "em.nameHint":
+    "Se escribe como una sola palabra: “Add item” pasa a ser AddItem. Shop.AddItem lo pone en el carril Shop.",
+  "em.kind": "Tipo",
+  "em.reset": "Frame de reinicio: nada anterior lleva a él",
+  "em.data": "Datos",
+  "em.dataBlock": "Sus datos son el bloque {name}, que se edita en el código.",
+  "em.id": "Frame {id}",
+  "em.attached": "{notes} notas, {scenarios} escenarios, conservados en el código",
+  "em.addNext": "Añadir {kind} después",
+  "em.earlier": "Antes",
+  "em.later": "Después",
+  "em.delete": "Eliminar",
+  "em.relation": "Escrita como ->> {from} en el frame al que lleva.",
+  "em.deleteRelation": "Eliminar relación",
+  "em.readOnly":
+    "Un frame de este archivo ocupa más de una línea, así que se dibuja pero no se edita aquí: edítalo en el código.",
+  "em.hint":
+    "Las flechas sin ->> salen del orden: hacia cada frame desde el más cercano anterior en otro carril. Un frame de reinicio empieza de cero.",
+  "em.connectLater":
+    "Un frame solo puede seguir a uno escrito antes: Mermaid no dibuja un ->> hacia un frame posterior. Muévelo antes primero.",
+  "em.connectSelf": "Un frame no puede seguirse a sí mismo.",
+  "em.connectAlready": "Ese frame ya sigue a este.",
   "palette.ishikawaHint":
     "El efecto es la cabeza; cada categoría una espina, con sus causas a lo largo. Elige un nodo y añade una causa dentro — Tab — o un nodo después — Intro; Alt con las flechas lo mueve más allá de su vecino.",
   "ik.effect": "Efecto",

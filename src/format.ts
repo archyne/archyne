@@ -75,10 +75,11 @@ const HEADERS: Array<[RegExp, string]> = [
  * into the root's children — so in these only blank lines and trailing
  * spaces are tidied, and every line keeps the indent it was written with.
  * A sankey diagram is CSV, where a line has no depth to show: it is left as
- * written too.
+ * written too. So is an event model, whose data blocks Mermaid ends only at
+ * a `}` in the first column: indented, it is no longer the end of anything.
  */
 const INDENT_IS_STRUCTURE =
-  /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?|ishikawa(-beta)?)\b/;
+  /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?|ishikawa(-beta)?|eventmodeling)\b/;
 
 function familyOf(header: string): string {
   for (const [re, family] of HEADERS) if (re.test(header)) return family;

@@ -43,6 +43,7 @@ type GitModule = typeof import("./kinds/gitgraph");
 type BlockModule = typeof import("./kinds/block");
 type UsecaseModule = typeof import("./kinds/usecase");
 type IshikawaModule = typeof import("./kinds/ishikawa");
+type EventModelingModule = typeof import("./kinds/eventmodeling");
 const lazyKinds: {
   mindmap?: MindmapModule;
   timeline?: TimelineModule;
@@ -52,7 +53,19 @@ const lazyKinds: {
   block?: BlockModule;
   usecase?: UsecaseModule;
   ishikawa?: IshikawaModule;
+  eventmodeling?: EventModelingModule;
 } = {};
+
+/** The event model module, loading it if this is the first event model. */
+export async function loadEventModeling(): Promise<EventModelingModule> {
+  lazyKinds.eventmodeling ??= await import("./kinds/eventmodeling");
+  return lazyKinds.eventmodeling;
+}
+
+/** The event model module if an event model has been opened, else null. */
+export function eventModelingModule(): EventModelingModule | null {
+  return lazyKinds.eventmodeling ?? null;
+}
 
 /** The fishbone module, loading it if this is the first fishbone. */
 export async function loadIshikawa(): Promise<IshikawaModule> {
@@ -133,7 +146,8 @@ export function laidOutFromOrder(kind: DiagramKind): boolean {
     kind === "sankey" ||
     kind === "gitgraph" ||
     kind === "block" ||
-    kind === "ishikawa"
+    kind === "ishikawa" ||
+    kind === "eventmodeling"
   );
 }
 
@@ -328,6 +342,9 @@ async function parseDiagramLocked(
   } else if (type === "ishikawa") {
     kind = "ishikawa";
     parsed = (await loadIshikawa()).parseIshikawa(code);
+  } else if (type === "eventmodeling") {
+    kind = "eventmodeling";
+    parsed = (await loadEventModeling()).parseEventModeling(code);
   } else if (type === "swimlane") {
     // The flowchart grammar under another header; the lanes are its subgraphs.
     kind = "swimlane";
@@ -433,6 +450,12 @@ export function serializeDiagram({
       const ishikawa = ishikawaModule();
       if (!ishikawa) throw new Error("A fishbone was serialized before one was parsed");
       out = ishikawa.serializeIshikawa(nodes);
+      break;
+    }
+    case "eventmodeling": {
+      const em = eventModelingModule();
+      if (!em) throw new Error("An event model was serialized before one was parsed");
+      out = em.serializeEventModeling(nodes, edges);
       break;
     }
     case "swimlane":
@@ -596,6 +619,20 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
         };
       }
     }
+  }
+
+  if (kind === "eventmodeling") {
+    // Its line is worked out from the frames (render/eventmodeling.ts); a
+    // relation drawn from the order is not written, so not picked or deleted.
+    const written = d.em?.explicit !== false;
+    return {
+      ...base,
+      type: "emrel",
+      label: undefined,
+      sourceHandle: "s",
+      targetHandle: "t",
+      ...(written ? {} : { selectable: false, focusable: false, deletable: false }),
+    };
   }
 
   if (kind === "gitgraph") {
@@ -785,6 +822,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "", stroke: "normal", arrow: "arrow_point" };
     case "ishikawa":
       return { label: "" };
+    case "eventmodeling":
+      return { label: "", em: { explicit: true } };
     case "sankey":
       return { label: "", sk: { value: "10" } };
   }

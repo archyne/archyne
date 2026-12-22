@@ -111,6 +111,7 @@ import {
   blockModule,
   usecaseModule,
   ishikawaModule,
+  eventModelingModule,
   laidOutFromOrder,
   parseDiagram,
   presentEdge,
@@ -204,6 +205,7 @@ export { annotateParallel, placeNodes, withStoredLooks } from "./graph";
 import { absoluteBoxes, boxOf, type Box } from "./boxes";
 import { annotateParallel, placeNodes, withStoredLooks } from "./graph";
 import { cornersAfterMove } from "./reconnect";
+import { t } from "./i18n";
 
 /**
  * Mermaid's architecture renderer takes one connection per ordered pair of
@@ -515,6 +517,18 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   sankey: NEW_SANKEY,
   gitgraph: NEW_GITGRAPH,
   block: NEW_BLOCK,
+  eventmodeling: `eventmodeling
+  tf 01 ui CartScreen
+  tf 02 cmd AddItem { "sku": "A-1", "qty": 1 }
+  tf 03 evt ItemAdded
+  tf 04 rmo CartItems
+  tf 05 ui CartScreen
+  tf 06 cmd PlaceOrder
+  tf 07 evt OrderPlaced
+  tf 08 pcr Fulfilment
+  tf 09 cmd ShipOrder
+  tf 10 evt OrderShipped
+`,
   ishikawa: `ishikawa-beta
   Late deliveries
     People
@@ -939,6 +953,14 @@ export interface GraphState {
   ikApply: (edit: { code: string; line: number }) => void;
   /** Fishbone: a cause inside the selected node (the effect: a category), or a node after it. */
   ikAdd: (where: "inside" | "after") => void;
+  /**
+   * Event model: the file an edit of its lines made (see
+   * `kinds/eventmodeling.ts`), and the frame on the line it names picked —
+   * one step of undo.
+   */
+  emApply: (edit: { code: string; line: number }) => void;
+  /** Event model: a frame of this kind after the selected one, or at the end. */
+  emAdd: (entity: "ui" | "pcr" | "cmd" | "rmo" | "evt") => void;
   /** Block diagram: a block, space or group near the selected node, or at the end. */
   blockAdd: (what: "block" | "space" | "group") => void;
   /** Sankey: nodes and flows gone, a node's flows with it — one step of undo. */
@@ -1312,7 +1334,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const git = kind === "gitgraph" ? gitGraphModule() : null;
     const block = kind === "block" ? blockModule() : null;
     const ishikawa = kind === "ishikawa" ? ishikawaModule() : null;
-    if (!mindmap && !timeline && !kanban && !sankey && !git && !block && !ishikawa) return;
+    const em = kind === "eventmodeling" ? eventModelingModule() : null;
+    if (!mindmap && !timeline && !kanban && !sankey && !git && !block && !ishikawa && !em) {
+      return;
+    }
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
@@ -1329,7 +1354,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
               ? git.canonicalIds(get().nodes, get().direction)
               : block
                 ? block.canonicalIds(get().nodes, get().edges)
-                : ishikawa!.canonicalIds(get().nodes);
+                : ishikawa
+                  ? ishikawa.canonicalIds(get().nodes)
+                  : em!.canonicalIds(get().nodes, get().edges);
     const selected = new Set(
       [...get().nodes, ...get().edges]
         .filter((n) => n.selected)
@@ -1540,6 +1567,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const git = parsed.kind === "gitgraph" ? gitGraphModule() : null;
         const block = parsed.kind === "block" ? blockModule() : null;
         const ishikawa = parsed.kind === "ishikawa" ? ishikawaModule() : null;
+        const em = parsed.kind === "eventmodeling" ? eventModelingModule() : null;
         let positions =
           laidOutFromOrder(parsed.kind) || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
@@ -1560,6 +1588,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (ishikawa) {
           positions = ishikawa.layoutIshikawa(parsed.nodes);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (em) {
+          positions = em.layoutEventModeling(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (block) {
           positions = block.layoutBlock(parsed.nodes);
@@ -1829,6 +1860,34 @@ export const useGraphStore = create<GraphState>((set, get) => {
           });
           return;
         }
+      }
+      if (kind === "eventmodeling") {
+        // A `->>` written on the frame it leads into, from one written
+        // earlier: Mermaid draws no other.
+        const em = eventModelingModule();
+        const line = (id: string) => {
+          const n = get().nodes.find((x) => x.id === id);
+          return n?.type === "emframe" ? n.data.line : null;
+        };
+        const from = line(conn.source);
+        const to = line(conn.target);
+        if (!em || from === null || to === null) return;
+        const edit = em.connectFrames(get().code, from, to);
+        if (!edit) return;
+        if ("refused" in edit) {
+          set({
+            warning: t(
+              edit.refused === "later"
+                ? "em.connectLater"
+                : edit.refused === "self"
+                  ? "em.connectSelf"
+                  : "em.connectAlready",
+            ),
+          });
+          return;
+        }
+        get().emApply(edit);
+        return;
       }
       if (kind === "sankey") {
         // A flow, of ten, unless it would come back round: Mermaid takes
@@ -2202,6 +2261,10 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const { direction } = get();
       if (seed.type === "mindmap") {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
+        return;
+      }
+      if (seed.type === "emframe") {
+        if (get().kind === "eventmodeling") get().emAdd(seed.entity);
         return;
       }
       if (seed.type === "ikcause" || seed.type === "ikcategory") {
@@ -2737,6 +2800,28 @@ export const useGraphStore = create<GraphState>((set, get) => {
         .then(() => {
           if (get().kind === "block" && edit.select) get().selectOnly(edit.select, "node");
         });
+    },
+
+    emApply: (edit) => {
+      if (get().kind !== "eventmodeling") return;
+      fitAfterRelayout = true;
+      void get()
+        .applyCode(edit.code, { record: true })
+        .then(() => {
+          if (get().kind === "eventmodeling") get().selectOnly(`em${edit.line}`, "node");
+        });
+    },
+
+    emAdd: (entity) => {
+      const em = eventModelingModule();
+      if (!em || get().kind !== "eventmodeling") return;
+      const picked = get().nodes.find((n) => n.selected && n.type === "emframe");
+      const edit = em.addFrame(
+        get().code,
+        picked?.type === "emframe" ? picked.data.line : null,
+        entity,
+      );
+      if (edit) get().emApply(edit);
     },
 
     ikApply: (edit) => {

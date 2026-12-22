@@ -457,6 +457,37 @@ export const messages: Messages = {
   "kind.usecase": "Diagramma dei casi d'uso",
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
+  "kind.eventmodeling": "Event model",
+  "palette.eventmodelingHint":
+    "I frame scorrono da sinistra a destra nell'ordine in cui sono scritti, ognuno nella sua corsia: schermate e automazioni, comandi e read model, eventi. Scegli un frame e premi Invio per quello che di solito segue; Alt con le frecce lo sposta lungo la linea del tempo; trascina da un frame a uno successivo per un ->>.",
+  "em.ui": "Schermata / UI",
+  "em.pcr": "Automazione",
+  "em.cmd": "Comando",
+  "em.rmo": "Read model",
+  "em.evt": "Evento",
+  "em.name": "Nome",
+  "em.nameHint":
+    "Scritto come una parola sola: “Add item” diventa AddItem. Shop.AddItem lo mette nella corsia Shop.",
+  "em.kind": "Tipo",
+  "em.reset": "Frame di reset: nulla prima porta a lui",
+  "em.data": "Dati",
+  "em.dataBlock": "I suoi dati sono il blocco {name}, da modificare nel codice.",
+  "em.id": "Frame {id}",
+  "em.attached": "{notes} note, {scenarios} scenari, conservati nel codice",
+  "em.addNext": "Aggiungi {kind} dopo",
+  "em.earlier": "Prima",
+  "em.later": "Dopo",
+  "em.delete": "Elimina",
+  "em.relation": "Scritta come ->> {from} sul frame a cui porta.",
+  "em.deleteRelation": "Elimina relazione",
+  "em.readOnly":
+    "Un frame in questo file occupa più di una riga, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
+  "em.hint":
+    "Le frecce senza ->> sono disegnate dall'ordine: verso ogni frame dal più vicino prima di lui in un'altra corsia. Un frame di reset riparte da capo.",
+  "em.connectLater":
+    "Un frame può seguire solo uno scritto prima di lui: Mermaid non disegna un ->> verso un frame successivo. Spostalo prima.",
+  "em.connectSelf": "Un frame non può seguire sé stesso.",
+  "em.connectAlready": "Quel frame segue già questo.",
   "palette.ishikawaHint":
     "L'effetto è la testa; ogni categoria un osso, con le sue cause lungo di esso. Seleziona un nodo e aggiungi una causa dentro — Tab — o un nodo dopo — Invio; Alt con le frecce lo sposta oltre il vicino.",
   "ik.effect": "Effetto",

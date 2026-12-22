@@ -571,6 +571,63 @@ const FAMILIES: Array<{
     ],
     wants: "Untrained",
   },
+  {
+    // A screen and the command it sends, each in its lane, and the relation.
+    kind: "eventmodeling",
+    nodes: [
+      {
+        ...node(
+          "em-lanes",
+          "emlanes",
+          {
+            label: "",
+            lanes: [
+              { y: 0, height: 130, label: "UI/Automation" },
+              { y: 140, height: 130, label: "Command/Read Model" },
+            ],
+            width: 460,
+          },
+          0,
+        ),
+        style: { width: 460, height: 270 },
+        width: 460,
+        height: 270,
+      } as AnyNode,
+      {
+        ...node(
+          "em1",
+          "emframe",
+          { label: "CartScreen", entity: "ui", reset: false, fid: "01", line: 1 },
+          15,
+        ),
+        position: { x: 250, y: 15 },
+        style: { width: 120, height: 100 },
+        width: 120,
+        height: 100,
+      } as AnyNode,
+      {
+        ...node(
+          "em2",
+          "emframe",
+          { label: "AddItem", entity: "cmd", reset: false, fid: "02", line: 2 },
+          155,
+        ),
+        position: { x: 290, y: 155 },
+        style: { width: 110, height: 100 },
+        width: 110,
+        height: 100,
+      } as AnyNode,
+    ],
+    edges: [
+      {
+        id: "emi:em1>em2",
+        source: "em1",
+        target: "em2",
+        data: { label: "", em: { explicit: false } },
+      },
+    ],
+    wants: "AddItem",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -585,7 +642,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

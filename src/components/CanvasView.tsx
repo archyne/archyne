@@ -6,6 +6,7 @@ import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
 import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
 import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
+import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -77,6 +78,8 @@ const nodeTypes: NodeTypes = {
   uccase: UcCaseSlot,
   iknode: IkNodeSlot,
   ikbones: IkBonesSlot,
+  emframe: EmFrameSlot,
+  emlanes: EmLanesSlot,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -91,6 +94,7 @@ const edgeTypes: EdgeTypes = {
   mindmap: MindmapEdgeSlot,
   skflow: SankeyFlowSlot,
   gtlink: GitLinkSlot,
+  emrel: EmRelationSlot,
 };
 
 /**
@@ -124,6 +128,7 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   usecase: { type: "uccase", shape: "ellipse" },
   swimlane: { type: "shape", shape: "square" },
   ishikawa: { type: "ikcause" },
+  eventmodeling: { type: "emframe", entity: "evt" },
 };
 
 /**

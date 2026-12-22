@@ -448,6 +448,37 @@ export const messages: Messages = {
   "kind.usecase": "ユースケース図",
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
+  "kind.eventmodeling": "イベントモデル",
+  "palette.eventmodelingHint":
+    "フレームは書かれた順に左から右へ並び、それぞれのレーンに入ります：画面と自動化、コマンドとリードモデル、イベント。フレームを選んで Enter で次に来るものを追加し、Alt と矢印でタイムライン上を移動、フレームから後のフレームへドラッグすると ->> になります。",
+  "em.ui": "画面 / UI",
+  "em.pcr": "自動化",
+  "em.cmd": "コマンド",
+  "em.rmo": "リードモデル",
+  "em.evt": "イベント",
+  "em.name": "名前",
+  "em.nameHint":
+    "一語で書かれます：「Add item」は AddItem に。Shop.AddItem は Shop レーンに入ります。",
+  "em.kind": "種類",
+  "em.reset": "リセットフレーム：前のどれからも矢印が来ない",
+  "em.data": "データ",
+  "em.dataBlock": "データはブロック {name} で、コードで編集します。",
+  "em.id": "フレーム {id}",
+  "em.attached": "ノート {notes} 件、シナリオ {scenarios} 件（コードに保持）",
+  "em.addNext": "後に{kind}を追加",
+  "em.earlier": "前へ",
+  "em.later": "後へ",
+  "em.delete": "削除",
+  "em.relation": "行き先のフレームに ->> {from} と書かれています。",
+  "em.deleteRelation": "関係を削除",
+  "em.readOnly":
+    "このファイルには複数行にわたるフレームがあるため、描画はしますがここでは編集できません。コードで編集してください。",
+  "em.hint":
+    "->> のない矢印は順序から描かれます：各フレームへ、別レーンにある直前のフレームから。リセットフレームはそこから始め直します。",
+  "em.connectLater":
+    "フレームが続けるのは前に書かれたフレームだけです。Mermaid は後のフレームへの ->> を描きません。先に前へ移動してください。",
+  "em.connectSelf": "フレームは自分自身に続けられません。",
+  "em.connectAlready": "そのフレームはすでにこれに続いています。",
   "palette.ishikawaHint":
     "結果が頭、各カテゴリーが骨で、その要因が骨に沿って並びます。ノードを選び、Tab で中に要因を、Enter で後ろにノードを追加し、Alt と矢印キーで隣と入れ替えます。",
   "ik.effect": "結果",

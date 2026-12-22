@@ -161,6 +161,11 @@ describe("families whose indentation is their structure", () => {
     const map = "mindmap\n  root\n    A\n      A1\n";
     expect(formatMermaid(formatMermaid(map))).toBe(map);
   });
+
+  it("leaves an event model's data block ending in the first column, where Mermaid needs it", () => {
+    const model = 'eventmodeling\n  tf 01 cmd Add [[Item]]\ndata Item {\n  "id": 1\n}\n';
+    expect(formatMermaid(model)).toBe(model);
+  });
 });
 
 describe("a timeline", () => {

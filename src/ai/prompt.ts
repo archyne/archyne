@@ -351,6 +351,20 @@ Budget,Savings,300`,
       Old card readers`,
     marks: ["Slow checkout", "Payment provider timeouts"],
   },
+  eventmodeling: {
+    document: `eventmodeling
+  tf 01 ui Catalogue
+  tf 02 cmd BorrowBook
+  tf 03 evt BookBorrowed`,
+    request: "add a read model of the loans after the event, and a screen showing it",
+    answer: `eventmodeling
+  tf 01 ui Catalogue
+  tf 02 cmd BorrowBook
+  tf 03 evt BookBorrowed
+  tf 04 rmo Loans
+  tf 05 ui MyLoans`,
+    marks: ["Catalogue", "BookBorrowed"],
+  },
 };
 
 /**

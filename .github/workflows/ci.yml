@@ -427,6 +427,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Event models on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:eventmodeling-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Treemaps, edited as an outline
         if: matrix.shard == 'rest'
         run: npm run test:e2e:treemap

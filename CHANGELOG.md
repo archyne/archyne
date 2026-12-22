@@ -293,6 +293,27 @@ CSS class names and internal store shape are _not_ public API.
   Several items may share a line: a change rewrites the lines it touches,
   and labels are always written quoted, as Mermaid needs them. **New… →
   Block diagram** starts one; the editor loads when one is first opened.
+- **Event models on the canvas.** Mermaid's `eventmodeling`, laid out as
+  Mermaid lays one out: a band for each lane — screens and automations,
+  commands and read models, events — the frames left to right in the order
+  written, each in Mermaid's colours, a frame in another lane starting
+  under the end of the one before. The relations are Mermaid's: the `->>`
+  written, from frames written earlier, and for a frame with none, one from
+  the nearest frame before it in another lane, unless it is a reset frame.
+  Every layout and relation in the tests is checked against Mermaid's.
+  Two things are done as Mermaid means them rather than as 12.3 does them:
+  a namespace's frames share its lane (12.3 opens one for every such
+  frame), and a frame never lands on the one before it in its lane. A
+  frame is renamed (written as one word), retyped, given inline data or
+  made a reset frame in its line; Enter adds the frame that usually follows
+  it, Alt and an arrow move it along the timeline, a drag to a later frame
+  writes a `->>` and one to an earlier frame is refused with why — Mermaid
+  would not draw it; a relation written is picked and deleted, and a
+  deleted frame takes its notes, scenarios and the `->>` naming it. Notes,
+  scenarios and data blocks are kept as written; a file whose frames run
+  over lines is drawn and not edited. The renderer draws event models too,
+  and the formatter leaves them as written: a data block ends only at a
+  `}` in the first column.
 - **Fishbone (Ishikawa) diagrams on the canvas.** An effect and its causes,
   drawn as Mermaid draws them: the effect the head on the right, the spine
   running left with its arrowhead at the head, each category a bone
