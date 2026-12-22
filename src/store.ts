@@ -497,6 +497,21 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  cynefin: `cynefin-beta
+  title Where our work sits
+  complex
+    "New market launch"
+    "Team culture"
+  complicated
+    "Data migration"
+  clear
+    "Payroll"
+    "Expense claims"
+  chaotic
+    "Outage response"
+  complex --> complicated : "Patterns found"
+  chaotic --> complex : "Stabilised"
+`,
   venn: `venn-beta
   title Skills on the team
   set Design ["Design"]: 20

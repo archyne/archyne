@@ -983,6 +983,24 @@ const FAMILIES: Array<{
     ],
     wants: "Design",
   },
+  {
+    // One item's badge in Complex.
+    kind: "cynefin",
+    nodes: [
+      {
+        ...node(
+          "cf3",
+          "cfitem",
+          { label: "New market", domain: "complex", line: 3, editable: true },
+          0,
+        ),
+        style: { width: 100, height: 26 },
+        width: 100,
+        height: 26,
+      } as AnyNode,
+    ],
+    wants: "New market",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -997,7 +1015,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text, g[data-id^='vn'] circle, g[data-id^='cf'] rect",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

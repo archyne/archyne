@@ -357,6 +357,19 @@ CSS class names and internal store shape are _not_ public API.
   union; deleting a set takes every union, text and style that names it.
   The renderer draws Venn diagrams too. `@upsetjs/venn.js`, already
   installed under Mermaid, is a dependency of its own now.
+- **Cynefin frameworks on the canvas.** Mermaid's `cynefin-beta`, drawn as
+  Mermaid draws it: the four domains in their quarters with what is done
+  in each, the wavy fold and boundary and the cliff (waving the same way
+  every time, where Mermaid's change with each render), Confusion in the
+  middle with its first three items and a count of the rest, each item a
+  badge under its domain's name, transitions as curved arrows with their
+  labels. An item is dragged into another domain and moves there in the
+  file (a block written for a domain that had none), renamed, added after
+  with Enter, moved among its domain's with Alt and ↑ or ↓, or deleted.
+  With nothing picked, the inspector lists the transitions, each removed
+  with a click, and adds one from a domain to another. The renderer draws
+  Cynefin frameworks too, and the formatter leaves their indentation
+  alone.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

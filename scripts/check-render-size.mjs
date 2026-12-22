@@ -68,6 +68,7 @@ const CORE_BUDGET_GZIP = 28 * 1024;
  */
 const FAMILY_BUDGET_GZIP = 2.5 * 1024;
 const FAMILIES = {
+  cynefin: ["src/render/cynefin.ts", "src/render/cynefinSvg.ts"],
   venn: ["src/render/venn.ts", "src/render/vennSvg.ts"],
   treeview: ["src/render/treeview.ts", "src/render/treeviewSvg.ts"],
   treemap: ["src/render/treemap.ts", "src/render/treemapSvg.ts"],
