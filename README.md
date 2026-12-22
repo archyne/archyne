@@ -459,8 +459,8 @@ the other version.
 
 ## Current scope
 
-Twenty Mermaid diagram families, all with visual editing and two-way
-sync, and pie, quadrant, XY and radar charts, user journeys, packet
+Twenty-one Mermaid diagram families, all with visual editing and two-way
+sync, and pie, XY and radar charts, user journeys, packet
 diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
@@ -640,16 +640,14 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   spreadsheet or a CSV — a heading row and decimal commas are understood —
   and replaces the slices with them. Only the line a change touches is
   rewritten. **New… → Pie chart** starts one.
-- **Quadrant charts** (`quadrantChart`) — drawn by Mermaid, and edited on a
-  plot beside it: **drag** a point to where it belongs, click an empty spot
-  to add one there, nudge the focused point with the **arrow keys** (Shift
-  for bigger steps) and **Delete** it. The title, both axes, the four
-  quadrants' names (laid out as they sit on the chart) and each point's
-  exact coordinates are fields below. Only the line a change touches is
-  rewritten — a point's class and styling stay — and what Mermaid's parser
-  would refuse is written so it accepts it: coordinates kept between 0 and
-  1, labels with brackets or colons quoted. **New… → Quadrant chart** starts
-  one.
+- **Quadrant charts** (`quadrantChart`) — on the canvas, every quadrant,
+  label and point where Mermaid's own layout puts it. A point is
+  **dragged** to where it belongs and its coordinates are rewritten as
+  Mermaid's lexer takes them; picked, it is renamed or its place typed;
+  **Enter** adds a point beside it. With nothing picked, the inspector
+  holds the title, the axes, the quadrants' names and the plot the chart
+  had before its canvas. Comments, `classDef`s and a point's styling stay
+  as written.
 - **XY charts** (`xychart-beta`) — bars and lines, drawn by Mermaid, their
   data edited as a table: a row per category, a column per series, each
   series bars or a line. **Enter** goes down a column as in a spreadsheet;

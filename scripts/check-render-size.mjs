@@ -68,6 +68,7 @@ const CORE_BUDGET_GZIP = 28 * 1024;
  */
 const FAMILY_BUDGET_GZIP = 2.5 * 1024;
 const FAMILIES = {
+  quadrant: ["src/render/quadrant.ts", "src/render/quadrantSvg.ts"],
   wardley: ["src/render/wardley.ts", "src/render/wardleySvg.ts"],
   gantt: ["src/render/gantt.ts", "src/render/ganttSvg.ts"],
   mindmap: ["src/render/mindmap.ts"],

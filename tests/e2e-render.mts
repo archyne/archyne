@@ -776,6 +776,55 @@ const FAMILIES: Array<{
     ],
     wants: "Kettle",
   },
+  {
+    // One quadrant, its label, and a point in it.
+    kind: "quadrant",
+    nodes: [
+      {
+        ...node(
+          "qd-chart",
+          "qdchart",
+          {
+            label: "",
+            chart: {
+              w: 500,
+              h: 500,
+              quadrants: [
+                {
+                  x: 31,
+                  y: 45,
+                  w: 232,
+                  h: 212,
+                  text: { text: "Do first", x: 147, y: 50, size: 16, rotation: 0 },
+                },
+              ],
+              axes: [],
+              borders: [],
+              title: null,
+              plot: { x: 31, y: 45, w: 464, h: 424 },
+            },
+          },
+          0,
+        ),
+        style: { width: 500, height: 500 },
+        width: 500,
+        height: 500,
+      } as AnyNode,
+      {
+        ...node(
+          "qd6",
+          "qdpoint",
+          { label: "Dark mode", line: 6, fill: "", radius: 5, editable: true },
+          167,
+        ),
+        position: { x: 142, y: 167 },
+        style: { width: 10, height: 10 },
+        width: 10,
+        height: 10,
+      } as AnyNode,
+    ],
+    wants: "Dark mode",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -790,7 +839,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

@@ -23,7 +23,8 @@ export type DiagramKind =
   | "ishikawa"
   | "eventmodeling"
   | "gantt"
-  | "wardley";
+  | "wardley"
+  | "quadrant";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -779,6 +780,25 @@ export interface WlLinkInfo {
 }
 
 export type WlNodeNode = Node<WlNodeData, "wlnode">;
+
+/** A quadrant chart's point: its name, its line, how Mermaid colours and sizes it. */
+export interface QdPointData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** Its own colour (a class, or styling), or "" for the theme's. */
+  fill: string;
+  radius: number;
+  editable: boolean;
+}
+
+/** A quadrant chart's quadrants, border, labels and title, where Mermaid puts them. */
+export interface QdChartData extends Record<string, unknown> {
+  label: string;
+  chart: import("../render/quadrant").QdChart;
+}
+
+export type QdPointNode = Node<QdPointData, "qdpoint">;
+export type QdChartNode = Node<QdChartData, "qdchart">;
 export type WlNoteNode = Node<WlNoteData, "wlnote">;
 export type WlMapNode = Node<WlMapData, "wlmap">;
 export type GnChartNode = Node<GnChartData, "gnchart">;
@@ -799,6 +819,8 @@ export type AnyNode =
   | EmLanesNode
   | GnTaskNode
   | WlNodeNode
+  | QdPointNode
+  | QdChartNode
   | WlNoteNode
   | WlMapNode
   | GnChartNode

@@ -449,6 +449,13 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.quadrant": "4象限チャート",
+  "palette.quadrantHint":
+    "各点はチャート上の位置にあります。ドラッグで移動します。点を選んで Enter で隣に点を追加。何も選ばないと、タイトル・軸・象限はインスペクターにあります。",
+  "quadrant.x": "横（0〜1）",
+  "quadrant.y": "縦（0〜1）",
+  "quadrant.readOnly":
+    "このチャートの点を行と対応付けられないため、描画はしますがここでは編集できません。コードで編集してください。",
   "kind.wardley": "ワードリーマップ",
   "palette.wardleyHint":
     "各コンポーネントはマップ上の位置にあります：上はユーザーに見えるもの、右は進化の度合い。ドラッグで移動、別のコンポーネントへドラッグで接続、Enter で選んだものが必要とするコンポーネントを接続して追加します。",

@@ -442,6 +442,12 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.quadrant": "象限图",
+  "palette.quadrantHint":
+    "每个点位于它在图上的位置：拖动即可移动。选中一个点按 Enter 在旁边添加。未选中时，标题、坐标轴和象限在检查器中。",
+  "quadrant.x": "横向（0 到 1）",
+  "quadrant.y": "纵向（0 到 1）",
+  "quadrant.readOnly": "此图的点无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
   "kind.wardley": "沃德利地图",
   "palette.wardleyHint":
     "每个组件位于它在地图上的位置：越靠上越被用户看见，越靠右越成熟。拖动以移动；从一个拖到另一个以连接；Enter 添加所选组件所需的组件并连接。",
