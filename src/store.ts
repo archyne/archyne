@@ -497,6 +497,7 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  radar: NEW_RADAR,
   xychart: NEW_XY,
   pie: NEW_PIE,
   railroad: `railroad-beta

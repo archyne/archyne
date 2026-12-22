@@ -442,6 +442,16 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.radar": "雷达图",
+  "palette.radarHint":
+    "每条曲线是穿过其各轴数值的形状，按 Mermaid 的方式绘制。沿轴拖动点可修改数值，选中可输入数值或重命名其轴；Enter 在其后添加轴，Alt 加 ← 或 → 绕圈移动。点击曲线的区域可重命名或删除它。未选中时，数值以表格形式在检查器中。",
+  "rdc.readOnly": "此图的曲线无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
+  "rdc.valueOn": "{axis} 上的 {curve}",
+  "rdc.drag": "沿轴拖动该点以修改其数值。",
+  "rdc.curve": "曲线",
+  "rdc.curveHint": "它的数值就是它的点：沿各自的轴拖动。",
+  "rdc.deleteAxis": "删除轴 {name}",
+  "rdc.deleteCurve": "删除 {name}",
   "kind.xychart": "XY 图表",
   "palette.xychartHint":
     "类别上的柱和线，按 Mermaid 的方式布局。选中一根柱或线上的一个点可修改其值——输入或沿数值轴拖动——或重命名其类别；Enter 在其后添加类别，Alt 加 ← 或 → 沿轴移动。未选中时，数据以表格形式在检查器中。",

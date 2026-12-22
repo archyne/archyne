@@ -459,8 +459,8 @@ the other version.
 
 ## Current scope
 
-Thirty Mermaid diagram families, all with visual editing and two-way
-sync, and radar charts and user journeys edited beside Mermaid's drawing. Anything else Mermaid
+Thirty-one Mermaid diagram families, all with visual editing and two-way
+sync, and user journeys edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -695,15 +695,18 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   picked, the data is a table in the inspector as before: **Paste data…**
   takes a table copied from a spreadsheet or a CSV, and axis titles, the y
   range and horizontal orientation are fields below.
-- **Radar charts** (`radar-beta`) — drawn by Mermaid, and edited on a radar
-  beside it: **drag** a curve's point along its axis, or focus it and use
-  the **arrow keys** (Shift for ten steps, Home and End for the ends of the
-  scale) — each point is a slider to a screen reader. Every value is also
-  in a table, an axis to a row and a curve to a column; axes and curves are
-  added, renamed and removed there, and a table pasted from a spreadsheet
-  replaces them. The scale, the number of rings, circles or polygons and
-  the legend are fields below. Curves keep the form they were written in,
-  values in order or keyed by axis. **New… → Radar chart** starts one.
+- **Radar charts** (`radar-beta`) — on the canvas as Mermaid draws them:
+  the rings (circles, or polygons through the axes), an axis per axis
+  clockwise from the top with its label, each curve through its values —
+  round, or a polygon — the title over it and the legend at its top right.
+  **Drag** a curve's point along its axis for another value, or pick it to
+  type one or rename its axis; **Enter** adds an axis after it,
+  **Alt+←/→** move it round, **Delete** removes it with its value in every
+  curve. A curve is picked by its area, renamed or deleted. With nothing
+  picked, the inspector has the radar and the table as before — each point
+  a slider to a screen reader there, a table pasted from a spreadsheet
+  replacing the values — and the scale, rings and legend below. Curves keep
+  the form they were written in, values in order or keyed by axis.
 - **User journeys** (`journey`) — drawn by Mermaid, and edited as their
   sections and tasks: each task's score picked from Mermaid's five faces
   (radio buttons, so the arrow keys move along them), its actors as chips

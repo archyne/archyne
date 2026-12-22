@@ -461,6 +461,17 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.radar": "Netzdiagramm",
+  "palette.radarHint":
+    "Jede Kurve ist eine Form durch ihre Werte, einer je Achse, gezeichnet wie Mermaid sie zeichnet. Ziehen Sie einen Punkt entlang seiner Achse, um den Wert zu ändern, oder wählen Sie ihn, um einen einzutippen oder seine Achse umzubenennen; Enter fügt danach eine Achse hinzu, Alt mit ← oder → verschiebt sie im Kreis. Wählen Sie eine Kurve an ihrer Fläche, um sie umzubenennen oder zu löschen. Ohne Auswahl stehen die Werte als Tabelle im Inspektor.",
+  "rdc.readOnly":
+    "Die Kurven dieses Diagramms ließen sich nicht seinen Zeilen zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
+  "rdc.valueOn": "{curve} auf {axis}",
+  "rdc.drag": "Ziehen Sie den Punkt entlang seiner Achse, um seinen Wert zu ändern.",
+  "rdc.curve": "Kurve",
+  "rdc.curveHint": "Ihre Werte sind ihre Punkte: Ziehen Sie sie entlang ihrer Achsen.",
+  "rdc.deleteAxis": "Achse {name} löschen",
+  "rdc.deleteCurve": "{name} löschen",
   "kind.xychart": "XY-Diagramm",
   "palette.xychartHint":
     "Balken und Linien über den Kategorien, angeordnet wie Mermaid sie anordnet. Wählen Sie einen Balken oder einen Punkt einer Linie, um seinen Wert zu ändern — eintippen oder entlang der Werteachse ziehen — oder seine Kategorie umzubenennen; Enter fügt danach eine Kategorie hinzu, Alt mit ← oder → verschiebt sie entlang der Achse. Ohne Auswahl stehen die Daten als Tabelle im Inspektor.",

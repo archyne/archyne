@@ -529,6 +529,19 @@ Budget,Savings,300`,
   bar "Visits" [120, 150, 90, 200]`,
     marks: ["Mon", "Visits"],
   },
+  radar: {
+    document: `radar-beta
+  axis q["Quality"], p["Price"], s["Speed"]
+  curve a["Ours"]{8, 6, 7}
+  max 10`,
+    request: "add a competitor scoring 6, 8 and 5",
+    answer: `radar-beta
+  axis q["Quality"], p["Price"], s["Speed"]
+  curve a["Ours"]{8, 6, 7}
+  curve b["Competitor"]{6, 8, 5}
+  max 10`,
+    marks: ["Quality", "Ours"],
+  },
 };
 
 /**

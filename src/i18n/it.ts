@@ -458,6 +458,17 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.radar": "Grafico radar",
+  "palette.radarHint":
+    "Ogni curva è una forma che passa per i suoi valori, uno per asse, disegnata come la disegna Mermaid. Trascina un punto lungo il suo asse per cambiarne il valore, o sceglilo per scriverlo o rinominarne l'asse; Invio aggiunge un asse dopo, Alt con ← o → lo sposta intorno. Scegli una curva dalla sua area per rinominarla o eliminarla. Senza selezione, i valori sono una tabella nell'inspector.",
+  "rdc.readOnly":
+    "Le curve di questo grafico non corrispondono alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
+  "rdc.valueOn": "{curve} su {axis}",
+  "rdc.drag": "Trascina il punto lungo il suo asse per cambiarne il valore.",
+  "rdc.curve": "Curva",
+  "rdc.curveHint": "I suoi valori sono i suoi punti: trascinali lungo i loro assi.",
+  "rdc.deleteAxis": "Elimina l'asse {name}",
+  "rdc.deleteCurve": "Elimina {name}",
   "kind.xychart": "Grafico XY",
   "palette.xychartHint":
     "Barre e linee sulle categorie, disposte come le dispone Mermaid. Scegli una barra o un punto di una linea per cambiarne il valore — scrivendolo o trascinandolo lungo l'asse dei valori — o rinominarne la categoria; Invio aggiunge una categoria dopo, Alt con ← o → la sposta lungo l'asse. Senza selezione, i dati sono una tabella nell'inspector.",

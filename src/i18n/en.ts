@@ -461,6 +461,17 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.radar": "Radar chart",
+  "palette.radarHint":
+    "Each curve is a shape through its values, an axis to each, drawn as Mermaid draws it. Drag a point along its axis to change the value, or pick it to type one or rename its axis; Enter adds an axis after it, Alt with ← or → moves it round. Pick a curve by its area to rename or delete it. With nothing picked, the values are a table in the inspector.",
+  "rdc.readOnly":
+    "This chart's curves could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
+  "rdc.valueOn": "{curve} on {axis}",
+  "rdc.drag": "Drag the point along its axis to change its value.",
+  "rdc.curve": "Curve",
+  "rdc.curveHint": "Its values are its points: drag them along their axes.",
+  "rdc.deleteAxis": "Delete axis {name}",
+  "rdc.deleteCurve": "Delete {name}",
   "kind.xychart": "XY chart",
   "palette.xychartHint":
     "Bars and lines over the categories, laid out as Mermaid lays them out. Pick a bar or a point on a line to change its value — type it, or drag it along the value axis — or rename its category; Enter adds a category after it, Alt with ← or → moves it along the axis. With nothing picked, the data is a table in the inspector.",

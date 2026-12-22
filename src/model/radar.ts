@@ -335,6 +335,52 @@ export function addCurve(lines: RadarLine[], label: string): RadarLine[] {
   return [...lines.slice(0, at), line, ...lines.slice(at)];
 }
 
+/** Axis `index` swapped with the one before (-1) or after (+1), its value in every curve with it. */
+export function moveAxis(lines: RadarLine[], index: number, delta: -1 | 1): RadarLine[] {
+  const all = axes(lines);
+  const other = index + delta;
+  if (other < 0 || other >= all.length || !all[index]) return lines;
+  let k = 0;
+  const touched = new Set<RadarLine>();
+  const next = lines.map((l) => {
+    if (l.kind === "axes") {
+      let changed = false;
+      const items = l.items.map((a) => {
+        const i = k++;
+        if (i !== index && i !== other) return a;
+        changed = true;
+        return all[i === index ? other : index];
+      });
+      if (!changed) return l;
+      const n = { ...l, items };
+      touched.add(n);
+      return n;
+    }
+    if (l.kind === "curves") {
+      const n = {
+        ...l,
+        items: l.items.map((c) => {
+          const values = [...c.values];
+          while (values.length <= Math.max(index, other)) values.push("0");
+          [values[index], values[other]] = [values[other], values[index]];
+          return { ...c, values };
+        }),
+      };
+      touched.add(n);
+      return n;
+    }
+    return l;
+  });
+  return rewrite(next, touched);
+}
+
+/** A new axis right after axis `after`, a 0 for it in every curve. */
+export function insertAxis(lines: RadarLine[], after: number, label: string): RadarLine[] {
+  let next = addAxis(lines, label);
+  for (let i = axes(next).length - 1; i > after + 1; i--) next = moveAxis(next, i, -1);
+  return next;
+}
+
 export function removeCurve(lines: RadarLine[], index: number): RadarLine[] {
   let k = 0;
   const touched = new Set<RadarLine>();

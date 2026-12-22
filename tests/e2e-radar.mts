@@ -48,7 +48,7 @@ const waitCode = (page: Page, test: RegExp) =>
 const drawn = (page: Page, text: string) =>
   page
     .waitForFunction(
-      (text) => document.querySelector(".read-only-preview svg")?.textContent?.includes(text),
+      (text) => document.querySelector(".react-flow")?.textContent?.includes(text),
       text,
       { timeout: 15000 },
     )
@@ -77,7 +77,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1100 } });
     (await handle(page, "Model A, Speed").getAttribute("aria-valuenow")) === "8",
   );
   check("the table, an axis to a row", (await editor(page).locator("tbody tr").count()) === 5);
-  check("Mermaid draws it", await drawn(page, "Model A"));
+  check("drawn on the canvas", await drawn(page, "Model A"));
 }
 
 {
