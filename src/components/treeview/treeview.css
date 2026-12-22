@@ -1,0 +1,54 @@
+/* A tree view's names, and the lines behind them. */
+
+.react-flow__node-tvtree {
+  pointer-events: none;
+}
+
+.tvc-tree {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.tvc-line {
+  stroke: var(--text);
+}
+
+.tvc-desc {
+  fill: var(--text-dim);
+}
+
+.tvc-band {
+  fill: var(--accent);
+  opacity: 0.18;
+}
+
+.tvc-node {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.tvc-node.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-radius: 3px;
+}
+
+.tvc-icon {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.tvc-icon.dir {
+  border-radius: 1px 4px 2px 2px;
+}

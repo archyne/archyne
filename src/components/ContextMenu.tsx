@@ -16,6 +16,7 @@ export interface MenuState {
 }
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  treeview: { type: "fam", what: "file" },
   treemap: { type: "fam", what: "item" },
   packet: { type: "fam", what: "field" },
   quadrant: { type: "fam", what: "point" },

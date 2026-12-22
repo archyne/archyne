@@ -461,6 +461,16 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.treeview": "Baumansicht",
+  "palette.treeviewHint":
+    "Ein Ordnerbaum, jeder Knoten so tief wie eingerückt; ein Name, der auf / endet, ist ein Ordner. Wählen Sie einen: Tab fügt eine Datei darin hinzu, Enter eine danach, Alt mit ↑ oder ↓ verschiebt ihn am Geschwister vorbei; ein gelöschter Ordner nimmt seinen Inhalt mit.",
+  "treeview.file": "Datei",
+  "treeview.folder": "Ordner",
+  "treeview.name": "Name",
+  "treeview.isFolder": "Ein Ordner",
+  "treeview.desc": "Beschreibung",
+  "treeview.readOnly":
+    "Dieser Baum ist mit Rahmenzeichen gezeichnet oder ließ sich nicht seinen Zeilen zuordnen; er wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie ihn im Code.",
   "kind.treemap": "Treemap",
   "palette.treemapHint":
     "Jeder Abschnitt ist ein Kasten mit seinen Teilen, jedes Blatt so groß wie sein Wert. Wählen Sie eines: Tab fügt einen Teil darin hinzu, Enter einen danach, Alt mit ↑ oder ↓ verschiebt es am Geschwister vorbei. Ohne Auswahl steht die Gliederung im Inspektor.",

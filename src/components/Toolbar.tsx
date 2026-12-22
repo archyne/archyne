@@ -60,6 +60,7 @@ const KINDS: DiagramKind[] = [
   "quadrant",
   "packet",
   "treemap",
+  "treeview",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the

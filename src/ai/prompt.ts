@@ -442,6 +442,21 @@ Budget,Savings,300`,
     "Carrots": 20`,
     marks: ["Roses", "Tulips"],
   },
+  treeview: {
+    document: `treeView-beta
+  recipes/
+    soups/
+      leek.md
+    bread.md`,
+    request: "add a tomato soup recipe",
+    answer: `treeView-beta
+  recipes/
+    soups/
+      leek.md
+      tomato.md
+    bread.md`,
+    marks: ["leek.md", "bread.md"],
+  },
 };
 
 /**

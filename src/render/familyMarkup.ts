@@ -1,5 +1,6 @@
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
 import type { PaletteName } from "./boxModel";
+import { treeviewMarkup } from "./treeviewSvg";
 import { treemapMarkup } from "./treemapSvg";
 import { packetMarkup } from "./packetSvg";
 import { quadrantMarkup } from "./quadrantSvg";
@@ -21,6 +22,7 @@ export const FAMILY_MARKUP: Partial<
     ) => string
   >
 > = {
+  treeview: treeviewMarkup,
   treemap: treemapMarkup,
   packet: packetMarkup,
   quadrant: quadrantMarkup,

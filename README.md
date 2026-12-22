@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Twenty-three Mermaid diagram families, all with visual editing and two-way
+Twenty-four Mermaid diagram families, all with visual editing and two-way
 sync, and pie, XY and radar charts and user journeys edited beside
 Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -633,6 +633,14 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   needs, below it and linked. Renaming a component renames it in every
   link, evolve and pipeline that names it; deleting one takes its links. A
   link picked can be dashed, given a flow and a label.
+- **Tree views** (`treeView-beta`) — a folder tree, drawn as Mermaid draws
+  it: the root and a row per node, indented by depth, with the lines
+  between, descriptions (`## …`) in a column of their own and highlighted
+  rows on a band. A node picked is renamed (what follows its name kept),
+  made a folder or a file, or described; **Tab** adds a file inside it,
+  **Enter** one after it, **Alt+↑/↓** move it past its sibling, and a
+  folder deleted takes what is in it. A tree written with box-drawing
+  characters (`├──`) is drawn and not edited.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

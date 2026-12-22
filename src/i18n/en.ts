@@ -461,6 +461,16 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.treeview": "Tree view",
+  "palette.treeviewHint":
+    "A folder tree, each node as deep as it is indented; a name ending in / is a folder. Pick one: Tab adds a file inside it, Enter one after it, Alt with ↑ or ↓ moves it past its sibling; deleting a folder takes what is in it.",
+  "treeview.file": "File",
+  "treeview.folder": "Folder",
+  "treeview.name": "Name",
+  "treeview.isFolder": "A folder",
+  "treeview.desc": "Description",
+  "treeview.readOnly":
+    "This tree is drawn with box-drawing characters, or could not be matched to its lines, so it is drawn but not edited here: edit it in the code.",
   "kind.treemap": "Treemap",
   "palette.treemapHint":
     "Each section is a box holding its parts, each leaf as big as its value. Pick one: Tab adds a part inside it, Enter one after it, Alt with ↑ or ↓ moves it past its sibling. With nothing picked, the outline is in the inspector.",

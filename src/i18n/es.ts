@@ -455,6 +455,16 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.treeview": "Vista de árbol",
+  "palette.treeviewHint":
+    "Un árbol de carpetas, cada nodo tan profundo como su sangría; un nombre que acaba en / es una carpeta. Elige uno: Tab añade un archivo dentro, Intro uno después, Alt con ↑ o ↓ lo mueve más allá de su hermano; borrar una carpeta borra lo que contiene.",
+  "treeview.file": "Archivo",
+  "treeview.folder": "Carpeta",
+  "treeview.name": "Nombre",
+  "treeview.isFolder": "Una carpeta",
+  "treeview.desc": "Descripción",
+  "treeview.readOnly":
+    "Este árbol está dibujado con caracteres de recuadro, o no se pudo emparejar con sus líneas, así que se dibuja pero no se edita aquí: edítalo en el código.",
   "kind.treemap": "Mapa de árbol",
   "palette.treemapHint":
     "Cada sección es una caja con sus partes, cada hoja tan grande como su valor. Elige una: Tab añade una parte dentro, Intro una después, Alt con ↑ o ↓ la mueve más allá de su hermana. Sin selección, el esquema está en el inspector.",
