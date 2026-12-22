@@ -459,9 +459,9 @@ the other version.
 
 ## Current scope
 
-Twenty-eight Mermaid diagram families, all with visual editing and two-way
-sync, and pie, XY and radar charts and user journeys edited beside
-Mermaid's drawing. Anything else Mermaid
+Twenty-nine Mermaid diagram families, all with visual editing and two-way
+sync, and XY and radar charts and user journeys edited beside Mermaid's
+drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
@@ -670,13 +670,13 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   with it), its definition rewritten, a rule added after it with
   **Enter**, moved with **Alt+↑/↓** or deleted; a dialect's rules are
   drawn and edited in the code.
-- **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
-  each slice's label and value with its share of the whole and the total,
-  reordered, deleted, or sorted largest first, the title and **Show values**
-  (`showData`) beside them. **Paste data…** takes rows copied from a
-  spreadsheet or a CSV — a heading row and decimal commas are understood —
-  and replaces the slices with them. Only the line a change touches is
-  rewritten. **New… → Pie chart** starts one.
+- **Pie charts** (`pie`) — on the canvas as Mermaid draws them: a wedge per
+  slice clockwise from the top in the order written, its share on it, the
+  title over the pie and the legend beside it (values in it with
+  `showData`). A wedge picked is renamed or given another value — the
+  others follow — **Enter** adds a slice after it and **Alt+↑/↓** move it
+  round the pie. With nothing picked, the slices are a table in the
+  inspector as before, sortable, pasted into from a spreadsheet.
 - **Quadrant charts** (`quadrantChart`) — on the canvas, every quadrant,
   label and point where Mermaid's own layout puts it. A point is
   **dragged** to where it belongs and its coordinates are rewritten as

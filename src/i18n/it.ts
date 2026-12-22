@@ -458,6 +458,12 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.pie": "Grafico a torta",
+  "palette.pieHint":
+    "Ogni fetta è uno spicchio grande quanto la sua parte, in senso orario dall'alto nell'ordine scritto. Sceglila per rinominarla o cambiarne il valore; Invio aggiunge una fetta dopo, Alt con ↑ o ↓ la sposta lungo la torta. Senza selezione, le fette sono una tabella nell'inspector.",
+  "piec.readOnly":
+    "Le fette di questo grafico non corrispondono alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
+  "piec.share": "{share} della torta.",
   "kind.railroad": "Diagramma a binari",
   "palette.railroadHint":
     "Ogni regola è disegnata come il suo binario: terminali in riquadri arrotondati, altre regole in riquadri squadrati, scelte che si diramano, parti facoltative aggirate, ripetizioni che tornano indietro. Scegli una regola per rinominarla, riscriverne la definizione o spostarla.",

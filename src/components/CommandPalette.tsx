@@ -57,6 +57,7 @@ const KINDS: DiagramKind[] = [
   "cynefin",
   "agentflow",
   "railroad",
+  "pie",
 ];
 
 const THEMES = [

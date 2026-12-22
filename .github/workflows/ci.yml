@@ -433,6 +433,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Pie charts on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:pie-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Railroad diagrams on the canvas
         if: matrix.shard == 'rest'
         run: npm run test:e2e:railroad-canvas

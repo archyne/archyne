@@ -497,6 +497,7 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  pie: NEW_PIE,
   railroad: `railroad-beta
   title Numbers
   digit = choice(terminal("0"), terminal("1"), terminal("2"));

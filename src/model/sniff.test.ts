@@ -30,7 +30,7 @@ describe("reading a diagram's family off its header", () => {
   it("says nothing rather than guessing", () => {
     expect(sniffKind("")).toBeNull();
     expect(sniffKind("   \n\n")).toBeNull();
-    expect(sniffKind("pie title Sales\n 'a': 10")).toBeNull();
+    expect(sniffKind("info\n")).toBeNull();
   });
 
   it("reads only the first real line, so a word later on cannot mislead it", () => {

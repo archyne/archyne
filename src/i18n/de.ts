@@ -461,6 +461,12 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.pie": "Kreisdiagramm",
+  "palette.pieHint":
+    "Jedes Stück ist ein Keil so groß wie sein Anteil, im Uhrzeigersinn von oben in der geschriebenen Reihenfolge. Wählen Sie eines, um es umzubenennen oder seinen Wert zu ändern; Enter fügt ein Stück danach hinzu, Alt mit ↑ oder ↓ verschiebt es im Kreis. Ohne Auswahl stehen die Stücke als Tabelle im Inspektor.",
+  "piec.readOnly":
+    "Die Stücke dieses Diagramms ließen sich nicht seinen Zeilen zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
+  "piec.share": "{share} des Kreises.",
   "kind.railroad": "Syntaxdiagramm",
   "palette.railroadHint":
     "Jede Regel wird als ihr Gleis gezeichnet: Terminale in abgerundeten Kästen, andere Regeln in eckigen, Auswahlen verzweigend, optionale Teile umgangen, Wiederholungen zurückschleifend. Wählen Sie eine Regel, um sie umzubenennen, ihre Definition neu zu schreiben oder sie zu verschieben.",
