@@ -55,6 +55,7 @@ const KINDS: DiagramKind[] = [
   "treeview",
   "venn",
   "cynefin",
+  "agentflow",
 ];
 
 const THEMES = [

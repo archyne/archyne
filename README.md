@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Twenty-six Mermaid diagram families, all with visual editing and two-way
+Twenty-seven Mermaid diagram families, all with visual editing and two-way
 sync, and pie, XY and radar charts and user journeys edited beside
 Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -656,6 +656,12 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   added after with **Enter**, moved among its domain's with **Alt+↑/↓** or
   deleted; with nothing picked, the transitions are added and removed in
   the inspector.
+- **Agent flows** (`agentflow`) — the flowchart grammar under its own
+  header, edited as a flowchart is, with a palette of agentflow's own
+  steps: tasks, tools, decisions, inputs and actions, each the shape
+  agentflow gives it, and flows grouping them (written `flow … end`). A
+  shape the canvas has no drawing of — a document, `@{ shape: lin-doc }` —
+  is drawn as a box and written back as it was.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

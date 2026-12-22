@@ -461,6 +461,15 @@ export const en = {
   "kind.swimlane": "Swimlane diagram",
   "kind.ishikawa": "Fishbone diagram",
   "kind.eventmodeling": "Event model",
+  "kind.agentflow": "Agent flow",
+  "palette.agentflowHint":
+    "An agent's work as steps: tasks, tools, decisions, inputs and actions, each the shape Mermaid's agentflow gives it. Drag from one step to the next to connect them; a Flow groups steps.",
+  "af.task": "Task",
+  "af.tool": "Tool",
+  "af.decision": "Decision",
+  "af.input": "Input",
+  "af.action": "Action",
+  "af.flow": "Flow",
   "kind.cynefin": "Cynefin framework",
   "palette.cynefinHint":
     "Each item is a badge in its domain. Drag one into another domain to move it there; pick one and press Enter for an item after it. With nothing picked, the transitions between domains are in the inspector.",

@@ -449,6 +449,15 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.agentflow": "エージェントフロー",
+  "palette.agentflowHint":
+    "エージェントの作業をステップで表します：タスク、ツール、判断、入力、アクション。それぞれ Mermaid の agentflow が与える形です。ステップから次へドラッグして接続し、フローでステップをまとめます。",
+  "af.task": "タスク",
+  "af.tool": "ツール",
+  "af.decision": "判断",
+  "af.input": "入力",
+  "af.action": "アクション",
+  "af.flow": "フロー",
   "kind.cynefin": "クネビン・フレームワーク",
   "palette.cynefinHint":
     "各項目はその領域のバッジです。別の領域へドラッグすると移動します。選んで Enter で後ろに項目を追加。何も選ばないと、領域間の遷移はインスペクターにあります。",

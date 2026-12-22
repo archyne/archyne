@@ -442,6 +442,15 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.agentflow": "智能体流程",
+  "palette.agentflowHint":
+    "将智能体的工作表示为步骤：任务、工具、决策、输入和动作，各用 Mermaid agentflow 赋予的形状。从一个步骤拖到下一个以连接；流程用于把步骤分组。",
+  "af.task": "任务",
+  "af.tool": "工具",
+  "af.decision": "决策",
+  "af.input": "输入",
+  "af.action": "动作",
+  "af.flow": "流程",
   "kind.cynefin": "Cynefin 框架",
   "palette.cynefinHint":
     "每个项目是其领域中的一个徽章。拖到另一个领域即可移动；选中后按 Enter 在其后添加项目。未选中时，领域之间的转换在检查器中。",

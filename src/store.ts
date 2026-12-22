@@ -497,6 +497,17 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  agentflow: `agentflow LR
+  ask[/Customer asks/] --> plan(Plan the reply)
+  plan --> enough{Enough to answer?}
+  enough -->|no| search[[Search the docs]]
+  search --> plan
+  enough -->|yes| write{{Write the reply}}
+  flow review [Review]
+    write --> check(Check the tone)
+  end
+  check --> send[/Send/]
+`,
   cynefin: `cynefin-beta
   title Where our work sits
   complex

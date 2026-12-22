@@ -370,6 +370,15 @@ CSS class names and internal store shape are _not_ public API.
   with a click, and adds one from a domain to another. The renderer draws
   Cynefin frameworks too, and the formatter leaves their indentation
   alone.
+- **Agent flows on the canvas.** Mermaid's `agentflow`, the flowchart grammar
+  under its own header, edited as a flowchart is — nodes dragged and
+  connected, labels, styles, the positions comment — with a palette of
+  agentflow's own steps (task, tool, decision, input, action), each the
+  shape agentflow gives it, and its groups written `flow … end`, as
+  agentflow wants them, never `subgraph`. Flowcharts gain from it too: a
+  node written with a shape the canvas has no drawing of
+  (`@{ shape: lin-doc }`) used to come back a plain box on the next save;
+  it is drawn as a box and written back as it was while it stays one.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

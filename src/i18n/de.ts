@@ -461,6 +461,15 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.agentflow": "Agentenfluss",
+  "palette.agentflowHint":
+    "Die Arbeit eines Agenten als Schritte: Aufgaben, Werkzeuge, Entscheidungen, Eingaben und Aktionen, jeweils in der Form, die Mermaids agentflow ihnen gibt. Ziehen Sie von einem Schritt zum nächsten, um sie zu verbinden; ein Fluss gruppiert Schritte.",
+  "af.task": "Aufgabe",
+  "af.tool": "Werkzeug",
+  "af.decision": "Entscheidung",
+  "af.input": "Eingabe",
+  "af.action": "Aktion",
+  "af.flow": "Fluss",
   "kind.cynefin": "Cynefin-Framework",
   "palette.cynefinHint":
     "Jedes Element ist ein Etikett in seiner Domäne. Ziehen Sie es in eine andere Domäne, um es dorthin zu verschieben; wählen Sie eines und drücken Sie Enter für ein Element danach. Ohne Auswahl stehen die Übergänge zwischen Domänen im Inspektor.",

@@ -367,6 +367,35 @@ const IK_ITEMS: Item[] = [
   },
 ];
 
+/** An agent flow's kinds of step, each the shape Mermaid's agentflow gives it. */
+const AGENT_ITEMS: Item[] = [
+  {
+    labelKey: "af.task",
+    seed: { type: "shape", shape: "round" },
+    preview: SHAPE_PREVIEW.round,
+  },
+  {
+    labelKey: "af.tool",
+    seed: { type: "shape", shape: "subroutine" },
+    preview: SHAPE_PREVIEW.subroutine,
+  },
+  {
+    labelKey: "af.decision",
+    seed: { type: "shape", shape: "diamond" },
+    preview: SHAPE_PREVIEW.diamond,
+  },
+  {
+    labelKey: "af.input",
+    seed: { type: "shape", shape: "lean_right" },
+    preview: SHAPE_PREVIEW.lean_right,
+  },
+  {
+    labelKey: "af.action",
+    seed: { type: "shape", shape: "hexagon" },
+    preview: SHAPE_PREVIEW.hexagon,
+  },
+];
+
 /** An event model's five kinds of frame, added after the one picked, or at the end. */
 const EM_ITEMS: Item[] = [
   {
@@ -817,62 +846,67 @@ export function Palette() {
 
   if (kind === "architecture") return <ArchPalette />;
 
-  const base: Item[] = flowLike(kind)
-    ? SHAPES.map((shape) => ({
-        labelKey: `shape.${shape}` as MessageKey,
-        seed: { type: "shape", shape },
-        preview: SHAPE_PREVIEW[shape],
-      }))
-    : kind === "state"
-      ? STATE_ITEMS
-      : kind === "er"
-        ? ER_ITEMS
-        : kind === "class"
-          ? CLASS_ITEMS
-          : kind === "c4"
-            ? C4_ITEMS
-            : kind === "requirement"
-              ? REQ_ITEMS
-              : kind === "mindmap"
-                ? MINDMAP_ITEMS
-                : kind === "timeline"
-                  ? TIMELINE_ITEMS
-                  : kind === "kanban"
-                    ? KANBAN_ITEMS
-                    : kind === "sankey"
-                      ? SANKEY_ITEMS
-                      : kind === "gitgraph"
-                        ? GIT_ITEMS
-                        : kind === "block"
-                          ? BLOCK_ITEMS
-                          : kind === "usecase"
-                            ? USECASE_ITEMS
-                            : kind === "ishikawa"
-                              ? IK_ITEMS
-                              : kind === "eventmodeling"
-                                ? EM_ITEMS
-                                : FAMILY_PALETTE[kind]
-                                  ? FAMILY_PALETTE[kind].map((p) => ({
-                                      labelKey: p.labelKey,
-                                      seed: { type: "fam" as const, what: p.what },
-                                      preview: p.preview,
-                                    }))
-                                  : SEQ_ITEMS;
+  const base: Item[] =
+    kind === "agentflow"
+      ? AGENT_ITEMS
+      : flowLike(kind)
+        ? SHAPES.map((shape) => ({
+            labelKey: `shape.${shape}` as MessageKey,
+            seed: { type: "shape", shape },
+            preview: SHAPE_PREVIEW[shape],
+          }))
+        : kind === "state"
+          ? STATE_ITEMS
+          : kind === "er"
+            ? ER_ITEMS
+            : kind === "class"
+              ? CLASS_ITEMS
+              : kind === "c4"
+                ? C4_ITEMS
+                : kind === "requirement"
+                  ? REQ_ITEMS
+                  : kind === "mindmap"
+                    ? MINDMAP_ITEMS
+                    : kind === "timeline"
+                      ? TIMELINE_ITEMS
+                      : kind === "kanban"
+                        ? KANBAN_ITEMS
+                        : kind === "sankey"
+                          ? SANKEY_ITEMS
+                          : kind === "gitgraph"
+                            ? GIT_ITEMS
+                            : kind === "block"
+                              ? BLOCK_ITEMS
+                              : kind === "usecase"
+                                ? USECASE_ITEMS
+                                : kind === "ishikawa"
+                                  ? IK_ITEMS
+                                  : kind === "eventmodeling"
+                                    ? EM_ITEMS
+                                    : FAMILY_PALETTE[kind]
+                                      ? FAMILY_PALETTE[kind].map((p) => ({
+                                          labelKey: p.labelKey,
+                                          seed: { type: "fam" as const, what: p.what },
+                                          preview: p.preview,
+                                        }))
+                                      : SEQ_ITEMS;
 
   const groupLabel =
     kind === "swimlane"
       ? "sw.lane"
-      : kind === "flowchart"
-        ? "item.subgraph"
-        : kind === "state"
-          ? "item.compositeState"
-          : kind === "c4"
-            ? "item.boundary"
-            : kind === "class"
-              ? "item.namespace"
-              : kind === "usecase"
-                ? "uc.boundary"
-                : null;
+      : kind === "agentflow"
+        ? "af.flow"
+        : kind === "flowchart"
+          ? "item.subgraph"
+          : kind === "state"
+            ? "item.compositeState"
+            : kind === "c4"
+              ? "item.boundary"
+              : kind === "class"
+                ? "item.namespace"
+                : kind === "usecase"
+                  ? "uc.boundary"
+                  : null;
   const items: Item[] = groupLabel ? [...base, { ...GROUP_ITEM, labelKey: groupLabel }] : base;
 
   return (
