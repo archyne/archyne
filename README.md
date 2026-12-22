@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Sixteen Mermaid diagram families, all with visual editing and two-way
+Seventeen Mermaid diagram families, all with visual editing and two-way
 sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
 diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -590,6 +590,15 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   icons, labels, styles — and dragging a step into another lane moves it
   there in the file. **Auto-layout** puts the steps back in order along the
   lanes: columns top to bottom, rows left to right.
+- **Fishbone diagrams** (`ishikawa-beta`) — an effect and its causes, drawn
+  as Mermaid draws them: the effect the head on the right, the spine
+  running left from it, each category a bone slanting off it — above, then
+  below, in pairs — and its causes along the bone, a cause's own causes
+  indented under it. Edited like a mindmap: **Tab** adds a cause inside the
+  one picked, **Enter** one after it, **Alt+arrows** move it past its
+  sibling, and deleting takes what is under it. With nothing picked, the
+  effect is in the inspector. Laid out from the outline every time;
+  comments and indentation are kept as written.
 - **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
   edited as a task list beside the drawing: each section and its tasks, a
   task opening onto its name, status (planned, in progress, done), critical

@@ -13,7 +13,7 @@ import { sharedCodeIn } from "./share";
 import { consumeLaunchedFiles } from "./pwa/launch";
 import { startHistory } from "./history/recorder";
 import { measureNode } from "./measureNode";
-import { blockModule, gitGraphModule } from "./model/diagram";
+import { blockModule, gitGraphModule, ishikawaModule } from "./model/diagram";
 import {
   buildExport,
   DEFAULT_EXPORT_OPTIONS,
@@ -284,7 +284,8 @@ export default function App() {
         s.kind !== "kanban" &&
         s.kind !== "sankey" &&
         s.kind !== "gitgraph" &&
-        s.kind !== "block"
+        s.kind !== "block" &&
+        s.kind !== "ishikawa"
       ) {
         return;
       }
@@ -297,6 +298,23 @@ export default function App() {
         e.stopPropagation();
         run();
       };
+      // A fishbone, as a mindmap: Tab a cause inside, Enter a node after,
+      // Alt and an arrow to move one past its sibling.
+      if (s.kind === "ishikawa") {
+        const node = chosen[0];
+        if (node.type !== "iknode") return;
+        const back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+        const on = e.key === "ArrowRight" || e.key === "ArrowDown";
+        if (e.key === "Tab" && !e.altKey && !e.shiftKey) {
+          act(() => s.ikAdd("inside"));
+        } else if (e.key === "Enter" && !e.altKey && !e.shiftKey) {
+          act(() => s.ikAdd(node.data.depth === 0 ? "inside" : "after"));
+        } else if (e.altKey && (back || on)) {
+          const moved = ishikawaModule()?.moveNode(s.code, node.data.line, back ? -1 : 1);
+          if (moved) act(() => s.ikApply(moved));
+        }
+        return;
+      }
       // A block diagram: Enter a block beside this one (inside it, for a
       // group), Alt and an arrow to swap it with its neighbour in the grid.
       if (s.kind === "block") {

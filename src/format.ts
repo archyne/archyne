@@ -77,7 +77,8 @@ const HEADERS: Array<[RegExp, string]> = [
  * A sankey diagram is CSV, where a line has no depth to show: it is left as
  * written too.
  */
-const INDENT_IS_STRUCTURE = /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?)\b/;
+const INDENT_IS_STRUCTURE =
+  /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?|ishikawa(-beta)?)\b/;
 
 function familyOf(header: string): string {
   for (const [re, family] of HEADERS) if (re.test(header)) return family;

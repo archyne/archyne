@@ -19,7 +19,8 @@ export type DiagramKind =
   | "gitgraph"
   | "block"
   | "usecase"
-  | "swimlane";
+  | "swimlane"
+  | "ishikawa";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -657,6 +658,24 @@ export interface UcCaseData extends Record<string, unknown> {
 }
 
 export type UcActorNode = Node<UcActorData, "ucactor">;
+
+/** A fishbone diagram's effect, category or cause: its text, where it is, and its line. */
+export interface IkNodeData extends Record<string, unknown> {
+  label: string;
+  role: "head" | "category" | "cause";
+  /** 0 the effect, 1 a category, 2 and on its causes. */
+  depth: number;
+  line: number;
+}
+
+/** The spine, bones and ticks behind a fishbone's nodes, in canvas coordinates. */
+export interface IkBonesData extends Record<string, unknown> {
+  label: string;
+  strokes: Array<{ x1: number; y1: number; x2: number; y2: number; role: string }>;
+}
+
+export type IkNodeNode = Node<IkNodeData, "iknode">;
+export type IkBonesNode = Node<IkBonesData, "ikbones">;
 export type UcCaseNode = Node<UcCaseData, "uccase">;
 export type GitBranchNode = Node<GitBranchData, "gtbranch">;
 
@@ -668,6 +687,8 @@ export type AnyNode =
   | SankeyNodeNode
   | GitCommitNode
   | UcActorNode
+  | IkNodeNode
+  | IkBonesNode
   | UcCaseNode
   | GitBranchNode
   | KanbanColumnNode
@@ -813,7 +834,9 @@ export type NodeSeed =
   | { type: "blblock" }
   | { type: "blgroup" }
   | { type: "ucactor" }
-  | { type: "uccase"; shape: "ellipse" | "rect" };
+  | { type: "uccase"; shape: "ellipse" | "rect" }
+  | { type: "ikcategory" }
+  | { type: "ikcause" };
 
 /* ---------- sizing ---------- */
 

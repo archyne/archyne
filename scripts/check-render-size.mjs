@@ -74,6 +74,7 @@ const FAMILIES = {
   sankey: ["src/render/sankey.ts", "src/render/sankeySvg.ts"],
   gitgraph: ["src/render/gitgraph.ts", "src/render/gitSvg.ts"],
   usecase: ["src/render/usecase.ts", "src/render/ucSvg.ts"],
+  ishikawa: ["src/render/ishikawa.ts", "src/render/ikSvg.ts"],
 };
 
 const result = await build({

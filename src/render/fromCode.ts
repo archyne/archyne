@@ -31,6 +31,7 @@ import {
   loadSankey,
   loadGitGraph,
   loadBlock,
+  loadIshikawa,
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
@@ -152,6 +153,11 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     // Laid out from its steps (kinds/gitgraph.ts).
     const git = await loadGitGraph();
     nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "ishikawa") {
+    // Laid out from its tree (kinds/ishikawa.ts).
+    const ishikawa = await loadIshikawa();
+    nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
   }
   if (parsed.kind === "block") {
     // Laid out from its grid (kinds/block.ts).

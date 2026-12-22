@@ -42,6 +42,7 @@ type SankeyModule = typeof import("./kinds/sankey");
 type GitModule = typeof import("./kinds/gitgraph");
 type BlockModule = typeof import("./kinds/block");
 type UsecaseModule = typeof import("./kinds/usecase");
+type IshikawaModule = typeof import("./kinds/ishikawa");
 const lazyKinds: {
   mindmap?: MindmapModule;
   timeline?: TimelineModule;
@@ -50,7 +51,19 @@ const lazyKinds: {
   gitgraph?: GitModule;
   block?: BlockModule;
   usecase?: UsecaseModule;
+  ishikawa?: IshikawaModule;
 } = {};
+
+/** The fishbone module, loading it if this is the first fishbone. */
+export async function loadIshikawa(): Promise<IshikawaModule> {
+  lazyKinds.ishikawa ??= await import("./kinds/ishikawa");
+  return lazyKinds.ishikawa;
+}
+
+/** The fishbone module if a fishbone has been opened, else null. */
+export function ishikawaModule(): IshikawaModule | null {
+  return lazyKinds.ishikawa ?? null;
+}
 
 /** The use case module, loading it if this is the first use case diagram. */
 export async function loadUsecase(): Promise<UsecaseModule> {
@@ -119,7 +132,8 @@ export function laidOutFromOrder(kind: DiagramKind): boolean {
     kind === "kanban" ||
     kind === "sankey" ||
     kind === "gitgraph" ||
-    kind === "block"
+    kind === "block" ||
+    kind === "ishikawa"
   );
 }
 
@@ -311,6 +325,9 @@ async function parseDiagramLocked(
   } else if (type === "block") {
     kind = "block";
     parsed = (await loadBlock()).parseBlock(code);
+  } else if (type === "ishikawa") {
+    kind = "ishikawa";
+    parsed = (await loadIshikawa()).parseIshikawa(code);
   } else if (type === "swimlane") {
     // The flowchart grammar under another header; the lanes are its subgraphs.
     kind = "swimlane";
@@ -410,6 +427,12 @@ export function serializeDiagram({
       const kanban = kanbanModule();
       if (!kanban) throw new Error("A board was serialized before one was parsed");
       out = kanban.serializeKanban(nodes);
+      break;
+    }
+    case "ishikawa": {
+      const ishikawa = ishikawaModule();
+      if (!ishikawa) throw new Error("A fishbone was serialized before one was parsed");
+      out = ishikawa.serializeIshikawa(nodes);
       break;
     }
     case "swimlane":
@@ -760,6 +783,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "", uc: { rel: "association", arrowType: 0 } };
     case "swimlane":
       return { label: "", stroke: "normal", arrow: "arrow_point" };
+    case "ishikawa":
+      return { label: "" };
     case "sankey":
       return { label: "", sk: { value: "10" } };
   }

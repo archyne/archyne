@@ -459,6 +459,20 @@ export const messages: Messages = {
   "kind.block": "Blockdiagramm",
   "kind.usecase": "Anwendungsfalldiagramm",
   "kind.swimlane": "Swimlane-Diagramm",
+  "kind.ishikawa": "Fischgrätendiagramm",
+  "palette.ishikawaHint":
+    "Die Wirkung ist der Kopf; jede Kategorie eine Gräte, ihre Ursachen daran. Wähle einen Knoten und füge darin eine Ursache hinzu — Tab — oder einen Knoten danach — Enter; Alt mit den Pfeilen verschiebt ihn am Nachbarn vorbei.",
+  "ik.effect": "Wirkung",
+  "ik.category": "Kategorie",
+  "ik.cause": "Ursache",
+  "ik.addCategory": "Kategorie hinzufügen",
+  "ik.addCause": "Ursache hinzufügen",
+  "ik.addAfter": "Danach hinzufügen",
+  "ik.earlier": "Früher",
+  "ik.later": "Später",
+  "ik.delete": "Löschen, mit allem darunter",
+  "ik.hint":
+    "Wähle eine Kategorie oder Ursache auf der Arbeitsfläche, um sie zu ändern oder Ursachen darunter hinzuzufügen.",
   "sw.lane": "Bahn",
   "palette.swimlaneHint":
     "Jede Bahn ist ein Streifen über die Seite: lege einen Schritt in die Bahn dessen, der ihn erledigt, und ziehe von einem Schritt zum nächsten. Das automatische Layout ordnet die Schritte entlang der Bahnen neu.",

@@ -456,6 +456,20 @@ export const messages: Messages = {
   "kind.block": "Diagramma a blocchi",
   "kind.usecase": "Diagramma dei casi d'uso",
   "kind.swimlane": "Diagramma a corsie",
+  "kind.ishikawa": "Diagramma a lisca di pesce",
+  "palette.ishikawaHint":
+    "L'effetto è la testa; ogni categoria un osso, con le sue cause lungo di esso. Seleziona un nodo e aggiungi una causa dentro — Tab — o un nodo dopo — Invio; Alt con le frecce lo sposta oltre il vicino.",
+  "ik.effect": "Effetto",
+  "ik.category": "Categoria",
+  "ik.cause": "Causa",
+  "ik.addCategory": "Aggiungi categoria",
+  "ik.addCause": "Aggiungi causa",
+  "ik.addAfter": "Aggiungi dopo",
+  "ik.earlier": "Prima",
+  "ik.later": "Dopo",
+  "ik.delete": "Elimina, con ciò che contiene",
+  "ik.hint":
+    "Seleziona una categoria o una causa sul canvas per cambiarla, o aggiungere cause sotto.",
   "sw.lane": "Corsia",
   "palette.swimlaneHint":
     "Ogni corsia è una fascia lungo la pagina: trascina un passo nella corsia di chi lo fa, e da un passo al successivo. Il layout automatico rimette i passi in ordine lungo le corsie.",

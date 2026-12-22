@@ -110,6 +110,7 @@ import {
   gitGraphModule,
   blockModule,
   usecaseModule,
+  ishikawaModule,
   laidOutFromOrder,
   parseDiagram,
   presentEdge,
@@ -514,6 +515,20 @@ export const NEW_DIAGRAM: Record<DiagramKind, string> = {
   sankey: NEW_SANKEY,
   gitgraph: NEW_GITGRAPH,
   block: NEW_BLOCK,
+  ishikawa: `ishikawa-beta
+  Late deliveries
+    People
+      Drivers new to the routes
+      Too few staff at peak
+    Process
+      No route planning
+      Orders batched once a day
+    Equipment
+      Old vans
+    Environment
+      Traffic
+      Weather
+`,
   swimlane: `swimlane-beta
   subgraph customer[Customer]
     order([Place order])
@@ -917,6 +932,13 @@ export interface GraphState {
    * and the node it names picked — one step of undo.
    */
   blockApply: (edit: { code: string; select: string | null }) => void;
+  /**
+   * Fishbone: the file an edit of its lines made (see `kinds/ishikawa.ts`),
+   * and the node on the line it names picked — one step of undo.
+   */
+  ikApply: (edit: { code: string; line: number }) => void;
+  /** Fishbone: a cause inside the selected node (the effect: a category), or a node after it. */
+  ikAdd: (where: "inside" | "after") => void;
   /** Block diagram: a block, space or group near the selected node, or at the end. */
   blockAdd: (what: "block" | "space" | "group") => void;
   /** Sankey: nodes and flows gone, a node's flows with it — one step of undo. */
@@ -1289,7 +1311,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     const sankey = kind === "sankey" ? sankeyModule() : null;
     const git = kind === "gitgraph" ? gitGraphModule() : null;
     const block = kind === "block" ? blockModule() : null;
-    if (!mindmap && !timeline && !kanban && !sankey && !git && !block) return;
+    const ishikawa = kind === "ishikawa" ? ishikawaModule() : null;
+    if (!mindmap && !timeline && !kanban && !sankey && !git && !block && !ishikawa) return;
     // A branch added, moved or gone can land off-screen; the view follows it.
     // Not a change of words, which would make the view jump at each key.
     const refit = fitAfterRelayout;
@@ -1304,7 +1327,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
             ? sankey.canonicalIds(get().nodes, get().edges)
             : git
               ? git.canonicalIds(get().nodes, get().direction)
-              : block!.canonicalIds(get().nodes, get().edges);
+              : block
+                ? block.canonicalIds(get().nodes, get().edges)
+                : ishikawa!.canonicalIds(get().nodes);
     const selected = new Set(
       [...get().nodes, ...get().edges]
         .filter((n) => n.selected)
@@ -1514,6 +1539,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         const sankey = parsed.kind === "sankey" ? sankeyModule() : null;
         const git = parsed.kind === "gitgraph" ? gitGraphModule() : null;
         const block = parsed.kind === "block" ? blockModule() : null;
+        const ishikawa = parsed.kind === "ishikawa" ? ishikawaModule() : null;
         let positions =
           laidOutFromOrder(parsed.kind) || opts?.forceLayout ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, positions ?? {}, parsed.kind);
@@ -1531,6 +1557,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (git) {
           positions = git.layoutGitGraph(parsed.nodes);
+          nodes = placeNodes(parsed.nodes, positions, parsed.kind);
+        } else if (ishikawa) {
+          positions = ishikawa.layoutIshikawa(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (block) {
           positions = block.layoutBlock(parsed.nodes);
@@ -2175,6 +2204,15 @@ export const useGraphStore = create<GraphState>((set, get) => {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
         return;
       }
+      if (seed.type === "ikcause" || seed.type === "ikcategory") {
+        if (get().kind !== "ishikawa") return;
+        // A category hangs off the spine, whatever is picked: the effect's.
+        if (seed.type === "ikcategory") {
+          set({ nodes: get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode) });
+        }
+        get().ikAdd("inside");
+        return;
+      }
       if (seed.type === "ucactor" || seed.type === "uccase") {
         if (get().kind !== "usecase") return;
         const node: AnyNode =
@@ -2699,6 +2737,34 @@ export const useGraphStore = create<GraphState>((set, get) => {
         .then(() => {
           if (get().kind === "block" && edit.select) get().selectOnly(edit.select, "node");
         });
+    },
+
+    ikApply: (edit) => {
+      if (get().kind !== "ishikawa") return;
+      fitAfterRelayout = true;
+      void get()
+        .applyCode(edit.code, { record: true })
+        .then(() => {
+          if (get().kind === "ishikawa") get().selectOnly(`ik${edit.line}`, "node");
+        });
+    },
+
+    ikAdd: (where) => {
+      const ishikawa = ishikawaModule();
+      if (!ishikawa || get().kind !== "ishikawa") return;
+      const picked = get().nodes.find((n) => n.selected && n.type === "iknode");
+      const head = get().nodes.find((n) => n.type === "iknode" && n.data.depth === 0);
+      const at = picked ?? head;
+      if (!at || at.type !== "iknode") return;
+      const text =
+        at.data.depth === 0 || (where === "after" && at.data.depth === 1)
+          ? "New category"
+          : "New cause";
+      const edit =
+        where === "inside"
+          ? ishikawa.addInside(get().code, at.data.line, text)
+          : ishikawa.addAfter(get().code, at.data.line, text);
+      if (edit) get().ikApply(edit);
     },
 
     blockAdd: (what) => {

@@ -4884,6 +4884,9 @@ body.resizing-side {
 .doc-kind.k-swimlane {
   background: #45818e;
 }
+.doc-kind.k-ishikawa {
+  background: #c27ba0;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */

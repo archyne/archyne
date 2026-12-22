@@ -35,6 +35,7 @@ import { periodParts, sectionColours, TL, TL_FONTS } from "./timeline";
 import { sankeyMarkup } from "./sankeySvg";
 import { gitMarkup } from "./gitSvg";
 import { ucActorMarkup, ucCaseBody } from "./ucSvg";
+import { ikMarkup } from "./ikSvg";
 import { canRender, SUPPORTED } from "./families";
 import { esc, n } from "./svgText";
 import {
@@ -1424,7 +1425,9 @@ export function renderSvg(
         ? timelineMarkup(nodes, boxes, theme)
         : kind === "kanban"
           ? kanbanMarkup(nodes, boxes, theme)
-          : null;
+          : kind === "ishikawa"
+            ? ikMarkup(nodes, boxes, theme)
+            : null;
   const sankey = kind === "sankey" ? sankeyMarkup(nodes, edges, boxes, theme) : null;
   // A git graph's direction is its nodes': the layout put them that way.
   const gitDir = nodes.find((nd) => nd.type === "gtcommit")?.data.direction;

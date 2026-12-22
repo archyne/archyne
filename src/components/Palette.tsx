@@ -352,6 +352,20 @@ const USECASE_ITEMS: Item[] = [
   },
 ];
 
+/** A fishbone's two pieces: a category off the spine, and a cause under the one picked. */
+const IK_ITEMS: Item[] = [
+  {
+    labelKey: "ik.category",
+    seed: { type: "ikcategory" },
+    preview: "M4,12 H44 M30,12 L22,2 M30,12 L22,22",
+  },
+  {
+    labelKey: "ik.cause",
+    seed: { type: "ikcause" },
+    preview: "M30,4 L22,20 M8,12 H26",
+  },
+];
+
 const SEQ_ITEMS: Item[] = [
   {
     labelKey: "item.participant",
@@ -803,7 +817,9 @@ export function Palette() {
                           ? BLOCK_ITEMS
                           : kind === "usecase"
                             ? USECASE_ITEMS
-                            : SEQ_ITEMS;
+                            : kind === "ishikawa"
+                              ? IK_ITEMS
+                              : SEQ_ITEMS;
 
   const groupLabel =
     kind === "swimlane"
@@ -829,23 +845,25 @@ export function Palette() {
       <div className="panel-title">{t("palette.sectionShapes")}</div>
       <div className="palette-hint">
         {t(
-          kind === "swimlane"
-            ? "palette.swimlaneHint"
-            : kind === "mindmap"
-              ? "palette.mindmapHint"
-              : kind === "timeline"
-                ? "palette.timelineHint"
-                : kind === "kanban"
-                  ? "palette.kanbanHint"
-                  : kind === "sankey"
-                    ? "palette.sankeyHint"
-                    : kind === "gitgraph"
-                      ? "palette.gitgraphHint"
-                      : kind === "block"
-                        ? "palette.blockHint"
-                        : kind === "usecase"
-                          ? "palette.usecaseHint"
-                          : "palette.hint",
+          kind === "ishikawa"
+            ? "palette.ishikawaHint"
+            : kind === "swimlane"
+              ? "palette.swimlaneHint"
+              : kind === "mindmap"
+                ? "palette.mindmapHint"
+                : kind === "timeline"
+                  ? "palette.timelineHint"
+                  : kind === "kanban"
+                    ? "palette.kanbanHint"
+                    : kind === "sankey"
+                      ? "palette.sankeyHint"
+                      : kind === "gitgraph"
+                        ? "palette.gitgraphHint"
+                        : kind === "block"
+                          ? "palette.blockHint"
+                          : kind === "usecase"
+                            ? "palette.usecaseHint"
+                            : "palette.hint",
         )}
       </div>
       <div className="palette-grid">
