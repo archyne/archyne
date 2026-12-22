@@ -53,6 +53,7 @@ const KINDS: DiagramKind[] = [
   "packet",
   "treemap",
   "treeview",
+  "venn",
 ];
 
 const THEMES = [

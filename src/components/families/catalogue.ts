@@ -35,6 +35,8 @@ const treemap = () => import("../treemap/TmViews");
 const treemapFields = () => import("../treemap/TmFields");
 const treeview = () => import("../treeview/TvViews");
 const treeviewFields = () => import("../treeview/TvFields");
+const venn = () => import("../venn/VnViews");
+const vennFields = () => import("../venn/VnFields");
 
 export const FAMILY_NODE_TYPES: NodeTypes = {
   gnchart: slot(gantt, "GnChartView"),
@@ -51,6 +53,9 @@ export const FAMILY_NODE_TYPES: NodeTypes = {
   tmtitle: slot(treemap, "TmTitleView"),
   tvtree: slot(treeview, "TvTreeView"),
   tvnode: slot(treeview, "TvNodeView"),
+  vnpicture: slot(venn, "VnPictureView"),
+  vnset: slot(venn, "VnAreaView"),
+  vnunion: slot(venn, "VnAreaView"),
 };
 
 export const FAMILY_EDGE_TYPES: EdgeTypes = {
@@ -71,6 +76,8 @@ export const FAMILY_FIELDS: Record<
   tmsection: slot(treemapFields, "TmBoxFields"),
   tmleaf: slot(treemapFields, "TmBoxFields"),
   tvnode: slot(treeviewFields, "TvNodeFields"),
+  vnset: slot(vennFields, "VnAreaFields"),
+  vnunion: slot(vennFields, "VnAreaFields"),
 };
 
 /** What each family's palette adds: `what` is handed to its module's `add`. */
@@ -125,6 +132,14 @@ export const FAMILY_PALETTE: Partial<
   treeview: [
     { labelKey: "treeview.file", what: "file", preview: "M14,4 h14 l6,6 v12 h-20 Z" },
     { labelKey: "treeview.folder", what: "folder", preview: "M8,6 h12 l3,3 h17 v13 h-32 Z" },
+  ],
+  venn: [
+    {
+      labelKey: "venn.set",
+      what: "set",
+      preview:
+        "M18,12 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 M30,12 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0",
+    },
   ],
 };
 

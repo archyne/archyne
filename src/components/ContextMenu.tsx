@@ -16,6 +16,7 @@ export interface MenuState {
 }
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  venn: { type: "fam", what: "set" },
   treeview: { type: "fam", what: "file" },
   treemap: { type: "fam", what: "item" },
   packet: { type: "fam", what: "field" },

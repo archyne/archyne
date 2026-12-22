@@ -68,6 +68,7 @@ const CORE_BUDGET_GZIP = 28 * 1024;
  */
 const FAMILY_BUDGET_GZIP = 2.5 * 1024;
 const FAMILIES = {
+  venn: ["src/render/venn.ts", "src/render/vennSvg.ts"],
   treeview: ["src/render/treeview.ts", "src/render/treeviewSvg.ts"],
   treemap: ["src/render/treemap.ts", "src/render/treemapSvg.ts"],
   packet: ["src/render/packet.ts", "src/render/packetSvg.ts"],

@@ -457,6 +457,17 @@ Budget,Savings,300`,
     bread.md`,
     marks: ["leek.md", "bread.md"],
   },
+  venn: {
+    document: `venn-beta
+  set Tea: 10
+  set Coffee: 12`,
+    request: "add the people who drink both, about four",
+    answer: `venn-beta
+  set Tea: 10
+  set Coffee: 12
+  union Tea,Coffee ["Both"]: 4`,
+    marks: ["Tea", "Coffee"],
+  },
 };
 
 /**

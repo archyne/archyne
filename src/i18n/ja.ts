@@ -449,6 +449,18 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.venn": "ベン図",
+  "palette.vennHint":
+    "各集合はサイズに応じた円で、円が重なる部分が共有部分です。集合から別の集合へドラッグすると和集合を書きます。選ぶとラベルやサイズを設定できます。",
+  "venn.set": "集合",
+  "venn.label": "ラベル",
+  "venn.size": "サイズ",
+  "venn.of": "{sets} が共有",
+  "venn.delete": "削除",
+  "venn.readOnly":
+    "行と対応付けられないため、描画はしますがここでは編集できません。コードで編集してください。",
+  "venn.unionSelf": "集合を自分自身と結ぶことはできません。",
+  "venn.unionExists": "その2つの集合にはすでに和集合があります。",
   "kind.treeview": "ツリービュー",
   "palette.treeviewHint":
     "フォルダーツリーで、各ノードはインデントの深さに置かれます。/ で終わる名前はフォルダーです。選んで Tab で中にファイルを、Enter で後ろに追加、Alt と ↑ / ↓ で兄弟の先へ移動。フォルダーを削除すると中身も削除されます。",

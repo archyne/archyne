@@ -461,6 +461,18 @@ export const messages: Messages = {
   "kind.swimlane": "Swimlane-Diagramm",
   "kind.ishikawa": "Fischgrätendiagramm",
   "kind.eventmodeling": "Event-Modell",
+  "kind.venn": "Venn-Diagramm",
+  "palette.vennHint":
+    "Jede Menge ist ein Kreis, so groß wie ihre Größe; wo sich Kreise schneiden, ist, was sie teilen. Ziehen Sie von einer Menge zur anderen, um ihre Vereinigung zu schreiben; wählen Sie eine, um ihr eine Beschriftung oder Größe zu geben.",
+  "venn.set": "Menge",
+  "venn.label": "Beschriftung",
+  "venn.size": "Größe",
+  "venn.of": "Geteilt von {sets}",
+  "venn.delete": "Löschen",
+  "venn.readOnly":
+    "Dies ließ sich keiner Zeile zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
+  "venn.unionSelf": "Eine Menge kann nicht mit sich selbst vereinigt werden.",
+  "venn.unionExists": "Diese beiden Mengen haben bereits ihre Vereinigung.",
   "kind.treeview": "Baumansicht",
   "palette.treeviewHint":
     "Ein Ordnerbaum, jeder Knoten so tief wie eingerückt; ein Name, der auf / endet, ist ein Ordner. Wählen Sie einen: Tab fügt eine Datei darin hinzu, Enter eine danach, Alt mit ↑ oder ↓ verschiebt ihn am Geschwister vorbei; ein gelöschter Ordner nimmt seinen Inhalt mit.",

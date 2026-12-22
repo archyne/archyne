@@ -455,6 +455,18 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.venn": "Diagrama de Venn",
+  "palette.vennHint":
+    "Cada conjunto es un círculo, tan grande como su tamaño; donde los círculos se cruzan está lo que comparten. Arrastra de un conjunto a otro para escribir su unión; elige uno para darle una etiqueta o un tamaño.",
+  "venn.set": "Conjunto",
+  "venn.label": "Etiqueta",
+  "venn.size": "Tamaño",
+  "venn.of": "Compartido por {sets}",
+  "venn.delete": "Eliminar",
+  "venn.readOnly":
+    "No se pudo emparejar con su línea, así que se dibuja pero no se edita aquí: edítalo en el código.",
+  "venn.unionSelf": "Un conjunto no puede unirse consigo mismo.",
+  "venn.unionExists": "Esos dos conjuntos ya tienen su unión.",
   "kind.treeview": "Vista de árbol",
   "palette.treeviewHint":
     "Un árbol de carpetas, cada nodo tan profundo como su sangría; un nombre que acaba en / es una carpeta. Elige uno: Tab añade un archivo dentro, Intro uno después, Alt con ↑ o ↓ lo mueve más allá de su hermano; borrar una carpeta borra lo que contiene.",

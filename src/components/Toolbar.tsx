@@ -61,6 +61,7 @@ const KINDS: DiagramKind[] = [
   "packet",
   "treemap",
   "treeview",
+  "venn",
 ];
 
 // Loaded when first opened: the comparison pulls in the renderer and the

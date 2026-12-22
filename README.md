@@ -459,7 +459,7 @@ the other version.
 
 ## Current scope
 
-Twenty-four Mermaid diagram families, all with visual editing and two-way
+Twenty-five Mermaid diagram families, all with visual editing and two-way
 sync, and pie, XY and radar charts and user journeys edited beside
 Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
@@ -641,6 +641,13 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   **Enter** one after it, **Alt+↑/↓** move it past its sibling, and a
   folder deleted takes what is in it. A tree written with box-drawing
   characters (`├──`) is drawn and not edited.
+- **Venn diagrams** (`venn-beta`) — laid out as Mermaid lays them out
+  (venn.js, the same pairwise overlaps filled in): each set a circle as big
+  as its size, each written overlap's label where the circles cross, text
+  nodes in their area, styled fills kept. A set or overlap picked is
+  relabelled or given another size; a **drag** from one set to another
+  writes their union; deleting a set takes every union, text and style that
+  names it.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

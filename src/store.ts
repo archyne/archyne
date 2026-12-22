@@ -497,6 +497,14 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  venn: `venn-beta
+  title Skills on the team
+  set Design ["Design"]: 20
+  set Code ["Code"]: 30
+  set Ops ["Operations"]: 15
+  union Design,Code ["Front-end"]: 8
+  union Code,Ops ["Platform"]: 6
+`,
   treeview: `treeView-beta
   title Project
   src/
