@@ -35,6 +35,7 @@ import { positionsLine, type PositionMap } from "./positions";
  * that was not parsed, so by the time `serializeDiagram` — which is
  * synchronous — needs a family's writer, its module is here.
  */
+import { FAMILY_OF_TYPE, familyModule, isFamily, loadFamily } from "./families";
 type MindmapModule = typeof import("./kinds/mindmap");
 type TimelineModule = typeof import("./kinds/timeline");
 type KanbanModule = typeof import("./kinds/kanban");
@@ -147,7 +148,8 @@ export function laidOutFromOrder(kind: DiagramKind): boolean {
     kind === "gitgraph" ||
     kind === "block" ||
     kind === "ishikawa" ||
-    kind === "eventmodeling"
+    kind === "eventmodeling" ||
+    isFamily(kind)
   );
 }
 
@@ -342,6 +344,9 @@ async function parseDiagramLocked(
   } else if (type === "ishikawa") {
     kind = "ishikawa";
     parsed = (await loadIshikawa()).parseIshikawa(code);
+  } else if (Object.hasOwn(FAMILY_OF_TYPE, type)) {
+    kind = FAMILY_OF_TYPE[type];
+    parsed = (await loadFamily(kind)).parse(code, db);
   } else if (type === "eventmodeling") {
     kind = "eventmodeling";
     parsed = (await loadEventModeling()).parseEventModeling(code);
@@ -452,6 +457,12 @@ export function serializeDiagram({
       out = ishikawa.serializeIshikawa(nodes);
       break;
     }
+    default: {
+      const family = familyModule(kind);
+      if (!family) throw new Error(`A ${kind} was serialized before one was parsed`);
+      out = family.serialize(nodes, edges);
+      break;
+    }
     case "eventmodeling": {
       const em = eventModelingModule();
       if (!em) throw new Error("An event model was serialized before one was parsed");
@@ -495,7 +506,7 @@ export function serializeDiagram({
   }
   // The families written into their own text keep what it said, the acc
   // lines included; they are written afresh below, so the old ones go.
-  if (kind === "gitgraph" || kind === "block" || kind === "usecase") {
+  if (kind === "gitgraph" || kind === "block" || kind === "usecase" || isFamily(kind)) {
     out = out.replace(/^[ \t]*acc(Title|Descr)[ \t]*:.*\n?/gm, "");
   }
   // acc statements are valid right after the header in every kind.
@@ -543,6 +554,8 @@ const SEQ_MARKER: Record<string, string | undefined> = {
 
 /** Compute label/style/markers for an edge from its semantic data. */
 export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
+  // The families in model/families.ts give their edges as they are drawn.
+  if (isFamily(kind)) return e;
   const d: FlowEdgeData = e.data ?? { label: "" };
   const pal = edgeColors();
   // Colors are explicit (not CSS vars): captured exports can't resolve
@@ -824,6 +837,8 @@ export function defaultEdgeData(kind: DiagramKind): FlowEdgeData {
       return { label: "" };
     case "eventmodeling":
       return { label: "", em: { explicit: true } };
+    default:
+      return { label: "" };
     case "sankey":
       return { label: "", sk: { value: "10" } };
   }

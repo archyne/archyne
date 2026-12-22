@@ -365,6 +365,21 @@ Budget,Savings,300`,
   tf 05 ui MyLoans`,
     marks: ["Catalogue", "BookBorrowed"],
   },
+  gantt: {
+    document: `gantt
+  dateFormat YYYY-MM-DD
+  section Kitchen
+    Strip out :k1, 2026-03-02, 3d
+    Plumbing :k2, after k1, 4d`,
+    request: "add tiling after the plumbing, two days, and mark it critical",
+    answer: `gantt
+  dateFormat YYYY-MM-DD
+  section Kitchen
+    Strip out :k1, 2026-03-02, 3d
+    Plumbing :k2, after k1, 4d
+    Tiling :crit, k3, after k2, 2d`,
+    marks: ["Strip out", "Plumbing"],
+  },
 };
 
 /**

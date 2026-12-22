@@ -191,9 +191,7 @@ describe("comparing two versions", () => {
     expect(
       (await compareVersions("flowchart LR\n  a", "classDiagram\n  class A", "dark")).kind,
     ).toBe("text");
-    const gantt =
-      "gantt\n  title T\n  dateFormat YYYY-MM-DD\n  section S\n  x :a1, 2026-01-01, 1d\n";
-    expect((await compareVersions(gantt, gantt.replace("1d", "2d"), "dark")).kind).toBe("text");
+    expect((await compareVersions("info\n", "info\n\n", "dark")).kind).toBe("text");
   });
 });
 

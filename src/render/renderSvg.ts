@@ -37,6 +37,7 @@ import { gitMarkup } from "./gitSvg";
 import { ucActorMarkup, ucCaseBody } from "./ucSvg";
 import { ikMarkup } from "./ikSvg";
 import { emMarkup } from "./emSvg";
+import { FAMILY_MARKUP } from "./familyMarkup";
 import { canRender, SUPPORTED } from "./families";
 import { esc, n } from "./svgText";
 import {
@@ -1430,7 +1431,7 @@ export function renderSvg(
             ? ikMarkup(nodes, boxes, theme)
             : kind === "eventmodeling"
               ? emMarkup(nodes, edges, boxes, theme)
-              : null;
+              : (FAMILY_MARKUP[kind]?.(nodes, edges, boxes, theme) ?? null);
   const sankey = kind === "sankey" ? sankeyMarkup(nodes, edges, boxes, theme) : null;
   // A git graph's direction is its nodes': the layout put them that way.
   const gitDir = nodes.find((nd) => nd.type === "gtcommit")?.data.direction;

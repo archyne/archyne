@@ -459,8 +459,8 @@ the other version.
 
 ## Current scope
 
-Eighteen Mermaid diagram families, all with visual editing and two-way
-sync, and gantt, pie, quadrant, XY and radar charts, user journeys, packet
+Nineteen Mermaid diagram families, all with visual editing and two-way
+sync, and pie, quadrant, XY and radar charts, user journeys, packet
 diagrams and treemaps edited beside Mermaid's drawing. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
@@ -610,14 +610,19 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   a drag to a later frame writes a `->>`. Notes, scenarios and data blocks
   are kept as written. Unlike Mermaid 12.3, frames never land on one
   another, and a namespace's frames share its lane.
-- **Gantt charts** (`gantt`) — drawn by Mermaid, which draws them well, and
-  edited as a task list beside the drawing: each section and its tasks, a
-  task opening onto its name, status (planned, in progress, done), critical
-  and milestone flags, id, start (a date or `after a1`) and duration or end.
-  Add, reorder and delete tasks and sections, set the title and date format.
-  Only the line a change touches is rewritten — the rest of the plan, its
-  comments and its `click` lines stay exactly as written. **New… → Gantt
-  chart** starts one.
+- **Gantt charts** (`gantt`) — on the canvas, drawn as Mermaid draws them
+  from the dates Mermaid works out: a row per task, each section on its
+  band, a bar from each task's start to its end in Mermaid's colours (done,
+  in progress, critical), a milestone a diamond, excluded days shaded, the
+  axis in the chart's `axisFormat`. A day has a width, so a plan of a week
+  and one of a year are both readable. A task picked has its name, status,
+  critical and milestone flags, id, start (a date or `after a1`) and
+  duration or end; **Enter** adds a task after it, **Alt+↑/↓** move it
+  among its section's, and a bar dragged along the axis starts on another
+  day (one that starts after another task stays put, and says why). With
+  nothing picked, the task list is in the inspector. Only the line a change
+  touches is rewritten — the rest of the plan, its comments and its `click`
+  lines stay exactly as written.
 - **Pie charts** (`pie`) — drawn by Mermaid, and edited as a table of slices:
   each slice's label and value with its share of the whole and the total,
   reordered, deleted, or sorted largest first, the title and **Show values**

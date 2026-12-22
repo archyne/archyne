@@ -7,6 +7,7 @@ import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
 import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
 import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
 import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
+import { FAMILY_EDGE_TYPES, FAMILY_NODE_TYPES } from "./families/catalogue";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -80,6 +81,7 @@ const nodeTypes: NodeTypes = {
   ikbones: IkBonesSlot,
   emframe: EmFrameSlot,
   emlanes: EmLanesSlot,
+  ...FAMILY_NODE_TYPES,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -95,6 +97,7 @@ const edgeTypes: EdgeTypes = {
   skflow: SankeyFlowSlot,
   gtlink: GitLinkSlot,
   emrel: EmRelationSlot,
+  ...FAMILY_EDGE_TYPES,
 };
 
 /**
@@ -111,6 +114,7 @@ const edgeTypes: EdgeTypes = {
 const MINIMAP_SIZE = { width: 148, height: 104 };
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  gantt: { type: "fam", what: "task" },
   flowchart: { type: "shape", shape: "square" },
   state: { type: "state", stateType: "normal" },
   er: { type: "entity" },

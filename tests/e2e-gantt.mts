@@ -1,8 +1,9 @@
 /**
  * Gantt charts, edited as a task list beside Mermaid's drawing of them:
  *
- *   - New… → Gantt chart opens one, drawn read-only, its tasks in the panel;
- *   - a task's fields change its line and nothing else, and the drawing
+ *   - New… → Gantt chart opens one, drawn on the canvas, its tasks listed in
+ *     the panel with nothing picked;
+ *   - a task's fields change its line and nothing else, and the canvas
  *     follows;
  *   - tasks are added, moved and deleted; the title is set;
  *   - no WCAG 2.2 AA violations.
@@ -63,8 +64,8 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   check("New… → Gantt chart", await waitCode(page, /^gantt\n/));
   await page.locator(".gantt-editor").waitFor({ timeout: 20000 });
   check("its tasks are listed", (await page.locator(".gantt-task").count()) === 4);
-  await page.locator(".read-only-preview svg").first().waitFor({ timeout: 20000 });
-  check("Mermaid draws it", true);
+  await page.locator(".react-flow .gnc-task").first().waitFor({ timeout: 20000 });
+  check("drawn on the canvas", (await page.locator(".react-flow .gnc-task").count()) === 4);
 }
 
 {
@@ -102,7 +103,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const drawnTitle = await page
     .waitForFunction(
       () =>
-        document.querySelector(".read-only-preview svg")?.textContent?.includes("Launch plan"),
+        document.querySelector(".react-flow .gnc-chart")?.textContent?.includes("Launch plan"),
       undefined,
       { timeout: 15000 },
     )

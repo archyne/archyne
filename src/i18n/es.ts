@@ -455,6 +455,16 @@ export const messages: Messages = {
   "kind.swimlane": "Diagrama de carriles",
   "kind.ishikawa": "Diagrama de espina de pescado",
   "kind.eventmodeling": "Modelo de eventos",
+  "kind.gantt": "Diagrama de Gantt",
+  "palette.ganttHint":
+    "Una fila por tarea, su barra desde el inicio hasta el fin. Elige una tarea y pulsa Intro para una tras ella; Alt con ↑ o ↓ la mueve entre las tareas de su sección; arrastra una barra por el eje para que empiece otro día.",
+  "gantt.section": "Sección",
+  "gantt.readOnly":
+    "Las tareas de este diagrama no se pudieron emparejar con sus líneas, así que se dibuja pero no se edita aquí: edítalo en el código.",
+  "gantt.dropAfter":
+    "Esta tarea empieza después de otra, así que no se movió: cambia su inicio en el inspector para fijarla a una fecha.",
+  "gantt.dropFormat":
+    "El formato de fecha de este diagrama no es uno que un arrastre sepa escribir, así que la tarea no se movió: cambia su inicio en el inspector.",
   "palette.eventmodelingHint":
     "Los frames van de izquierda a derecha en el orden escrito, cada uno en su carril: pantallas y automatizaciones, comandos y modelos de lectura, eventos. Elige un frame y pulsa Intro para el que suele seguir; Alt con las flechas lo mueve por la línea de tiempo; arrastra de un frame a uno posterior para un ->>.",
   "em.ui": "Pantalla / UI",

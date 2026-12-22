@@ -458,6 +458,16 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.gantt": "Diagramma di Gantt",
+  "palette.ganttHint":
+    "Una riga per attività, la barra dall'inizio alla fine. Scegli un'attività e premi Invio per una dopo di essa; Alt con ↑ o ↓ la sposta tra le attività della sezione; trascina una barra lungo l'asse per farla iniziare un altro giorno.",
+  "gantt.section": "Sezione",
+  "gantt.readOnly":
+    "Le attività di questo diagramma non corrispondono alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
+  "gantt.dropAfter":
+    "Questa attività inizia dopo un'altra, quindi non è stata spostata: cambia il suo inizio nell'inspector per fissarla a una data.",
+  "gantt.dropFormat":
+    "Il formato data di questo diagramma non è uno che un trascinamento sa scrivere, quindi l'attività non è stata spostata: cambia il suo inizio nell'inspector.",
   "palette.eventmodelingHint":
     "I frame scorrono da sinistra a destra nell'ordine in cui sono scritti, ognuno nella sua corsia: schermate e automazioni, comandi e read model, eventi. Scegli un frame e premi Invio per quello che di solito segue; Alt con le frecce lo sposta lungo la linea del tempo; trascina da un frame a uno successivo per un ->>.",
   "em.ui": "Schermata / UI",

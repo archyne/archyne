@@ -1,3 +1,6 @@
+import { FamilyFields } from "./families/registry";
+import { FAMILY_FORM } from "./families/catalogue";
+import { isFamily } from "../model/families";
 import { flowLike } from "../model/types";
 import {
   alignableSelection,
@@ -1475,6 +1478,19 @@ export function Inspector() {
     );
   }
 
+  // The families in model/families.ts: their own fields, by what is picked.
+  if ((node || edge) && isFamily(kind)) {
+    return (
+      <section className="inspector">
+        <div className="panel-title">
+          {node
+            ? t("insp.nodeTitle", { id: String(node.data.label ?? node.id) })
+            : t("insp.edgeTitle", { source: edge!.source, target: edge!.target })}
+        </div>
+        <FamilyFields node={node ?? undefined} edge={node ? undefined : (edge ?? undefined)} />
+      </section>
+    );
+  }
   if (node) {
     return (
       <section className="inspector">
@@ -1578,6 +1594,16 @@ export function Inspector() {
     return (
       <Suspense fallback={null}>
         <EmMetaLazy />
+      </Suspense>
+    );
+  }
+  // A family on the canvas that has a form of its own: that form.
+  const ownForm = FAMILY_FORM[kind];
+  if (ownForm) {
+    const Editor = FORM_EDITORS[ownForm as FormFamily];
+    return (
+      <Suspense fallback={null}>
+        <Editor />
       </Suspense>
     );
   }

@@ -95,8 +95,8 @@ describe("the document it produces", () => {
     // Every family Archyne edits is drawn now, so this needs a name that is
     // not one of them. The guard stays: it is what a diagram kind added
     // upstream, and parsed before anybody draws it, would meet.
-    expect(() => renderSvg([], [], "gantt" as never)).toThrow(UnsupportedFamilyError);
-    expect(() => renderSvg([], [], "gantt" as never)).toThrow(/not implemented/);
+    expect(() => renderSvg([], [], "info" as never)).toThrow(UnsupportedFamilyError);
+    expect(() => renderSvg([], [], "info" as never)).toThrow(/not implemented/);
   });
 
   it("has something to say about an empty diagram", () => {
