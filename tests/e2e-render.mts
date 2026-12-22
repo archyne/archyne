@@ -907,6 +907,53 @@ const FAMILIES: Array<{
     ],
     wants: "Rent",
   },
+  {
+    // The root and one file under it, the line between.
+    kind: "treeview",
+    nodes: [
+      {
+        ...node(
+          "tv-picture",
+          "tvtree",
+          {
+            label: "",
+            picture: {
+              w: 120,
+              h: 58,
+              lines: [{ x1: 5, y1: 29, x2: 5, y2: 43 }],
+              descs: [],
+              bands: [],
+            },
+          },
+          0,
+        ),
+        style: { width: 120, height: 58 },
+        width: 120,
+        height: 58,
+      } as AnyNode,
+      {
+        ...node(
+          "tv2",
+          "tvnode",
+          {
+            label: "main.ts",
+            line: 2,
+            dir: false,
+            icon: false,
+            desc: "",
+            cls: "",
+            editable: true,
+          },
+          29,
+        ),
+        position: { x: 15, y: 29 },
+        style: { width: 70, height: 29 },
+        width: 70,
+        height: 29,
+      } as AnyNode,
+    ],
+    wants: "main.ts",
+  },
 ];
 
 for (const family of FAMILIES) {
@@ -921,7 +968,7 @@ for (const family of FAMILIES) {
     return {
       w: root?.width ?? 0,
       bodies: document.querySelectorAll(
-        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect",
+        "[class^='sf'], rect.sf, polygon.sf, rect.c4, path.mmo, rect.kb, rect.sk, g[data-id^='g'] circle, ellipse.sf, g[data-id^='ik'] rect.sf, g[data-id^='em'] rect, g[data-id^='gn'] rect, g[data-id^='wl'] circle, g[data-id^='qd'] circle, g[data-id^='pk'] rect, g[data-id^='tm'] rect, g[data-id^='tv'] text",
       ).length,
       text: document.body?.textContent ?? document.documentElement.textContent ?? "",
     };

@@ -497,6 +497,18 @@ export function formFamily(type: string | null | undefined): FormFamily | null {
 }
 
 export const NEW_DIAGRAM: Record<DiagramKind, string> = {
+  treeview: `treeView-beta
+  title Project
+  src/
+    components/
+      App.tsx ## the shell
+      Canvas.tsx
+    main.ts ## where it starts
+  docs/
+    guide.md
+  package.json
+  README.md
+`,
   treemap: NEW_TREEMAP,
   packet: NEW_PACKET,
   quadrant: NEW_QUADRANT,

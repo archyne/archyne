@@ -449,6 +449,16 @@ export const messages: Messages = {
   "kind.swimlane": "スイムレーン図",
   "kind.ishikawa": "特性要因図",
   "kind.eventmodeling": "イベントモデル",
+  "kind.treeview": "ツリービュー",
+  "palette.treeviewHint":
+    "フォルダーツリーで、各ノードはインデントの深さに置かれます。/ で終わる名前はフォルダーです。選んで Tab で中にファイルを、Enter で後ろに追加、Alt と ↑ / ↓ で兄弟の先へ移動。フォルダーを削除すると中身も削除されます。",
+  "treeview.file": "ファイル",
+  "treeview.folder": "フォルダー",
+  "treeview.name": "名前",
+  "treeview.isFolder": "フォルダー",
+  "treeview.desc": "説明",
+  "treeview.readOnly":
+    "このツリーは罫線文字で描かれているか、行と対応付けられないため、描画はしますがここでは編集できません。コードで編集してください。",
   "kind.treemap": "ツリーマップ",
   "palette.treemapHint":
     "各セクションは部分を含む箱、各リーフは値に比例した大きさです。選んで Tab で内側に、Enter で後ろに部分を追加、Alt と ↑ / ↓ で兄弟の先へ移動します。何も選ばないと、アウトラインはインスペクターにあります。",

@@ -442,6 +442,16 @@ export const messages: Messages = {
   "kind.swimlane": "泳道图",
   "kind.ishikawa": "鱼骨图",
   "kind.eventmodeling": "事件模型",
+  "kind.treeview": "树状视图",
+  "palette.treeviewHint":
+    "文件夹树，每个节点的深度由缩进决定；以 / 结尾的名称是文件夹。选中后：Tab 在其中添加文件，Enter 在其后添加，Alt 加 ↑ 或 ↓ 越过同级移动；删除文件夹会删除其中内容。",
+  "treeview.file": "文件",
+  "treeview.folder": "文件夹",
+  "treeview.name": "名称",
+  "treeview.isFolder": "文件夹",
+  "treeview.desc": "描述",
+  "treeview.readOnly":
+    "此树使用制表符绘制，或无法与其行对应，因此这里只绘制不编辑：请在代码中编辑。",
   "kind.treemap": "矩形树图",
   "palette.treemapHint":
     "每个分区是容纳其部分的方框，每个叶子的大小与其值成正比。选中后：Tab 在其中添加部分，Enter 在其后添加，Alt 加 ↑ 或 ↓ 越过同级移动。未选中时，大纲在检查器中。",

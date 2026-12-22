@@ -337,6 +337,16 @@ CSS class names and internal store shape are _not_ public API.
   takes what it holds. With nothing picked, the outline is in the
   inspector as before. The renderer draws treemaps too. `d3-hierarchy`,
   already installed under Mermaid, is now a dependency of its own.
+- **Tree views on the canvas.** Mermaid's `treeView-beta`, drawn as Mermaid
+  draws it from the tree Mermaid builds: the root and a row per node,
+  indented by depth, the lines between, descriptions in a column of their
+  own, highlighted rows on a band, an icon where one is given. A node is
+  renamed — its class, icon and description kept — made a folder or a file
+  or described in its line; Tab adds a file inside it (making it a
+  folder), Enter one after it, Alt with ↑ or ↓ moves it past its sibling,
+  and a folder deleted takes what is in it. A tree written with
+  box-drawing characters is drawn and not edited, Mermaid turning those
+  into indents before it reads them. The renderer draws tree views too.
 - **Gantt charts on the canvas.** Drawn as Mermaid draws them, from the
   dates Mermaid works out: a row per task in the order written, each
   section on a band of its colour with its name at the left, a bar from

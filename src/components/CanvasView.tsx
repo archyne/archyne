@@ -114,6 +114,7 @@ const edgeTypes: EdgeTypes = {
 const MINIMAP_SIZE = { width: 148, height: 104 };
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  treeview: { type: "fam", what: "file" },
   treemap: { type: "fam", what: "item" },
   packet: { type: "fam", what: "field" },
   quadrant: { type: "fam", what: "point" },

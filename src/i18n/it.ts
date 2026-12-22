@@ -458,6 +458,16 @@ export const messages: Messages = {
   "kind.swimlane": "Diagramma a corsie",
   "kind.ishikawa": "Diagramma a lisca di pesce",
   "kind.eventmodeling": "Event model",
+  "kind.treeview": "Vista ad albero",
+  "palette.treeviewHint":
+    "Un albero di cartelle, ogni nodo profondo quanto è rientrato; un nome che finisce con / è una cartella. Scegline uno: Tab aggiunge un file dentro, Invio uno dopo, Alt con ↑ o ↓ lo sposta oltre il fratello; eliminare una cartella elimina ciò che contiene.",
+  "treeview.file": "File",
+  "treeview.folder": "Cartella",
+  "treeview.name": "Nome",
+  "treeview.isFolder": "Una cartella",
+  "treeview.desc": "Descrizione",
+  "treeview.readOnly":
+    "Questo albero è disegnato con caratteri di riquadro, o non corrisponde alle sue righe, quindi è disegnato ma non modificabile qui: modificalo nel codice.",
   "kind.treemap": "Treemap",
   "palette.treemapHint":
     "Ogni sezione è un riquadro che contiene le sue parti, ogni foglia grande quanto il suo valore. Scegline uno: Tab aggiunge una parte dentro, Invio una dopo, Alt con ↑ o ↓ lo sposta oltre il fratello. Senza selezione, la struttura è nell'inspector.",

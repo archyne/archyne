@@ -26,7 +26,8 @@ export type DiagramKind =
   | "wardley"
   | "quadrant"
   | "packet"
-  | "treemap";
+  | "treemap"
+  | "treeview";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -842,6 +843,26 @@ export interface TmBoxData extends Record<string, unknown> {
 }
 
 export type TmBoxNode = Node<TmBoxData, "tmsection" | "tmleaf">;
+
+/** A tree view's node: its name, folder or file, its line and what follows it. */
+export interface TvNodeData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  dir: boolean;
+  icon: boolean;
+  desc: string;
+  cls: string;
+  editable: boolean;
+}
+
+/** A tree view's lines, descriptions and highlights, behind its names. */
+export interface TvTreeData extends Record<string, unknown> {
+  label: string;
+  picture: import("../render/treeview").TvPicture;
+}
+
+export type TvNodeNode = Node<TvNodeData, "tvnode">;
+export type TvTreeNode = Node<TvTreeData, "tvtree">;
 export type TmTitleNode = Node<{ label: string } & Record<string, unknown>, "tmtitle">;
 export type PkChartNode = Node<PkChartData, "pkchart">;
 export type QdChartNode = Node<QdChartData, "qdchart">;
@@ -868,6 +889,8 @@ export type AnyNode =
   | QdPointNode
   | PkBlockNode
   | TmBoxNode
+  | TvNodeNode
+  | TvTreeNode
   | TmTitleNode
   | PkChartNode
   | QdChartNode

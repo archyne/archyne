@@ -81,7 +81,7 @@ const HEADERS: Array<[RegExp, string]> = [
  * a `}` in the first column: indented, it is no longer the end of anything.
  */
 const INDENT_IS_STRUCTURE =
-  /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?|ishikawa(-beta)?|eventmodeling)\b/;
+  /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?|ishikawa(-beta)?|eventmodeling|treeView-beta)\b/;
 
 function familyOf(header: string): string {
   for (const [re, family] of HEADERS) if (re.test(header)) return family;
