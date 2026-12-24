@@ -2,8 +2,8 @@ import { keepPreamble } from "./model/preamble";
 import { flowLike } from "./model/types";
 import { create } from "zustand";
 import {
-  applyNodeChanges,
-  applyEdgeChanges,
+  EdgeChangeset,
+  NodeChangeset,
   type Connection,
   type EdgeChange,
   type NodeChange,
@@ -1875,7 +1875,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         }
       }
       const removed = new Set(changes.filter((c) => c.type === "remove").map((c) => c.id));
-      let nodes = applyNodeChanges(changes, get().nodes);
+      // React Flow 13 applies changes as a changeset; the store keeps taking
+      // arrays, which the app's own panels build too.
+      let nodes = new NodeChangeset<AnyNode>(changes).applyTo(get().nodes);
       if (removed.size > 0) {
         nodes = nodes.map((n) =>
           n.parentId && removed.has(n.parentId)
@@ -1907,7 +1909,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // goes, never on their own (see `presentEdge`).
       if (get().kind === "mindmap") changes = changes.filter((c) => c.type !== "remove");
       const hadRemove = changes.some((c) => c.type === "remove");
-      let edges = applyEdgeChanges(changes, get().edges);
+      let edges = new EdgeChangeset<FlowEdge>(changes).applyTo(get().edges);
       if (hadRemove) edges = annotateParallel(get().kind, edges);
       const ids = new Set(edges.map((e) => e.id));
       set({

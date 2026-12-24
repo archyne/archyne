@@ -57,11 +57,32 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** A React Flow package's TypeScript entry, in place of its compiled build. */
+function xyflowSource(pkg: "react" | "system"): string {
+  const entry = fileURLToPath(
+    new URL(`./node_modules/@xyflow/${pkg}/src/index.ts`, import.meta.url),
+  );
+  readFileSync(entry); // fails the build here, by name, if the sources are gone
+  return entry;
+}
+
 export default defineConfig({
   // Relative base so the build also works from file:// (Electron shell).
   base: "./",
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react(), serviceWorker()],
+  resolve: {
+    // React Flow 13 is published compiled by the React Compiler, whose
+    // memoising rewrite makes it half again as large: the first download
+    // grew by 25 KB gzipped (299.9 → 324.9 KB, over the 310 KB budget). The
+    // package also ships its TypeScript sources, which compile here as React
+    // Flow 12's did — 302 KB. If a release stops shipping `src/`, the build
+    // fails on the missing file rather than quietly growing.
+    alias: [
+      { find: /^@xyflow\/react$/, replacement: xyflowSource("react") },
+      { find: /^@xyflow\/system$/, replacement: xyflowSource("system") },
+    ],
+  },
   build: {
     rolldownOptions: {
       // The editor, and the read-only viewer an <iframe> embeds — a page of

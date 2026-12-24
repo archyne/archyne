@@ -104,7 +104,9 @@ const edgeTypes: EdgeTypes = {
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
-const FIT = { padding: 0.06, duration: 0 };
+// Per side, as React Flow 13 reads a percentage — the 0.06 React Flow 12 took
+// as a margin on the whole; a bare number would now mean pixels.
+const FIT = { padding: "3%" as const, duration: 0 };
 
 /**
  * The flow itself, inside the provider so it can re-fit once measured.
