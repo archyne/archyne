@@ -19,7 +19,7 @@
  * Run:  npx tsx tests/e2e-obsidian.mts
  */
 import { spawn } from "node:child_process";
-import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium, type Frame, type Page } from "playwright";
@@ -45,11 +45,12 @@ try {
 const root = join(tmpdir(), "archyne-e2e-obsidian");
 const vault = join(root, "vault");
 const profile = join(root, "profile");
+const pluginDir = join(vault, ".obsidian", "plugins", "archyne");
 await rm(root, { recursive: true, force: true });
 await mkdir(join(vault, ".obsidian", "plugins"), { recursive: true });
 await mkdir(join(vault, "Notes"), { recursive: true });
 await mkdir(profile, { recursive: true });
-await cp(built, join(vault, ".obsidian", "plugins", "archyne"), { recursive: true });
+await cp(built, pluginDir, { recursive: true });
 await writeFile(
   join(profile, "obsidian.json"),
   JSON.stringify({ vaults: { e2earchyne000001: { path: vault, ts: Date.now(), open: true } } }),
@@ -137,6 +138,12 @@ await until(() => run<boolean>("return !!app.workspace.layoutReady"), 20000);
     `await app.plugins.setEnable(true); await app.plugins.enablePluginAndSave("archyne");`,
   );
   check("enabled", await run<boolean>(`return !!app.plugins.plugins.archyne`));
+  const installed = (await readdir(pluginDir)).sort().join(",");
+  check(
+    "installed as the three files the community list hands out",
+    installed === "main.js,manifest.json,styles.css",
+    installed,
+  );
   // A fresh vault with plugins may ask, a moment later, whether to trust it:
   // answered yes, or it covers everything the test then clicks.
   const ask = obs.locator(".modal-container.mod-confirmation");
@@ -156,6 +163,15 @@ await until(() => run<boolean>("return !!app.workspace.layoutReady"), 20000);
   await run(`await app.workspace.openLinkText("Notes/Flow.mmd", "", true);`);
   const canvas = await canvasOf("archyne-file");
   check("opens on the canvas", !!canvas);
+  check(
+    "the editor main.js carries, unpacked beside it on first use",
+    (await readFile(join(pluginDir, "app", ".archyne-pack"), "utf8").catch(() => "")).length ===
+      16 && (await stat(join(pluginDir, "app", "index.html")).catch(() => null)) !== null,
+  );
+  check(
+    "kept out of a vault's git history",
+    (await readFile(join(pluginDir, "app", ".gitignore"), "utf8").catch(() => "")) === "*\n",
+  );
   if (canvas) {
     const now = await labels(canvas);
     check("with its diagram", now === "X,Y", now);
@@ -284,6 +300,23 @@ await until(() => run<boolean>("return !!app.workspace.layoutReady"), 20000);
          return !!f && app.workspace.getLeavesOfType("archyne-file").some((l) => l.view.file?.path === "Notes/Diagram.mmd");`,
       ),
     ),
+  );
+}
+
+{
+  console.log("An update");
+  // What a new version finds: another pack's marker, and a file of its own.
+  await writeFile(join(pluginDir, "app", ".archyne-pack"), "0000000000000000");
+  await writeFile(join(pluginDir, "app", "stale.js"), "// from an older version");
+  await run(
+    `await app.plugins.disablePlugin("archyne"); await app.plugins.enablePlugin("archyne");`,
+  );
+  await run(`await app.workspace.openLinkText("Notes/Flow.mmd", "", true);`);
+  check("opens on the canvas", !!(await canvasOf("archyne-file")));
+  check(
+    "having unpacked its own editor over the old one",
+    (await readFile(join(pluginDir, "app", ".archyne-pack"), "utf8")) !== "0000000000000000" &&
+      (await stat(join(pluginDir, "app", "stale.js")).catch(() => null)) === null,
   );
 }
 

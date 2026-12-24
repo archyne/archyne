@@ -42,6 +42,10 @@ CSS class names and internal store shape are _not_ public API.
   plugin's files only to its own origin, with stylesheets taken in as
   `<style>` because Obsidian's policy refuses them as links; tested in a real
   Obsidian with a profile and vault of its own (`tests/e2e-obsidian.mts`).
+  Installed as the three files the community list hands out: `main.js`
+  carries the editor, gzipped (about 16 MB, as the Excalidraw plugin carries
+  its own), and unpacks it into the plugin's folder the first time a canvas
+  opens — once per version, behind a `.gitignore` for vaults kept in git.
   Not in Community plugins yet: built and copied into a vault by hand.
 - **Embed protocol:** a `theme` message (`"light"` or `"dark"`) for hosts
   with a theme switch of their own, applied for the session and not saved as
