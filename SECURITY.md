@@ -28,7 +28,7 @@ the changelog unless they prefer otherwise.
 
 ## Supported versions
 
-Archyne is pre-1.0. Only the latest release receives security fixes.
+Only the latest release receives security fixes.
 
 | Version | Supported |
 | ------- | --------- |
