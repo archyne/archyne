@@ -1,6 +1,6 @@
 {
   "name": "archyne",
-  "version": "1.8.0-alpha.1",
+  "version": "2.0.0",
   "license": "MIT",
   "type": "module",
   "bin": {

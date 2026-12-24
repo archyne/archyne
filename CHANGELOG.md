@@ -7,11 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Versioning policy
 
-Archyne is pre-1.0, so the public surface can still change between minor
-versions. The version number reaching `1.0.0-alpha.N` does not end that:
-semver orders a prerelease _before_ the release it prefixes, so
-`1.0.0-alpha.1` is still pre-1.0 and the alpha line continues. Once 1.0
-itself ships, the following count as the public API for semver purposes:
+From 2.0.0 Archyne follows semantic versioning. The alpha line ended there:
+the releases before it carry an `-alpha.N` suffix, and the public surface
+could still change between their minor versions. These count as the public
+API:
 
 - the **`.mmd` file format contract** — in particular the `%% graph:positions`
   and `%% graph:waypoints` comments, which must always leave the file valid
@@ -25,6 +24,14 @@ Breaking any of those requires a major version. The React component structure,
 CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
+
+## [2.0.0] — 2026-12-24
+
+The first release off the alpha line. Every Mermaid family Archyne edits —
+thirty-two — is edited on the canvas, the ones that were forms beside
+Mermaid's drawing included; diagrams travel as links, embed read-only in
+any page, keep a version history, and are edited inside Obsidian as well as
+VS Code.
 
 ### Added
 
