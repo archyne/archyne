@@ -94,11 +94,16 @@ export async function createDoc(kind?: DiagramKind): Promise<string> {
 }
 
 /**
- * A new document holding `code` — for a family with no visual editor of its
- * own to start from, a gantt chart. Returns its id.
+ * A new document holding `code` — New… for the families that start from a
+ * document of their own (a gantt chart, a pie chart, a user journey). Shown
+ * whole, as `createDoc` shows its own: these used to be drawn beside a form,
+ * and once they were on the canvas a wide one opened cut off at the right.
+ * Returns its id.
  */
 export async function createDocFromCode(code: string): Promise<string> {
-  return addDoc(nextUntitledName(), code, false);
+  const id = await addDoc(nextUntitledName(), code, false);
+  useGraphStore.getState().requestFit();
+  return id;
 }
 
 /** A new document called `name` holding `code`, switched to. Returns its id. */
