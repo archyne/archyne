@@ -702,6 +702,12 @@ handDrawn`, a `title` — an `%%{init: …}%%` directive and comments above the
   diagram is then taken out of the address, so reloading keeps your edits
   instead of reopening the link. `?code=` links already sent keep working.
 
+### Security
+
+- es-toolkit 1.54.0, which closes a high advisory (GHSA-mc5p-3gj7-h877: its
+  `compat` `template` compiled attacker-controlled options into executable
+  source) in a dependency of Mermaid.
+
 ## [1.8.0-alpha.1] — 2026-12-11
 
 ### Added
