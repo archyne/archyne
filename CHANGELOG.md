@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.0.1] — 2026-12-24
+
 ### Changed
 
 - **React Flow 13**, the canvas's engine (from 12). It hands changes over as
@@ -37,6 +39,11 @@ CSS class names and internal store shape are _not_ public API.
   25 KB larger (325 KB, over the 310 KB budget); it is built from the
   TypeScript sources the package ships instead, as 12 was, and the first
   download stays at 302 KB.
+
+### Security
+
+- hono 4.13.28, which closes a low advisory (GHSA-fchq-xxfc-3c5m) in a
+  dependency of the MCP server.
 
 ## [2.0.0] — 2026-12-24
 
