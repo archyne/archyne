@@ -177,7 +177,9 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
     await waitCode(page, /\nLosses,Industry,10\n/),
     await code(page),
   );
-  await page.locator(".react-flow__pane").click({ position: { x: 900, y: 700 } });
+  // On the empty canvas, to pick nothing. Inside it: 900 across was past its
+  // right edge, on the code panel.
+  await page.locator(".react-flow__pane").click({ position: { x: 600, y: 10 } });
   await page.getByRole("button", { name: "Flow", exact: true }).click();
   check(
     "the palette's Flow: a node fed by the last",
