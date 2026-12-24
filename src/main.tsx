@@ -1,3 +1,6 @@
+// First: a host whose policy refuses stylesheet links needs this in place
+// before anything asks for one. See inlineStyles.ts.
+import "./inlineStyles";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@xyflow/react/dist/style.css";

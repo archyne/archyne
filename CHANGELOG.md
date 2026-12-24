@@ -28,6 +28,25 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Added
 
+- **An Obsidian plugin** (`extensions/obsidian`). A ` ```mermaid ` block in a
+  note opens on the canvas beside the note — from the command palette with
+  the cursor in it, from the editor's context menu, or from an **Edit on
+  canvas** button on the block in reading view — and every edit is written
+  back into that block alone, through the note's editor when it is open (one
+  step of its undo), the prose round it untouched; typing in the note
+  reaches the canvas. A `.mmd` or `.mermaid` file in the vault opens straight
+  on the canvas, Obsidian keeping the file. **New Mermaid diagram** makes a
+  `.mmd`, **Insert a Mermaid diagram** a block at the cursor. The canvas
+  follows Obsidian's light and dark themes. It is the same editor build as
+  everywhere else, shown as an iframe's `srcdoc` because Obsidian serves a
+  plugin's files only to its own origin, with stylesheets taken in as
+  `<style>` because Obsidian's policy refuses them as links; tested in a real
+  Obsidian with a profile and vault of its own (`tests/e2e-obsidian.mts`).
+  Not in Community plugins yet: built and copied into a vault by hand.
+- **Embed protocol:** a `theme` message (`"light"` or `"dark"`) for hosts
+  with a theme switch of their own, applied for the session and not saved as
+  the person's choice; and `peer=parent` with `file=host` for an app that
+  ships Archyne as its own files, honoured only off HTTP.
 - **Copy share link** (⋯ menu and command palette). The diagram — layout
   included — travels compressed in the link's fragment, the part after `#`,
   which browsers never send to a server: opening the link uploads nothing,

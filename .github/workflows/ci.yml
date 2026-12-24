@@ -74,6 +74,9 @@ jobs:
       - name: Renderer package version follows the app
         run: node packages/render/scripts/sync-version.mjs --check
 
+      - name: Obsidian plugin version follows the app
+        run: node extensions/obsidian/scripts/sync-version.mjs --check
+
       # Builds `archyne-render` from `src/render/`, then packs it, installs the
       # tarball into a temporary directory outside the tree and imports it by
       # name. That is the only place an `exports` map naming a missing file, or
@@ -676,3 +679,11 @@ jobs:
           npm run compile
       - name: VS Code extension, Generate with secrets
         run: npm run test:e2e:vscode-ai
+      # Obsidian itself is not on the runner (tests/e2e-obsidian.mts runs it
+      # locally); this holds the plugin's types and its build from the app.
+      - name: Obsidian plugin typechecks and builds
+        working-directory: extensions/obsidian
+        run: |
+          npm ci
+          npm run typecheck
+          npm run bundle
