@@ -1,3 +1,4 @@
+import { keepPreamble } from "./model/preamble";
 import { flowLike } from "./model/types";
 import { create } from "zustand";
 import {
@@ -1500,7 +1501,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
     return patchIconLibrary(
       patchNodeStyles(
         patchEdgeStyles(
-          patchWaypoints(serialized, collectWaypoints(edges)),
+          // What the file said above its header, kept: see model/preamble.ts.
+          patchWaypoints(keepPreamble(get().code, serialized), collectWaypoints(edges)),
           collectEdgeStyles(edges),
         ),
         collectNodeStyles(nodes),
