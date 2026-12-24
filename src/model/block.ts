@@ -163,43 +163,46 @@ const EDGE =
 const KEYWORD = /^\s*(block-beta|block|style|classDef|class|accTitle|accDescr|title|%%)\b/;
 
 export function readBlock(code: string): BlockLine[] {
-  return code
-    .replace(/\r\n?/g, "\n")
-    .replace(/\n$/, "")
-    .split("\n")
-    .map((raw): BlockLine => {
-      const text = raw.trim();
-      const indent = /^\s*/.exec(raw)![0];
-      if (/^end$/.test(text)) return { kind: "close", raw };
-      const open = OPEN.exec(raw);
-      if (open && text !== "block-beta") {
-        return {
-          kind: "open",
-          indent,
-          id: open[2] ?? null,
-          label: open[3] ?? null,
-          width: open[4] ? Number(open[4]) : 1,
-          raw,
-        };
-      }
-      const columns = /^columns\s+(\d+|auto)$/.exec(text);
-      if (columns) return { kind: "columns", indent, value: columns[1], raw };
-      const edge = EDGE.exec(raw);
-      if (edge) {
-        return {
-          kind: "edge",
-          indent,
-          from: edge[2],
-          label: edge[3] ?? "",
-          arrow: edge[4],
-          to: edge[5],
-          raw,
-        };
-      }
-      if (!text || KEYWORD.test(raw)) return { kind: "other", raw };
-      const tokens = readTokens(text);
-      return tokens ? { kind: "items", indent, tokens, raw } : { kind: "other", raw };
-    });
+  const raws = code.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+  // Front matter is YAML, not blocks: kept as it is, line for line. Read as
+  // blocks, its `---` became a box on the canvas, and renaming it wrote a
+  // file Mermaid refuses.
+  const frontMatter =
+    raws[0]?.trim() === "---" ? raws.findIndex((l, i) => i > 0 && l.trim() === "---") : -1;
+  return raws.map((raw, i): BlockLine => {
+    if (i <= frontMatter) return { kind: "other", raw };
+    const text = raw.trim();
+    const indent = /^\s*/.exec(raw)![0];
+    if (/^end$/.test(text)) return { kind: "close", raw };
+    const open = OPEN.exec(raw);
+    if (open && text !== "block-beta") {
+      return {
+        kind: "open",
+        indent,
+        id: open[2] ?? null,
+        label: open[3] ?? null,
+        width: open[4] ? Number(open[4]) : 1,
+        raw,
+      };
+    }
+    const columns = /^columns\s+(\d+|auto)$/.exec(text);
+    if (columns) return { kind: "columns", indent, value: columns[1], raw };
+    const edge = EDGE.exec(raw);
+    if (edge) {
+      return {
+        kind: "edge",
+        indent,
+        from: edge[2],
+        label: edge[3] ?? "",
+        arrow: edge[4],
+        to: edge[5],
+        raw,
+      };
+    }
+    if (!text || KEYWORD.test(raw)) return { kind: "other", raw };
+    const tokens = readTokens(text);
+    return tokens ? { kind: "items", indent, tokens, raw } : { kind: "other", raw };
+  });
 }
 
 export function writeBlock(lines: BlockLine[]): string {

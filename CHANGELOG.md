@@ -658,6 +658,9 @@ handDrawn`, a `title` — an `%%{init: …}%%` directive and comments above the
   too. All of it is kept now (`model/preamble.ts`), for every family the
   canvas writes from its boxes; the ones written line by line already kept
   it.
+- **A block diagram read its front matter as blocks.** The `---` lines and
+  the YAML between them came onto the canvas as boxes, and renaming one wrote
+  a file Mermaid refuses. Front matter is kept as it is, line for line.
 - **New… opened a wide chart cut off.** The families that start from a
   document of their own — gantt, pie, quadrant, XY, radar, user journey,
   packet, treemap — opened wherever the last diagram had left the view, so a
