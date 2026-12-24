@@ -187,3 +187,16 @@ describe("edits of the lines", () => {
     expect(moveItem(DOC, "cache", 1)).toBeNull();
   });
 });
+
+describe("front matter above the header", () => {
+  const WITH = `---\ntitle: Services\nconfig:\n  theme: forest\n---\n${DOC}`;
+
+  it("is not read as blocks, and comes back as it was", async () => {
+    const { nodes, edges } = parseBlock(WITH);
+    const labels = nodes.map((n) => String(n.data.label));
+    for (const l of ["---", "title: Services", "theme: forest"])
+      expect(labels).not.toContain(l);
+    expect(serializeBlock(nodes, edges)).toBe(WITH);
+    await expect(mermaid.parse(serializeBlock(nodes, edges))).resolves.toBeTruthy();
+  });
+});
