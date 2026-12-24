@@ -650,6 +650,14 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- **The first edit on the canvas dropped what the file said above its
+  diagram.** Front matter — `config: layout: elk`, a theme, `look:
+handDrawn`, a `title` — an `%%{init: …}%%` directive and comments above the
+  header were gone once a box was moved or renamed, and `flowchart-elk`
+  became `flowchart`, losing the ELK layout with it; `graph` was respelt
+  too. All of it is kept now (`model/preamble.ts`), for every family the
+  canvas writes from its boxes; the ones written line by line already kept
+  it.
 - A gantt, pie or other chart edited beside Mermaid's drawing lost its
   editor the moment its text stopped parsing — the list that could fix it
   gone, the panel showing only the error. The family is now recognised by
