@@ -101,9 +101,19 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
     (await page.locator(".react-flow__node-jysection").count()) === 3,
   );
   check("a face per task", (await page.locator(".react-flow__node-jyface").count()) === 5);
-  // Wider than the canvas: all of it in view, so every face and box can be reached.
-  await page.locator(".react-flow__controls-fitview").click();
-  await settle(page);
+  // Wider than the canvas at full size: New… fits it, so every face and box
+  // can be reached without moving the view.
+  await page.waitForTimeout(800);
+  const pane = (await page.locator(".react-flow").boundingBox())!;
+  const pic = (await page.locator(".react-flow__node-jypicture").boundingBox())!;
+  check(
+    "shown whole when it opens",
+    pic.x >= pane.x - 1 &&
+      pic.y >= pane.y - 1 &&
+      pic.x + pic.width <= pane.x + pane.width + 1 &&
+      pic.y + pic.height <= pane.y + pane.height + 1,
+    `${JSON.stringify(pic)} in ${JSON.stringify(pane)}`,
+  );
   const text = (await page.locator(".react-flow .jyc-picture").textContent()) ?? "";
   check(
     "the title and the actors' legend",

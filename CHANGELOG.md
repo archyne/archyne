@@ -658,6 +658,11 @@ handDrawn`, a `title` — an `%%{init: …}%%` directive and comments above the
   too. All of it is kept now (`model/preamble.ts`), for every family the
   canvas writes from its boxes; the ones written line by line already kept
   it.
+- **New… opened a wide chart cut off.** The families that start from a
+  document of their own — gantt, pie, quadrant, XY, radar, user journey,
+  packet, treemap — opened wherever the last diagram had left the view, so a
+  journey or a gantt chart wider than the canvas showed only its left part.
+  They are fitted to the view on opening, as every other New… is.
 - A gantt, pie or other chart edited beside Mermaid's drawing lost its
   editor the moment its text stopped parsing — the list that could fix it
   gone, the panel showing only the error. The family is now recognised by
