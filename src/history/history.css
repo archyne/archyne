@@ -1,0 +1,260 @@
+/* The History tab and the compare dialog. Kept out of styles.css, whose
+   values scripts/build-box-model.mjs reads and CI compares byte for byte. */
+
+:root {
+  --diff-added: #2da44e;
+  --diff-removed: #e5534b;
+  --diff-changed: #d4a72c;
+  --diff-moved: #4c8dff;
+}
+
+:root[data-theme="light"] {
+  --diff-added: #1a7f37;
+  --diff-removed: #cf222e;
+  --diff-changed: #9a6700;
+  --diff-moved: #0969da;
+}
+
+.history-body {
+  gap: 16px;
+  min-height: 0;
+}
+
+.history-side {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.history-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.compare-heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.history-save {
+  display: flex;
+  gap: 6px;
+}
+
+.history-save input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-item {
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--r);
+}
+
+.history-item:hover,
+.history-item:focus-within {
+  background: var(--panel-2);
+}
+
+.history-item.selected {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.history-open {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.history-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-item.named .history-label {
+  font-weight: 600;
+}
+
+.history-open time {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+.history-delete {
+  width: 26px;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.history-delete:hover,
+.history-delete:focus-visible {
+  color: var(--danger);
+}
+
+/* ---------- compare dialog ---------- */
+
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.compare-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.compare-legend li::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 6px;
+  vertical-align: -2px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+
+.legend-added::before {
+  color: var(--diff-added);
+}
+.legend-removed::before {
+  color: var(--diff-removed);
+  border-style: dashed !important;
+}
+.legend-changed::before {
+  color: var(--diff-changed);
+}
+.legend-moved::before {
+  color: var(--diff-moved);
+  border-style: dotted !important;
+}
+
+.compare-picture,
+.compare-code {
+  width: 100%;
+  height: 62vh;
+  min-height: 320px;
+  background: var(--bg);
+}
+
+.compare-code {
+  overflow: auto;
+}
+
+.compare-code pre {
+  margin: 0;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.compare-code pre > div {
+  padding: 0 12px;
+  white-space: pre-wrap;
+}
+
+.line-added {
+  background: color-mix(in srgb, var(--diff-added) 18%, transparent);
+}
+
+.line-removed {
+  background: color-mix(in srgb, var(--diff-removed) 18%, transparent);
+}
+
+/* The marks on the picture. `!important` because the renderer writes a
+   node's own colours inline, and a mark has to show over any of them. */
+.compare-picture g.diff-added :is(.sf, .sl, .gf, .c4, .mmo) {
+  stroke: var(--diff-added) !important;
+  stroke-width: 3px !important;
+}
+
+.compare-picture g.diff-changed :is(.sf, .sl, .gf, .c4, .mmo) {
+  stroke: var(--diff-changed) !important;
+  stroke-width: 3px !important;
+}
+
+.compare-picture g.diff-moved :is(.sf, .sl, .gf, .c4, .mmo) {
+  stroke: var(--diff-moved) !important;
+  stroke-width: 2.5px !important;
+  stroke-dasharray: 2 4;
+}
+
+.compare-picture g.diff-removed {
+  opacity: 0.5;
+}
+
+.compare-picture g.diff-removed :is(.sf, .sl, .gf, .c4, .mmo) {
+  stroke: var(--diff-removed) !important;
+  stroke-width: 2.5px !important;
+  stroke-dasharray: 6 4;
+}
+
+.compare-picture path.e.diff-added {
+  stroke: var(--diff-added) !important;
+  stroke-width: 3px !important;
+}
+
+.compare-picture path.e.diff-changed {
+  stroke: var(--diff-changed) !important;
+  stroke-width: 3px !important;
+}
+
+.compare-picture path.e.diff-removed {
+  stroke: var(--diff-removed) !important;
+  stroke-dasharray: 6 4;
+  opacity: 0.6;
+}

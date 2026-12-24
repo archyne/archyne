@@ -1,0 +1,130 @@
+/* Sankey bars and bands. Loaded with the sankey canvas views, so only when a
+   sankey diagram is open; kept out of styles.css, which build-box-model.mjs
+   reads. A bar's colour comes from `render/sankey.ts` as `--sk`. */
+
+.skc-node {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--sk);
+  color: var(--text);
+}
+
+.skc-node.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+.skc-node.looped {
+  outline: 2px dashed var(--danger);
+  outline-offset: 2px;
+}
+
+.skc-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  line-height: 1.3;
+}
+
+.skc-label.before {
+  text-align: end;
+}
+
+.skc-value {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The handles are where a flow is dragged from: shown on a bar pointed at. */
+.skc-node .react-flow__handle {
+  width: 8px;
+  height: 8px;
+  opacity: 0;
+}
+
+.skc-node:hover .react-flow__handle,
+.skc-node.selected .react-flow__handle {
+  opacity: 1;
+}
+
+/* A band is picked anywhere on it: React Flow takes a connection's clicks
+   on its stroke alone, and a band is all fill. */
+.skc-band {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+  transition: fill-opacity 0.1s;
+}
+
+.skc-flow:hover .skc-band {
+  fill-opacity: 0.7 !important;
+}
+
+.skc-flow.selected .skc-band {
+  fill-opacity: 0.8 !important;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.skc-flow.looped .skc-band {
+  stroke: var(--danger);
+  stroke-dasharray: 4 3;
+}
+
+.skc-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 10px;
+  cursor: pointer;
+}
+
+/* The inspector's fields for a node or a flow. */
+.skc-totals {
+  margin: 6px 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.skc-off,
+.skc-problem {
+  color: var(--danger);
+}
+
+.skc-problem {
+  margin: 6px 12px 0;
+  font-size: 12px;
+}
+
+.skc-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.skc-flows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.skc-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.skc-pair label {
+  min-width: 0;
+}
+
+.skc-pair select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}

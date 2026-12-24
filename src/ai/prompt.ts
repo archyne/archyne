@@ -197,6 +197,366 @@ export const EXAMPLES: Record<
   dry_boil_test - verifies -> auto_off`,
     marks: ["brew_time", "heater"],
   },
+  mindmap: {
+    document: `mindmap
+  root((Garden))
+    Vegetables
+      Tomatoes
+      Beans
+    Flowers`,
+    request: "add herbs with basil and mint, and make the vegetables a rounded box",
+    answer: `mindmap
+  root((Garden))
+    veg("Vegetables")
+      Tomatoes
+      Beans
+    Flowers
+    Herbs
+      Basil
+      Mint`,
+    marks: ["Garden", "Tomatoes"],
+  },
+  timeline: {
+    document: `timeline
+  title Kitchen renovation
+  section Planning
+    March : Measure : Pick tiles
+  section Works
+    April : Demolition`,
+    request: "add plumbing in April and a May handover period",
+    answer: `timeline
+  title Kitchen renovation
+  section Planning
+    March : Measure : Pick tiles
+  section Works
+    April : Demolition : Plumbing
+    May : Handover`,
+    marks: ["Kitchen renovation", "Pick tiles"],
+  },
+  kanban: {
+    document: `kanban
+  Todo
+    [Order paint]
+  Doing
+    [Strip wallpaper]@{ assigned: 'Ana' }
+  Done`,
+    request: "add sanding as high priority, and move the wallpaper to done",
+    answer: `kanban
+  Todo
+    [Order paint]
+    [Sand the walls]@{ priority: 'High' }
+  Doing
+  Done
+    [Strip wallpaper]@{ assigned: 'Ana' }`,
+    marks: ["Order paint", "Strip wallpaper"],
+  },
+  sankey: {
+    document: `sankey-beta
+Salary,Budget,3000
+Budget,Rent,1200
+Budget,Food,500`,
+    request: "add 300 of savings out of the budget",
+    answer: `sankey-beta
+Salary,Budget,3000
+Budget,Rent,1200
+Budget,Food,500
+Budget,Savings,300`,
+    marks: ["Salary", "Rent"],
+  },
+  gitgraph: {
+    document: `gitGraph
+  commit id: "init"
+  branch feature
+  checkout feature
+  commit id: "login"`,
+    request: "merge the feature into main and tag it v1",
+    answer: `gitGraph
+  commit id: "init"
+  branch feature
+  checkout feature
+  commit id: "login"
+  checkout main
+  merge feature tag: "v1"`,
+    marks: ["init", "login"],
+  },
+  block: {
+    document: `block-beta
+  columns 2
+  web["Web app"] api["API"]
+  web --> api`,
+    request: "add a database under the API, linked from it",
+    answer: `block-beta
+  columns 2
+  web["Web app"] api["API"]
+  space db[("Database")]
+  web --> api
+  api --> db`,
+    marks: ["Web app", "API"],
+  },
+  usecase: {
+    document: `usecase-beta
+  actor Student
+  Enrol(Enrol in a course)
+  Student --> Enrol`,
+    request: "add a teacher who grades, and make enrolling include paying",
+    answer: `usecase-beta
+  actor Student, Teacher
+  Enrol(Enrol in a course)
+  Grade(Grade work)
+  Pay(Pay the fee)
+  Student --> Enrol
+  Teacher --> Grade
+  Enrol ..>:include Pay`,
+    marks: ["Student", "Enrol in a course"],
+  },
+  swimlane: {
+    document: `swimlane-beta
+  subgraph sales[Sales]
+    quote[Write a quote]
+  end
+  subgraph legal[Legal]
+    review[Review terms]
+  end
+  quote --> review`,
+    request: "after legal, the customer signs",
+    answer: `swimlane-beta
+  subgraph sales[Sales]
+    quote[Write a quote]
+  end
+  subgraph legal[Legal]
+    review[Review terms]
+  end
+  subgraph customer[Customer]
+    sign[Sign]
+  end
+  quote --> review
+  review --> sign`,
+    marks: ["Write a quote", "Review terms"],
+  },
+  ishikawa: {
+    document: `ishikawa-beta
+  Slow checkout
+    Software
+      Payment provider timeouts
+    People
+      Untrained cashiers`,
+    request: "add a hardware category with old card readers",
+    answer: `ishikawa-beta
+  Slow checkout
+    Software
+      Payment provider timeouts
+    People
+      Untrained cashiers
+    Hardware
+      Old card readers`,
+    marks: ["Slow checkout", "Payment provider timeouts"],
+  },
+  eventmodeling: {
+    document: `eventmodeling
+  tf 01 ui Catalogue
+  tf 02 cmd BorrowBook
+  tf 03 evt BookBorrowed`,
+    request: "add a read model of the loans after the event, and a screen showing it",
+    answer: `eventmodeling
+  tf 01 ui Catalogue
+  tf 02 cmd BorrowBook
+  tf 03 evt BookBorrowed
+  tf 04 rmo Loans
+  tf 05 ui MyLoans`,
+    marks: ["Catalogue", "BookBorrowed"],
+  },
+  gantt: {
+    document: `gantt
+  dateFormat YYYY-MM-DD
+  section Kitchen
+    Strip out :k1, 2026-03-02, 3d
+    Plumbing :k2, after k1, 4d`,
+    request: "add tiling after the plumbing, two days, and mark it critical",
+    answer: `gantt
+  dateFormat YYYY-MM-DD
+  section Kitchen
+    Strip out :k1, 2026-03-02, 3d
+    Plumbing :k2, after k1, 4d
+    Tiling :crit, k3, after k2, 2d`,
+    marks: ["Strip out", "Plumbing"],
+  },
+  wardley: {
+    document: `wardley-beta
+  anchor Reader [0.95, 0.50]
+  component Library [0.70, 0.40]
+  component Catalogue [0.50, 0.60]
+  Reader -> Library
+  Library -> Catalogue`,
+    request: "add shelving under the library, quite commoditised",
+    answer: `wardley-beta
+  anchor Reader [0.95, 0.50]
+  component Library [0.70, 0.40]
+  component Catalogue [0.50, 0.60]
+  component Shelving [0.40, 0.85]
+  Reader -> Library
+  Library -> Catalogue
+  Library -> Shelving`,
+    marks: ["Reader", "Catalogue"],
+  },
+  quadrant: {
+    document: `quadrantChart
+  title Reading list
+  x-axis Short --> Long
+  y-axis Light --> Deep
+  Essays: [0.2, 0.7]
+  Novels: [0.8, 0.4]`,
+    request: "add a long, deep history book",
+    answer: `quadrantChart
+  title Reading list
+  x-axis Short --> Long
+  y-axis Light --> Deep
+  Essays: [0.2, 0.7]
+  Novels: [0.8, 0.4]
+  History: [0.85, 0.9]`,
+    marks: ["Essays", "Novels"],
+  },
+  packet: {
+    document: `packet-beta
+  title Sensor frame
+  0-7: "Kind"
+  8-15: "Length"`,
+    request: "add a 16-bit reading after the length",
+    answer: `packet-beta
+  title Sensor frame
+  0-7: "Kind"
+  8-15: "Length"
+  16-31: "Reading"`,
+    marks: ["Kind", "Length"],
+  },
+  treemap: {
+    document: `treemap-beta
+"Garden"
+    "Roses": 12
+    "Tulips": 30`,
+    request: "add a vegetable patch section with 20 carrots",
+    answer: `treemap-beta
+"Garden"
+    "Roses": 12
+    "Tulips": 30
+"Vegetable patch"
+    "Carrots": 20`,
+    marks: ["Roses", "Tulips"],
+  },
+  treeview: {
+    document: `treeView-beta
+  recipes/
+    soups/
+      leek.md
+    bread.md`,
+    request: "add a tomato soup recipe",
+    answer: `treeView-beta
+  recipes/
+    soups/
+      leek.md
+      tomato.md
+    bread.md`,
+    marks: ["leek.md", "bread.md"],
+  },
+  venn: {
+    document: `venn-beta
+  set Tea: 10
+  set Coffee: 12`,
+    request: "add the people who drink both, about four",
+    answer: `venn-beta
+  set Tea: 10
+  set Coffee: 12
+  union Tea,Coffee ["Both"]: 4`,
+    marks: ["Tea", "Coffee"],
+  },
+  cynefin: {
+    document: `cynefin-beta
+  complex
+    "Choosing a garden layout"
+  clear
+    "Watering"`,
+    request: "add pest control to complicated",
+    answer: `cynefin-beta
+  complex
+    "Choosing a garden layout"
+  clear
+    "Watering"
+  complicated
+    "Pest control"`,
+    marks: ["Choosing a garden layout", "Watering"],
+  },
+  agentflow: {
+    document: `agentflow LR
+  order[/Order comes in/] --> check{In stock?}
+  check -->|yes| pack(Pack it)`,
+    request: "when it is not in stock, look it up with the supplier tool",
+    answer: `agentflow LR
+  order[/Order comes in/] --> check{In stock?}
+  check -->|yes| pack(Pack it)
+  check -->|no| supplier[[Ask the supplier]]`,
+    marks: ["Order comes in", "Pack it"],
+  },
+  railroad: {
+    document: `railroad-beta
+  greeting = choice(terminal("hi"), terminal("hello"));`,
+    request: "add a rule for a farewell: bye or goodbye",
+    answer: `railroad-beta
+  greeting = choice(terminal("hi"), terminal("hello"));
+  farewell = choice(terminal("bye"), terminal("goodbye"));`,
+    marks: ["greeting", "hello"],
+  },
+  pie: {
+    document: `pie
+  title Garden
+  "Roses" : 12
+  "Tulips" : 30`,
+    request: "add daisies, twenty of them",
+    answer: `pie
+  title Garden
+  "Roses" : 12
+  "Tulips" : 30
+  "Daisies" : 20`,
+    marks: ["Roses", "Tulips"],
+  },
+  xychart: {
+    document: `xychart-beta
+  title "Visitors"
+  x-axis [Mon, Tue, Wed]
+  bar "Visits" [120, 150, 90]`,
+    request: "add Thursday with 200 visits",
+    answer: `xychart-beta
+  title "Visitors"
+  x-axis [Mon, Tue, Wed, Thu]
+  bar "Visits" [120, 150, 90, 200]`,
+    marks: ["Mon", "Visits"],
+  },
+  radar: {
+    document: `radar-beta
+  axis q["Quality"], p["Price"], s["Speed"]
+  curve a["Ours"]{8, 6, 7}
+  max 10`,
+    request: "add a competitor scoring 6, 8 and 5",
+    answer: `radar-beta
+  axis q["Quality"], p["Price"], s["Speed"]
+  curve a["Ours"]{8, 6, 7}
+  curve b["Competitor"]{6, 8, 5}
+  max 10`,
+    marks: ["Quality", "Ours"],
+  },
+  journey: {
+    document: `journey
+  title Checking in
+  section Arrive
+    Find the desk: 3: Guest
+    Queue: 2: Guest`,
+    request: "add getting the key, which goes well",
+    answer: `journey
+  title Checking in
+  section Arrive
+    Find the desk: 3: Guest
+    Queue: 2: Guest
+    Get the key: 5: Guest`,
+    marks: ["Find the desk", "Queue"],
+  },
 };
 
 /**

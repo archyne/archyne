@@ -1,0 +1,36 @@
+/* The panel while its editor loads. Kept out of styles.css, whose values
+   scripts/build-box-model.mjs reads and CI compares byte for byte. */
+
+/* The mindmap inspector's moves: wrap, so four buttons fit a narrow panel. */
+.mm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Straight in the inspector, the row lines up with the fields above it,
+   which `.inspector label` sets 12px in; inside a gantt task it is already
+   inset with the task's fields. */
+.inspector > .mm-actions {
+  padding: 10px 12px 0;
+}
+
+.mm-actions kbd {
+  margin-inline-start: 4px;
+  opacity: 0.7;
+  font-size: 0.85em;
+}
+
+.code-editor-loading {
+  height: 100%;
+  margin: 0;
+  /* CodeMirror's own content padding and its gutter's width, roughly, so the
+     text does not move when the editor replaces it. */
+  padding: 4px 6px 4px 34px;
+  overflow: auto;
+  font-family: monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre;
+  color: var(--text-dim);
+}

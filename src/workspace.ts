@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { isEmbedded } from "./host";
+import { diagramTitle } from "./share";
 
 /**
  * The set of diagrams a user is working on, and which one is on screen.
@@ -203,6 +204,107 @@ export function patchDoc(id: string, patch: Partial<Omit<DocMeta, "id">>): void 
 export function touchActive(): void {
   const { activeId } = useWorkspace.getState();
   if (activeId) patchDoc(activeId, { updatedAt: Date.now() });
+}
+
+/**
+ * The document last filled from a share link, and what the link held.
+ *
+ * Kept so that a second link can tell an untouched one from one the user has
+ * since worked on: clicking through three links in a row should not leave
+ * three tabs behind, and a link must never land on top of real work.
+ */
+const LINK_KEY = "graph:linkDoc";
+
+function readLinkMark(): { id: string; code: string } | null {
+  try {
+    const raw = localStorage.getItem(LINK_KEY);
+    if (!raw) return null;
+    const mark = JSON.parse(raw) as { id?: unknown; code?: unknown };
+    return typeof mark.id === "string" && typeof mark.code === "string"
+      ? { id: mark.id, code: mark.code }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Remember that `id` now holds `code`, straight from a link. */
+export function markLinkDoc(id: string, code: string): void {
+  if (EMBEDDED) return;
+  try {
+    localStorage.setItem(LINK_KEY, JSON.stringify({ id, code }));
+  } catch {
+    // best-effort: without the mark the next link opens beside, which is safe
+  }
+}
+
+/**
+ * Whether a shared diagram may take the place of document `doc`, whose source
+ * is `code`, rather than open beside it.
+ *
+ * Only when nothing of the user's is in it: it is still the sample a first
+ * visit starts with, or it is itself a link that has not been edited since it
+ * was opened. A document bound to a file never qualifies — replacing it would
+ * make its next Save write the link's diagram over that file.
+ *
+ * Before this, `?code=` wrote into whichever document was active, so opening
+ * a link someone sent replaced the diagram you had been working on.
+ */
+export function mayReplaceWithLink(doc: DocMeta, code: string, sample: string): boolean {
+  if (doc.path || doc.handle || doc.savedCode !== null) return false;
+  if (code === sample) return true;
+  const mark = readLinkMark();
+  return mark !== null && mark.id === doc.id && mark.code === code;
+}
+
+/**
+ * A tab name for a diagram that arrived by link: its `title:` when it has one,
+ * otherwise "Shared diagram", numbered like "Untitled" when that is taken.
+ */
+export function linkDocName(code: string, taken: Iterable<string>): string {
+  const base = diagramTitle(code) ?? "Shared diagram";
+  const names = new Set(taken);
+  if (!names.has(base)) return base;
+  for (let n = 2; ; n++) {
+    const candidate = `${base} ${n}`;
+    if (!names.has(candidate)) return candidate;
+  }
+}
+
+/**
+ * Put a shared diagram into the workspace at boot. Returns the new state and
+ * the id that now holds `shared`; the caller installs the state.
+ */
+export function adoptSharedAtBoot(
+  state: WorkspaceState,
+  activeCode: string,
+  shared: string,
+  sample: string,
+): { state: WorkspaceState; id: string } {
+  const active = state.docs.find((d) => d.id === state.activeId);
+  let next: WorkspaceState;
+  let id: string;
+  if (active && mayReplaceWithLink(active, activeCode, sample)) {
+    // Renamed too: a tab still called "Untitled" over somebody's diagram
+    // reads as though the link had not opened.
+    id = active.id;
+    const others = state.docs.filter((d) => d.id !== id).map((d) => d.name);
+    const name = linkDocName(shared, others);
+    next = { ...state, docs: state.docs.map((d) => (d.id === id ? { ...d, name } : d)) };
+  } else {
+    const doc = blankDoc(
+      linkDocName(
+        shared,
+        state.docs.map((d) => d.name),
+      ),
+    );
+    next = { docs: [...state.docs, doc], activeId: doc.id };
+    id = doc.id;
+  }
+  writeDocCode(id, shared);
+  writeIndex(next);
+  markLinkDoc(id, shared);
+  return { state: next, id };
 }
 
 export { readDocCode, removeDocCode, writeIndex, blankDoc, INDEX_KEY, DOC_PREFIX, LEGACY_KEY };

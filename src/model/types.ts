@@ -1,10 +1,42 @@
 import type { Node, Edge } from "@xyflow/react";
 import type { EdgeStyle } from "./edgeStyle";
 import type { NodeStyle } from "./nodeStyle";
+import type { XyBack, XyScale } from "../render/xychart";
 
 /** Diagram families the editor supports on the shared canvas. */
 export type DiagramKind =
-  "flowchart" | "state" | "er" | "class" | "sequence" | "architecture" | "c4" | "requirement";
+  | "flowchart"
+  | "state"
+  | "er"
+  | "class"
+  | "sequence"
+  | "architecture"
+  | "c4"
+  | "requirement"
+  | "mindmap"
+  | "timeline"
+  | "kanban"
+  | "sankey"
+  | "gitgraph"
+  | "block"
+  | "usecase"
+  | "swimlane"
+  | "ishikawa"
+  | "eventmodeling"
+  | "agentflow"
+  | "gantt"
+  | "wardley"
+  | "quadrant"
+  | "packet"
+  | "treemap"
+  | "treeview"
+  | "venn"
+  | "cynefin"
+  | "railroad"
+  | "pie"
+  | "xychart"
+  | "radar"
+  | "journey";
 
 /** Mermaid direction. */
 export type Direction = "TD" | "TB" | "LR" | "RL" | "BT";
@@ -108,6 +140,11 @@ export const LABEL_SIZE = 12;
 
 export interface ShapeNodeData extends Record<string, unknown> {
   label: string;
+  /**
+   * The label is a Mermaid markdown string — written ``"`…`"`` — whose
+   * `**bold**`, `_italic_` and line breaks are drawn rather than shown.
+   */
+  markdown?: boolean;
   shape: Shape;
   direction: Direction;
   /** classDef names assigned via `class a,b name` or `a:::name`. */
@@ -146,6 +183,11 @@ export interface ShapeNodeData extends Record<string, unknown> {
    * icon pack the reader may not have, which is the problem `img` solves.
    */
   icon?: string;
+  /**
+   * A shape written as `@{ shape: … }` that the canvas has no drawing of
+   * (`lin-doc`): drawn as a box, written back as it was while it stays one.
+   */
+  extShape?: string;
 }
 
 /** classDef name → style declarations ("fill:#f9f", "stroke:#333", …). */
@@ -243,6 +285,11 @@ export interface ParticipantNodeData extends Record<string, unknown> {
 
 export interface GroupNodeData extends Record<string, unknown> {
   label: string;
+  /**
+   * The label is a Mermaid markdown string — written ``"`…`"`` — whose
+   * `**bold**`, `_italic_` and line breaks are drawn rather than shown.
+   */
+  markdown?: boolean;
   /** Original mermaid subgraph / composite-state id, kept for export. */
   subgraphId: string;
   /** Group icon (architecture diagrams), e.g. "cloud" or "logos:aws-vpc". */
@@ -444,7 +491,680 @@ export type C4Node = Node<C4NodeData, "c4">;
 export type RequirementNode = Node<RequirementNodeData, "requirement">;
 export type NoteNode = Node<NoteNodeData, "note">;
 export type GroupNode = Node<GroupNodeData, "group">;
+/**
+ * A mindmap node's outline, as Mermaid names its seven: no border (the text,
+ * underlined), `[square]`, `(rounded)`, `((circle))`, `)cloud(`, `))bang((`
+ * and `{{hexagon}}`.
+ */
+export const MINDMAP_SHAPES = [
+  "default",
+  "rect",
+  "rounded",
+  "circle",
+  "cloud",
+  "bang",
+  "hexagon",
+] as const;
+export type MindmapShape = (typeof MINDMAP_SHAPES)[number];
+
+export interface MindmapNodeData extends Record<string, unknown> {
+  label: string;
+  /** See `ShapeNodeData.markdown`. */
+  markdown?: boolean;
+  shape: MindmapShape;
+  /** `::icon(fa fa-book)` — the icon's class list, as written. */
+  icon?: string;
+  /** `:::urgent big` — CSS classes Mermaid puts on the node. */
+  classes?: string[];
+  /**
+   * The id written before the brackets (`launch((Launch))`). Mermaid does not
+   * use it for anything a reader sees; kept so a file keeps its own ids.
+   */
+  mmId?: string;
+  /** 0 for the root. */
+  depth: number;
+  /** Which first-level branch this is in, for its colour; -1 for the root. */
+  branch: number;
+}
+
+export type MindmapNode = Node<MindmapNodeData, "mindmap">;
+
+/**
+ * A timeline period: the time it names (`2004`, `Q3`, `Launch week`) and the
+ * events that happened in it, in order.
+ */
+export interface TimelinePeriodData extends Record<string, unknown> {
+  label: string;
+  events: string[];
+  /** The id of the section it is in, or null before the first section. */
+  section: string | null;
+  /** Which section, counting from 0, for its colour; -1 for none. */
+  sectionIndex: number;
+  /**
+   * Top to bottom, the width of the name column — every period's the same,
+   * so the axis runs straight. Worked out when the timeline is read.
+   */
+  headerW?: number;
+  direction?: Direction;
+}
+
+/** A timeline section: a named run of consecutive periods. */
+export interface TimelineSectionData extends Record<string, unknown> {
+  label: string;
+  sectionIndex: number;
+  direction?: Direction;
+}
+
+/** The timeline's title, drawn above it. Its text is the diagram's `title`. */
+export interface TimelineTitleData extends Record<string, unknown> {
+  label: string;
+  direction?: Direction;
+}
+
+/** Mermaid's four card priorities, in its own spelling. */
+export const KANBAN_PRIORITIES = ["Very High", "High", "Low", "Very Low"] as const;
+export type KanbanPriority = (typeof KANBAN_PRIORITIES)[number];
+
+/** A kanban column: a named list of cards. */
+export interface KanbanColumnData extends Record<string, unknown> {
+  label: string;
+  /** The id written before the brackets, when the file had one. */
+  kbId?: string;
+  /** The file wrote it bare (`Todo`), not bracketed (`[Todo]`). */
+  bare?: boolean;
+  index: number;
+  /** How many cards it holds, for its header; worked out on reading, never written. */
+  count?: number;
+  direction?: Direction;
+}
+
+/** A kanban card, and what Mermaid can say about it. */
+export interface KanbanCardData extends Record<string, unknown> {
+  label: string;
+  kbId?: string;
+  bare?: boolean;
+  /** The id of the column it is in. */
+  column: string;
+  assigned?: string;
+  ticket?: string;
+  priority?: KanbanPriority;
+  direction?: Direction;
+}
+
+export type KanbanColumnNode = Node<KanbanColumnData, "kbcolumn">;
+export type KanbanCardNode = Node<KanbanCardData, "kbcard">;
+
+/**
+ * A sankey node: a name the flows meet at. Its place and height come from
+ * the flows (see `kinds/sankey.ts`); nothing about it is written but its name.
+ */
+export interface SankeyNodeData extends Record<string, unknown> {
+  label: string;
+  /** What flows in and out of it, worked out on reading, never written. */
+  inflow: number;
+  outflow: number;
+  /** Its height on the canvas, from the larger of the two. */
+  h: number;
+  /** Its colour, by the order it is first named in. */
+  colour: number;
+  /** Its name is drawn before it (the last column) rather than after. */
+  labelBefore?: boolean;
+  /** It is on a loop of flows, which Mermaid cannot draw. */
+  looped?: boolean;
+}
+
+export type SankeyNodeNode = Node<SankeyNodeData, "sknode">;
+
+/**
+ * The file a git graph on the canvas was read from, shared by every node of
+ * it: a commit is a step among steps that are not nodes (`branch`,
+ * `checkout`), so the canvas writes back by editing these lines — see
+ * `kinds/gitgraph.ts`.
+ */
+export interface GitDoc {
+  code: string;
+  /** The lines of the steps that made a commit, each a node. */
+  commitLines: number[];
+}
+
+/** A commit on the canvas: a commit, a merge or a cherry-pick. */
+export interface GitCommitData extends Record<string, unknown> {
+  /** Its id as written; "" when Mermaid names it. */
+  label: string;
+  /** The step's line in the file. */
+  line: number;
+  branch: string;
+  lane: number;
+  kind: "commit" | "merge" | "pick";
+  /** NORMAL, HIGHLIGHT or REVERSE, as written — not `type`, which is the node's. */
+  commitType: string;
+  tag: string;
+  /** A cherry-pick: the id it copies. */
+  picked?: string;
+  doc: GitDoc;
+}
+
+/** A branch's name, at the start of its lane, and the lane drawn from it. */
+export interface GitBranchData extends Record<string, unknown> {
+  label: string;
+  lane: number;
+  /** How long the lane runs, from the label's end. */
+  length: number;
+  doc: GitDoc;
+}
+
+export type GitCommitNode = Node<GitCommitData, "gtcommit">;
+
+/** A use case diagram's actor: a figure with its name under it. */
+export interface UcActorData extends Record<string, unknown> {
+  label: string;
+  /** Mermaid's `type`: a stick figure, a hollow one, a solid one, or an icon. */
+  actorType: "normal" | "hollow" | "awesome" | "icon";
+  business?: boolean;
+  stereotype?: string;
+  direction: Direction;
+  styles?: string[];
+  classes?: string[];
+}
+
+/** A use case: an ellipse (or, written with brackets, a rectangle) with its name in it. */
+export interface UcCaseData extends Record<string, unknown> {
+  label: string;
+  shape: "ellipse" | "rect";
+  business?: boolean;
+  stereotype?: string;
+  direction: Direction;
+  styles?: string[];
+  classes?: string[];
+}
+
+export type UcActorNode = Node<UcActorData, "ucactor">;
+
+/** A fishbone diagram's effect, category or cause: its text, where it is, and its line. */
+export interface IkNodeData extends Record<string, unknown> {
+  label: string;
+  role: "head" | "category" | "cause";
+  /** 0 the effect, 1 a category, 2 and on its causes. */
+  depth: number;
+  line: number;
+}
+
+/** The spine, bones and ticks behind a fishbone's nodes, in canvas coordinates. */
+export interface IkBonesData extends Record<string, unknown> {
+  label: string;
+  strokes: Array<{ x1: number; y1: number; x2: number; y2: number; role: string }>;
+}
+
+export type IkNodeNode = Node<IkNodeData, "iknode">;
+export type IkBonesNode = Node<IkBonesData, "ikbones">;
+
+/** An event model's frame: what it is, its name as written, and its line. */
+export interface EmFrameData extends Record<string, unknown> {
+  /** The name as written: `AddItem`, or `Shop.AddItem` with its namespace. */
+  label: string;
+  entity: "ui" | "pcr" | "cmd" | "rmo" | "evt";
+  /** `rf`: a reset frame, which no frame before it leads into. */
+  reset: boolean;
+  /** The frame's id in the file, `01`. */
+  fid: string;
+  line: number;
+  /** Its data as shown: written inline, or a data block it names. */
+  data?: string;
+  /** Inline data as written between the braces; absent when it has none or names a block. */
+  inline?: string;
+  /** The data block it names, `[[Item]]`. */
+  dataRef?: string;
+}
+
+/** The lanes behind an event model's frames, in canvas coordinates. */
+export interface EmLanesData extends Record<string, unknown> {
+  label: string;
+  lanes: Array<{ y: number; height: number; label: string }>;
+  width: number;
+}
+
+export type EmFrameNode = Node<EmFrameData, "emframe">;
+export type EmLanesNode = Node<EmLanesData, "emlanes">;
+
+/** A gantt chart's task: as written, and as Mermaid worked it out. */
+export interface GnTaskData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** Its id, start and end as written: `a1`, `after a1`, `3d`. */
+  tid: string;
+  start: string;
+  end: string;
+  tags: string[];
+  milestone: boolean;
+  vert: boolean;
+  done: boolean;
+  active: boolean;
+  crit: boolean;
+  section: number;
+  /** Where its name is written: inside its bar, or beside it. */
+  labelAt: "in" | "right" | "left";
+  /** Where the layout put it: a drag is measured from here. */
+  x: number;
+  /** Whether the file's tasks could be matched to Mermaid's, so it can be edited. */
+  editable: boolean;
+}
+
+/** A gantt chart's picture behind its tasks: bands, sections, axis, excluded days. */
+export interface GnChartData extends Record<string, unknown> {
+  label: string;
+  chart: import("../render/gantt").GnChart;
+}
+
+export type GnTaskNode = Node<GnTaskData, "gntask">;
+
+/** A Wardley map's component, anchor, pipeline or component of one. */
+export interface WlNodeData extends Record<string, unknown> {
+  label: string;
+  role: "component" | "anchor" | "pipeline" | "pcomp";
+  line: number;
+  inertia: boolean;
+  /** How it is sourced: build, buy, outsource, market, or "". */
+  strategy: string;
+  /** Whether it has an evolve arrow. */
+  evolve: boolean;
+  /** Where its name is written, from its middle. */
+  dx: number;
+  dy: number;
+  editable: boolean;
+}
+
+/** A Wardley map's note: its words, where they are written. */
+export interface WlNoteData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  editable: boolean;
+}
+
+/** A Wardley map's frame: axes, stages, pipelines, evolve arrows and the rest drawn behind. */
+export interface WlMapData extends Record<string, unknown> {
+  label: string;
+  map: import("../render/wardley").WlMap;
+  xLabel: string;
+  yLabel: string;
+}
+
+/** A Wardley map's link: dashed or not, the way its flow goes, its label, its line. */
+export interface WlLinkInfo {
+  dashed: boolean;
+  flow: "" | "forward" | "backward" | "bidirectional";
+  label: string;
+  line: number;
+}
+
+export type WlNodeNode = Node<WlNodeData, "wlnode">;
+
+/** A quadrant chart's point: its name, its line, how Mermaid colours and sizes it. */
+export interface QdPointData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** Its own colour (a class, or styling), or "" for the theme's. */
+  fill: string;
+  radius: number;
+  editable: boolean;
+}
+
+/** A quadrant chart's quadrants, border, labels and title, where Mermaid puts them. */
+export interface QdChartData extends Record<string, unknown> {
+  label: string;
+  chart: import("../render/quadrant").QdChart;
+}
+
+export type QdPointNode = Node<QdPointData, "qdpoint">;
+
+/** A packet diagram's field, or the part of one carried into the next row. */
+export interface PkBlockData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** 0 the field itself; 1 and on, its continuations in the rows after. */
+  part: number;
+  /** The bit numbers over it. */
+  lead: number;
+  trail: number;
+  showBits: boolean;
+  /** The whole field's width, in bits. */
+  bits: number;
+  editable: boolean;
+}
+
+/** A packet diagram's title, under its rows. */
+export interface PkChartData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  titleY: number;
+  w: number;
+}
+
+export type PkBlockNode = Node<PkBlockData, "pkblock">;
+
+/** A treemap's section or leaf: its name, its line, its value or what it holds in all. */
+export interface TmBoxData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  /** A leaf's value as written; null for a section. */
+  value: number | null;
+  total: number;
+  /** Its colour, by the order Mermaid's scale meets the sections; -1 for none. */
+  colour: number;
+  /** The type size its name fits at; 0 when it fits at none and is not shown. */
+  size: number;
+  showValues: boolean;
+  cls: string;
+}
+
+export type TmBoxNode = Node<TmBoxData, "tmsection" | "tmleaf">;
+
+/** A tree view's node: its name, folder or file, its line and what follows it. */
+export interface TvNodeData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  dir: boolean;
+  icon: boolean;
+  desc: string;
+  cls: string;
+  editable: boolean;
+}
+
+/** A tree view's lines, descriptions and highlights, behind its names. */
+export interface TvTreeData extends Record<string, unknown> {
+  label: string;
+  picture: import("../render/treeview").TvPicture;
+}
+
+export type TvNodeNode = Node<TvNodeData, "tvnode">;
+
+/** A Venn diagram's set (a circle) or union (a label where circles cross). */
+export interface VnAreaData extends Record<string, unknown> {
+  label: string;
+  sets: string[];
+  line: number;
+  size: number;
+  colour: string;
+  stroke: string;
+  opacity: number;
+  ink: string;
+  /** Where its label goes, from its box's corner. */
+  tx: number;
+  ty: number;
+}
+
+/** A Venn diagram's title, styled overlaps and text nodes, behind its sets. */
+export interface VnPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  w: number;
+  fills: Array<{ path: string; fill: string; dy: number }>;
+  texts: Array<{ x: number; y: number; text: string }>;
+}
+
+export type VnAreaNode = Node<VnAreaData, "vnset" | "vnunion">;
+
+/** A Cynefin framework's item: its words, its domain, its line. */
+export interface CfItemData extends Record<string, unknown> {
+  label: string;
+  domain: "complex" | "complicated" | "chaotic" | "clear" | "confusion";
+  line: number;
+  editable: boolean;
+}
+
+/** A Cynefin framework's domains, boundaries and transitions, behind its items. */
+export interface CfPictureData extends Record<string, unknown> {
+  label: string;
+  w: number;
+  h: number;
+  pad: number;
+  title: string;
+  described: boolean;
+  paths: { fold: string; boundary: string; cliff: string; confusion: string };
+  arrows: Array<{ d: string; lx: number; ly: number; label: string }>;
+  overflow: Array<{
+    x: number;
+    y: number;
+    w: number;
+    text: string;
+    domain: CfItemData["domain"];
+  }>;
+  drawn: number[];
+}
+
+export type CfItemNode = Node<CfItemData, "cfitem">;
+
+/** A railroad diagram's rule: its name, its place among the rules, its track. */
+export interface RrRuleData extends Record<string, unknown> {
+  label: string;
+  index: number;
+  drawing: import("../render/railroad").RrDrawing;
+  /** Its definition as written, between `=` and `;` — `railroad-beta` only. */
+  definition: string;
+  editable: boolean;
+}
+
+export type RrRuleNode = Node<RrRuleData, "rrrule">;
+
+/** A pie chart's slice: its label and value, its line, its wedge and share. */
+export interface PiSliceData extends Record<string, unknown> {
+  label: string;
+  value: number;
+  line: number;
+  /** Its colour, by its place among the slices. */
+  colour: number;
+  path: string;
+  tx: number;
+  ty: number;
+  share: string;
+  editable: boolean;
+}
+
+/** A pie chart's title and legend, around its slices. */
+export interface PiPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  legend: Array<{ x: number; y: number; text: string }>;
+}
+
+export type PiSliceNode = Node<PiSliceData, "pislice">;
+
+/** An XY chart's bar or point on a line: its row (category) in its series, its value. */
+export interface XyPointData extends Record<string, unknown> {
+  /** Its category, as the x axis names it. */
+  label: string;
+  value: number;
+  /** Its series' line, and its row among the categories. */
+  line: number;
+  row: number;
+  series: string;
+  plot: number;
+  horizontal: boolean;
+  /** Where its value sits along the value axis, from its box's top (or left). */
+  pin: number;
+  /** A bar's rectangle in its box (the box is never thinner than can be picked). */
+  rx: number;
+  ry: number;
+  rw: number;
+  rh: number;
+  /** Its category can be renamed (the x axis lists them). */
+  named: boolean;
+  editable: boolean;
+}
+
+/** An XY chart's line: its path, behind its points. */
+export interface XyLineData extends Record<string, unknown> {
+  label: string;
+  path: string;
+  plot: number;
+}
+
+/** What is behind an XY chart's bars and lines: titles, axes, legend. */
+export interface XyPictureData extends Record<string, unknown> {
+  label: string;
+  back: XyBack;
+  scale: XyScale | null;
+  horizontal: boolean;
+  editable: boolean;
+  /** How many values each row drew. */
+  drawn: number[];
+}
+
+/** A radar chart's rings, axes, title and legend, behind its curves. */
+export interface RdPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  axes: string[];
+  ticks: number;
+  polygon: boolean;
+  /** The curves' labels, when the legend is shown. */
+  legend: string[];
+  min: number;
+  max: number;
+  /** Which curves are drawn (a curve with a value too few or too many is not). */
+  drawn: boolean[];
+  editable: boolean;
+}
+
+/** A radar chart's curve: its place among the curves, its shape. */
+export interface RdCurveData extends Record<string, unknown> {
+  label: string;
+  curve: number;
+  path: string;
+  editable: boolean;
+}
+
+/** A curve's value on an axis: the point it passes through there. */
+export interface RdPointData extends Record<string, unknown> {
+  /** The axis's label. */
+  label: string;
+  curve: number;
+  curveLabel: string;
+  axis: number;
+  value: number;
+  editable: boolean;
+}
+
+export type RdPictureNode = Node<RdPictureData, "rdpicture">;
+export type RdCurveNode = Node<RdCurveData, "rdcurve">;
+export type RdPointNode = Node<RdPointData, "rdpoint">;
+
+/** A user journey's title, actors' legend, task lines and arrow, behind its tasks. */
+export interface JyPictureData extends Record<string, unknown> {
+  label: string;
+  title: string;
+  left: number;
+  actors: string[];
+  /** Each task's middle and the top of its dashed line. */
+  drops: number[];
+  arrowEnd: number;
+  editable: boolean;
+}
+
+/** A user journey's section: its band over its tasks. */
+export interface JySectionData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  fill: number;
+  lines: string[];
+  editable: boolean;
+}
+
+/** A user journey's task: its box, its actors' dots on it. */
+export interface JyTaskData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  fill: number;
+  score: number;
+  /** Its actors, by their place in the legend. */
+  people: Array<{ name: string; colour: number }>;
+  lines: string[];
+  /** Its place among all the tasks. */
+  order: number;
+  editable: boolean;
+}
+
+/** A task's face: how it went, higher the better. */
+export interface JyFaceData extends Record<string, unknown> {
+  label: string;
+  line: number;
+  score: number;
+  editable: boolean;
+}
+
+export type JyPictureNode = Node<JyPictureData, "jypicture">;
+export type JySectionNode = Node<JySectionData, "jysection">;
+export type JyTaskNode = Node<JyTaskData, "jytask">;
+export type JyFaceNode = Node<JyFaceData, "jyface">;
+export type XyBarNode = Node<XyPointData, "xybar">;
+export type XyPointNode = Node<XyPointData, "xypoint">;
+export type XyLineNode = Node<XyLineData, "xyline">;
+export type XyPictureNode = Node<XyPictureData, "xypicture">;
+export type PiPictureNode = Node<PiPictureData, "pipicture">;
+export type RrTitleNode = Node<{ label: string } & Record<string, unknown>, "rrtitle">;
+export type CfPictureNode = Node<CfPictureData, "cfpicture">;
+export type VnPictureNode = Node<VnPictureData, "vnpicture">;
+export type TvTreeNode = Node<TvTreeData, "tvtree">;
+export type TmTitleNode = Node<{ label: string } & Record<string, unknown>, "tmtitle">;
+export type PkChartNode = Node<PkChartData, "pkchart">;
+export type QdChartNode = Node<QdChartData, "qdchart">;
+export type WlNoteNode = Node<WlNoteData, "wlnote">;
+export type WlMapNode = Node<WlMapData, "wlmap">;
+export type GnChartNode = Node<GnChartData, "gnchart">;
+export type UcCaseNode = Node<UcCaseData, "uccase">;
+export type GitBranchNode = Node<GitBranchData, "gtbranch">;
+
+export type TimelinePeriodNode = Node<TimelinePeriodData, "tlperiod">;
+export type TimelineSectionNode = Node<TimelineSectionData, "tlsection">;
+export type TimelineTitleNode = Node<TimelineTitleData, "tltitle">;
+
 export type AnyNode =
+  | SankeyNodeNode
+  | GitCommitNode
+  | UcActorNode
+  | IkNodeNode
+  | IkBonesNode
+  | EmFrameNode
+  | EmLanesNode
+  | GnTaskNode
+  | WlNodeNode
+  | QdPointNode
+  | PkBlockNode
+  | TmBoxNode
+  | TvNodeNode
+  | VnAreaNode
+  | CfItemNode
+  | RrRuleNode
+  | PiSliceNode
+  | RdPictureNode
+  | RdCurveNode
+  | RdPointNode
+  | JyPictureNode
+  | JySectionNode
+  | JyTaskNode
+  | JyFaceNode
+  | XyBarNode
+  | XyPointNode
+  | XyLineNode
+  | XyPictureNode
+  | PiPictureNode
+  | RrTitleNode
+  | CfPictureNode
+  | VnPictureNode
+  | TvTreeNode
+  | TmTitleNode
+  | PkChartNode
+  | QdChartNode
+  | WlNoteNode
+  | WlMapNode
+  | GnChartNode
+  | UcCaseNode
+  | GitBranchNode
+  | KanbanColumnNode
+  | KanbanCardNode
+  | TimelinePeriodNode
+  | TimelineSectionNode
+  | TimelineTitleNode
+  | MindmapNode
   | ShapeNode
   | StateNode
   | EntityNode
@@ -484,6 +1204,11 @@ export interface ClassEdgeInfo {
  */
 export interface FlowEdgeData extends Record<string, unknown> {
   label: string;
+  /**
+   * The label is a Mermaid markdown string — written ``"`…`"`` — whose
+   * `**bold**`, `_italic_` and line breaks are drawn rather than shown.
+   */
+  markdown?: boolean;
   stroke?: EdgeStroke;
   arrow?: ArrowType;
   /** Flowchart: arrowheads at both ends (<-->, x--x, o--o). */
@@ -502,6 +1227,52 @@ export interface FlowEdgeData extends Record<string, unknown> {
   points?: Array<{ x: number; y: number }>;
   /** How it is presented: where its label sits, how it is routed. */
   style?: EdgeStyle;
+  /** A sankey flow: see `SankeyFlowInfo`. */
+  sk?: SankeyFlowInfo;
+  /**
+   * A git graph's link from a commit to the next: along a lane, turning off
+   * it to start a branch, into another to merge, or dashed from what a
+   * cherry-pick copies.
+   */
+  /**
+   * A use case diagram's relationship: an association (its arrow as
+   * Mermaid numbers them), an include, an extend, a generalization, or the
+   * dotted line from a note to what it is about.
+   */
+  uc?: {
+    rel: "association" | "include" | "extend" | "generalization" | "note";
+    arrowType: number;
+  };
+  gt?: {
+    mode: "line" | "branch" | "merge" | "pick";
+    lane: number;
+    /** Where it crosses between lanes: at the commit it leaves, or the one it reaches. */
+    cross?: "source" | "target";
+  };
+  /** An event model's relation: written with `->>`, or drawn from the order. */
+  em?: { explicit: boolean };
+  /** A Wardley map's link. */
+  wl?: WlLinkInfo;
+}
+
+/**
+ * A sankey flow: its value as written, the line it was read from and the
+ * lines before it (comments, blanks), so a file written back keeps them; and
+ * where its band runs, worked out on reading.
+ */
+export interface SankeyFlowInfo {
+  value: string;
+  raw?: string;
+  lead?: string[];
+  /** Lines after the last flow, on the last; lines before the header, on the first. */
+  tail?: string[];
+  pre?: string[];
+  /** The band: its width, and how far down its source and target it starts. */
+  w?: number;
+  sy?: number;
+  ty?: number;
+  /** It closes a loop, which Mermaid cannot draw. */
+  looped?: boolean;
 }
 
 export type FlowEdge = Edge<FlowEdgeData>;
@@ -523,7 +1294,24 @@ export type NodeSeed =
   | { type: "group"; icon?: string }
   | { type: "note" }
   | { type: "seqnote" }
-  | { type: "seqblock"; op: "loop" | "alt" | "opt" };
+  | { type: "seqblock"; op: "loop" | "alt" | "opt" }
+  | { type: "mindmap"; shape: MindmapShape }
+  | { type: "tlperiod" }
+  | { type: "tlsection" }
+  | { type: "kbcard" }
+  | { type: "kbcolumn" }
+  | { type: "sknode" }
+  | { type: "gtcommit" }
+  | { type: "gtbranch" }
+  | { type: "blblock" }
+  | { type: "blgroup" }
+  | { type: "ucactor" }
+  | { type: "uccase"; shape: "ellipse" | "rect" }
+  | { type: "ikcategory" }
+  | { type: "ikcause" }
+  | { type: "emframe"; entity: "ui" | "pcr" | "cmd" | "rmo" | "evt" }
+  /** Something new in one of the families in `model/families.ts`. */
+  | { type: "fam"; what: string };
 
 /* ---------- sizing ---------- */
 
@@ -590,3 +1378,12 @@ export function labelSize(styles: string[] | undefined): number {
  * constants encoded did not disappear — `defaultSize` above still holds the
  * ones that are real, and the rest came from the stylesheet.
  */
+
+/**
+ * Whether a family is a flowchart under another header: Mermaid's
+ * `swimlane-beta` is the flowchart grammar, its top-level subgraphs lanes —
+ * the same nodes, edges, inspector and palette, another layout.
+ */
+export function flowLike(kind: DiagramKind): boolean {
+  return kind === "flowchart" || kind === "swimlane" || kind === "agentflow";
+}

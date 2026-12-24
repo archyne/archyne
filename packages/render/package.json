@@ -1,6 +1,6 @@
 {
   "name": "archyne-render",
-  "version": "1.8.0-alpha.1",
+  "version": "2.0.0",
   "description": "Render Mermaid diagrams to a self-contained SVG string, with orthogonal edge routing and ELK layout",
   "license": "MIT",
   "type": "module",
@@ -12,6 +12,10 @@
     "./mermaid": {
       "types": "./dist/types/render/mermaid.d.ts",
       "import": "./dist/mermaid.js"
+    },
+    "./element": {
+      "types": "./dist/types/render/element.d.ts",
+      "import": "./dist/element.js"
     }
   },
   "files": [

@@ -1,4 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
+import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
+import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
+import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
+import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
+import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
+import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
+import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
+import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
+import { FAMILY_EDGE_TYPES, FAMILY_NODE_TYPES } from "./families/catalogue";
+import { isFamily, placedBy } from "../model/families";
 import {
   ConnectionMode,
   ReactFlow,
@@ -22,13 +32,24 @@ import { MessageEdge, ParticipantNodeView } from "./SequenceView";
 import { C4NodeView, JunctionNodeView, ServiceNodeView } from "./ArchView";
 import { NoteNodeView } from "./NoteNode";
 import { RoutedEdge } from "./RoutedEdge";
-import { parseDiagram } from "../model/diagram";
+import {
+  laidOutFromOrder,
+  loadKanban,
+  loadMindmap,
+  loadSankey,
+  loadGitGraph,
+  loadBlock,
+  loadIshikawa,
+  loadEventModeling,
+  loadTimeline,
+  parseDiagram,
+} from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../store";
 import { StaticGraphProvider } from "./GraphSource";
 import { useT } from "../i18n";
-import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
+import type { AnyNode, DiagramKind, FlowEdge, MindmapNode } from "../model/types";
 import { stacked } from "../stacking";
 import { MIN_ZOOM } from "../zoom";
 
@@ -48,6 +69,22 @@ const nodeTypes: NodeTypes = {
   c4: C4NodeView,
   requirement: RequirementNodeView,
   note: NoteNodeView,
+  mindmap: MindmapNodeSlot,
+  tlperiod: TimelinePeriodSlot,
+  tlsection: TimelineSectionSlot,
+  tltitle: TimelineTitleSlot,
+  kbcolumn: KanbanColumnSlot,
+  kbcard: KanbanCardSlot,
+  sknode: SankeyNodeSlot,
+  gtcommit: GitCommitSlot,
+  gtbranch: GitBranchSlot,
+  ucactor: UcActorSlot,
+  uccase: UcCaseSlot,
+  iknode: IkNodeSlot,
+  ikbones: IkBonesSlot,
+  emframe: EmFrameSlot,
+  emlanes: EmLanesSlot,
+  ...FAMILY_NODE_TYPES,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -59,6 +96,11 @@ const edgeTypes: EdgeTypes = {
   // box and crossed it.
   parallel: RoutedEdge,
   routed: RoutedEdge,
+  mindmap: MindmapEdgeSlot,
+  skflow: SankeyFlowSlot,
+  gtlink: GitLinkSlot,
+  emrel: EmRelationSlot,
+  ...FAMILY_EDGE_TYPES,
 };
 
 /** A little air around the diagram, so it does not touch the frame. */
@@ -157,10 +199,48 @@ export function CanvasPreview({ code }: { code: string }) {
         // to lay one out, and `placeNodes` is what gives it one. Handing it
         // the bare nodes — as this first did — laid every architecture
         // diagram out as a column of boxes overlapping their own groups.
-        const stored = readPositions(code);
+        const stored = laidOutFromOrder(parsed.kind) ? null : readPositions(code);
         let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
-        if (!stored) {
-          const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
+        if (parsed.kind === "mindmap") {
+          // Laid out from its tree, as the editor lays it out.
+          const mindmap = await loadMindmap();
+          nodes = placeNodes(
+            parsed.nodes,
+            mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+            parsed.kind,
+          );
+        } else if (parsed.kind === "timeline") {
+          // From its order, as the editor lays it out.
+          const timeline = await loadTimeline();
+          nodes = placeNodes(
+            parsed.nodes,
+            timeline.layoutTimeline(parsed.nodes, parsed.direction),
+            parsed.kind,
+          );
+        } else if (parsed.kind === "kanban") {
+          const kanban = await loadKanban();
+          nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "sankey") {
+          const sankey = await loadSankey();
+          nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "gitgraph") {
+          const git = await loadGitGraph();
+          nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "ishikawa") {
+          const ishikawa = await loadIshikawa();
+          nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+        } else if (isFamily(parsed.kind)) {
+          nodes = placeNodes(parsed.nodes, placedBy(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "eventmodeling") {
+          const em = await loadEventModeling();
+          nodes = placeNodes(parsed.nodes, em.layoutEventModeling(parsed.nodes), parsed.kind);
+        } else if (parsed.kind === "block") {
+          const block = await loadBlock();
+          nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
+        } else if (!stored) {
+          const laid = (
+            await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+          ).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
         }
         // Its node looks, corners and connection styles too, or an imported

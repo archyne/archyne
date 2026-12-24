@@ -91,6 +91,16 @@ export const MARKERS: MarkerSpec[] = [
     ink: [{ d: "M2,1 L10,6 L2,11", fill: "none", stroke: true, width: 1.4 }],
   },
   {
+    // A use case diagram's `--o`: a ring where the line arrives.
+    id: "uc-circle",
+    viewBox: "0 0 12 12",
+    refX: 10,
+    refY: 6,
+    width: 12,
+    height: 12,
+    ink: [{ circle: [6, 6, 4], width: 1.5 }],
+  },
+  {
     id: "seq-cross",
     viewBox: "0 0 12 12",
     refX: 9,

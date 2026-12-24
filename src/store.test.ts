@@ -2,12 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { useGraphStore } from "./store";
 
 const FLOWCHART = 'flowchart TD\n  a["One"] --> b["Two"]\n';
-const GANTT = `gantt
-  title Rollout
-  dateFormat YYYY-MM-DD
-  section Phase 1
-  Design :a1, 2026-01-01, 30d
-`;
+// A family Mermaid draws and Archyne does not edit: its version card.
+const INFO = "info\n";
 
 async function load(code: string) {
   await useGraphStore.getState().applyCode(code);
@@ -18,38 +14,53 @@ beforeEach(() => {
 });
 
 describe("unsupported diagram families", () => {
-  it("opens a gantt file read-only instead of failing", async () => {
-    await load(GANTT);
+  it("opens a file of a family it does not edit read-only instead of failing", async () => {
+    await load(INFO);
     const s = useGraphStore.getState();
-    expect(s.unsupported).toBe("gantt");
+    expect(s.unsupported).toBe("info");
     // It is not an error: the file is valid, we just cannot edit it visually.
     expect(s.parseError).toBeNull();
-    expect(s.code).toBe(GANTT);
+    expect(s.code).toBe(INFO);
+  });
+
+  it("keeps a form-edited family's editor open when Mermaid refuses the file", async () => {
+    // Mermaid throws while parsing a git graph that merges a branch into
+    // itself, before it says what the file is. The family is still known.
+    const refused = "gitGraph\n  commit\n  merge main\n";
+    await load(refused);
+    const s = useGraphStore.getState();
+    expect(s.unsupported).toBe("gitGraph");
+    expect(s.parseError).toMatch(/merge branch 'main' into itself/);
+    expect(s.code).toBe(refused);
+    // And a file Mermaid refuses that is no such family is still a parse error.
+    await load("flowchart LR\n  a -->\n");
+    expect(useGraphStore.getState().unsupported).toBeNull();
+    expect(useGraphStore.getState().parseError).not.toBeNull();
   });
 
   it("drops the previous graph so the canvas cannot be edited into it", async () => {
     await load(FLOWCHART);
     expect(useGraphStore.getState().nodes.length).toBe(2);
 
-    await load(GANTT);
+    await load(INFO);
     expect(useGraphStore.getState().nodes).toEqual([]);
     expect(useGraphStore.getState().edges).toEqual([]);
   });
 
   it("never rewrites the code while read-only", async () => {
-    await load(GANTT);
+    await load(INFO);
     // setDiagramMeta re-serializes from the parsed graph. With no graph
-    // behind it that would replace the gantt with an empty flowchart.
+    // behind it that would replace the file with an empty flowchart.
     useGraphStore.getState().setDiagramMeta({ accTitle: "Anything" });
-    expect(useGraphStore.getState().code).toBe(GANTT);
+    expect(useGraphStore.getState().code).toBe(INFO);
 
     useGraphStore.getState().setDirection("LR");
-    expect(useGraphStore.getState().code).toBe(GANTT);
+    expect(useGraphStore.getState().code).toBe(INFO);
   });
 
   it("clears the flag when an editable diagram is loaded again", async () => {
-    await load(GANTT);
-    expect(useGraphStore.getState().unsupported).toBe("gantt");
+    await load(INFO);
+    expect(useGraphStore.getState().unsupported).toBe("info");
 
     await load(FLOWCHART);
     const s = useGraphStore.getState();
@@ -110,8 +121,8 @@ describe("code that does not parse", () => {
   });
 
   it("clears the read-only flag left over from an unsupported document", async () => {
-    await load(GANTT);
-    expect(useGraphStore.getState().unsupported).toBe("gantt");
+    await load(INFO);
+    expect(useGraphStore.getState().unsupported).toBe("info");
 
     await load(BROKEN);
     expect(useGraphStore.getState().unsupported).toBeNull();

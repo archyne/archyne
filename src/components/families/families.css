@@ -1,0 +1,6 @@
+/* What the families in model/families.ts share in the inspector. */
+.fam-hint {
+  margin: 8px 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}

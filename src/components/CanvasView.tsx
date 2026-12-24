@@ -1,4 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
+import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
+import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
+import { SankeyFlowSlot, SankeyNodeSlot } from "./sankey/lazy";
+import { GitBranchSlot, GitCommitSlot, GitLinkSlot } from "./gitgraph/lazy";
+import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
+import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
+import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
+import { FAMILY_EDGE_TYPES, FAMILY_NODE_TYPES } from "./families/catalogue";
 import { ContextMenu, type MenuState } from "./ContextMenu";
 import { CropDialog } from "./CropDialog";
 import {
@@ -13,7 +22,7 @@ import {
   type NodeTypes,
 } from "@xyflow/react";
 import { useRef } from "react";
-import { useGraphStore } from "../store";
+import { formFamily, useGraphStore } from "../store";
 import type { AnyNode, DiagramKind, FlowEdge, NodeSeed } from "../model/types";
 import { GroupNodeView, ShapeNodeView } from "./ShapeNode";
 import {
@@ -57,6 +66,22 @@ const nodeTypes: NodeTypes = {
   c4: C4NodeView,
   requirement: RequirementNodeView,
   note: NoteNodeView,
+  mindmap: MindmapNodeSlot,
+  tlperiod: TimelinePeriodSlot,
+  tlsection: TimelineSectionSlot,
+  tltitle: TimelineTitleSlot,
+  kbcolumn: KanbanColumnSlot,
+  kbcard: KanbanCardSlot,
+  sknode: SankeyNodeSlot,
+  gtcommit: GitCommitSlot,
+  gtbranch: GitBranchSlot,
+  ucactor: UcActorSlot,
+  uccase: UcCaseSlot,
+  iknode: IkNodeSlot,
+  ikbones: IkBonesSlot,
+  emframe: EmFrameSlot,
+  emlanes: EmLanesSlot,
+  ...FAMILY_NODE_TYPES,
 };
 
 const edgeTypes: EdgeTypes = {
@@ -68,6 +93,11 @@ const edgeTypes: EdgeTypes = {
   // box and crossed it.
   parallel: RoutedEdge,
   routed: RoutedEdge,
+  mindmap: MindmapEdgeSlot,
+  skflow: SankeyFlowSlot,
+  gtlink: GitLinkSlot,
+  emrel: EmRelationSlot,
+  ...FAMILY_EDGE_TYPES,
 };
 
 /**
@@ -84,6 +114,20 @@ const edgeTypes: EdgeTypes = {
 const MINIMAP_SIZE = { width: 148, height: 104 };
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  journey: { type: "fam", what: "task" },
+  radar: { type: "fam", what: "axis" },
+  xychart: { type: "fam", what: "next" },
+  pie: { type: "fam", what: "slice" },
+  railroad: { type: "fam", what: "rule" },
+  agentflow: { type: "shape", shape: "round" },
+  cynefin: { type: "fam", what: "item" },
+  venn: { type: "fam", what: "set" },
+  treeview: { type: "fam", what: "file" },
+  treemap: { type: "fam", what: "item" },
+  packet: { type: "fam", what: "field" },
+  quadrant: { type: "fam", what: "point" },
+  wardley: { type: "fam", what: "component" },
+  gantt: { type: "fam", what: "task" },
   flowchart: { type: "shape", shape: "square" },
   state: { type: "state", stateType: "normal" },
   er: { type: "entity" },
@@ -92,6 +136,16 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   architecture: { type: "service", icon: "server" },
   c4: { type: "c4", c4Shape: "system" },
   requirement: { type: "requirement", reqType: "requirement" },
+  mindmap: { type: "mindmap", shape: "default" },
+  timeline: { type: "tlperiod" },
+  kanban: { type: "kbcard" },
+  sankey: { type: "sknode" },
+  gitgraph: { type: "gtcommit" },
+  block: { type: "blblock" },
+  usecase: { type: "uccase", shape: "ellipse" },
+  swimlane: { type: "shape", shape: "square" },
+  ishikawa: { type: "ikcause" },
+  eventmodeling: { type: "emframe", entity: "evt" },
 };
 
 /**
@@ -242,13 +296,17 @@ export function CanvasView() {
   }, [layered, aiHighlight]);
 
   if (unsupported) {
+    const form = formFamily(unsupported);
     // Valid Mermaid we cannot edit visually. Render it rather than refusing
     // the file; the code panel stays fully editable.
     return (
       <main className="canvas-wrap read-only" aria-label={t("canvas.label")}>
         <div className="read-only-banner" role="status">
-          <strong>{t("unsupported.title", { type: unsupported })}</strong>
-          <span>{t("unsupported.body")}</span>
+          {/* A gantt or pie chart has its editor — the list — just not here. */}
+          <strong>
+            {form ? t(`${form}.bannerTitle`) : t("unsupported.title", { type: unsupported })}
+          </strong>
+          <span>{t(form ? `${form}.bannerBody` : "unsupported.body")}</span>
         </div>
         <MermaidPreview code={code} className="read-only-preview" />
       </main>
@@ -279,6 +337,9 @@ export function CanvasView() {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        // Where a mindmap node sits is the tree's to say; connecting one to
+        // another is how it moves.
+        nodesDraggable={kind !== "mindmap" && kind !== "timeline"}
         onConnectStart={() => setConnecting(true)}
         onConnectEnd={(event, connection) => {
           setConnecting(false);

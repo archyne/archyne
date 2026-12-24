@@ -4,6 +4,21 @@ import { TEMPLATES } from "./templates";
 import { NEW_DIAGRAM } from "./store";
 
 describe("formatMermaid", () => {
+  it("indents a use case diagram's system boundaries to their end", () => {
+    const flat = "usecase-beta\nactor A\nsystemBoundary s[Shop]\nBuy(Buy)\nend\nA --> Buy\n";
+    expect(formatMermaid(flat)).toBe(
+      "usecase-beta\n  actor A\n  systemBoundary s[Shop]\n    Buy(Buy)\n  end\n  A --> Buy\n",
+    );
+  });
+
+  it("indents a block diagram's groups, nested, to their end", () => {
+    const flat =
+      'block-beta\ncolumns 2\nblock:data["Data"]:2\ndb cache\nblock\nq\nend\nend\na --> db\n';
+    expect(formatMermaid(flat)).toBe(
+      'block-beta\n  columns 2\n  block:data["Data"]:2\n    db cache\n    block\n      q\n    end\n  end\n  a --> db\n',
+    );
+  });
+
   it("indents statements one level under the header", () => {
     expect(formatMermaid("flowchart TD\na --> b\n")).toBe("flowchart TD\n  a --> b\n");
   });
@@ -133,5 +148,31 @@ end
     for (const [kind, code] of Object.entries(NEW_DIAGRAM)) {
       expect(formatMermaid(code), kind).toBe(code);
     }
+  });
+});
+
+describe("families whose indentation is their structure", () => {
+  it("keeps a mindmap's tree, tidying only blank lines and trailing spaces", () => {
+    const map = "mindmap\n  root((Plan))\n    A   \n      A1\n\n\n\n    B\n";
+    expect(formatMermaid(map)).toBe("mindmap\n  root((Plan))\n    A\n      A1\n\n    B\n");
+  });
+
+  it("is idempotent there too", () => {
+    const map = "mindmap\n  root\n    A\n      A1\n";
+    expect(formatMermaid(formatMermaid(map))).toBe(map);
+  });
+
+  it("leaves an event model's data block ending in the first column, where Mermaid needs it", () => {
+    const model = 'eventmodeling\n  tf 01 cmd Add [[Item]]\ndata Item {\n  "id": 1\n}\n';
+    expect(formatMermaid(model)).toBe(model);
+  });
+});
+
+describe("a timeline", () => {
+  it("indents each section's periods under it, and nothing before the first", () => {
+    const flat = "timeline\ntitle T\n2020 : A\nsection S\n2021 : B\n    2022 : C\n";
+    expect(formatMermaid(flat)).toBe(
+      "timeline\n  title T\n  2020 : A\n  section S\n    2021 : B\n    2022 : C\n",
+    );
   });
 });

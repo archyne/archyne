@@ -82,6 +82,7 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
       data: {
         label: unplaceholder(String(sg.title ?? gid)),
         subgraphId: gid,
+        ...(sg.labelType === "markdown" ? { markdown: true } : {}),
         ...(styles.length ? { styles } : {}),
       },
       style: { width: 320, height: 220 },
@@ -108,7 +109,13 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
       position: { x: 0, y: 0 },
       data: {
         label: unplaceholder(String(v.text ?? id)),
+        ...(v.labelType === "markdown" ? { markdown: true } : {}),
         shape: normalizeShape(v.type),
+        // A shape the canvas has no drawing for (`@{ shape: lin-doc }`):
+        // drawn as a box, written back as it was.
+        ...(typeof v.type === "string" && v.type && normalizeShape(v.type) !== v.type
+          ? { extShape: v.type }
+          : {}),
         direction,
         ...(classes.length ? { classes } : {}),
         ...(styles.length ? { styles } : {}),
@@ -135,6 +142,7 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
       target: String(e.end),
       data: {
         label: unplaceholder(String(e.text ?? "")),
+        ...(e.labelType === "markdown" ? { markdown: true } : {}),
         stroke,
         arrow,
         ...(both ? { both: true } : {}),
@@ -203,12 +211,23 @@ function pictureDecl(data: ShapeNode["data"]): string | null {
  * draws the same nothing, parses, and reads back as an empty label, so the
  * file survives being saved and opened again.
  */
-function boxLabel(label: string): string {
+function boxLabel(label: string, markdown = false): string {
+  if (markdown && label !== "") return markdownQuote(label);
   return quote(label === "" ? " " : label);
 }
 
-function bracket(shape: Shape, label: string): string {
-  const l = boxLabel(label);
+/**
+ * A markdown string: backticks inside the quotes. Without them the `**` and
+ * `_` a label was written with are printed as characters by every renderer —
+ * which is what the canvas used to cause, on any edit, to a label it had read
+ * as a markdown string and written back as a plain one.
+ */
+export function markdownQuote(label: string): string {
+  return `"\`${label.replace(/"/g, "#quot;").replace(/`/g, "'")}\`"`;
+}
+
+function bracket(shape: Shape, label: string, markdown = false): string {
+  const l = boxLabel(label, markdown);
   switch (shape) {
     case "square":
       return `[${l}]`;
@@ -280,13 +299,19 @@ export function serializeFlowchart(
   const emitNode = (n: AnyNode, indent: string) => {
     if (n.type !== "shape") return;
     const picture = pictureDecl(n.data);
-    lines.push(`${indent}${n.id}${picture ?? bracket(n.data.shape, n.data.label)}`);
+    const ext =
+      !picture && n.data.extShape && n.data.shape === "square"
+        ? `@{ shape: ${n.data.extShape}, label: "${n.data.label.replace(/"/g, "#quot;")}" }`
+        : null;
+    lines.push(
+      `${indent}${n.id}${picture ?? ext ?? bracket(n.data.shape, n.data.label, n.data.markdown)}`,
+    );
   };
 
   for (const n of byParent.get(undefined) ?? []) emitNode(n, "  ");
 
   const emitGroup = (g: GroupNode, indent: string) => {
-    lines.push(`${indent}subgraph ${g.id} [${boxLabel(g.data.label)}]`);
+    lines.push(`${indent}subgraph ${g.id} [${boxLabel(g.data.label, g.data.markdown)}]`);
     for (const child of byParent.get(g.id) ?? []) emitNode(child, indent + "  ");
     for (const nested of groups.filter((x) => x.parentId === g.id)) {
       emitGroup(nested, indent + "  ");
@@ -299,7 +324,7 @@ export function serializeFlowchart(
   for (const e of edges) {
     const d = e.data;
     const op = edgeOp(d?.stroke ?? "normal", d?.arrow ?? "arrow_point", d?.both);
-    const label = d?.label ? `|${quote(d.label)}|` : "";
+    const label = d?.label ? `|${d.markdown ? markdownQuote(d.label) : quote(d.label)}|` : "";
     lines.push(`  ${e.source} ${op}${label} ${e.target}`);
   }
 

@@ -1,0 +1,75 @@
+/* The gantt task editor. Loaded with it, so only when a gantt chart is open;
+   kept out of styles.css, which build-box-model.mjs reads. */
+
+.gantt-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* Add section: in line with the fields, not against the panel's edge. */
+.gantt-editor > .mini {
+  margin: 4px 12px 0;
+}
+
+.gantt-section-name {
+  font-weight: 600;
+}
+
+.gantt-section-name.dim {
+  color: var(--text-dim);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.gantt-tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gantt-summary {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.gantt-summary:hover,
+.gantt-task.open .gantt-summary {
+  background: var(--panel-2);
+}
+
+.gantt-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gantt-when {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+.gantt-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 10px;
+  border-inline-start: 2px solid var(--accent);
+  margin-inline-start: 6px;
+}

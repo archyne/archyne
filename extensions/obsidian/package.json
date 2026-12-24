@@ -1,0 +1,19 @@
+{
+  "name": "archyne-obsidian",
+  "version": "2.0.0",
+  "description": "Archyne for Obsidian: edit the Mermaid in your notes on a canvas.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "version:sync": "node scripts/sync-version.mjs",
+    "version:check": "node scripts/sync-version.mjs --check",
+    "bundle": "node scripts/build.mjs",
+    "build": "npm run version:sync && npm run bundle",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.8.7",
+    "typescript": "~5.8.0"
+  }
+}

@@ -7,6 +7,7 @@ import { NodeResizer, useInternalNode, type NodeProps } from "@xyflow/react";
 import type { AnyNode, Shape, ShapeNode as ShapeNodeType } from "../model/types";
 import { IMG_SIZE, defaultSize } from "../model/types";
 import { GROUP_MIN, useGraphStore } from "../store";
+import { laidOutFromOrder } from "../model/diagram";
 import { NodeResize } from "./NodeResize";
 import { IconView } from "./ArchView";
 import { SideHandles } from "./SideHandles";
@@ -147,6 +148,8 @@ function shapeSvg(shape: Shape, w: number, h: number) {
 
 export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) {
   const classDefs = useGraphStore((s) => s.classDefs);
+  // A block diagram's block is as big as its grid cells: nothing to drag.
+  const fixedSize = useGraphStore((s) => laidOutFromOrder(s.kind));
   // The shape is drawn from real numbers rather than stretched, so a resized
   // diamond keeps its points sharp instead of scaling its strokes with it.
   //
@@ -203,6 +206,9 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   const rename = useRename(id, data.label, {
     multiline: true,
     style: { ...labelStyle, ...fieldFill },
+    // Not a picture's caption: that is written in `@{ label: … }`, where
+    // Mermaid takes no markdown string.
+    ...(data.img || data.icon ? {} : { formatting: { markdown: Boolean(data.markdown) } }),
   });
 
   // A node made smaller than the label's padding allows — draw.io's 40×20
@@ -224,7 +230,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
       }
       onDoubleClick={rename.begin}
     >
-      <NodeResize id={id} visible={selected} picture={bare} />
+      <NodeResize id={id} visible={selected && !fixedSize} picture={bare} />
       {/* Nothing to draw when the frame is off — and drawing it anyway would
           put a shape back on selection, since `.shape-node.selected` colours
           the outline the fill and stroke had blanked. */}
@@ -275,7 +281,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
           rename.field
         ) : (
           <span>
-            <Label text={data.label} />
+            <Label text={data.label} markdown={data.markdown} />
           </span>
         )}
       </div>
@@ -291,9 +297,14 @@ export function GroupNodeView({
 }: NodeProps<import("../model/types").GroupNode>) {
   const resizeEnd = useGraphStore((s) => s.onNodeDragStop);
   const setNodeSize = useGraphStore((s) => s.setNodeSize);
+  // A block diagram's group is as big as its grid: nothing to drag.
+  const fixedSize = useGraphStore((s) => laidOutFromOrder(s.kind));
   // A container's name is a flowchart subgraph title, which mermaid lets
   // hold a `<br>` like any other flowchart label.
-  const rename = useRename(id, data.label, { multiline: true });
+  const rename = useRename(id, data.label, {
+    multiline: true,
+    formatting: { markdown: Boolean(data.markdown) },
+  });
   // The colours the diagram gives it — a `style` on the subgraph, a draw.io
   // panel's own. Without them, every imported panel was the same faint
   // tint, and a card stacked on another showed the one behind through it.
@@ -334,7 +345,7 @@ export function GroupNodeView({
       style={paint}
     >
       <NodeResizer
-        isVisible={selected}
+        isVisible={selected && !fixedSize}
         minWidth={GROUP_MIN.width}
         minHeight={GROUP_MIN.height}
         onResize={(_, p) => setNodeSize(id, p.width, p.height, p.x, p.y)}
@@ -353,7 +364,7 @@ export function GroupNodeView({
           rename.field
         ) : (
           <span>
-            <Label text={data.label} />
+            <Label text={data.label} markdown={data.markdown} />
           </span>
         )}
       </div>

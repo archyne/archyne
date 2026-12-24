@@ -1,5 +1,7 @@
-import { useRef, useState } from "react";
-import { useGraphStore } from "../store";
+import { lazy, Suspense, useRef, useState } from "react";
+import { FORM_FAMILIES, formFamily, useGraphStore } from "../store";
+import { isFamily } from "../model/families";
+import { laidOutFromOrder } from "../model/diagram";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
 import { useNarrow } from "./useMediaQuery";
@@ -7,13 +9,17 @@ import { useLayoutStore } from "../layoutStore";
 import { readPicked, useFileStore, type PickMode } from "../files";
 import {
   createDoc,
+  createDocFromCode,
   documentMenuActions,
   openContentHere,
   openFileHere,
   reloadFromDisk,
 } from "../documents";
 import { toast, toastError } from "../toast";
-import { hostOwnsFile } from "../embed";
+import { hostOwnsFile, isEmbedded } from "../embed";
+import { copyEmbedCode, copyShareLink } from "../shareAction";
+import { installApp, useInstall } from "../pwa/register";
+import { closeHistory, openHistory, useHistoryDialog } from "../history/open";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { ExportDialog } from "./ExportDialog";
 import { AboutDialog } from "./AboutDialog";
@@ -27,7 +33,7 @@ import type { Arrangement } from "../layout/autoLayout";
 /** What the fallback `<input type=file>` offers, per action. */
 const MERMAID_ACCEPT = ".mmd,.mermaid,.txt,.md";
 const IMPORT_ACCEPT =
-  ".drawio,.xml,.vsdx,.lucid,.dot,.gv,.sql,.ddl,.excalidraw,.puml,.plantuml,.iuml,.wsd";
+  ".drawio,.xml,.vsdx,.lucid,.dot,.gv,.sql,.ddl,.excalidraw,.puml,.plantuml,.iuml,.wsd,.md,.markdown,.mdx,.zip";
 
 /** Diagram kinds in menu order; labels come from the catalogue. */
 const KINDS: DiagramKind[] = [
@@ -39,7 +45,40 @@ const KINDS: DiagramKind[] = [
   "architecture",
   "c4",
   "requirement",
+  "mindmap",
+  "timeline",
+  "kanban",
+  "sankey",
+  "gitgraph",
+  "block",
+  "usecase",
+  "swimlane",
+  "ishikawa",
+  "eventmodeling",
+  "gantt",
+  "wardley",
+  "quadrant",
+  "packet",
+  "treemap",
+  "treeview",
+  "venn",
+  "cynefin",
+  "agentflow",
+  "railroad",
+  "pie",
+  "xychart",
+  "radar",
+  "journey",
 ];
+
+// Loaded when first opened: the comparison pulls in the renderer and the
+// diff, which a session that never looks at its history does not need.
+const ExportAllDialog = lazy(() =>
+  import("./ExportAllDialog").then((m) => ({ default: m.ExportAllDialog })),
+);
+const HistoryDialog = lazy(() =>
+  import("../history/HistoryDialog").then((m) => ({ default: m.HistoryDialog })),
+);
 
 export function Toolbar() {
   const direction = useGraphStore((s) => s.direction);
@@ -54,8 +93,11 @@ export function Toolbar() {
   const canRedo = useGraphStore((s) => s.canRedo);
   const fileRef = useRef<HTMLInputElement>(null);
   const [copied, setCopied] = useState(false);
+  const installPrompt = useInstall((s) => s.prompt);
+  const historyOpen = useHistoryDialog((s) => s.open);
   const [showExport, setShowExport] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const [showExportAll, setShowExportAll] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [pickMode, setPickMode] = useState<PickMode>("open");
   const paletteOpen = useLayoutStore((s) => s.paletteOpen);
@@ -132,7 +174,17 @@ export function Toolbar() {
      overflow menu when there is not, defined once so the two placements
      cannot drift apart. */
   const directionSelect =
-    !unsupported && kind !== "sequence" && kind !== "architecture" && kind !== "c4" ? (
+    !unsupported &&
+    kind !== "sequence" &&
+    kind !== "architecture" &&
+    kind !== "c4" &&
+    kind !== "mindmap" &&
+    kind !== "kanban" &&
+    kind !== "sankey" &&
+    kind !== "block" &&
+    kind !== "ishikawa" &&
+    kind !== "eventmodeling" &&
+    !isFamily(kind) ? (
       <select
         className="tb-compact"
         value={direction === "TD" ? "TB" : direction}
@@ -177,33 +229,41 @@ export function Toolbar() {
   const [pointedAt, setPointedAt] = useState<Arrangement | null>(null);
   const pointedHint = layoutStyles.find(([s]) => s === pointedAt);
 
-  const autoLayoutButton = !unsupported ? (
-    <MenuButton
-      label={t("toolbar.autoLayout")}
-      className="layout-menu"
-      trigger={t("toolbar.autoLayout")}
-    >
-      <>
-        <div className="menu-heading">{t("toolbar.layoutAs")}</div>
-        {layoutStyles.map(([style, key]) => (
-          <MenuItem
-            key={style}
-            onSelect={() => void runAutoLayout(style)}
-            onPointAt={() => setPointedAt(style)}
-            current={lastArranged === style}
-          >
-            {t(key)}
-          </MenuItem>
-        ))}
-        {pointedHint && (
-          <div className="layout-hint">
-            <LayoutPreview style={pointedHint[0]} />
-            <p>{t(pointedHint[2])}</p>
-          </div>
-        )}
-      </>
-    </MenuButton>
-  ) : null;
+  // A mindmap is always laid out from its tree, a timeline and a board from
+  // their order; there is nothing to choose.
+  // A swimlane has one arrangement — its lanes — so one button, not a menu.
+  const autoLayoutButton =
+    !unsupported && kind === "swimlane" ? (
+      <button type="button" onClick={() => void runAutoLayout("layered")}>
+        {t("toolbar.autoLayout")}
+      </button>
+    ) : !unsupported && !laidOutFromOrder(kind) ? (
+      <MenuButton
+        label={t("toolbar.autoLayout")}
+        className="layout-menu"
+        trigger={t("toolbar.autoLayout")}
+      >
+        <>
+          <div className="menu-heading">{t("toolbar.layoutAs")}</div>
+          {layoutStyles.map(([style, key]) => (
+            <MenuItem
+              key={style}
+              onSelect={() => void runAutoLayout(style)}
+              onPointAt={() => setPointedAt(style)}
+              current={lastArranged === style}
+            >
+              {t(key)}
+            </MenuItem>
+          ))}
+          {pointedHint && (
+            <div className="layout-hint">
+              <LayoutPreview style={pointedHint[0]} />
+              <p>{t(pointedHint[2])}</p>
+            </div>
+          )}
+        </>
+      </MenuButton>
+    ) : null;
 
   // Hidden rather than disabled: a greyed-out Save invites you to work out
   // why, and the answer — the host has it — is not something a tooltip is
@@ -216,7 +276,9 @@ export function Toolbar() {
       value=""
       aria-label={t("toolbar.newDiagram")}
       onChange={(e) => {
-        if (e.target.value) void createDoc(e.target.value as DiagramKind);
+        const form = formFamily(e.target.value);
+        if (form) void createDocFromCode(FORM_FAMILIES[form]);
+        else if (e.target.value) void createDoc(e.target.value as DiagramKind);
         e.target.value = "";
       }}
     >
@@ -228,6 +290,7 @@ export function Toolbar() {
           {t(`kind.${k}`)}
         </option>
       ))}
+      {/* Drawn by Mermaid and edited as a list beside it, not on the canvas. */}
     </select>
   );
 
@@ -243,7 +306,11 @@ export function Toolbar() {
           <span className="brand">{t("app.name")}</span>
         </span>
         <span className="kind-badge" role="status">
-          {unsupported ? t("unsupported.badge", { type: unsupported }) : t(`kind.${kind}`)}
+          {formFamily(unsupported)
+            ? t(`new.${formFamily(unsupported)!}`)
+            : unsupported
+              ? t("unsupported.badge", { type: unsupported })
+              : t(`kind.${kind}`)}
         </span>
       </div>
 
@@ -367,6 +434,13 @@ export function Toolbar() {
             <MenuItem onSelect={() => void open("import")()}>{t("toolbar.import")}</MenuItem>
           )}
           {!hosted && <MenuItem onSelect={runSave(saveAsFile)}>{t("toolbar.saveAs")}</MenuItem>}
+          {/* The workspace's documents, all of them: not in a host, which
+              holds one document and has no workspace. */}
+          {!hosted && !isEmbedded() && (
+            <MenuItem onSelect={() => setShowExportAll(true)}>
+              {t("toolbar.exportAll")}
+            </MenuItem>
+          )}
           {/* Only offered when there is a file behind the document. It is
               also the way out of a conflict: the watcher will not overwrite
               unsaved work, which leaves the disk version otherwise
@@ -382,7 +456,21 @@ export function Toolbar() {
           <MenuItem onSelect={() => void copy()}>
             {copied ? t("toolbar.copied") : t("toolbar.copyCode")}
           </MenuItem>
+          {/* Not inside another app's iframe: the link would point at the
+              public demo, which is not where that app keeps its diagrams. */}
+          {(!isEmbedded() || hosted) && (
+            <MenuItem onSelect={() => void copyShareLink()}>{t("toolbar.shareLink")}</MenuItem>
+          )}
+          {(!isEmbedded() || hosted) && (
+            <MenuItem onSelect={() => void copyEmbedCode()}>{t("toolbar.embedCode")}</MenuItem>
+          )}
           <MenuItem onSelect={openAi}>{t("ai.tab")}</MenuItem>
+          {/* Not when embedded: the host owns the document, and its history. */}
+          {!isEmbedded() && <MenuItem onSelect={openHistory}>{t("toolbar.history")}</MenuItem>}
+          {/* Offered only once the browser says the app can be installed. */}
+          {installPrompt && (
+            <MenuItem onSelect={() => void installApp()}>{t("toolbar.install")}</MenuItem>
+          )}
           <div className="menu-separator" />
           <label className="menu-field">
             {t("prefs.singleKeys")}
@@ -425,7 +513,17 @@ export function Toolbar() {
 
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+      {showExportAll && (
+        <Suspense fallback={null}>
+          <ExportAllDialog onClose={() => setShowExportAll(false)} />
+        </Suspense>
+      )}
       {showTemplates && <TemplateDialog onClose={() => setShowTemplates(false)} />}
+      {historyOpen && (
+        <Suspense fallback={null}>
+          <HistoryDialog onClose={closeHistory} />
+        </Suspense>
+      )}
       <PendingImport />
       <input
         ref={fileRef}

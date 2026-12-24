@@ -7,12 +7,17 @@ import {
   useGraphStore,
   type AlignEdge,
 } from "../store";
+import { laidOutFromOrder } from "../model/diagram";
 import { useFileStore } from "../files";
 import { createDoc, documentList, openFileHere, switchTo } from "../documents";
 import { useThemeStore } from "../theme";
 import { toast, toastError } from "../toast";
 import { useI18n, useT, type MessageKey, type Translate } from "../i18n";
 import { formatActiveEditor } from "./editorCommands";
+import { hostOwnsFile, isEmbedded } from "../host";
+import { copyEmbedCode, copyShareLink } from "../shareAction";
+import { saveVersion } from "../history/actions";
+import { openHistory } from "../history/open";
 import type { AnyNode, DiagramKind } from "../model/types";
 
 interface Command {
@@ -32,6 +37,30 @@ const KINDS: DiagramKind[] = [
   "architecture",
   "c4",
   "requirement",
+  "mindmap",
+  "timeline",
+  "kanban",
+  "sankey",
+  "gitgraph",
+  "block",
+  "usecase",
+  "swimlane",
+  "ishikawa",
+  "eventmodeling",
+  "gantt",
+  "wardley",
+  "quadrant",
+  "packet",
+  "treemap",
+  "treeview",
+  "venn",
+  "cynefin",
+  "agentflow",
+  "railroad",
+  "pie",
+  "xychart",
+  "radar",
+  "journey",
 ];
 
 const THEMES = [
@@ -112,6 +141,33 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
     },
   ];
 
+  if (!isEmbedded() || hostOwnsFile()) {
+    commands.push({
+      id: "shareLink",
+      group: "palette.groupCommands",
+      label: t("toolbar.shareLink"),
+      run: wrap(() => void copyShareLink()),
+    });
+    commands.push({
+      id: "history",
+      group: "palette.groupCommands",
+      label: t("history.title"),
+      run: wrap(openHistory),
+    });
+    commands.push({
+      id: "saveVersion",
+      group: "palette.groupCommands",
+      label: t("history.saveVersion"),
+      run: wrap(() => void saveVersion("")),
+    });
+    commands.push({
+      id: "embedCode",
+      group: "palette.groupCommands",
+      label: t("toolbar.embedCode"),
+      run: wrap(() => void copyEmbedCode()),
+    });
+  }
+
   commands.push({
     id: "format",
     group: "palette.groupCommands",
@@ -120,8 +176,12 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
     run: wrap(() => void formatActiveEditor()),
   });
 
-  // Layout only means anything when there is a graph behind the canvas.
-  if (!useGraphStore.getState().unsupported) {
+  // Layout only means anything when there is a graph behind the canvas, and
+  // one whose places are not its order's.
+  if (
+    !useGraphStore.getState().unsupported &&
+    !laidOutFromOrder(useGraphStore.getState().kind)
+  ) {
     // One entry per arrangement rather than one for the default: the palette
     // is where a keyboard user reaches everything the toolbar offers, and a
     // choice that only exists behind a mouse is not offered.
@@ -148,15 +208,6 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       group: "palette.groupCommands",
       label: `${t("toolbar.theme")}: ${t(key)}`,
       run: wrap(() => useThemeStore.getState().setTheme(choice)),
-    });
-  }
-
-  for (const kind of KINDS) {
-    commands.push({
-      id: `new-${kind}`,
-      group: "palette.groupNew",
-      label: t(`kind.${kind}`),
-      run: wrap(() => void createDoc(kind)),
     });
   }
 
@@ -216,6 +267,18 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       group: "palette.groupArrange",
       label: t("menu.groupNodes", { count: members }),
       run: wrap(() => graph().groupSelection()),
+    });
+  }
+
+  // After what acts on the selection: a family per entry is a long list,
+  // and the empty palette shows only its first forty rows — what can be done
+  // with what is picked has to be among them.
+  for (const kind of KINDS) {
+    commands.push({
+      id: `new-${kind}`,
+      group: "palette.groupNew",
+      label: t(`kind.${kind}`),
+      run: wrap(() => void createDoc(kind)),
     });
   }
 

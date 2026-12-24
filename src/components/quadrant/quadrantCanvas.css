@@ -1,0 +1,40 @@
+/* A quadrant chart's points and the chart behind them, on the canvas.
+   Prefixed `qdc-` apart from the form's quadrant.css. */
+
+.react-flow__node-qdchart {
+  pointer-events: none;
+}
+
+.qdc-chart {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.qdc-point {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.qdc-dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.qdc-point.selected .qdc-dot {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+.qdc-label {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--text);
+}

@@ -1,0 +1,62 @@
+import type { NodeProps } from "@xyflow/react";
+import type { TmBoxNode, TmTitleNode } from "../../model/types";
+import { useRename } from "../useRename";
+import { TM, tmColour, tmValue } from "../../render/treemap";
+import "./treemapCanvas.css";
+
+/**
+ * A treemap on the canvas: each section a box with its name and total in
+ * a header over what it holds, each leaf a box as big as its value — the
+ * places the treemap layout gave them, the colours `render/treemap.ts`
+ * gives, which the SVG export draws with too.
+ */
+export function TmBoxView({ id, type, data, selected }: NodeProps<TmBoxNode>) {
+  const rename = useRename(id, data.label);
+  const c = tmColour(data.colour);
+  const name = rename.editing ? rename.field : data.label;
+  if (type === "tmsection") {
+    return (
+      <div
+        className={`tmc-section nopan${selected ? " selected" : ""}`}
+        style={{ ["--tm" as string]: c }}
+        onDoubleClick={rename.begin}
+      >
+        <div className="tmc-header" style={{ height: TM.header }}>
+          <span className="tmc-name">{name}</span>
+          {data.showValues && <span className="tmc-total">{tmValue(data.total)}</span>}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`tmc-leaf nopan${selected ? " selected" : ""}`}
+      style={{ ["--tm" as string]: c }}
+      onDoubleClick={rename.begin}
+    >
+      {(data.size > 0 || rename.editing) && (
+        <>
+          <span className="tmc-name" style={{ fontSize: data.size || 12 }}>
+            {name}
+          </span>
+          {data.showValues && data.value !== null && (
+            <span
+              className="tmc-value"
+              style={{ fontSize: Math.max(6, Math.round(data.size * 0.6)) }}
+            >
+              {tmValue(data.value)}
+            </span>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function TmTitleView({ data, width, height }: NodeProps<TmTitleNode>) {
+  return (
+    <div className="tmc-title" style={{ width, height }}>
+      {data.label}
+    </div>
+  );
+}

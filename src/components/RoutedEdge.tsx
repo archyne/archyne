@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { BaseEdge, EdgeLabelRenderer, useReactFlow, type EdgeProps } from "@xyflow/react";
 import type { FlowEdge } from "../model/types";
 import {
@@ -21,7 +21,7 @@ import {
 } from "../orthogonal";
 import { allEnds, allRoutes, faceReach, settleCorners } from "../routes";
 import { allLabels, midpointOf } from "../labels";
-import { labelLines } from "../model/label";
+import { Label } from "./Label";
 import { crossings } from "../jumps";
 import { edgeColors } from "../theme";
 import { clearGuides, computeSnap, GRID, setGuides, type Box } from "../guides";
@@ -524,12 +524,7 @@ export function RoutedEdge({
             }}
           >
             {/* Broken where Mermaid breaks it, as the plate was measured. */}
-            {labelLines(String(label)).map((line, i) => (
-              <Fragment key={i}>
-                {i > 0 && <br />}
-                {line}
-              </Fragment>
-            ))}
+            <Label text={String(label)} markdown={Boolean(data?.markdown)} />
           </div>
         </EdgeLabelRenderer>
       )}

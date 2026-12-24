@@ -1,0 +1,84 @@
+/* Timeline periods, sections and title. Loaded with the timeline views, so
+   only when a timeline is open; kept out of styles.css, which
+   build-box-model.mjs reads. Colours come from `render/timeline.ts`, set on
+   each node as `--tl` (its section's line) and `--tl-fill`. */
+
+.tl-period {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+}
+
+.tl-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tl-axis {
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+
+.tl-connector {
+  stroke: var(--tl);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.tl-dot {
+  fill: var(--tl);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.tl-header,
+.tl-event {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-header {
+  background: var(--tl-fill);
+  border: 2px solid var(--tl);
+}
+
+.tl-event {
+  background: var(--panel);
+  border: 1px solid var(--tl);
+}
+
+.tl-period.selected .tl-header,
+.tl-section.selected {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--tl);
+}
+
+.tl-section {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--tl-fill);
+  border-bottom: 3px solid var(--tl);
+}
+
+.tl-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}

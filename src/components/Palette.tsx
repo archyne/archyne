@@ -1,5 +1,7 @@
+import { FAMILY_PALETTE } from "./families/catalogue";
+import { flowLike } from "../model/types";
 import { useEffect, useState } from "react";
-import { useGraphStore } from "../store";
+import { formFamily, useGraphStore } from "../store";
 import { ACTOR_PATH } from "./ActorGlyph";
 import { ImportIcon } from "./ImportIcon";
 import { useIconPrefs } from "../iconPrefs";
@@ -33,7 +35,7 @@ function IconCell({
   // thing you put in one. Adding both as the same box made the containers
   // useless — you cannot draw a topology if the VNet cannot hold the subnet.
   // In a flowchart every icon is a picture, so none of them is a container.
-  const flowchart = useGraphStore((s) => s.kind === "flowchart");
+  const flowchart = useGraphStore((s) => flowLike(s.kind));
   const container = !flowchart && iconRole(plainName(name)) === "group";
   const seed: NodeSeed = container
     ? { type: "group", icon: name }
@@ -217,6 +219,211 @@ const REQ_ITEMS: Item[] = REQ_TYPES.map((reqType) => ({
         ? "M2,2 h44 v20 h-44 Z M2,8 h44 M6,13 h28 M6,17 h20 M2,5 h44"
         : "M2,2 h44 v20 h-44 Z M2,8 h44 M6,13 h28 M6,17 h20",
 }));
+
+/**
+ * A mindmap's seven outlines. Clicking one adds a child of that shape to the
+ * selected idea (the root when nothing is selected); the previews are drawn
+ * here rather than taken from the mindmap views, which load on demand.
+ */
+const MINDMAP_ITEMS: Item[] = [
+  {
+    labelKey: "mm.shape.default",
+    seed: { type: "mindmap", shape: "default" },
+    preview: "M4,18 h40",
+  },
+  {
+    labelKey: "mm.shape.rect",
+    seed: { type: "mindmap", shape: "rect" },
+    preview: "M4,4 h40 v16 h-40 Z",
+  },
+  {
+    labelKey: "mm.shape.rounded",
+    seed: { type: "mindmap", shape: "rounded" },
+    preview: "M10,4 h28 q6,0 6,6 v4 q0,6 -6,6 h-28 q-6,0 -6,-6 v-4 q0,-6 6,-6 Z",
+  },
+  {
+    labelKey: "mm.shape.circle",
+    seed: { type: "mindmap", shape: "circle" },
+    preview: "M14,12 a10,10 0 1 1 20,0 a10,10 0 1 1 -20,0 Z",
+  },
+  {
+    labelKey: "mm.shape.cloud",
+    seed: { type: "mindmap", shape: "cloud" },
+    preview:
+      "M8,6 q5,-5 10,0 q5,-5 10,0 q5,-5 10,0 q5,3 0,6 q5,3 0,6 q-5,5 -10,0 q-5,5 -10,0 q-5,5 -10,0 q-5,-3 0,-6 q-5,-3 0,-6 Z",
+  },
+  {
+    labelKey: "mm.shape.bang",
+    seed: { type: "mindmap", shape: "bang" },
+    preview:
+      "M24,1 L28,7 L37,4 L35,10 L44,12 L35,14 L37,20 L28,17 L24,23 L20,17 L11,20 L13,14 L4,12 L13,10 L11,4 L20,7 Z",
+  },
+  {
+    labelKey: "mm.shape.hexagon",
+    seed: { type: "mindmap", shape: "hexagon" },
+    preview: "M10,4 h28 l6,8 l-6,8 h-28 l-6,-8 Z",
+  },
+];
+
+/** A timeline's two pieces: a period on the axis, and a section of periods. */
+const TIMELINE_ITEMS: Item[] = [
+  {
+    labelKey: "tl.period",
+    seed: { type: "tlperiod" },
+    preview: "M10,2 h28 v9 h-28 Z M2,15 h44 M24,11 v4 M12,18 h24 v5 h-24 Z",
+  },
+  {
+    labelKey: "tl.section",
+    seed: { type: "tlsection" },
+    preview: "M2,2 h44 v6 h-44 Z M4,12 h18 v10 h-18 Z M26,12 h18 v10 h-18 Z",
+  },
+];
+
+/** A board's two pieces: a card, and a column of them. */
+const KANBAN_ITEMS: Item[] = [
+  {
+    labelKey: "kb.card",
+    seed: { type: "kbcard" },
+    preview: "M6,4 h36 v16 h-36 Z M6,4 v16 M10,9 h22 M10,14 h14",
+  },
+  {
+    labelKey: "kb.column",
+    seed: { type: "kbcolumn" },
+    preview: "M4,2 h18 v20 h-18 Z M26,2 h18 v20 h-18 Z M6,7 h14 v5 h-14 Z M28,7 h14 v5 h-14 Z",
+  },
+];
+
+/** A sankey diagram's one piece: a flow, to a new node. */
+const SANKEY_ITEMS: Item[] = [
+  {
+    labelKey: "sk.flow",
+    seed: { type: "sknode" },
+    preview:
+      "M4,3 h4 v18 h-4 Z M40,6 h4 v12 h-4 Z M8,5 C24,5 24,8 40,8 L40,16 C24,16 24,19 8,19 Z",
+  },
+];
+
+/** A git graph's two pieces: a commit after the selected one, and a branch off it. */
+const GIT_ITEMS: Item[] = [
+  {
+    labelKey: "git.addCommit",
+    seed: { type: "gtcommit" },
+    preview:
+      "M2,12 H46 M14,12 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M34,12 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0",
+  },
+  {
+    labelKey: "git.addBranch",
+    seed: { type: "gtbranch" },
+    preview:
+      "M2,6 H46 M10,6 C18,6 18,18 26,18 H46 M10,6 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M34,18 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0",
+  },
+];
+
+/** A block diagram's two pieces: a block, and a group of them with a grid of its own. */
+const BLOCK_ITEMS: Item[] = [
+  {
+    labelKey: "blc.block",
+    seed: { type: "blblock" },
+    preview: "M6,6 h36 v12 h-36 Z",
+  },
+  {
+    labelKey: "blk.group",
+    seed: { type: "blgroup" },
+    preview: "M2,2 h44 v20 h-44 Z M6,8 h16 v10 h-16 Z M26,8 h16 v10 h-16 Z",
+  },
+];
+
+/** A use case diagram's pieces: an actor, a use case, a use case drawn as a box. */
+const USECASE_ITEMS: Item[] = [
+  {
+    labelKey: "uc.actor",
+    seed: { type: "ucactor" },
+    preview:
+      "M24,4 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 M24,8 V15 M17,11 H31 M19,22 L24,15 L29,22",
+  },
+  {
+    labelKey: "uc.useCase",
+    seed: { type: "uccase", shape: "ellipse" },
+    preview: "M24,4 a18,8 0 1,0 0.01,0 Z",
+  },
+  {
+    labelKey: "uc.useCaseRect",
+    seed: { type: "uccase", shape: "rect" },
+    preview: "M6,5 h36 v14 h-36 Z",
+  },
+];
+
+/** A fishbone's two pieces: a category off the spine, and a cause under the one picked. */
+const IK_ITEMS: Item[] = [
+  {
+    labelKey: "ik.category",
+    seed: { type: "ikcategory" },
+    preview: "M4,12 H44 M30,12 L22,2 M30,12 L22,22",
+  },
+  {
+    labelKey: "ik.cause",
+    seed: { type: "ikcause" },
+    preview: "M30,4 L22,20 M8,12 H26",
+  },
+];
+
+/** An agent flow's kinds of step, each the shape Mermaid's agentflow gives it. */
+const AGENT_ITEMS: Item[] = [
+  {
+    labelKey: "af.task",
+    seed: { type: "shape", shape: "round" },
+    preview: SHAPE_PREVIEW.round,
+  },
+  {
+    labelKey: "af.tool",
+    seed: { type: "shape", shape: "subroutine" },
+    preview: SHAPE_PREVIEW.subroutine,
+  },
+  {
+    labelKey: "af.decision",
+    seed: { type: "shape", shape: "diamond" },
+    preview: SHAPE_PREVIEW.diamond,
+  },
+  {
+    labelKey: "af.input",
+    seed: { type: "shape", shape: "lean_right" },
+    preview: SHAPE_PREVIEW.lean_right,
+  },
+  {
+    labelKey: "af.action",
+    seed: { type: "shape", shape: "hexagon" },
+    preview: SHAPE_PREVIEW.hexagon,
+  },
+];
+
+/** An event model's five kinds of frame, added after the one picked, or at the end. */
+const EM_ITEMS: Item[] = [
+  {
+    labelKey: "em.ui",
+    seed: { type: "emframe", entity: "ui" },
+    preview: "M8,3 h32 v18 h-32 Z M8,8 h32",
+  },
+  {
+    labelKey: "em.pcr",
+    seed: { type: "emframe", entity: "pcr" },
+    preview: "M8,3 h32 v18 h-32 Z M20,12 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0",
+  },
+  {
+    labelKey: "em.cmd",
+    seed: { type: "emframe", entity: "cmd" },
+    preview: "M8,3 h32 v18 h-32 Z M18,12 h12 M26,8 l4,4 l-4,4",
+  },
+  {
+    labelKey: "em.rmo",
+    seed: { type: "emframe", entity: "rmo" },
+    preview: "M8,3 h32 v18 h-32 Z M14,9 h20 M14,15 h20",
+  },
+  {
+    labelKey: "em.evt",
+    seed: { type: "emframe", entity: "evt" },
+    preview: "M8,3 h32 v18 h-32 Z M24,7 l2,5 h-4 l2,5",
+  },
+];
 
 const SEQ_ITEMS: Item[] = [
   {
@@ -626,7 +833,13 @@ export function Palette() {
     return (
       <aside className="palette" aria-label={t("palette.shapes")}>
         <div className="panel-title">{t("palette.sectionShapes")}</div>
-        <div className="palette-hint">{t("unsupported.paletteHint")}</div>
+        <div className="palette-hint">
+          {t(
+            formFamily(unsupported)
+              ? `${formFamily(unsupported)!}.paletteHint`
+              : "unsupported.paletteHint",
+          )}
+        </div>
       </aside>
     );
   }
@@ -634,49 +847,107 @@ export function Palette() {
   if (kind === "architecture") return <ArchPalette />;
 
   const base: Item[] =
-    kind === "flowchart"
-      ? SHAPES.map((shape) => ({
-          labelKey: `shape.${shape}` as MessageKey,
-          seed: { type: "shape", shape },
-          preview: SHAPE_PREVIEW[shape],
-        }))
-      : kind === "state"
-        ? STATE_ITEMS
-        : kind === "er"
-          ? ER_ITEMS
-          : kind === "class"
-            ? CLASS_ITEMS
-            : kind === "c4"
-              ? C4_ITEMS
-              : kind === "requirement"
-                ? REQ_ITEMS
-                : SEQ_ITEMS;
+    kind === "agentflow"
+      ? AGENT_ITEMS
+      : flowLike(kind)
+        ? SHAPES.map((shape) => ({
+            labelKey: `shape.${shape}` as MessageKey,
+            seed: { type: "shape", shape },
+            preview: SHAPE_PREVIEW[shape],
+          }))
+        : kind === "state"
+          ? STATE_ITEMS
+          : kind === "er"
+            ? ER_ITEMS
+            : kind === "class"
+              ? CLASS_ITEMS
+              : kind === "c4"
+                ? C4_ITEMS
+                : kind === "requirement"
+                  ? REQ_ITEMS
+                  : kind === "mindmap"
+                    ? MINDMAP_ITEMS
+                    : kind === "timeline"
+                      ? TIMELINE_ITEMS
+                      : kind === "kanban"
+                        ? KANBAN_ITEMS
+                        : kind === "sankey"
+                          ? SANKEY_ITEMS
+                          : kind === "gitgraph"
+                            ? GIT_ITEMS
+                            : kind === "block"
+                              ? BLOCK_ITEMS
+                              : kind === "usecase"
+                                ? USECASE_ITEMS
+                                : kind === "ishikawa"
+                                  ? IK_ITEMS
+                                  : kind === "eventmodeling"
+                                    ? EM_ITEMS
+                                    : FAMILY_PALETTE[kind]
+                                      ? FAMILY_PALETTE[kind].map((p) => ({
+                                          labelKey: p.labelKey,
+                                          seed: { type: "fam" as const, what: p.what },
+                                          preview: p.preview,
+                                        }))
+                                      : SEQ_ITEMS;
 
   const groupLabel =
-    kind === "flowchart"
-      ? "item.subgraph"
-      : kind === "state"
-        ? "item.compositeState"
-        : kind === "c4"
-          ? "item.boundary"
-          : kind === "class"
-            ? "item.namespace"
-            : null;
+    kind === "swimlane"
+      ? "sw.lane"
+      : kind === "agentflow"
+        ? "af.flow"
+        : kind === "flowchart"
+          ? "item.subgraph"
+          : kind === "state"
+            ? "item.compositeState"
+            : kind === "c4"
+              ? "item.boundary"
+              : kind === "class"
+                ? "item.namespace"
+                : kind === "usecase"
+                  ? "uc.boundary"
+                  : null;
   const items: Item[] = groupLabel ? [...base, { ...GROUP_ITEM, labelKey: groupLabel }] : base;
 
   return (
     <aside
-      className={`palette${kind === "flowchart" ? " palette-arch" : ""}`}
+      className={`palette${flowLike(kind) ? " palette-arch" : ""}`}
       aria-label={t("palette.shapes")}
     >
       <div className="panel-title">{t("palette.sectionShapes")}</div>
-      <div className="palette-hint">{t("palette.hint")}</div>
+      <div className="palette-hint">
+        {t(
+          FAMILY_PALETTE[kind]
+            ? (`palette.${kind}Hint` as MessageKey)
+            : kind === "eventmodeling"
+              ? "palette.eventmodelingHint"
+              : kind === "ishikawa"
+                ? "palette.ishikawaHint"
+                : kind === "swimlane"
+                  ? "palette.swimlaneHint"
+                  : kind === "mindmap"
+                    ? "palette.mindmapHint"
+                    : kind === "timeline"
+                      ? "palette.timelineHint"
+                      : kind === "kanban"
+                        ? "palette.kanbanHint"
+                        : kind === "sankey"
+                          ? "palette.sankeyHint"
+                          : kind === "gitgraph"
+                            ? "palette.gitgraphHint"
+                            : kind === "block"
+                              ? "palette.blockHint"
+                              : kind === "usecase"
+                                ? "palette.usecaseHint"
+                                : "palette.hint",
+        )}
+      </div>
       <div className="palette-grid">
         {items.map((item) => (
           <PaletteItem key={item.labelKey} item={item} />
         ))}
       </div>
-      {kind === "flowchart" && (
+      {flowLike(kind) && (
         <div className="palette-divided">
           <VendorIcons />
         </div>

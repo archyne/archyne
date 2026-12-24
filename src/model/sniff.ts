@@ -14,6 +14,19 @@ import type { DiagramKind } from "./types";
 
 /** The header each family begins with, longest first so `graph` cannot win. */
 const HEADERS: Array<[RegExp, DiagramKind]> = [
+  [/^journey\b/, "journey"],
+  [/^radar-beta\b/, "radar"],
+  [/^xychart(?:-beta)?\b/, "xychart"],
+  [/^pie\b/, "pie"],
+  [/^railroad(-ebnf|-abnf|-peg)?-beta\b/, "railroad"],
+  [/^cynefin-beta\b/, "cynefin"],
+  [/^venn-beta\b/, "venn"],
+  [/^treeView-beta\b/, "treeview"],
+  [/^treemap(-beta)?\b/, "treemap"],
+  [/^packet(-beta)?\b/, "packet"],
+  [/^quadrantChart\b/, "quadrant"],
+  [/^wardley-beta\b/, "wardley"],
+  [/^gantt\b/, "gantt"],
   [/^architecture-beta\b/, "architecture"],
   [/^sequenceDiagram\b/, "sequence"],
   [/^stateDiagram(-v2)?\b/, "state"],
@@ -21,6 +34,17 @@ const HEADERS: Array<[RegExp, DiagramKind]> = [
   [/^erDiagram\b/, "er"],
   [/^C4(Context|Container|Component|Dynamic|Deployment)\b/, "c4"],
   [/^requirementDiagram\b/, "requirement"],
+  [/^mindmap\b/, "mindmap"],
+  [/^timeline\b/, "timeline"],
+  [/^kanban\b/, "kanban"],
+  [/^sankey(-beta)?\b/, "sankey"],
+  [/^gitGraph\b/, "gitgraph"],
+  [/^block(-beta)?\b/, "block"],
+  [/^usecase-beta\b/, "usecase"],
+  [/^swimlane-beta\b/, "swimlane"],
+  [/^agentflow(-beta)?\b/, "agentflow"],
+  [/^ishikawa(-beta)?\b/, "ishikawa"],
+  [/^eventmodeling\b/, "eventmodeling"],
   [/^(flowchart|graph)\b/, "flowchart"],
 ];
 

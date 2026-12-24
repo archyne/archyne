@@ -1,0 +1,108 @@
+/* The XY chart table. Loaded with it, so only when an XY chart is open;
+   kept out of styles.css, which build-box-model.mjs reads. */
+
+/* Wide tables scroll sideways inside the panel, not the panel itself. */
+.xy-scroll {
+  margin: 10px 12px 0;
+  overflow-x: auto;
+}
+
+.xy-table {
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.xy-table th,
+.xy-table td {
+  padding: 2px;
+  vertical-align: bottom;
+  text-align: start;
+  font-weight: 400;
+}
+
+.xy-table thead th {
+  color: var(--text-dim);
+  font-size: 11px;
+  padding-bottom: 4px;
+}
+
+.xy-table input,
+.xy-table select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.xy-table tbody th input {
+  width: 96px;
+}
+
+.xy-cell {
+  width: 72px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-series-head {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+.xy-series-head select {
+  min-width: 0;
+}
+
+.xy-series-name {
+  min-width: 72px;
+}
+
+.xy-row-number {
+  display: inline-block;
+  min-width: 24px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-row-actions {
+  white-space: nowrap;
+}
+
+.xy-table .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.xy-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xy-paste-hint,
+.xy-help {
+  margin: 0;
+  padding: 4px 12px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.xy-paste .mm-actions {
+  padding: 0 12px;
+}
+
+.xy-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.xy-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}

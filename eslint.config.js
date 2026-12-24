@@ -67,6 +67,17 @@ export default tseslint.config(
     },
   },
 
+  // The service worker: plain JavaScript, copied into the build as it is.
+  {
+    files: ["src/pwa/sw.js"],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "script",
+      globals: globals.serviceworker,
+    },
+  },
+
   // Node-side code: MCP server, browser-driven tests, tooling.
   {
     files: ["mcp/**/*.ts", "tests/**/*.mts", "scripts/**/*.mjs", "*.config.{ts,js}"],

@@ -3,6 +3,20 @@ import { useT } from "../i18n";
 
 /** Two letters per family: short enough for a tab, distinct from each other. */
 const KIND_TAG: Record<DiagramKind, string> = {
+  journey: "UJ",
+  radar: "RD",
+  xychart: "XY",
+  pie: "PI",
+  railroad: "RR",
+  agentflow: "AF",
+  cynefin: "CY",
+  venn: "VN",
+  treeview: "TV",
+  treemap: "TM",
+  packet: "PK",
+  quadrant: "QD",
+  wardley: "WM",
+  gantt: "GN",
   flowchart: "FL",
   state: "ST",
   er: "ER",
@@ -11,6 +25,16 @@ const KIND_TAG: Record<DiagramKind, string> = {
   architecture: "AR",
   c4: "C4",
   requirement: "RQ",
+  mindmap: "MM",
+  timeline: "TL",
+  kanban: "KB",
+  sankey: "SK",
+  gitgraph: "GG",
+  block: "BL",
+  usecase: "UC",
+  swimlane: "SW",
+  ishikawa: "IK",
+  eventmodeling: "EM",
 };
 
 /**

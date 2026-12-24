@@ -29,6 +29,25 @@
  * most PDF pipelines all drop it, leaving boxes with no words in them.
  */
 import { labelLines } from "../model/label";
+import { labelRuns, plainLines, type Run } from "../model/markdownLabel";
+import { branchColours, linkPath, linkWidth, mindmapFont, shapePath } from "./mindmap";
+import { periodParts, sectionColours, TL, TL_FONTS } from "./timeline";
+import { sankeyMarkup } from "./sankeySvg";
+import { gitMarkup } from "./gitSvg";
+import { ucActorMarkup, ucCaseBody } from "./ucSvg";
+import { ikMarkup } from "./ikSvg";
+import { emMarkup } from "./emSvg";
+import { FAMILY_MARKUP } from "./familyMarkup";
+import { canRender, SUPPORTED } from "./families";
+import { esc, n } from "./svgText";
+import {
+  cardTextWidth,
+  kanbanColours,
+  KB,
+  KB_FONTS,
+  priorityColour,
+  wrapWords,
+} from "./kanban";
 import { IMG_SIZE, labelSize, requirementRows } from "../model/types";
 import { readableLabel, styleProps } from "../model/nodeStyle";
 import {
@@ -37,6 +56,11 @@ import {
   type AnyNode,
   type DiagramKind,
   type ClassDefs,
+  type MindmapNode,
+  type KanbanCardData,
+  type KanbanColumnData,
+  type TimelinePeriodData,
+  type TimelineSectionData,
   type FlowEdge,
   type SeqItem,
   type ShapeNodeData,
@@ -76,33 +100,7 @@ import { markerDefs } from "./markers";
 import { blockFrames, messageRows, sequenceGeometry } from "./sequence";
 import { pointsAttr, shapeGeometry } from "./shapes";
 
-/**
- * The families that have a drawing here.
- *
- * All eight. The two before the requirement family did so for reasons rather than for want
- * of typing, and both are settled: an architecture service is an icon, and
- * icons now come in resolved through `RenderOptions.icons` so the emitter stays
- * pure and sync; a sequence diagram is not routed at all, and has its own
- * geometry in `render/sequence.ts`.
- *
- * The guard stays for a kind this build does not know — Mermaid grows families,
- * and one parsed but not drawn should say so rather than come back empty.
- */
-const SUPPORTED = new Set<DiagramKind>([
-  "sequence",
-  "flowchart",
-  "state",
-  "er",
-  "class",
-  "c4",
-  "architecture",
-  "requirement",
-]);
-
-/** Whether this family has a drawing here, for callers deciding a route. */
-export function canRender(kind: DiagramKind): boolean {
-  return SUPPORTED.has(kind);
-}
+export { canRender };
 
 /** Thrown for a diagram family this cannot draw yet. */
 export class UnsupportedFamilyError extends Error {
@@ -150,30 +148,6 @@ export interface RenderOptions {
    * editor does with an imported icon pack.
    */
   icons?: Record<string, string>;
-}
-
-/**
- * Text going into markup.
- *
- * Every label here is untrusted: it arrives from a `?code=` link, from the
- * embed bridge, or from a file somebody opened. The output is a string nobody
- * will parse again before putting it on a page, so this is the only thing
- * standing between a diagram and script in whatever document embeds it.
- * Applied to *all* text and *all* attribute values, without exception, rather
- * than to the ones that look dangerous.
- */
-function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-/** Numbers, short enough to read and precise enough to draw. */
-function n(v: number): string {
-  return String(Math.round(v * 100) / 100);
 }
 
 /**
@@ -303,6 +277,32 @@ interface TextBlock {
    * the value after it reads first. Same font, so the line measures the same.
    */
   dimPrefix?: string;
+  /** `text` is a Mermaid markdown string: draw its bold and italic. */
+  markdown?: boolean;
+}
+
+/** One styled piece of a line, as a tspan — or bare text when it is plain. */
+function runMarkup(run: Run): string {
+  if (!run.bold && !run.italic) return esc(run.text);
+  const weight = run.bold ? ` font-weight="700"` : "";
+  const style = run.italic ? ` font-style="italic"` : "";
+  return `<tspan${weight}${style}>${esc(run.text)}</tspan>`;
+}
+
+/**
+ * The runs between two offsets of the line they make up — the part of a
+ * markdown line that one wrapped line holds.
+ */
+function sliceRuns(runs: Run[], start: number, end: number): Run[] {
+  const out: Run[] = [];
+  let at = 0;
+  for (const run of runs) {
+    const from = Math.max(start, at);
+    const to = Math.min(end, at + run.text.length);
+    if (to > from) out.push({ ...run, text: run.text.slice(from - at, to - at) });
+    at += run.text.length;
+  }
+  return out;
 }
 
 /**
@@ -330,13 +330,24 @@ function textStack(
     h: number;
     ascent: number;
     dim?: string;
+    runs?: Run[];
   };
   const lines: Line[] = [];
 
   for (const block of blocks) {
     let first = true;
-    for (const raw of labelLines(block.text)) {
-      for (const line of wrapText(raw, block.font, opts.width, metrics)) {
+    for (const lineRuns of labelRuns(block.text, block.markdown)) {
+      const raw = lineRuns.map((r) => r.text).join("");
+      // Wrapped as bold when any of it is, so a bold word never runs past
+      // the edge it was measured against.
+      const wrapFont = lineRuns.some((r) => r.bold)
+        ? { ...block.font, weight: 600 }
+        : block.font;
+      let cursor = 0;
+      for (const line of wrapText(raw, wrapFont, opts.width, metrics)) {
+        const found = raw.indexOf(line, cursor);
+        const start = found < 0 ? cursor : found;
+        cursor = start + line.length;
         const size = metrics.measure(line, block.font);
         const dim =
           first && block.dimPrefix && line.startsWith(block.dimPrefix)
@@ -350,6 +361,7 @@ function textStack(
           h: size.height,
           ascent: size.ascent,
           ...(dim ? { dim } : {}),
+          ...(block.markdown ? { runs: sliceRuns(lineRuns, start, start + line.length) } : {}),
         });
       }
     }
@@ -373,9 +385,11 @@ function textStack(
       // The dimmed run is a tspan inside the line's own, so it inherits the
       // line's font and fill and only takes the opacity the «stereotype»
       // above it is drawn with.
-      const body = l.dim
-        ? `<tspan opacity="0.7">${esc(l.dim)}</tspan>${esc(l.text.slice(l.dim.length))}`
-        : esc(l.text);
+      const body = l.runs
+        ? l.runs.map(runMarkup).join("")
+        : l.dim
+          ? `<tspan opacity="0.7">${esc(l.dim)}</tspan>${esc(l.text.slice(l.dim.length))}`
+          : esc(l.text);
       return (
         `<tspan x="${n(x)}" y="${n(baseline)}" font-size="${n(l.font.size)}"` +
         ` font-family="${esc(l.font.family)}"${weight}${l.attrs}>${body}</tspan>`
@@ -413,13 +427,16 @@ function shapeLabel(node: AnyNode, w: number, h: number, classDefs: ClassDefs): 
     boxless ||
     (node.style?.width != null && (w < COMPACT_SHAPE.width || h < COMPACT_SHAPE.height));
   const padX = slim ? SLIM_LABEL_PAD_X : BOXES.shape.padX;
-  return textStack([{ text: data.label, font, align: "middle", attrs }], {
-    x: padX / 2,
-    width: w - padX,
-    top: 0,
-    height: h,
-    place: "centre",
-  });
+  return textStack(
+    [{ text: data.label, font, align: "middle", attrs, markdown: data.markdown }],
+    {
+      x: padX / 2,
+      width: w - padX,
+      top: 0,
+      height: h,
+      place: "centre",
+    },
+  );
 }
 
 /**
@@ -709,6 +726,16 @@ function nodeInner(
   switch (node.type) {
     case "shape":
       return shapeMarkup(node, w, h, classDefs) + shapeLabel(node, w, h, classDefs);
+    case "uccase":
+      return ucCaseBody(node.data.shape, w, h, paint) + shapeLabel(node, w, h, classDefs);
+    case "ucactor":
+      return ucActorMarkup(
+        node.data.label,
+        node.data.actorType,
+        w,
+        custom.stroke,
+        custom.color,
+      );
     case "state":
       return stateMarkup(node, w, h, node.data.label, classDefs);
     case "entity": {
@@ -859,11 +886,22 @@ function groupMarkup(
   const { font, attrs } = labelFace(custom, FONTS.groupTitle);
   return (
     frame +
-    textStack([{ text: title, font, align: "start", attrs }], {
-      x: GROUP_TITLE.padX / 2,
-      width: w - GROUP_TITLE.padX,
-      top: GROUP_TITLE.padY / 2,
-    })
+    textStack(
+      [
+        {
+          text: title,
+          font,
+          align: "start",
+          attrs,
+          markdown: isGroup(node) && Boolean(node.data.markdown),
+        },
+      ],
+      {
+        x: GROUP_TITLE.padX / 2,
+        width: w - GROUP_TITLE.padX,
+        top: GROUP_TITLE.padY / 2,
+      },
+    )
   );
 }
 
@@ -874,19 +912,19 @@ function groupMarkup(
  * could go, down to the padding: a label placed clear of a box and then drawn
  * wider than the space claimed for it is back to overlapping the box.
  */
-function edgeLabelMarkup(text: string, at: { x: number; y: number }): string {
+function edgeLabelMarkup(text: string, at: { x: number; y: number }, markdown = false): string {
   if (!text) return "";
-  const { w, h } = plateSize(text);
-  const lines = labelLines(text);
+  const { w, h } = plateSize(text, markdown);
+  const lines = labelRuns(text, markdown);
   // One line per `<br>`, stacked about the middle of the plate.
   const step = (h - LABEL_PAD.y * 2) / lines.length;
   const body =
     lines.length === 1
-      ? esc(text)
+      ? lines[0].map(runMarkup).join("")
       : lines
           .map(
-            (line, i) =>
-              `<tspan x="${n(w / 2)}"${i ? ` dy="${n(step)}"` : ""}>${esc(line)}</tspan>`,
+            (runs, i) =>
+              `<tspan x="${n(w / 2)}"${i ? ` dy="${n(step)}"` : ""}>${runs.map(runMarkup).join("")}</tspan>`,
           )
           .join("");
   const y = h / 2 - ((lines.length - 1) * step) / 2;
@@ -1083,7 +1121,7 @@ function sequenceMarkup(
       from === to
         ? `M ${n(from)},${n(y)} L ${n(from + 40)},${n(y)} L ${n(from + 40)},${n(y + 18)} L ${n(from)},${n(y + 18)}`
         : `M ${n(from)},${n(y)} L ${n(to)},${n(y)}`;
-    parts.push(`<path class="e" d="${d}"${edgeAttrs(edge)}/>`);
+    parts.push(`<path class="e" data-id="${esc(edge.id)}" d="${d}"${edgeAttrs(edge)}/>`);
     parts.push(
       edgeLabelMarkup(edge.data?.label ?? "", {
         x: from === to ? from + 60 : (from + to) / 2,
@@ -1098,11 +1136,255 @@ function sequenceMarkup(
     const b = boxes.get(node.id);
     if (!b) continue;
     parts.push(
-      `<g transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, icons, classDefs)}</g>`,
+      `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, icons, classDefs)}</g>`,
     );
   }
 
   return { markup: parts.join(""), bounds: { ...geo.bounds, minX, maxX } };
+}
+
+/**
+ * A mindmap: its links, then its ideas over them. Not routed — a link is the
+ * curve `render/mindmap.ts` defines, as on the canvas — and every colour is
+ * written inline, since this document carries no stylesheet of the app's and
+ * a presentation attribute would lose to the one it does carry.
+ */
+function mindmapMarkup(
+  nodes: AnyNode[],
+  edges: FlowEdge[],
+  boxes: Map<string, { x: number; y: number; w: number; h: number }>,
+  theme: PaletteName,
+): string {
+  const ideas = new Map(
+    nodes.filter((n): n is MindmapNode => n.type === "mindmap").map((n) => [n.id, n]),
+  );
+  const links = edges
+    .map((edge) => {
+      const parent = ideas.get(edge.source);
+      const child = ideas.get(edge.target);
+      const a = boxes.get(edge.source);
+      const b = boxes.get(edge.target);
+      if (!parent || !child || !a || !b) return "";
+      const d = linkPath(a, b, parent.data.shape, child.data.shape);
+      const line = branchColours(child.data.branch, theme).line;
+      return (
+        `<path class="e" data-id="${esc(edge.id)}" d="${d}" ` +
+        `style="stroke:${line};stroke-width:${linkWidth(child.data.depth)}"/>`
+      );
+    })
+    .join("");
+
+  const metrics = textMetrics();
+  const drawn = [...ideas.values()]
+    .map((node) => {
+      const b = boxes.get(node.id);
+      if (!b) return "";
+      const { shape, depth, branch, label, markdown, icon } = node.data;
+      const colour = branchColours(branch, theme);
+      const fill = shape === "default" ? "none" : depth === 0 ? colour.rootFill : colour.fill;
+      const width = shape === "default" ? 2.5 : 2;
+      const outline =
+        `<path class="mmo" d="${shapePath(shape, b.w, b.h)}" ` +
+        `style="fill:${fill};stroke:${colour.line};stroke-width:${width}"/>`;
+      const font = mindmapFont(depth);
+      const text = textStack([{ text: label, font, align: "middle", markdown }], {
+        x: 6,
+        width: b.w - 12,
+        top: 0,
+        height: b.h,
+        place: "centre",
+      });
+      // The canvas marks an idea that carries an icon with a small diamond in
+      // its branch's colour, left of the words; so does the picture.
+      let mark = "";
+      if (icon) {
+        const words = Math.max(
+          0,
+          ...plainLines(label, markdown).map((l) => metrics.measure(l, font).width),
+        );
+        const cx = b.w / 2 - words / 2 - 9;
+        const cy = b.h / 2;
+        mark = `<path d="M ${n(cx)},${n(cy - 4)} L ${n(cx + 4)},${n(cy)} L ${n(cx)},${n(cy + 4)} L ${n(cx - 4)},${n(cy)} Z" style="fill:${colour.line}"/>`;
+      }
+      return `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${outline}${mark}${text}</g>`;
+    })
+    .join("");
+  return links + drawn;
+}
+
+/**
+ * A timeline: each period's name, its stretch of the axis, its dot and its
+ * events; each section's band; the title. Geometry from `render/timeline.ts`,
+ * which the canvas draws with too; colours inline, as for the mindmap.
+ */
+function timelineMarkup(
+  nodes: AnyNode[],
+  boxes: Map<string, { x: number; y: number; w: number; h: number }>,
+  theme: PaletteName,
+): string {
+  const c = PALETTE[theme];
+  const box = (r: { x: number; y: number; w: number; h: number }, style: string) =>
+    `<rect class="mmo" x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" rx="6" style="${style}"/>`;
+  const words = (
+    text: string,
+    r: { x: number; y: number; w: number; h: number },
+    font: { family: string; size: number; weight: number },
+    align: "middle" | "start" = "middle",
+  ) =>
+    textStack([{ text, font, align }], {
+      x: r.x + TL.padX,
+      width: r.w - TL.padX * 2,
+      top: r.y,
+      height: r.h,
+      place: "centre",
+    });
+
+  // Lines first, so a neighbour's stretch of axis never crosses a name.
+  const lines: string[] = [];
+  const drawn: string[] = [];
+  for (const node of nodes) {
+    const b = boxes.get(node.id);
+    if (!b) continue;
+    const at = `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">`;
+    if (node.type === "tlperiod") {
+      const d = node.data as TimelinePeriodData;
+      const colour = sectionColours(d.sectionIndex, theme);
+      const parts = periodParts(b.w, d.events.length, d.direction, d.headerW ?? TL.minWidth);
+      const [x1, y1, x2, y2] = parts.axis;
+      lines.push(
+        `<g transform="translate(${n(b.x)},${n(b.y)})">` +
+          `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" style="stroke:${c.edge};stroke-width:2"/>` +
+          (parts.connector
+            ? `<line x1="${n(parts.connector[0])}" y1="${n(parts.connector[1])}" x2="${n(parts.connector[2])}" y2="${n(parts.connector[3])}" style="stroke:${colour.line};stroke-width:1.5;stroke-dasharray:3 3"/>`
+            : "") +
+          `<circle cx="${n(parts.dot[0])}" cy="${n(parts.dot[1])}" r="5" style="fill:${colour.line};stroke:${c.bg};stroke-width:2"/>` +
+          `</g>`,
+      );
+      const events = parts.events
+        .map(
+          (r, i) =>
+            box(r, `fill:${c.nodeFill};stroke:${colour.line};stroke-width:1`) +
+            words(d.events[i] ?? "", r, TL_FONTS.event),
+        )
+        .join("");
+      drawn.push(
+        at +
+          box(parts.header, `fill:${colour.fill};stroke:${colour.line};stroke-width:2`) +
+          words(d.label, parts.header, TL_FONTS.period) +
+          events +
+          `</g>`,
+      );
+    } else if (node.type === "tlsection") {
+      const d = node.data as TimelineSectionData;
+      const colour = sectionColours(d.sectionIndex, theme);
+      const r = { x: 0, y: 0, w: b.w, h: b.h };
+      drawn.push(
+        at +
+          box(r, `fill:${colour.rootFill};stroke:none`) +
+          `<line x1="3" y1="${n(b.h - 1.5)}" x2="${n(b.w - 3)}" y2="${n(b.h - 1.5)}" style="stroke:${colour.line};stroke-width:3"/>` +
+          words(d.label, r, TL_FONTS.section, "start") +
+          `</g>`,
+      );
+    } else if (node.type === "tltitle") {
+      drawn.push(
+        at +
+          words(String(node.data.label), { x: 0, y: 0, w: b.w, h: b.h }, TL_FONTS.title) +
+          `</g>`,
+      );
+    }
+  }
+  return lines.join("") + drawn.join("");
+}
+
+/**
+ * A kanban board: each column's panel and header with its count, each card
+ * with its priority edge, its words broken where the canvas breaks them, and
+ * its ticket and assignee. Geometry from `render/kanban.ts`, which the canvas
+ * draws with too; colours inline, as for the mindmap.
+ */
+function kanbanMarkup(
+  nodes: AnyNode[],
+  boxes: Map<string, { x: number; y: number; w: number; h: number }>,
+  theme: PaletteName,
+): string {
+  const c = PALETTE[theme];
+  const kb = kanbanColours(theme);
+  const metrics = textMetrics();
+  /** One line of text, its middle at `mid`. */
+  const line = (
+    text: string,
+    x: number,
+    mid: number,
+    font: { family: string; size: number; weight: number },
+    extra = "",
+  ) => {
+    const m = metrics.measure(text || " ", font);
+    const baseline = mid - m.height / 2 + m.ascent;
+    return (
+      `<text class="t" x="${n(x)}" y="${n(baseline)}" font-size="${n(font.size)}"` +
+      ` font-family="${esc(font.family)}" font-weight="${font.weight}"${extra}>${esc(text)}</text>`
+    );
+  };
+  const columns: string[] = [];
+  const cards: string[] = [];
+  for (const node of nodes) {
+    const b = boxes.get(node.id);
+    if (!b) continue;
+    const at = `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">`;
+    if (node.type === "kbcolumn") {
+      const d = node.data as KanbanColumnData;
+      const count = String(d.count ?? 0);
+      const countW = Math.max(22, metrics.measure(count, KB_FONTS.meta).width + 14);
+      columns.push(
+        at +
+          `<rect class="kb" x="0.5" y="0.5" width="${n(b.w - 1)}" height="${n(b.h - 1)}" rx="10" style="fill:${kb.column};stroke:${kb.border};stroke-width:1"/>` +
+          `<line x1="0.5" y1="${n(KB.headerH)}" x2="${n(b.w - 0.5)}" y2="${n(KB.headerH)}" style="stroke:${kb.border};stroke-width:1"/>` +
+          line(d.label, 12, KB.headerH / 2, KB_FONTS.column) +
+          `<rect x="${n(b.w - 12 - countW)}" y="${n(KB.headerH / 2 - 9)}" width="${n(countW)}" height="18" rx="9" style="fill:${c.bg}"/>` +
+          line(
+            count,
+            b.w - 12 - countW / 2,
+            KB.headerH / 2,
+            KB_FONTS.meta,
+            ` text-anchor="middle" opacity="0.7"`,
+          ) +
+          `</g>`,
+      );
+    } else if (node.type === "kbcard") {
+      const d = node.data as KanbanCardData;
+      const edge = priorityColour(d.priority, theme);
+      const x = KB.stripe + KB.cardPadX;
+      const words = wrapWords(d.label, cardTextWidth())
+        .map((text, i) =>
+          line(text, x, KB.cardPadY + i * KB.lineH + KB.lineH / 2, KB_FONTS.card),
+        )
+        .join("");
+      const metaMid = b.h - KB.cardPadY - KB.metaH / 2 + 3;
+      const meta =
+        d.ticket || d.assigned
+          ? (d.ticket ? line(d.ticket, x, metaMid, KB_FONTS.meta, ` opacity="0.7"`) : "") +
+            (d.assigned
+              ? line(
+                  d.assigned,
+                  b.w - KB.cardPadX,
+                  metaMid,
+                  KB_FONTS.meta,
+                  ` text-anchor="end" opacity="0.7"`,
+                )
+              : "")
+          : "";
+      cards.push(
+        at +
+          `<rect class="kb" x="0.5" y="0.5" width="${n(b.w - 1)}" height="${n(b.h - 1)}" rx="6" style="fill:${kb.card};stroke:${kb.border};stroke-width:1"/>` +
+          // The priority edge, inside the card's rounded corner.
+          `<path d="M${KB.stripe + 2},0.5 H6 A5.5,5.5 0 0 0 0.5,6 V${n(b.h - 6)} A5.5,5.5 0 0 0 6,${n(b.h - 0.5)} H${KB.stripe + 2} V0.5 Z" style="fill:${edge}"/>` +
+          words +
+          meta +
+          `</g>`,
+      );
+    }
+  }
+  return columns.join("") + cards.join("");
 }
 
 /**
@@ -1138,7 +1420,36 @@ export function renderSvg(
           options.icons ?? {},
         )
       : null;
-  const routes = sequence ? new Map<string, Point[]>() : allRoutes(nodes, edges, kind);
+  const mindmap =
+    kind === "mindmap"
+      ? mindmapMarkup(nodes, edges, boxes, theme)
+      : kind === "timeline"
+        ? timelineMarkup(nodes, boxes, theme)
+        : kind === "kanban"
+          ? kanbanMarkup(nodes, boxes, theme)
+          : kind === "ishikawa"
+            ? ikMarkup(nodes, boxes, theme)
+            : kind === "eventmodeling"
+              ? emMarkup(nodes, edges, boxes, theme)
+              : (FAMILY_MARKUP[kind]?.(nodes, edges, boxes, theme) ?? null);
+  const sankey = kind === "sankey" ? sankeyMarkup(nodes, edges, boxes, theme) : null;
+  // A git graph's direction is its nodes': the layout put them that way.
+  const gitDir = nodes.find((nd) => nd.type === "gtcommit")?.data.direction;
+  const git =
+    kind === "gitgraph"
+      ? gitMarkup(
+          nodes,
+          edges,
+          boxes,
+          theme,
+          gitDir === "TB" || gitDir === "TD" || gitDir === "BT",
+          gitDir === "BT",
+        )
+      : null;
+  const routes =
+    sequence || mindmap !== null || sankey || git
+      ? new Map<string, Point[]>()
+      : allRoutes(nodes, edges, kind);
 
   // The extent of everything drawn, nodes and routes both: an edge that loops
   // out around a node reaches past every box.
@@ -1159,6 +1470,11 @@ export function renderSvg(
     grow(b.x + b.w, b.y + b.h);
   }
   for (const points of routes.values()) for (const p of points) grow(p.x, p.y);
+  for (const [x, y] of git?.extent ?? []) grow(x, y);
+  if (sankey && Number.isFinite(sankey.minX)) {
+    grow(sankey.minX, y1);
+    grow(sankey.maxX, y1);
+  }
   if (sequence) {
     grow(sequence.bounds.minX - 10, 0);
     grow(sequence.bounds.maxX + 10, sequence.bounds.maxY);
@@ -1181,7 +1497,7 @@ export function renderSvg(
     .map((node) => {
       const b = boxes.get(node.id);
       if (!b) return "";
-      return `<g transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, options.icons ?? {}, options.classDefs ?? {})}</g>`;
+      return `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, options.icons ?? {}, options.classDefs ?? {})}</g>`;
     })
     .join("");
 
@@ -1189,7 +1505,7 @@ export function renderSvg(
     .map((edge) => {
       const points = routes.get(edge.id);
       if (!points || points.length < 2) return "";
-      return `<path class="e" d="${roundedPolyline(points)}"${edgeAttrs(edge)}/>`;
+      return `<path class="e" data-id="${esc(edge.id)}" d="${roundedPolyline(points)}"${edgeAttrs(edge)}/>`;
     })
     .join("");
 
@@ -1197,11 +1513,12 @@ export function renderSvg(
   // land on a box or on its neighbour is slid clear, which can only be decided
   // for all of them together. The canvas asks the same question of the same
   // module, so a diagram exports with its labels where they were on screen.
-  const placed = sequence ? new Map() : allLabels(nodes, edges, kind);
+  const placed =
+    sequence || mindmap !== null || sankey || git ? new Map() : allLabels(nodes, edges, kind);
   const labelMarkup = edges
     .map((edge) => {
       const at = placed.get(edge.id);
-      return at ? edgeLabelMarkup(at.text, at.at) : "";
+      return at ? edgeLabelMarkup(at.text, at.at, at.markdown) : "";
     })
     .join("");
 
@@ -1242,7 +1559,7 @@ export function renderSvg(
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.
-    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : edgeMarkup + nodeMarkup + labelMarkup}</g>` +
+    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : git ? git.markup : (mindmap ?? edgeMarkup + nodeMarkup + labelMarkup)}</g>` +
     `</svg>`
   );
 }

@@ -1,0 +1,44 @@
+/* A pie chart's slices on the canvas. Every slice's box is the whole pie:
+   only its wedge takes a click, so the slices under it can be picked too. */
+
+.react-flow__node.react-flow__node-pipicture,
+.react-flow__node.react-flow__node-pislice,
+.pic-picture,
+.pic-slice {
+  pointer-events: none !important;
+}
+
+.pic-picture,
+.pic-slice {
+  display: block;
+  overflow: visible;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.pic-ring {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.pic-title,
+.pic-legend {
+  fill: var(--text);
+}
+
+.pic-wedge {
+  pointer-events: visiblePainted;
+  stroke: var(--bg);
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.pic-slice.selected .pic-wedge {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+.pic-share {
+  fill: #ffffff;
+  pointer-events: none;
+}

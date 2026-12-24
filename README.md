@@ -9,8 +9,8 @@ A draw.io-style diagram editor with **two-way sync to Mermaid code**. Edit visua
 other. Because the document _is_ standard Mermaid, LLMs can generate, read, and
 modify your diagrams as plain text, and anything they produce opens on the canvas.
 
-Runs entirely on your own machine — in a browser, as a desktop app, or inside
-VS Code. No server, no accounts, nothing leaves it. Self-host by serving the
+Runs entirely on your own machine — in a browser, as a desktop app, inside
+VS Code or inside Obsidian. No server, no accounts, nothing leaves it. Self-host by serving the
 `dist/` folder from any static file server.
 
 <p align="center">
@@ -45,6 +45,13 @@ place, and the rest of the document is left alone. It is on the
 [Marketplace](https://marketplace.visualstudio.com/items?itemName=naxeris.archyne)
 and on [Open VSX](https://open-vsx.org/extension/naxeris/archyne), for
 VSCodium, Cursor, Windsurf, Gitpod and Theia.
+
+Or in Obsidian: the [Obsidian plugin](extensions/obsidian/README.md) opens a
+` ```mermaid ` block on the canvas beside its note — from the command palette,
+the editor's context menu or a button on the block in reading view — and
+writes every edit back into that block alone; a `.mmd` file in the vault opens
+straight on the canvas. It is not in Community plugins yet; the README says how
+to build and install it.
 
 Desktop builds for Windows, macOS and Linux are attached to every
 [release](https://github.com/archyne/archyne/releases/latest). They are **not
@@ -93,14 +100,26 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `gantt`, `pie`, `mindmap`
-and friends — still open, rendered read-only, with the Mermaid code fully
+Diagram families Archyne has no visual editor for — `treemap` and the
+newest betas — still open, rendered read-only, with the Mermaid code fully
 editable and the file untouched on save.
+
+### Offline, and as an installed app
+
+The web version keeps working with no network once it has been opened: the
+editor and every renderer are stored by the browser on the first visit (about
+8 MB). The vendor icon packs and the local model are stored the first time
+they are used instead, so nobody downloads 50 MB they may never need.
+**⋯ → Install as an app** (or the browser's own install button) gives it a
+window and a launcher of its own; installed, it opens `.mmd` files from the
+file manager, and Save writes back to them. A self-hosted copy served over
+https behaves the same.
 
 ## Importing files that are not Mermaid
 
 **Import…** (in the overflow menu) takes seven other formats and converts each
-into the Mermaid diagram it most nearly is. It is deliberately not the same
+into the Mermaid diagram it most nearly is, and opens the Mermaid already
+inside a Markdown file or a `.zip`, one tab per diagram. It is deliberately not the same
 action as Open: opening a file means editing it and saving it back, and an
 import is never written back.
 
@@ -129,6 +148,8 @@ come across is counted rather than passed over in silence.
 | **Visio** `.vsdx`                | flowchart                  | Shapes by master, text, literal colours, connectivity, page geometry.                                                                                                |
 | **Lucidchart** `.lucid`          | flowchart                  | Shapes by type, text, colours, connections and labels, line styles, hand-routed corners, geometry.                                                                   |
 | **Excalidraw** `.excalidraw`     | flowchart                  | Boxes, ellipses, diamonds, bound text, bound arrows, frames, geometry.                                                                                               |
+| **Markdown** `.md` `.mdx`        | every diagram in it        | Each Mermaid fence, one tab each, named after the heading above it.                                                                                                  |
+| **ZIP** of `.mmd` files          | every diagram in it        | One tab per file — what **Export all diagrams** writes.                                                                                                              |
 
 ### Graphviz DOT
 
@@ -272,7 +293,79 @@ choose.
 Setup, the CORS settings the web version needs, and where secrets go:
 [docs/generate.md](docs/generate.md).
 
+## Exporting a whole workspace
+
+**⋯ → Export all diagrams…** writes every open document into one file:
+either a single Markdown document, a heading and a ` ```mermaid ` fence per
+diagram, which GitHub, GitLab, Obsidian and most wikis draw as it is, or a
+`.zip` of `.mmd` files for a repository's diagrams folder. Both are ordinary
+files rather than a project format of Archyne's own, and **Import** reads
+either one back into the same tabs.
+
+## Version history
+
+**⋯ → Version history…** (or the command palette) shows each document's
+earlier versions, which Archyne keeps in your browser without being asked:
+when a diagram is opened or saved,
+every few minutes while you work, when an agent rewrites the file through the
+MCP server, and before Generate or Reload from disk replace the drawing. Type
+a name and **Save version** to keep a moment for good.
+
+Click any version to compare it with what is on screen. The comparison is one
+picture of both, element by element — what was added in green, what was
+removed put back faded where it used to be, what changed in amber, what moved
+in blue — or the Mermaid text line by line. Reordering lines, or switching the
+diagram's direction, is not mistaken for an edit. **Restore this version** is
+an ordinary edit: Ctrl+Z takes it back.
+
+## Sharing a diagram as a link
+
+**⋯ → Copy share link** puts the diagram, layout included, inside a link.
+It travels compressed in the fragment — the part after `#` — which a browser
+never sends to the server, so opening the link uploads nothing and whoever
+hosts the page never sees the diagram. There is no account and no storage
+behind it: the link _is_ the diagram.
+
+The link opens in a new tab beside whatever you were working on, never on top
+of it. It uses Mermaid Live's `#pako:` format, so a link from either tool
+opens in the other: swap `mermaid.live/edit` for `archyne.github.io/archyne/`
+and keep the rest. On a self-hosted copy, links point at that copy.
+
 ## Embedding Archyne in another app
+
+### A diagram on any page, read-only
+
+**⋯ → Copy embed code** gives an `<iframe>` to paste into a wiki, a blog or a
+docs site:
+
+```html
+<iframe
+  src="https://archyne.github.io/archyne/view.html#pako:…"
+  title="Order flow"
+  width="100%"
+  height="480"
+  style="border:0"
+  loading="lazy"
+></iframe>
+```
+
+It opens the viewer, a page of its own that loads the renderer and none of
+the editor — about a third of the editor's download. The diagram is drawn as
+the SVG export draws it, layout, routing and vendor icons included, with zoom
+and pan; families Archyne has no drawing for are drawn by Mermaid. Like a
+share link, the diagram is in the fragment, so the server that hosts the
+viewer never receives it, and the viewer stores nothing.
+`?theme=light` or `?theme=dark` fixes the theme (otherwise it follows the
+reader's system), `&bg=transparent` lets the page show through, and `&edit=0`
+removes the **Edit in Archyne** link.
+
+On a site you build yourself, the
+[`archyne-render`](packages/render/README.md) package has a web component
+instead: `import "archyne-render/element"` and write the diagram between
+`<archyne-diagram>` tags. It draws inline SVG rather than an iframe, so it
+scales with the text, prints, and loads no viewer page at all.
+
+### The full editor, driven by your app
 
 Load the app with `?embed=1` inside an iframe and talk to it over
 `postMessage`. In embed mode Archyne never touches localStorage — the host
@@ -319,6 +412,9 @@ Embedded, Archyne starts from the "system" theme unless the user saved
 another: inside an iframe that is the host page's `color-scheme`, so set
 `color-scheme: light` or `dark` on your page and the editor follows it, also
 when it changes.
+A host with a theme switch of its own can also say which it is in:
+`{ type: "theme", theme: "light" }` or `"dark"` applies it for the session
+without saving it as the user's choice.
 
 ## MCP server — let agents edit your diagrams
 
@@ -373,11 +469,12 @@ the other version.
 
 ## Current scope
 
-Eight Mermaid diagram families, all with visual editing and two-way sync.
-Anything else Mermaid can draw — gantt, pie, mindmap, timeline — opens
-read-only, rendered rather than refused.
+Thirty-two Mermaid diagram families, all with visual editing and two-way
+sync. Anything else Mermaid
+can draw — the newest betas — opens read-only, rendered rather than refused.
 
 - **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
+  **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
   subgraphs as groups (create/dissolve from the toolbar), and full
   `classDef`/`style` round-trip with color pickers in the inspector.
 - **State diagrams** (`stateDiagram-v2`) — states, start/end pseudo-states,
@@ -424,6 +521,230 @@ read-only, rendered rather than refused.
   templates show how: a block definition diagram as a class diagram of
   «block»s, a state machine, and an activity, beside a requirements model of
   the same system. See [`docs/sysml.md`](docs/sysml.md).
+- **Mindmaps** (`mindmap`) — the tree laid out for you, the root in the
+  middle and its branches balanced on both sides, each branch in a colour of
+  its own. Grow it from the keyboard as mindmap tools do: **Tab** adds a
+  child, **Enter** a sibling, **Alt+↑/↓** reorders, **Delete** removes a
+  whole branch, and dragging from one idea to another moves a branch under
+  it. All seven of Mermaid's outlines (plain, square, rounded, circle,
+  cloud, bang, hexagon), icons, classes, and bold and italic labels; the
+  file keeps its own style, written back line for line when nothing changed.
+  Loaded only when a mindmap is opened.
+- **Timelines** (`timeline`) — periods on an axis with their events under
+  them, left to right or top to bottom, sections as coloured bands and the
+  title above. **Enter** adds a period, **Tab** an event, **Alt+arrows**
+  move one along the axis; double-click a period or section to rename it,
+  and set events and sections in the inspector. Deleting a section keeps its
+  periods. Loaded only when a timeline is opened.
+- **Kanban boards** (`kanban`) — columns of cards, each card with its
+  assignee, ticket and priority (a coloured edge). **Drag** a card to another
+  column or another place in its own and it lands where you let it go;
+  **Enter** adds a card, **Alt+arrows** move one a place up or down or a
+  column across. Double-click a card or column to rename it; set the rest in
+  the inspector. Deleting a column deletes its cards. Loaded only when a
+  board is opened.
+- **Sankey diagrams** (`sankey-beta`) — nodes as bars, each as tall as what
+  passes through it, and flows as bands as wide as their amounts, laid out
+  the way Mermaid lays them out: sources first, ends last. **Drag** from one
+  bar to another to add a flow; **Enter** adds a node fed by the selected
+  one. Pick a bar to rename it — every flow that names it follows — and set
+  its flows' amounts; pick a band to set its amount or move its ends. A flow
+  that would come back round is refused, since Mermaid's drawing fails on
+  one ("circular link"), and a file that already has one shows its loop in
+  red. With nothing picked, the flows are a table beside the canvas, each
+  node with what flows in and out, and rows pasted from a spreadsheet or a
+  CSV replace them. Comments and untouched lines are kept as written.
+  Loaded only when a sankey diagram is opened.
+- **Git graphs** (`gitGraph`) — commits on a lane per branch, in the order
+  made and in Mermaid's lane order, each marked as Mermaid marks it (merge,
+  highlight, reverse, cherry-pick), with its id and tag; left to right, top
+  to bottom or bottom to top. Pick a commit to rename, tag or retype it —
+  the cherry-picks that name it follow — and to add a commit after it, a
+  branch off it (the steps after it stay where they were), another branch
+  merged in, or a copy cherry-picked onto another branch: only branches that
+  exist at that point are offered. **Enter** adds a commit, **Alt+arrows**
+  move one a step — past a switch of branch, onto the other. Pick a branch's
+  label to rename it in every step or commit on it. Links between lanes
+  never run through a commit or an id. With nothing picked, the steps are a
+  list beside the canvas; a file Mermaid refuses — a switch to a branch not
+  yet made, a merge with nothing new — opens there, the step marked with
+  why. Loaded only when a git graph is opened.
+- **Block diagrams** (`block-beta`) — blocks in the grid they describe:
+  each in its group's columns, as wide as it spans, groups framing grids of
+  their own, spaces left empty, `style` colours painted. Pick a block to
+  relabel it (or double-click), change its shape (all fourteen), width, id
+  — renamed in its links and styles — and place; **Enter** adds a block
+  beside it, **Alt+arrows** swap it with its neighbour. Pick a group for its
+  columns, or to add inside it. **Drag** from one block to another to link
+  them; pick a link to label or delete it; a deleted block takes its links
+  with it. With nothing picked, the grid editor is beside the canvas, and a
+  file Mermaid refuses opens there. Loaded only when a block diagram is
+  opened.
+- **Use case diagrams** (`usecase-beta`) — actors as figures, use cases as
+  ellipses (or boxes), system boundaries as frames, notes, and every
+  relationship drawn as Mermaid draws it: an association's head, an include
+  or extend dashed with its keyword, a generalization's hollow triangle.
+  Laid out once and then yours to arrange, the places kept like a
+  flowchart's. Add actors and use cases from the palette; **drag** from one
+  to another to relate them; pick a relationship to label it, change its
+  head, or make it an include, extend or generalization — only what Mermaid
+  takes between its two ends is offered. Renaming, reshaping and deleting
+  edit the file where each thing is written: metadata, stereotypes,
+  comments and the rest stay as they were. Loaded only when a use case
+  diagram is opened.
+- **Swimlane diagrams** (`swimlane-beta`) — Mermaid's flowchart with lanes:
+  each top-level subgraph is a lane, a band across the page as long as the
+  whole process, and every step sits in its lane where it happens in the
+  flow. Everything a flowchart's canvas does works here — the shapes, the
+  icons, labels, styles — and dragging a step into another lane moves it
+  there in the file. **Auto-layout** puts the steps back in order along the
+  lanes: columns top to bottom, rows left to right.
+- **Fishbone diagrams** (`ishikawa-beta`) — an effect and its causes, drawn
+  as Mermaid draws them: the effect the head on the right, the spine
+  running left from it, each category a bone slanting off it — above, then
+  below, in pairs — and its causes along the bone, a cause's own causes
+  indented under it. Edited like a mindmap: **Tab** adds a cause inside the
+  one picked, **Enter** one after it, **Alt+arrows** move it past its
+  sibling, and deleting takes what is under it. With nothing picked, the
+  effect is in the inspector. Laid out from the outline every time;
+  comments and indentation are kept as written.
+- **Event models** (`eventmodeling`) — a system told as a timeline, laid
+  out as Mermaid lays one out: screens and automations, commands and read
+  models, events, each in its lane (a lane of its own for each namespace),
+  the frames left to right in the order written, and the relations Mermaid
+  draws — the `->>` written, and from the order the rest. A frame is
+  renamed, retyped, given data or made a reset frame in its line; **Enter**
+  adds the frame that usually follows it (a command after a screen, an
+  event after a command…), **Alt+arrows** move it along the timeline, and
+  a drag to a later frame writes a `->>`. Notes, scenarios and data blocks
+  are kept as written. Unlike Mermaid 12.3, frames never land on one
+  another, and a namespace's frames share its lane.
+- **Gantt charts** (`gantt`) — on the canvas, drawn as Mermaid draws them
+  from the dates Mermaid works out: a row per task, each section on its
+  band, a bar from each task's start to its end in Mermaid's colours (done,
+  in progress, critical), a milestone a diamond, excluded days shaded, the
+  axis in the chart's `axisFormat`. A day has a width, so a plan of a week
+  and one of a year are both readable. A task picked has its name, status,
+  critical and milestone flags, id, start (a date or `after a1`) and
+  duration or end; **Enter** adds a task after it, **Alt+↑/↓** move it
+  among its section's, and a bar dragged along the axis starts on another
+  day (one that starts after another task stays put, and says why). With
+  nothing picked, the task list is in the inspector. Only the line a change
+  touches is rewritten — the rest of the plan, its comments and its `click`
+  lines stay exactly as written.
+- **Wardley maps** (`wardley-beta`) — drawn as Mermaid draws them: evolution
+  along the bottom through its stages, visibility up the side, each
+  component a circle where its line puts it, anchors in bold, pipelines,
+  evolve arrows, inertia, sourcing, notes, annotations and accelerators. A
+  component is **dragged** to where it belongs and its coordinates are
+  rewritten in the style the file uses (`0.42` or `42.0`); a drag from one
+  component to another links them; **Enter** adds what the picked one
+  needs, below it and linked. Renaming a component renames it in every
+  link, evolve and pipeline that names it; deleting one takes its links. A
+  link picked can be dashed, given a flow and a label.
+- **Tree views** (`treeView-beta`) — a folder tree, drawn as Mermaid draws
+  it: the root and a row per node, indented by depth, with the lines
+  between, descriptions (`## …`) in a column of their own and highlighted
+  rows on a band. A node picked is renamed (what follows its name kept),
+  made a folder or a file, or described; **Tab** adds a file inside it,
+  **Enter** one after it, **Alt+↑/↓** move it past its sibling, and a
+  folder deleted takes what is in it. A tree written with box-drawing
+  characters (`├──`) is drawn and not edited.
+- **Venn diagrams** (`venn-beta`) — laid out as Mermaid lays them out
+  (venn.js, the same pairwise overlaps filled in): each set a circle as big
+  as its size, each written overlap's label where the circles cross, text
+  nodes in their area, styled fills kept. A set or overlap picked is
+  relabelled or given another size; a **drag** from one set to another
+  writes their union; deleting a set takes every union, text and style that
+  names it.
+- **Cynefin frameworks** (`cynefin-beta`) — drawn as Mermaid draws them:
+  the four domains in their quarters with what is done in each, the fold,
+  boundary and cliff between them, Confusion in the middle, each item a
+  badge under its domain's name, transitions as curved arrows. An item is
+  **dragged into another domain** to move it there in the file, renamed,
+  added after with **Enter**, moved among its domain's with **Alt+↑/↓** or
+  deleted; with nothing picked, the transitions are added and removed in
+  the inspector.
+- **Agent flows** (`agentflow`) — the flowchart grammar under its own
+  header, edited as a flowchart is, with a palette of agentflow's own
+  steps: tasks, tools, decisions, inputs and actions, each the shape
+  agentflow gives it, and flows grouping them (written `flow … end`). A
+  shape the canvas has no drawing of — a document, `@{ shape: lin-doc }` —
+  is drawn as a box and written back as it was.
+- **Railroad diagrams** (`railroad-beta`, and its EBNF, ABNF and PEG
+  dialects) — each rule drawn as its track, laid out as Mermaid lays it
+  out: terminals in rounded boxes, other rules in square ones, choices
+  branching, optional parts bypassed, repetitions looping back. A
+  `railroad-beta` rule picked is renamed (every `nonterminal` naming it
+  with it), its definition rewritten, a rule added after it with
+  **Enter**, moved with **Alt+↑/↓** or deleted; a dialect's rules are
+  drawn and edited in the code.
+- **Pie charts** (`pie`) — on the canvas as Mermaid draws them: a wedge per
+  slice clockwise from the top in the order written, its share on it, the
+  title over the pie and the legend beside it (values in it with
+  `showData`). A wedge picked is renamed or given another value — the
+  others follow — **Enter** adds a slice after it and **Alt+↑/↓** move it
+  round the pie. With nothing picked, the slices are a table in the
+  inspector as before, sortable, pasted into from a spreadsheet.
+- **Quadrant charts** (`quadrantChart`) — on the canvas, every quadrant,
+  label and point where Mermaid's own layout puts it. A point is
+  **dragged** to where it belongs and its coordinates are rewritten as
+  Mermaid's lexer takes them; picked, it is renamed or its place typed;
+  **Enter** adds a point beside it. With nothing picked, the inspector
+  holds the title, the axes, the quadrants' names and the plot the chart
+  had before its canvas. Comments, `classDef`s and a point's styling stay
+  as written.
+- **XY charts** (`xychart-beta`, `xychart`) — on the canvas, laid out by
+  Mermaid's own chart builder: the title, the axes with their labels, ticks
+  and titles, the legend, a bar per value and each line with a point on
+  every value. A bar or a point picked is given another value — typed, or
+  dragged along the value axis, held inside the y range when the chart gives
+  one — its category renamed, its series renamed or turned from bars to a
+  line; **Enter** adds a category after it, **Alt+←/→** move it along the
+  axis, **Delete** removes it with its value in every series. With nothing
+  picked, the data is a table in the inspector as before: **Paste data…**
+  takes a table copied from a spreadsheet or a CSV, and axis titles, the y
+  range and horizontal orientation are fields below.
+- **Radar charts** (`radar-beta`) — on the canvas as Mermaid draws them:
+  the rings (circles, or polygons through the axes), an axis per axis
+  clockwise from the top with its label, each curve through its values —
+  round, or a polygon — the title over it and the legend at its top right.
+  **Drag** a curve's point along its axis for another value, or pick it to
+  type one or rename its axis; **Enter** adds an axis after it,
+  **Alt+←/→** move it round, **Delete** removes it with its value in every
+  curve. A curve is picked by its area, renamed or deleted. With nothing
+  picked, the inspector has the radar and the table as before — each point
+  a slider to a screen reader there, a table pasted from a spreadsheet
+  replacing the values — and the scale, rings and legend below. Curves keep
+  the form they were written in, values in order or keyed by axis.
+- **User journeys** (`journey`) — on the canvas as Mermaid lays them out:
+  the actors' legend down the left, the tasks left to right under their
+  sections' bands with their actors' dots on them, a dashed line down from
+  each to its face — higher the better it went — and the arrow of time. A
+  **face dragged** up or down scores its task; a **task dragged** to another
+  place in the journey moves there, into that place's section. A task
+  picked is renamed, scored or given its actors; **Enter** adds a task after
+  it, **Alt+←/→** move it in its section, **Delete** removes it. A section
+  is renamed, given a task, or deleted with its tasks. With nothing picked,
+  the inspector has the sections and tasks with Mermaid's five faces as
+  before, and every actor with the way the journey went for them.
+- **Packet diagrams** (`packet-beta`) — on the canvas as Mermaid draws them:
+  rows of 32 bits, each field a box as wide as its bits, a field that runs
+  past the end of a row carried into the next, its first and last bit over
+  it. A field picked is renamed or made wider or narrower, and every field
+  after it is renumbered so the packet stays contiguous from bit 0, which is
+  what Mermaid wants; **Enter** adds a field after it and **Alt+←/→** move it
+  along the packet. With nothing picked, the inspector lists the fields as
+  before, with what Mermaid would refuse named and a button to close the
+  gaps.
+- **Treemaps** (`treemap-beta`) — on the canvas, laid out as Mermaid lays
+  them out (d3's squarified treemap, the same room for a section's header
+  and round what it holds): each section a box with its name and total,
+  each leaf as big as its value. A part picked is renamed or given another
+  value; **Tab** adds a part inside it, **Enter** one after it, **Alt+↑/↓**
+  move it past its sibling, and deleting a section takes what it holds.
+  With nothing picked, the outline the treemap had before its canvas is in
+  the inspector, with its problems named and fixed, and its styles.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes

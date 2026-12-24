@@ -1,6 +1,7 @@
 import { useGraphStore } from "./store";
 import { buildExport, DEFAULT_EXPORT_OPTIONS, type ExportOptions } from "./export";
-import { vscodeApi } from "./host";
+import { trustsParent, vscodeApi } from "./host";
+import { useThemeStore } from "./theme";
 
 /**
  * Embed mode: when loaded as `/?embed=1` inside an iframe, Archyne speaks a
@@ -9,6 +10,10 @@ import { vscodeApi } from "./host";
  *   host → archyne : { type: "load",   code }        load a mermaid diagram
  *                    { type: "getCode" }             ask for the current code
  *                    { type: "export", options? }    render an export
+ *                    { type: "theme",  theme }       "light" or "dark": the
+ *                                                    host's, for this session
+ *                                                    only, not saved as the
+ *                                                    person's own choice
  *   archyne → host : { type: "ready" }               bridge is listening
  *                    { type: "loaded" }              load completed
  *                    { type: "change", code }        user edited (debounced);
@@ -107,6 +112,15 @@ function transport(): Transport | null {
   if (window.parent === window) return null;
   const target = window.parent;
 
+  // An app that ships Archyne as its own files frames it itself; see
+  // `trustsParent`. What is checked is the sender, not an origin string.
+  if (trustsParent()) {
+    return {
+      post: (msg) => target.postMessage(msg, ANY_ORIGIN),
+      accepts: (e) => e.source === target,
+    };
+  }
+
   const allowed = parseAllowedOrigins(location.search);
   if (allowed === null) {
     console.error(
@@ -161,7 +175,12 @@ export function initEmbedBridge(): void {
 
   window.addEventListener("message", (e: MessageEvent) => {
     if (!host.accepts(e)) return;
-    const msg = e.data as { type?: unknown; code?: unknown; options?: unknown };
+    const msg = e.data as {
+      type?: unknown;
+      code?: unknown;
+      options?: unknown;
+      theme?: unknown;
+    };
     if (!msg || typeof msg.type !== "string") return;
     const s = useGraphStore.getState();
     void (async () => {
@@ -187,6 +206,14 @@ export function initEmbedBridge(): void {
             post({ type: "loaded" });
             break;
           }
+          case "theme":
+            // A host that themes itself says which theme it is in, rather
+            // than leaving the canvas to infer it from the colour scheme an
+            // iframe reports, which does not follow every host's switch.
+            if (msg.theme === "light" || msg.theme === "dark") {
+              useThemeStore.setState({ choice: msg.theme, resolved: msg.theme });
+            }
+            break;
           case "getCode":
             // Before the first load there is no document of the host's to
             // report — the canvas is empty — and a host that saves the reply

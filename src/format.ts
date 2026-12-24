@@ -41,6 +41,12 @@ interface Blocks {
  */
 const BLOCKS: Record<string, Blocks> = {
   flowchart: { open: /^subgraph\b/, close: /^end(\s|$)/, middle: null },
+  // An agent flow's groups are `flow … end`.
+  agentflow: { open: /^flow\b/, close: /^end(\s|$)/, middle: null },
+  // A block diagram's group: `block:id["Label"]:2` … `end`, or a bare `block`.
+  block: { open: /^block(:|\s*$)/, close: /^end(\s|$)/, middle: null },
+  // A use case diagram's system boundary: `systemBoundary shop[Shop]` … `end`.
+  usecase: { open: /^systemBoundary\b/, close: /^end(\s|$)/, middle: null },
   sequence: {
     open: /^(loop|alt|opt|par|critical|break|rect|box)\b/,
     close: /^end(\s|$)/,
@@ -57,7 +63,30 @@ const HEADERS: Array<[RegExp, string]> = [
   [/^architecture-beta\b/, "architecture"],
   [/^C4(Context|Container|Component|Dynamic|Deployment)\b/, "c4"],
   [/^requirementDiagram\b/, "requirement"],
+  [/^timeline\b/, "timeline"],
+  // A gantt chart's tasks go under their sections as a timeline's periods do.
+  [/^gantt\b/, "timeline"],
+  // So do a user journey's.
+  [/^journey\b/, "timeline"],
+  [/^block(-beta)?\b/, "block"],
+  [/^usecase-beta\b/, "usecase"],
+  // The flowchart grammar under another header: its lanes are subgraphs.
+  [/^swimlane-beta\b/, "flowchart"],
+  [/^agentflow(-beta)?\b/, "agentflow"],
 ];
+
+/**
+ * Families whose indentation is their structure: a mindmap's child is the
+ * line indented under its parent, and kanban columns and treemap levels the
+ * same. Re-indenting one rewrites what it says — it flattened every mindmap
+ * into the root's children — so in these only blank lines and trailing
+ * spaces are tidied, and every line keeps the indent it was written with.
+ * A sankey diagram is CSV, where a line has no depth to show: it is left as
+ * written too. So is an event model, whose data blocks Mermaid ends only at
+ * a `}` in the first column: indented, it is no longer the end of anything.
+ */
+const INDENT_IS_STRUCTURE =
+  /^(mindmap|kanban|treemap(-beta)?|sankey(-beta)?|ishikawa(-beta)?|eventmodeling|treeView-beta|cynefin-beta)\b/;
 
 function familyOf(header: string): string {
   for (const [re, family] of HEADERS) if (re.test(header)) return family;
@@ -83,6 +112,8 @@ export function formatMermaid(code: string): string {
   let family: string | null = null;
   let depth = 0;
   let blankRun = 0;
+  /** Timeline: a section has begun, and runs to the next one. */
+  let timelineSection = false;
   /** Inside a string that a previous line opened: hands off entirely. */
   let inString = false;
   const out: string[] = [];
@@ -109,9 +140,25 @@ export function formatMermaid(code: string): string {
     if (family === null && !COMMENT.test(line)) {
       // The first statement is the header: it names the family, sits at
       // column 0, and everything after it is a statement inside it.
-      family = familyOf(line);
+      family = INDENT_IS_STRUCTURE.test(line) ? "indented" : familyOf(line);
       out.push(line);
       depth = 1;
+      if (unbalancedQuotes(line)) inString = true;
+      continue;
+    }
+
+    if (family === "indented") {
+      out.push(raw.replace(/\s+$/, ""));
+      continue;
+    }
+
+    // A timeline's section runs until the next one, with no `end`: its
+    // periods go one level in from it, as Archyne writes them, and the title
+    // and any period before the first section stay at the first level.
+    if (family === "timeline") {
+      if (/^section\b/.test(line)) timelineSection = true;
+      const inSection = timelineSection && !/^(section|title)\b/.test(line);
+      out.push(INDENT.repeat(inSection ? 2 : 1) + line);
       if (unbalancedQuotes(line)) inString = true;
       continue;
     }

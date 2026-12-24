@@ -4,6 +4,7 @@
  * click away and shows the kind of thing Generate does. An empty canvas
  * gets a few diagrams to start from instead.
  */
+import { flowLike } from "../model/types";
 import type { MessageKey } from "../i18n";
 import type { AnyNode, DiagramKind } from "../model/types";
 
@@ -35,7 +36,7 @@ export function suggestions(kind: DiagramKind, nodes: AnyNode[]): Suggestion[] {
     ];
   }
   const out: Suggestion[] = [];
-  if (kind === "flowchart") {
+  if (flowLike(kind)) {
     // A store with no cache in its name: "a cache in front of Cache" says nothing.
     const db = all.find((n) => n.shape === "cylinder" && !/cache/i.test(n.label));
     const step = all.find((n) => n.shape === "square" || n.shape === "round") ?? all[0];

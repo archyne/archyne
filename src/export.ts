@@ -1,11 +1,14 @@
-import { toPng, toSvg } from "html-to-image";
 import type { AnyNode } from "./model/types";
 import { isGroup, type ClassDefs, type DiagramKind, type FlowEdge } from "./model/types";
 import { measureNode } from "./measureNode";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
-import { canRender } from "./render/renderSvg";
-import { renderSvgWithIcons } from "./render/withIcons";
+import { canRender } from "./render/families";
+// The renderer, loaded at the first export rather than with the page: it
+// carries a drawing for every family, and most sessions export nothing.
+const renderSvgWithIcons: typeof import("./render/withIcons").renderSvgWithIcons = async (
+  ...args
+) => (await import("./render/withIcons")).renderSvgWithIcons(...args);
 import type { PageSize, PdfImage } from "./pdf";
 
 export interface ExportOptions {
@@ -178,6 +181,9 @@ async function captureCanvas(
         !node.classList?.contains("react-flow__resize-control"),
       ...(format === "png" ? { pixelRatio: scale } : {}),
     };
+    // Loaded on the first capture: nothing else in the app needs it, and it
+    // is not small.
+    const { toPng, toSvg } = await import("html-to-image");
     return format === "png" ? await toPng(el, options) : await toSvg(el, options);
   } finally {
     temp.remove();

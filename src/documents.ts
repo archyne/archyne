@@ -4,12 +4,16 @@ import { decodeBase64, pickFile, useFileStore, type DesktopFile, type PickMode }
 import { openAsMermaid, type ImportSummary, type OpenedFile } from "./importFile";
 import { forgetWatched, readIfChanged } from "./diskWatch";
 import { toast } from "./toast";
+import { checkpoint, forgetDocument } from "./history/versions";
 
 import type { DiagramKind } from "./model/types";
 import {
   activeDoc,
   blankDoc,
   EMBEDDED,
+  linkDocName,
+  markLinkDoc,
+  mayReplaceWithLink,
   patchDoc,
   readDocCode,
   removeDocCode,
@@ -80,9 +84,32 @@ export async function switchTo(id: string): Promise<void> {
 
 /** Create a document and switch to it. Returns its id. */
 export async function createDoc(kind?: DiagramKind): Promise<string> {
+  const id = await addDoc(nextUntitledName(), kind ? NEW_DIAGRAM[kind] : SAMPLE, Boolean(kind));
+  // Shown whole, as an opened file is: the canvas fits itself only when it
+  // first appears, and a new diagram came up wherever the last one was left
+  // — at full size in a corner, what hangs past its boxes (a sankey's names,
+  // a git graph's tags) cut off.
+  useGraphStore.getState().requestFit();
+  return id;
+}
+
+/**
+ * A new document holding `code` — New… for the families that start from a
+ * document of their own (a gantt chart, a pie chart, a user journey). Shown
+ * whole, as `createDoc` shows its own: these used to be drawn beside a form,
+ * and once they were on the canvas a wide one opened cut off at the right.
+ * Returns its id.
+ */
+export async function createDocFromCode(code: string): Promise<string> {
+  const id = await addDoc(nextUntitledName(), code, false);
+  useGraphStore.getState().requestFit();
+  return id;
+}
+
+/** A new document called `name` holding `code`, switched to. Returns its id. */
+async function addDoc(name: string, code: string, forceLayout: boolean): Promise<string> {
   captureActive();
-  const doc = blankDoc(nextUntitledName());
-  const code = kind ? NEW_DIAGRAM[kind] : SAMPLE;
+  const doc = blankDoc(name);
   writeDocCode(doc.id, code);
 
   const previousId = useWorkspace.getState().activeId;
@@ -91,8 +118,33 @@ export async function createDoc(kind?: DiagramKind): Promise<string> {
 
   useGraphStore.getState().swapHistory(previousId, doc.id);
   adoptBinding(doc);
-  await useGraphStore.getState().applyCode(code, { forceLayout: Boolean(kind), record: false });
+  await useGraphStore.getState().applyCode(code, { forceLayout, record: false });
   return doc.id;
+}
+
+/**
+ * Open a diagram that arrived by link while the app was already running —
+ * pasted into the address bar of an open tab, which changes only the
+ * fragment and reloads nothing.
+ *
+ * The same rule as at boot (`adoptSharedAtBoot`): it takes the place of the
+ * open document only when that holds nothing of the user's, and otherwise
+ * opens beside it. Returns the id that now holds it.
+ */
+export async function openSharedHere(code: string): Promise<string> {
+  const active = activeDoc();
+  const current = useGraphStore.getState().code;
+  const names = useWorkspace.getState().docs.map((d) => d.name);
+  if (active && codeOwner() === active.id && mayReplaceWithLink(active, current, SAMPLE)) {
+    const others = names.filter((n) => n !== active.name);
+    patchDoc(active.id, { name: linkDocName(code, others) });
+    markLinkDoc(active.id, code);
+    await useGraphStore.getState().applyCode(code, { record: false });
+    return active.id;
+  }
+  const id = await addDoc(linkDocName(code, names), code, false);
+  markLinkDoc(id, code);
+  return id;
 }
 
 /** "Untitled", then "Untitled 2", "Untitled 3" — whichever is free. */
@@ -147,6 +199,7 @@ export async function deleteDoc(id: string): Promise<void> {
   const remaining = docs.filter((d) => d.id !== id);
   removeDocCode(id);
   forgetWatched(id);
+  void forgetDocument(id).catch(() => undefined);
 
   if (remaining.length === 0) {
     useWorkspace.setState({ docs: [], activeId: "" });
@@ -176,6 +229,12 @@ export async function reloadFromDisk(): Promise<boolean> {
   const { path, handle } = useFileStore.getState();
   const changed = await readIfChanged({ path, handle }, 0);
   if (!changed) return false;
+  // What is on screen is about to be discarded; it stays in the history.
+  await checkpoint(
+    useWorkspace.getState().activeId,
+    useGraphStore.getState().code,
+    "beforeReload",
+  ).catch(() => null);
   await useGraphStore.getState().applyCode(changed.content, { record: true });
   useFileStore.setState({ savedCode: changed.content });
   patchDoc(useWorkspace.getState().activeId, { savedCode: changed.content });
@@ -358,6 +417,8 @@ const SOURCE_NAMES: Record<ImportSummary["format"], string> = {
   plantuml: "PlantUML",
   vsdx: "Visio",
   lucid: "Lucidchart",
+  markdown: "Markdown",
+  zip: "ZIP",
 };
 
 /**

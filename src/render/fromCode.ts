@@ -24,11 +24,24 @@
  * overlapping their own groups. `CanvasPreview` learned this the hard way and
  * says so at the same line; this is the same sequence, deliberately.
  */
-import { parseDiagram } from "../model/diagram";
+import { isFamily, placedBy } from "../model/families";
+import {
+  laidOutFromOrder,
+  loadKanban,
+  loadMindmap,
+  loadSankey,
+  loadGitGraph,
+  loadBlock,
+  loadIshikawa,
+  loadEventModeling,
+  loadTimeline,
+  parseDiagram,
+} from "../model/diagram";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
 import { renderSvg, type RenderOptions } from "./renderSvg";
+import type { AnyNode, DiagramKind, FlowEdge, MindmapNode } from "../model/types";
 
 export interface RenderResult {
   svg: string;
@@ -69,35 +82,114 @@ export async function render(
   code: string,
   options: RenderCodeOptions = {},
 ): Promise<RenderResult> {
+  const graph = await prepare(code);
+  // The parse knows the `classDef` table; without passing it on, every
+  // `class a,b hot` in the document is silently ignored and the picture comes
+  // back in the default palette.
+  const svg = renderSvg(graph.nodes, graph.edges, graph.kind, {
+    classDefs: graph.classDefs,
+    // A sequence diagram's rows are its layout; without the stream it has
+    // participants and nothing else.
+    seqItems: graph.seqItems,
+    ...options,
+  });
+  return { svg, ...sizeOf(svg) };
+}
+
+/** A document parsed, placed and laid out: everything `renderSvg` needs. */
+export interface PreparedGraph {
+  kind: DiagramKind;
+  nodes: AnyNode[];
+  edges: FlowEdge[];
+  classDefs: RenderOptions["classDefs"];
+  seqItems: RenderOptions["seqItems"];
+}
+
+/**
+ * Parse, place and lay out a document the way the editor does, without
+ * drawing it — for a caller that draws with more than `render` offers (the
+ * app's viewer resolves vendor icons, which this package cannot carry).
+ *
+ * Positions come from the layout comment when the document carries one, and
+ * from ELK when it does not.
+ */
+export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
 
-  const stored = readPositions(code);
+  const stored = laidOutFromOrder(parsed.kind) ? null : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
+  if (parsed.kind === "mindmap") {
+    // A mindmap is laid out from its tree, never by ELK (kinds/mindmap.ts).
+    const mindmap = await loadMindmap();
+    nodes = placeNodes(
+      parsed.nodes,
+      mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+      parsed.kind,
+    );
+  }
   // Everything but a sequence diagram. Its participants sit on one row at a
   // fixed pitch, which `placeNodes` already does; handing them to ELK and
   // feeding its answer back gave three lifelines crowded into the space of
   // one, because the solver has no idea it is looking at a header row.
   // `CanvasPreview` skips the layout for the same reason.
-  if (!stored && parsed.kind !== "sequence") {
-    const laid = (await autoLayout(nodes, parsed.edges, parsed.direction)).positions;
+  if (parsed.kind === "timeline") {
+    // A timeline is laid out from its order (kinds/timeline.ts).
+    const timeline = await loadTimeline();
+    nodes = placeNodes(
+      parsed.nodes,
+      timeline.layoutTimeline(parsed.nodes, parsed.direction),
+      parsed.kind,
+    );
+  }
+  if (parsed.kind === "kanban") {
+    // A board is laid out from its order (kinds/kanban.ts).
+    const kanban = await loadKanban();
+    nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "sankey") {
+    // Laid out from its flows (kinds/sankey.ts).
+    const sankey = await loadSankey();
+    nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "gitgraph") {
+    // Laid out from its steps (kinds/gitgraph.ts).
+    const git = await loadGitGraph();
+    nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "ishikawa") {
+    // Laid out from its tree (kinds/ishikawa.ts).
+    const ishikawa = await loadIshikawa();
+    nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+  }
+  if (isFamily(parsed.kind)) {
+    // Placed by their own modules (model/families.ts).
+    nodes = placeNodes(parsed.nodes, placedBy(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "eventmodeling") {
+    // Laid out from its order (kinds/eventmodeling.ts).
+    const em = await loadEventModeling();
+    nodes = placeNodes(parsed.nodes, em.layoutEventModeling(parsed.nodes), parsed.kind);
+  }
+  if (parsed.kind === "block") {
+    // Laid out from its grid (kinds/block.ts).
+    const block = await loadBlock();
+    nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
+  }
+  if (!stored && parsed.kind !== "sequence" && !laidOutFromOrder(parsed.kind)) {
+    const laid = (
+      await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+    ).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);
   }
   // The document's own node looks, corners and connection styles: without
   // them a drawing arranged in Archyne came out with its connections routed
   // afresh, not as they were drawn.
   const looked = withStoredLooks(code, nodes, parsed.edges);
-  nodes = looked.nodes;
-  const edges = annotateParallel(parsed.kind, looked.edges);
-
-  // The parse knows the `classDef` table; without passing it on, every
-  // `class a,b hot` in the document is silently ignored and the picture comes
-  // back in the default palette.
-  const svg = renderSvg(nodes, edges, parsed.kind, {
+  return {
+    kind: parsed.kind,
+    nodes: looked.nodes,
+    edges: annotateParallel(parsed.kind, looked.edges),
     classDefs: parsed.classDefs,
-    // A sequence diagram's rows are its layout; without the stream it has
-    // participants and nothing else.
     seqItems: parsed.items,
-    ...options,
-  });
-  return { svg, ...sizeOf(svg) };
+  };
 }

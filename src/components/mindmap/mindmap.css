@@ -1,0 +1,71 @@
+/* Mindmap nodes and links. Loaded with the mindmap views, so only when a
+   mindmap is open; kept out of styles.css, which build-box-model.mjs reads.
+
+   The colours are not here: they come from `render/mindmap.ts`, which the SVG
+   export draws with too, set on each node as `--mm` (its branch's line) and
+   `--mm-fill` (that over the ground). */
+
+.mm-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.mm-outline {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.mm-outline path {
+  fill: var(--mm-fill);
+  stroke: var(--mm);
+  stroke-width: 2;
+}
+
+/* A bare node is its words over a line, with nothing filled behind them. */
+.mm-default .mm-outline path {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.mm-node.selected .mm-outline path {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 3px var(--mm));
+}
+
+.mm-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  text-align: center;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.mm-icon {
+  color: var(--mm);
+  font-size: 0.8em;
+}
+
+.mm-edge {
+  fill: none;
+}
+
+/* Connection points only where they are wanted: on the idea under the
+   pointer, or the selected one. Always showing four dots per idea buried the
+   drawing. */
+.mm-node .react-flow__handle {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.react-flow__node-mindmap:hover .mm-node .react-flow__handle,
+.react-flow__node-mindmap.selected .mm-node .react-flow__handle,
+.react-flow.connecting .mm-node .react-flow__handle {
+  opacity: 1;
+}

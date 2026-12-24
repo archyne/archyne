@@ -1,0 +1,100 @@
+/* A gantt chart's tasks and the chart behind them, on the canvas. Loaded
+   with the views; prefixed `gnc-` apart from the task list's gantt.css. */
+
+.react-flow__node-gnchart {
+  pointer-events: none;
+}
+
+.gnc-chart {
+  display: block;
+  overflow: visible;
+}
+
+.gnc-excluded {
+  fill: var(--text-dim);
+  opacity: 0.12;
+}
+
+.gnc-grid {
+  stroke: var(--text-dim);
+  stroke-opacity: 0.35;
+}
+
+.gnc-tick {
+  fill: var(--text);
+  text-anchor: middle;
+}
+
+.gnc-section,
+.gnc-title {
+  fill: var(--text);
+}
+
+.gnc-section {
+  font-weight: 600;
+}
+
+.gnc-title {
+  text-anchor: middle;
+  font-weight: 600;
+}
+
+.gnc-task {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.gnc-bar {
+  position: absolute;
+  inset: 0;
+  border: 1px solid;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.gnc-task.milestone .gnc-bar {
+  inset: 3px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+.gnc-task.vert .gnc-bar {
+  inset: 0 3px;
+  border-radius: 1px;
+}
+
+.gnc-task.selected .gnc-bar {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--accent);
+}
+
+.gnc-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: var(--text);
+  line-height: 1;
+}
+
+.gnc-label.at-in {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.gnc-label.at-right {
+  left: calc(100% + 5px);
+}
+
+.gnc-label.at-left {
+  right: calc(100% + 5px);
+}
+
+.gnc-task.vert .gnc-label {
+  top: auto;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}

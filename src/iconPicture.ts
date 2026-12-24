@@ -8,6 +8,7 @@
  * takes. The picture is the icon's SVG carried in the file, so it draws
  * offline and in every viewer, with nothing fetched.
  */
+import { flowLike } from "./model/types";
 import { useGraphStore } from "./store";
 import { useIconPrefs } from "./iconPrefs";
 import { getIconHtml } from "./icons";
@@ -60,7 +61,7 @@ export function addSeed(seed: NodeSeed, at: { x: number; y: number }): void {
   const s = useGraphStore.getState();
   const icon =
     seed.type === "service" ? seed.icon : seed.type === "group" ? seed.icon : undefined;
-  if (s.kind !== "flowchart" || !icon) {
+  if (!flowLike(s.kind) || !icon) {
     s.addNode(seed, at);
     return;
   }

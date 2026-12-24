@@ -74,6 +74,9 @@ jobs:
       - name: Renderer package version follows the app
         run: node packages/render/scripts/sync-version.mjs --check
 
+      - name: Obsidian plugin version follows the app
+        run: node extensions/obsidian/scripts/sync-version.mjs --check
+
       # Builds `archyne-render` from `src/render/`, then packs it, installs the
       # tarball into a temporary directory outside the tree and imports it by
       # name. That is the only place an `exports` map naming a missing file, or
@@ -295,6 +298,241 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Share links open beside your work, never over it
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:share
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Version history, compared and restored
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:history
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Bold and italic labels, drawn and kept
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:rich-labels
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Mindmaps, edited on the canvas
+        if: matrix.shard == 'drag'
+        run: npm run test:e2e:mindmap
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Timelines, edited on the canvas
+        if: matrix.shard == 'drag'
+        run: npm run test:e2e:timeline
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Kanban boards, edited on the canvas
+        if: matrix.shard == 'drag'
+        run: npm run test:e2e:kanban
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Gantt charts, edited as a task list
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:gantt
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Pie charts, edited as a table
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:pie
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Quadrant charts, edited on a plot
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:quadrant
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: XY charts, edited as a table
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:xychart
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Sankey diagrams, edited as flows and nodes
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:sankey
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Sankey diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:sankey-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Radar charts, edited on a radar
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:radar
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: User journeys, edited as tasks and actors
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:journey
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Git graphs, edited as steps
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:gitgraph
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Git graphs on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:gitgraph-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Packet diagrams, edited by field width
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:packet
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Block diagrams, edited as a grid
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:block
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Block diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:block-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Use case diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:usecase-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Swimlane diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:swimlane-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Fishbone diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:ishikawa-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Event models on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:eventmodeling-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: User journeys on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:journey-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Radar charts on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:radar-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: XY charts on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:xychart-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Pie charts on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:pie-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Railroad diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:railroad-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Agent flows on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:agentflow-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Cynefin frameworks on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:cynefin-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Venn diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:venn-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Tree views on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:treeview-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Treemaps on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:treemap-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Packet diagrams on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:packet-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Quadrant charts on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:quadrant-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Wardley maps on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:wardley-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Gantt charts on the canvas
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:gantt-canvas
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: Treemaps, edited as an outline
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:treemap
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      # The import shard, beside the other importers.
+      - name: Markdown and zip collections, exported and read back
+        if: matrix.shard == 'import'
+        run: npm run test:e2e:projects
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The dev server runs the AI pipeline on a fake provider so this whole
       # suite works with zero model download (see src/ai/provider.ts) — the
       # moments pinned here have to hold for the real engine as much as the
@@ -357,6 +595,20 @@ jobs:
       - name: Sanitizer and CSP
         if: matrix.shard == 'rest'
         run: npm run test:e2e:csp
+        env:
+          ARCHYNE_URL: http://localhost:4173
+
+      # The service worker exists only in the production build, so this is
+      # the one place it can be tried: visit, go offline, draw every family.
+      - name: Works offline, and installs
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:offline
+        env:
+          ARCHYNE_URL: http://localhost:4173
+
+      - name: Read-only viewer for embedding
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:view
         env:
           ARCHYNE_URL: http://localhost:4173
 
@@ -427,3 +679,11 @@ jobs:
           npm run compile
       - name: VS Code extension, Generate with secrets
         run: npm run test:e2e:vscode-ai
+      # Obsidian itself is not on the runner (tests/e2e-obsidian.mts runs it
+      # locally); this holds the plugin's types and its build from the app.
+      - name: Obsidian plugin typechecks and builds
+        working-directory: extensions/obsidian
+        run: |
+          npm ci
+          npm run typecheck
+          npm run bundle

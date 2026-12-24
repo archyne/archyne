@@ -16,6 +16,20 @@ export interface MenuState {
 }
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
+  journey: { type: "fam", what: "task" },
+  radar: { type: "fam", what: "axis" },
+  xychart: { type: "fam", what: "next" },
+  pie: { type: "fam", what: "slice" },
+  railroad: { type: "fam", what: "rule" },
+  agentflow: { type: "shape", shape: "round" },
+  cynefin: { type: "fam", what: "item" },
+  venn: { type: "fam", what: "set" },
+  treeview: { type: "fam", what: "file" },
+  treemap: { type: "fam", what: "item" },
+  packet: { type: "fam", what: "field" },
+  quadrant: { type: "fam", what: "point" },
+  wardley: { type: "fam", what: "component" },
+  gantt: { type: "fam", what: "task" },
   flowchart: { type: "shape", shape: "square" },
   state: { type: "state", stateType: "normal" },
   er: { type: "entity" },
@@ -24,6 +38,16 @@ const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   architecture: { type: "service", icon: "server" },
   c4: { type: "c4", c4Shape: "system" },
   requirement: { type: "requirement", reqType: "requirement" },
+  mindmap: { type: "mindmap", shape: "default" },
+  timeline: { type: "tlperiod" },
+  kanban: { type: "kbcard" },
+  sankey: { type: "sknode" },
+  gitgraph: { type: "gtcommit" },
+  block: { type: "blblock" },
+  usecase: { type: "uccase", shape: "ellipse" },
+  swimlane: { type: "shape", shape: "square" },
+  ishikawa: { type: "ikcause" },
+  eventmodeling: { type: "emframe", entity: "evt" },
 };
 
 /**

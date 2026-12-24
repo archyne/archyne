@@ -4860,6 +4860,78 @@ body.resizing-side {
 .doc-kind.k-requirement {
   background: #e8956a;
 }
+.doc-kind.k-mindmap {
+  background: #c7b65c;
+}
+.doc-kind.k-timeline {
+  background: #5fb3a1;
+}
+.doc-kind.k-kanban {
+  background: #d8a657;
+}
+.doc-kind.k-sankey {
+  background: #4e9fd1;
+}
+.doc-kind.k-gitgraph {
+  background: #e07a5f;
+}
+.doc-kind.k-block {
+  background: #8e7cc3;
+}
+.doc-kind.k-usecase {
+  background: #6aa84f;
+}
+.doc-kind.k-swimlane {
+  background: #45818e;
+}
+.doc-kind.k-ishikawa {
+  background: #c27ba0;
+}
+.doc-kind.k-eventmodeling {
+  background: #b45f06;
+}
+.doc-kind.k-journey {
+  background: #c27ba0;
+}
+.doc-kind.k-radar {
+  background: #76a5af;
+}
+.doc-kind.k-xychart {
+  background: #93c47d;
+}
+.doc-kind.k-pie {
+  background: #f6b26b;
+}
+.doc-kind.k-railroad {
+  background: #8e7cc3;
+}
+.doc-kind.k-agentflow {
+  background: #674ea7;
+}
+.doc-kind.k-cynefin {
+  background: #38761d;
+}
+.doc-kind.k-venn {
+  background: #c27ba0;
+}
+.doc-kind.k-treeview {
+  background: #93c47d;
+}
+.doc-kind.k-treemap {
+  background: #e69138;
+}
+.doc-kind.k-packet {
+  background: #76a5af;
+}
+.doc-kind.k-quadrant {
+  background: #3d85c6;
+}
+.doc-kind.k-wardley {
+  background: #a64d79;
+}
+.doc-kind.k-gantt {
+  background: #6aa84f;
+}
 
 /* The import preview: the same two-column body as the export dialog, with
    the summary on the left and the converted diagram on the right. */

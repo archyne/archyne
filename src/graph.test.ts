@@ -38,7 +38,7 @@ describe("what a document says about its own drawing", () => {
   it("is drawn by the renderer through the corners, as on the canvas", async () => {
     // archyne-render drew the connection afresh, ignoring where it was bent.
     const { svg } = await render(BENT);
-    const d = svg.match(/<path class="e" d="([^"]+)"/)![1];
+    const d = svg.match(/<path class="e"[^>]*? d="([^"]+)"/)![1];
     expect(d).toContain("250,");
   });
 });

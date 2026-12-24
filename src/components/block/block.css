@@ -1,0 +1,180 @@
+/* The block diagram grid editor. Loaded with it, so only when a block
+   diagram is open; kept out of styles.css, which build-box-model.mjs reads. */
+
+.blk-canvas {
+  margin: 10px 12px 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--panel-2);
+}
+
+.blk-grid {
+  display: grid;
+  gap: 4px;
+}
+
+.blk-cell {
+  min-width: 0;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1.5px solid var(--edge);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.blk-cell span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The outline hints at the shape; the inspector names it. */
+.blk-cell.s-round,
+.blk-cell.s-cylinder {
+  border-radius: 10px;
+}
+
+.blk-cell.s-stadium,
+.blk-cell.s-circle,
+.blk-cell.s-double {
+  border-radius: 16px;
+}
+
+.blk-cell.s-double {
+  outline: 1.5px solid var(--edge);
+  outline-offset: 2px;
+}
+
+.blk-cell.s-subroutine {
+  border-left-width: 4px;
+  border-right-width: 4px;
+  border-left-style: double;
+  border-right-style: double;
+}
+
+.blk-cell.s-diamond,
+.blk-cell.s-hexagon,
+.blk-cell.s-asym,
+.blk-cell.s-parallelogram,
+.blk-cell.s-parallelogramAlt,
+.blk-cell.s-trapezoid,
+.blk-cell.s-trapezoidAlt {
+  border-style: dashed;
+}
+
+.blk-cell.space {
+  border: 1.5px dashed var(--border);
+  background: none;
+}
+
+.blk-cell.raw {
+  border-style: dotted;
+  color: var(--text-dim);
+}
+
+.blk-cell.picked,
+.blk-group.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.blk-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+}
+
+.blk-group-name {
+  align-self: flex-start;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blk-group-name:hover {
+  color: var(--text);
+}
+
+.blk-group-title {
+  margin: 12px 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.blk-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Each field fills its half, and no more: a long shape name stays inside. */
+.blk-pair label {
+  min-width: 0;
+}
+
+.blk-pair input,
+.blk-pair select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.blk-links {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.blk-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 4px;
+  align-items: center;
+}
+
+.blk-link select,
+.blk-link input {
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.blk-link .mini {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+/* The inspector's note for a block arrow, which is carried as written. */
+.blc-note {
+  margin: 8px 12px 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}

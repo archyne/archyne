@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      The read-only viewer that `<iframe src="…/view.html#pako:…">` embeds.
+
+      A tighter policy than the editor's (index.html): the viewer runs no
+      local model, imports no icons from links and talks to no model server,
+      so `connect-src` is the page's own origin and nothing else, and scripts
+      need neither `blob:` nor WebAssembly. `img-src` matches the editor's, so
+      a picture that shows there shows here.
+
+      `frame-ancestors` cannot be set from a meta tag, and is deliberately not
+      sent as a header either: being framed by any page is this page's job.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob: https://raw.githubusercontent.com https://gist.githubusercontent.com https://cdn.jsdelivr.net https://unpkg.com https://api.iconify.design;
+        font-src 'self' data:;
+        connect-src 'self';
+        worker-src 'self' blob:;
+        object-src 'none';
+        base-uri 'none';
+        form-action 'none'
+      "
+    />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <title>Diagram — Archyne</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/viewer/main.tsx"></script>
+  </body>
+</html>
