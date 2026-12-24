@@ -46,11 +46,28 @@ export function vscodeApi(): VsCodeApi | null {
  */
 export function isEmbedded(): boolean {
   if (inWebview()) return true;
+  return hostParams().has("embed");
+}
+
+/**
+ * The embedding parameters: the query string, and a
+ * `<meta name="archyne-host" content="embed=1&…">` in the page.
+ *
+ * The meta is for a host that hands Archyne its page as a document rather
+ * than a URL — Obsidian's plugin loads it as an iframe's `srcdoc`, which has
+ * no query string to carry them. It is read from the page itself, so only
+ * whoever wrote the page could have put it there.
+ */
+export function hostParams(): URLSearchParams {
+  const params = new URLSearchParams();
   try {
-    return new URLSearchParams(location.search).has("embed");
+    for (const [k, v] of new URLSearchParams(location.search)) params.append(k, v);
+    const meta = document.querySelector('meta[name="archyne-host"]')?.getAttribute("content");
+    if (meta) for (const [k, v] of new URLSearchParams(meta)) params.append(k, v);
   } catch {
-    return false;
+    // No location or document: not embedded in anything.
   }
+  return params;
 }
 
 /**
@@ -61,11 +78,7 @@ export function isEmbedded(): boolean {
  */
 export function embedDragPans(): boolean {
   if (!isEmbedded()) return false;
-  try {
-    return new URLSearchParams(location.search).get("pan") === "drag";
-  } catch {
-    return false;
-  }
+  return hostParams().get("pan") === "drag";
 }
 
 /**
@@ -84,5 +97,27 @@ export function embedDragPans(): boolean {
  * diagram in front of you stays — the host is saving the result either way.
  */
 export function hostOwnsFile(): boolean {
-  return inWebview();
+  if (inWebview()) return true;
+  return isEmbedded() && hostParams().get("file") === "host";
+}
+
+/**
+ * True when the page framing this one is the host, whoever it is: asked for
+ * with `peer=parent`, and honoured only when Archyne is not served over HTTP.
+ *
+ * An origin allowlist answers "which of the pages that can frame me may read
+ * the diagram" — on the web, any page can. An app that ships Archyne as files
+ * of its own is not on the web: Obsidian's plugin writes the page into an
+ * iframe's `srcdoc` itself, so the one framing it is the app that wrote it,
+ * and that app's origin is not one a URL can spell (`app://obsidian.md` parses
+ * with an opaque origin). Over `http:` or `https:` the parameter means
+ * nothing, so it cannot be used to switch the allowlist off on a hosted copy.
+ */
+export function trustsParent(): boolean {
+  try {
+    if (!isEmbedded() || /^https?:$/.test(location.protocol)) return false;
+  } catch {
+    return false;
+  }
+  return hostParams().get("peer") === "parent";
 }

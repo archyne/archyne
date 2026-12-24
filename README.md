@@ -9,8 +9,8 @@ A draw.io-style diagram editor with **two-way sync to Mermaid code**. Edit visua
 other. Because the document _is_ standard Mermaid, LLMs can generate, read, and
 modify your diagrams as plain text, and anything they produce opens on the canvas.
 
-Runs entirely on your own machine — in a browser, as a desktop app, or inside
-VS Code. No server, no accounts, nothing leaves it. Self-host by serving the
+Runs entirely on your own machine — in a browser, as a desktop app, inside
+VS Code or inside Obsidian. No server, no accounts, nothing leaves it. Self-host by serving the
 `dist/` folder from any static file server.
 
 <p align="center">
@@ -45,6 +45,13 @@ place, and the rest of the document is left alone. It is on the
 [Marketplace](https://marketplace.visualstudio.com/items?itemName=naxeris.archyne)
 and on [Open VSX](https://open-vsx.org/extension/naxeris/archyne), for
 VSCodium, Cursor, Windsurf, Gitpod and Theia.
+
+Or in Obsidian: the [Obsidian plugin](extensions/obsidian/README.md) opens a
+` ```mermaid ` block on the canvas beside its note — from the command palette,
+the editor's context menu or a button on the block in reading view — and
+writes every edit back into that block alone; a `.mmd` file in the vault opens
+straight on the canvas. It is not in Community plugins yet; the README says how
+to build and install it.
 
 Desktop builds for Windows, macOS and Linux are attached to every
 [release](https://github.com/archyne/archyne/releases/latest). They are **not
@@ -405,6 +412,9 @@ Embedded, Archyne starts from the "system" theme unless the user saved
 another: inside an iframe that is the host page's `color-scheme`, so set
 `color-scheme: light` or `dark` on your page and the editor follows it, also
 when it changes.
+A host with a theme switch of its own can also say which it is in:
+`{ type: "theme", theme: "light" }` or `"dark"` applies it for the session
+without saving it as the user's choice.
 
 ## MCP server — let agents edit your diagrams
 

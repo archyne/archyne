@@ -140,3 +140,20 @@ describe("embed bridge, overlapping and slow loads", () => {
     expect(changes()).toEqual([edited]);
   });
 });
+
+describe("embed bridge `theme`", () => {
+  it("takes the host's light or dark for the session, without saving it as a choice", async () => {
+    const { initEmbedBridge } = await import("./embed");
+    const { useThemeStore } = await import("./theme");
+    initEmbedBridge();
+    localStorage.removeItem("graph:theme");
+    fromHost({ type: "theme", theme: "light" });
+    await vi.waitFor(() => expect(useThemeStore.getState().resolved).toBe("light"));
+    fromHost({ type: "theme", theme: "dark" });
+    await vi.waitFor(() => expect(useThemeStore.getState().resolved).toBe("dark"));
+    fromHost({ type: "theme", theme: "purple" });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(useThemeStore.getState().resolved).toBe("dark");
+    expect(localStorage.getItem("graph:theme")).toBeNull();
+  });
+});
