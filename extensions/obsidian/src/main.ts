@@ -8,6 +8,8 @@ import {
   type MarkdownPostProcessorContext,
 } from "obsidian";
 import { fenceAt, findMermaidFences, type Fence } from "../../vscode/src/fences";
+import { PACK, PACK_ID } from "archyne:app-pack";
+import { readPack } from "./pack";
 import { pageFor } from "./page";
 import { FENCE_VIEW, FILE_VIEW, FenceView, MermaidFileView } from "./views";
 
@@ -113,16 +115,53 @@ export default class ArchynePlugin extends Plugin {
     this.loaded ??= (async () => {
       const dir =
         this.manifest.dir ?? `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+      await this.unpackApp(normalizePath(`${dir}/app`));
       const index = normalizePath(`${dir}/app/index.html`);
       const html = await this.app.vault.adapter.read(index);
       return pageFor(html, this.app.vault.adapter.getResourcePath(index));
     })();
-    this.loaded.catch(() => {
-      // A missing or unreadable app is reported once, and read again next time.
-      new Notice("Archyne could not load its editor: reinstall the plugin.");
+    this.loaded.catch((err: unknown) => {
+      // Reported once, and tried again the next time a canvas opens.
+      console.error("[archyne]", err);
+      new Notice("Archyne could not set up its editor. Reinstalling the plugin may help.");
       this.loaded = null;
     });
     return this.loaded;
+  }
+
+  /**
+   * The editor this `main.js` carries, unpacked into `folder` — unless the
+   * same pack is there already. Once per version: the marker is written last,
+   * so an unpack cut short is redone rather than half-used. See `pack.ts`.
+   */
+  private async unpackApp(folder: string): Promise<void> {
+    const adapter = this.app.vault.adapter;
+    const marker = normalizePath(`${folder}/.archyne-pack`);
+    if ((await adapter.exists(marker)) && (await adapter.read(marker)).trim() === PACK_ID)
+      return;
+    const notice = new Notice("Archyne: setting up the editor…", 0);
+    try {
+      if (await adapter.exists(folder)) await adapter.rmdir(folder, true);
+      const made = new Set<string>();
+      const mkdirs = async (dir: string) => {
+        if (made.has(dir)) return;
+        const parent = dir.slice(0, dir.lastIndexOf("/"));
+        if (parent && parent !== dir) await mkdirs(parent);
+        if (!(await adapter.exists(dir))) await adapter.mkdir(dir);
+        made.add(dir);
+      };
+      for (const file of await readPack(PACK)) {
+        const path = normalizePath(`${folder}/${file.path}`);
+        await mkdirs(path.slice(0, path.lastIndexOf("/")));
+        await adapter.writeBinary(path, file.data.slice().buffer as ArrayBuffer);
+      }
+      // Many vaults are git repositories: the unpacked editor is the plugin's
+      // own cache, rebuilt from main.js, and has no place in their history.
+      await adapter.write(normalizePath(`${folder}/.gitignore`), "*\n");
+      await adapter.write(marker, PACK_ID);
+    } finally {
+      notice.hide();
+    }
   }
 
   private fenceAtCursor(editor: Editor): Fence | null {

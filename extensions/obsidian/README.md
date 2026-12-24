@@ -28,9 +28,14 @@ no network requests of its own.
 ## Install
 
 It is not in Community plugins yet. Until then, build it (below) and copy the
-contents of `out/` into your vault's `.obsidian/plugins/archyne/` folder — so
-that `.obsidian/plugins/archyne/main.js` exists — then turn it on under
+three files in `out/` — `main.js`, `manifest.json`, `styles.css` — into your
+vault's `.obsidian/plugins/archyne/` folder, then turn it on under
 **Settings → Community plugins**.
+
+Those three files are the whole plugin: `main.js` carries the editor itself,
+compressed (about 16 MB). The first time a canvas opens, the plugin unpacks
+it into an `app/` folder beside them — a few seconds, once per version —
+which has its own `.gitignore`, so a vault kept in git does not take it in.
 
 Desktop only for now (Windows, macOS, Linux).
 
