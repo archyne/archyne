@@ -25,6 +25,19 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Changed
+
+- **React Flow 13**, the canvas's engine (from 12). It hands changes over as
+  changesets; the store keeps taking arrays, so nothing that edits the
+  diagram changed. Kept as 12 had them: edges stay under the boxes when one
+  is picked (13 lifts them above, over the labels they join), the cursors
+  on the empty canvas, and the fit — 13's default 5% is per side, the same
+  room as 12's 0.1; the read-only preview's 0.06 is now "3%". React Flow 13
+  is published compiled by the React Compiler, which made the first download
+  25 KB larger (325 KB, over the 310 KB budget); it is built from the
+  TypeScript sources the package ships instead, as 12 was, and the first
+  download stays at 302 KB.
+
 ## [2.0.0] — 2026-12-24
 
 The first release off the alpha line. Every Mermaid family Archyne edits —

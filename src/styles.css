@@ -1360,15 +1360,22 @@ body.resizing-side {
    that pans, and this one pans with the middle and right buttons — so it
    showed the hand all the time while a left drag drew a selection. The arrow
    with the select tool; the hand with the hand, and while a pan is going. */
+/* React Flow 13 puts its cursor on the pane's ::before, and the selection's
+   on the pane itself; both are answered. */
 .canvas-wrap .react-flow__pane.draggable,
-.canvas-wrap .react-flow__pane.selection {
+.canvas-wrap .react-flow__pane.draggable::before,
+.canvas-wrap .react-flow__pane.selection,
+.canvas-wrap .react-flow__pane.selection::before {
   cursor: default;
 }
 .canvas-wrap .react-flow__pane.dragging,
-.canvas-wrap.panning .react-flow__pane.dragging {
+.canvas-wrap .react-flow__pane.dragging::before,
+.canvas-wrap.panning .react-flow__pane.dragging,
+.canvas-wrap.panning .react-flow__pane.dragging::before {
   cursor: grabbing;
 }
-.canvas-wrap.panning .react-flow__pane {
+.canvas-wrap.panning .react-flow__pane,
+.canvas-wrap.panning .react-flow__pane::before {
   cursor: grab;
 }
 /* With the hand, nothing on the canvas takes the press: it goes through to

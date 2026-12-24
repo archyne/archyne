@@ -19,6 +19,8 @@ import {
   ReactFlow,
   SelectionMode,
   useReactFlow,
+  type EdgeChangeset,
+  type NodeChangeset,
   type NodeTypes,
 } from "@xyflow/react";
 import { useRef } from "react";
@@ -170,8 +172,18 @@ export function CanvasView() {
   const arranging = useGraphStore((s) => s.arranging);
   const accTitle = useGraphStore((s) => s.accTitle);
   const accDescr = useGraphStore((s) => s.accDescr);
-  const onNodesChange = useGraphStore((s) => s.onNodesChange);
-  const onEdgesChange = useGraphStore((s) => s.onEdgesChange);
+  const applyNodes = useGraphStore((s) => s.onNodesChange);
+  const applyEdges = useGraphStore((s) => s.onEdgesChange);
+  // React Flow 13 hands its changes over as a changeset; the store takes the
+  // array the app's own panels build too.
+  const onNodesChange = useCallback(
+    (changes: NodeChangeset<AnyNode>) => applyNodes(changes.toArray()),
+    [applyNodes],
+  );
+  const onEdgesChange = useCallback(
+    (changes: EdgeChangeset<FlowEdge>) => applyEdges(changes.toArray()),
+    [applyEdges],
+  );
   const onConnect = useGraphStore((s) => s.onConnect);
   const onNodeDragStop = useGraphStore((s) => s.onNodeDragStop);
   const addNode = useGraphStore((s) => s.addNode);
@@ -441,6 +453,10 @@ export function CanvasView() {
         snapToGrid
         snapGrid={[GRID, GRID]}
         fitView
+        // React Flow 13 lifts a selected edge, and the edges of a selected
+        // node, above the nodes; 12 did not. Kept as it was: a line drawn
+        // over the boxes it joins hides their labels.
+        elevateEdgesOnSelect={false}
         proOptions={{ hideAttribution: true }}
         deleteKeyCode={["Delete", "Backspace"]}
       >
