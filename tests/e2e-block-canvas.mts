@@ -92,6 +92,18 @@ const pickLink = (page: Page, source: string, target: string) =>
     },
     [source, target],
   );
+/** Until the view stops moving: the same transform twice, 150 ms apart. */
+const steady = async (page: Page) => {
+  const transform = () =>
+    page.locator(".react-flow__viewport").evaluate((el) => (el as HTMLElement).style.transform);
+  let last = await transform();
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(150);
+    const now = await transform();
+    if (now === last) return;
+    last = now;
+  }
+};
 const field = (page: Page, label: string) => inspector(page).getByLabel(label, { exact: true });
 
 const browser = await chromium.launch({ channel: CHANNEL, headless: true });
@@ -107,6 +119,9 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
   check("its blocks", (await page.locator(".react-flow .shape-node").count()) === 4);
   check("its group", (await page.locator(".react-flow .group-node").count()) === 1);
   check("its links", (await page.locator(".react-flow__edge").count()) === 2);
+  // New… fits the view with a short animation: measured during it, two
+  // boxes read a few milliseconds apart sit at different zooms and offsets.
+  await steady(page);
   const web = (await node(page, "web").boundingBox())!;
   const api = (await node(page, "api").boundingBox())!;
   check(
