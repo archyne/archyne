@@ -44,6 +44,13 @@ describe("finding Mermaid blocks in Markdown", () => {
     expect(fence.text).toBe("flowchart TD\n  a --> b");
   });
 
+  it("finds the same ranges and diagram text with CRLF or LF line endings", () => {
+    const lines = ["# Title", "", "  ```mermaid", "  flowchart TD", "    a --> b", "  ```", ""];
+    const fences = findMermaidFences(lines.join("\r\n"));
+    expect(fences).toHaveLength(1);
+    expect(fences).toEqual(findMermaidFences(lines.join("\n")));
+  });
+
   it("leaves other languages alone", () => {
     const source = ["```ts", "const a = 1;", "```", "", "```", "plain", "```"].join("\n");
     expect(findMermaidFences(source)).toEqual([]);

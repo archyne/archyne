@@ -100,7 +100,7 @@ function unindent(line: string, indent: string): string {
  * radius is not worth the case.
  */
 export function findMermaidFences(source: string): Fence[] {
-  const lines = source.split("\n");
+  const lines = source.split(/\r?\n/);
   const found: Fence[] = [];
   let open: { marker: string; indent: string; line: number; mermaid: boolean } | null = null;
 
