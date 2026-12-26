@@ -1,7 +1,7 @@
 {
   "id": "archyne",
   "name": "Archyne",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "minAppVersion": "1.5.0",
   "description": "Edit the Mermaid diagrams in your notes on a canvas, with two-way sync to the text: a mermaid block in a note, or a .mmd file in the vault.",
   "author": "Archyne",

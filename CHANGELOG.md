@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-26
+
 ### Added
 
 - **Hide the side panels** (#176). Two buttons in the toolbar put the shapes
@@ -38,9 +40,10 @@ CSS class names and internal store shape are _not_ public API.
 - **PNG and PDF exports are drawn, not captured.** The canvas's PNG and PDF
   now come from the renderer the SVG export and the clipboard already used,
   so every format of a diagram is the same picture. On a **light**
-  background it is drawn in the light palette, where it used to be dark
-  boxes on white with captions too pale to read. `html-to-image` is gone,
-  and with it the `data:` fonts the Content Security Policy allowed.
+  background it is drawn in the light palette; with the app in its dark
+  theme it used to be dark boxes on white, with captions too pale to read.
+  `html-to-image` is gone, and with it the `data:` fonts the Content
+  Security Policy allowed.
 
 ### Fixed
 
