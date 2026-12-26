@@ -45,9 +45,15 @@ import type { LocalStatus } from "./ai/transformers";
  * first file read, since until then there are none to carry. The parse that
  * loads it always comes before the first edit (see `applyCode`).
  */
-let keeper: typeof import("./model/keepSource") | null = null;
+let keeper: (typeof import("./model/keepSource") & typeof import("./model/editSource")) | null =
+  null;
 async function loadKeeper(): Promise<void> {
-  keeper ??= await import("./model/keepSource");
+  if (keeper) return;
+  const [keep, edit] = await Promise.all([
+    import("./model/keepSource"),
+    import("./model/editSource"),
+  ]);
+  keeper = { ...keep, ...edit };
 }
 
 /**
@@ -1416,6 +1422,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     if (opts?.record !== false) record(get().code);
     const code = codeFor(get().nodes, get().edges);
     set({ code, parseError: null });
+    draw();
     persist(code);
     const k = get().kind;
     if (laidOutFromOrder(k)) relayoutTree(code);
@@ -1493,13 +1500,19 @@ export const useGraphStore = create<GraphState>((set, get) => {
   };
 
   /**
-   * The Mermaid for these nodes and edges, layout comments and all. A `part`
-   * is some of the diagram, to be put somewhere else: the file's comments,
-   * which are about the whole of it, stay behind.
+   * The code the drawing on the canvas is of, and what the writer makes of
+   * that drawing: what the next edit is told apart from.
    */
-  const codeFor = (nodes: AnyNode[], edges: FlowEdge[], part = false): string => {
+  let drawn: { code: string; kind: DiagramKind; text: string } | null = null;
+  const draw = () => {
+    const { code, kind, nodes, edges } = get();
+    drawn = keeper?.canEdit(kind) ? { code, kind, text: plainText(nodes, edges) } : null;
+  };
+
+  /** What the family's writer makes of these nodes and edges, and nothing kept. */
+  const plainText = (nodes: AnyNode[], edges: FlowEdge[], positions?: PositionMap): string => {
     const { kind, direction, classDefs, c4Flavor, title, accTitle, accDescr, seqItems } = get();
-    const serialized = serializeDiagram({
+    return serializeDiagram({
       kind,
       direction,
       nodes,
@@ -1510,12 +1523,35 @@ export const useGraphStore = create<GraphState>((set, get) => {
       accTitle,
       accDescr,
       items: seqItems,
-      positions: collectPositions(nodes),
+      positions,
     });
-    // What the file said above its header, and below it where the canvas has
-    // no word for it: see model/preamble.ts and model/keepSource.ts.
-    const headed = keepPreamble(get().code, serialized);
-    const kept = keeper?.keepSource(get().code, headed, kind, { comments: !part }) ?? headed;
+  };
+
+  /**
+   * The Mermaid for these nodes and edges, layout comments and all. A `part`
+   * is some of the diagram, to be put somewhere else: the file's comments,
+   * which are about the whole of it, stay behind.
+   */
+  const codeFor = (nodes: AnyNode[], edges: FlowEdge[], part = false): string => {
+    const { code, kind } = get();
+    const positions = collectPositions(nodes);
+    const text = plainText(nodes, edges);
+    // The edit alone, in the file as it was written (see model/editSource.ts).
+    const edited =
+      !part && drawn?.code === code && drawn.kind === kind
+        ? (keeper?.editSource(code, drawn.text, text, kind) ?? null)
+        : null;
+    let kept: string;
+    if (edited !== null) {
+      const placed = !laidOutFromOrder(kind) && Object.keys(positions).length > 0;
+      kept = placed ? patchPositions(edited, positions) : edited;
+    } else {
+      // Or the file written whole, with what it said above its header, and
+      // below it where the canvas has no word for it: see model/preamble.ts
+      // and model/keepSource.ts.
+      const headed = keepPreamble(code, plainText(nodes, edges, positions));
+      kept = keeper?.keepSource(code, headed, kind, { comments: !part }) ?? headed;
+    }
     return patchIconLibrary(
       patchNodeStyles(
         patchEdgeStyles(
@@ -1544,6 +1580,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       ),
       collectIcons(),
     );
+    if (drawn?.code === get().code) drawn.code = code;
     set({ code });
     persist(code);
   };
@@ -1781,6 +1818,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           unsupported: null,
           code,
         });
+        draw();
         persist(code, doc);
       } catch (err) {
         if (overtaken()) return;

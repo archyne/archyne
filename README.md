@@ -447,9 +447,9 @@ the other version.
 
 ## How it works
 
-- **Canvas → code**: structural edits (add/delete/connect/rename/reshape) regenerate
-  the Mermaid text; dragging a node only rewrites the positions comment, leaving the
-  rest of your text untouched. What the canvas has no control for — `%%` comments,
+- **Canvas → code**: structural edits (add/delete/connect/rename/reshape) change
+  the lines they are about; dragging a node only rewrites the positions comment. When
+  a node changes group the file is written again whole. What the canvas has no control for — `%%` comments,
   `click`, `linkStyle`, a state diagram's notes, C4's `UpdateRelStyle` — is carried
   over beside the line it stood by.
 - **Code → canvas**: the text is parsed with mermaid's own parser, so anything

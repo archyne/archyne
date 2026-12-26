@@ -25,6 +25,16 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Changed
+
+- **An edit on the canvas changes only the lines it is about.** Renaming a node
+  in `A[One] --> B[Two] --> C` used to write the whole file again, in
+  Archyne's order, quoting and indentation. In the same thirteen families the
+  edit now goes into the text as it was written: a label where it stands, a
+  chain cut where a link was removed, `linkStyle` numbers moved along. Moving a
+  node into or out of a group, and the few edits it is not sure of, still write
+  the file whole.
+
 ### Fixed
 
 - **An edit on the canvas no longer drops what the canvas cannot show.**
@@ -49,6 +59,9 @@ CSS class names and internal store shape are _not_ public API.
 - A class diagram with a lollipop interface (`bar ()-- A`) opened as an
   empty canvas, and a plain association (`A -- B`) was exported with an
   arrowhead.
+- A namespace or a C4 boundary with nothing in it was saved as a file that
+  Mermaid, and so Archyne, could not open again. It is left out until something
+  is in it.
 - Diagrams with more than 500 connections open; the limit is now 5 000.
 - State, ER and class diagrams draw the colours of their `classDef`s on the
   canvas and in canvas exports.

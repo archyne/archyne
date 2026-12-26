@@ -192,9 +192,17 @@ export function serializeC4(
     lines.push(`${indent}${stmt}(${args([n.id], texts, extra)})`);
   };
 
+  // A boundary with nothing in it is a syntax error, and the file would not
+  // open again: it is written once something is.
+  const filled = (id: string): boolean =>
+    nodes.some((n) => n.parentId === id && (n.type !== "group" || filled(n.id)));
+  const written = new Set(
+    nodes.filter((n) => n.type !== "group" || filled(n.id)).map((n) => n.id),
+  );
+
   const emitScope = (parent: string | undefined, indent: string) => {
     for (const n of nodes) {
-      if (n.parentId !== parent) continue;
+      if (n.parentId !== parent || !written.has(n.id)) continue;
       if (n.type === "group") {
         const { boundaryType: type, c4, label } = n.data;
         const { nodeType, techn, descr, ...extra } = c4 ?? {};
@@ -215,6 +223,7 @@ export function serializeC4(
 
   if (edges.length > 0) lines.push("");
   for (const e of edges) {
+    if (!written.has(e.source) || !written.has(e.target)) continue;
     const c = e.data?.c4;
     const stmt = REL_STMT[c?.relType ?? "rel"] ?? "Rel";
     const texts = [e.data?.label ?? "", c?.techn, c?.descr];
