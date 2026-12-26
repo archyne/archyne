@@ -95,6 +95,19 @@ const LISTED =
 const MARK =
   /("[^"]*"|`[^`]*`|[^\s":,`[\](){}<>|&;]+)(?:\[(?:"[^"]*"|[^\]"])*\]+|\((?:"[^"]*"|[^)"])*\)+|\{(?:"[^"]*"|[^}"])*\}+)?:::([\w-]+(?:,[\w-]+)*)/g;
 
+/** The items under each of their keys, in the order they come. */
+function groupBy<T>(items: T[], keysOf: (item: T) => string[]): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const item of items) {
+    for (const key of keysOf(item)) {
+      const there = out.get(key);
+      if (there) there.push(item);
+      else out.set(key, [item]);
+    }
+  }
+  return out;
+}
+
 /** `a,"b c"`, apart. */
 const list = (text: string) =>
   (text.match(/(?:"[^"]*"|[^,"])+/g) ?? []).map((s) => s.trim()).filter(Boolean);
@@ -536,13 +549,12 @@ class Edit {
     const replaced = new Map<Item, Array<{ from: number; to: number; text: string }>>();
     const replace = (item: Item, from: number, to: number, text: string) =>
       replaced.set(item, [...(replaced.get(item) ?? []), { from, to, text }]);
-    const refs = (id: string) =>
-      [...chains].flatMap(([item, { groups }]) =>
-        groups
-          .flat()
-          .filter((ref) => ref.id === id)
-          .map((ref) => ({ item, ref })),
-      );
+    // Looked up for every node, so found once: a file may have thousands.
+    const refsById = groupBy(
+      [...chains].flatMap(([item, { groups }]) => groups.flat().map((ref) => ({ item, ref }))),
+      ({ ref }) => [ref.id],
+    );
+    const refs = (id: string) => refsById.get(id) ?? [];
     const alone = (id: string) =>
       old
         .filter((o) => o.keys?.[0] === `@${id}` || /^connector\b/.test(textOf(o)))
@@ -550,8 +562,12 @@ class Edit {
 
     const come: Item[] = [];
     const settled = new Set<string>();
-    const settings = (items: Item[], decl: Item, id: string) =>
-      items.find((it) => it !== decl && it.keys?.[0] === `@${id}`);
+    const settingsOf = (items: Item[]) => {
+      const byKey = groupBy(items, (it) => it.keys?.slice(0, 1) ?? []);
+      return (decl: Item, id: string) => byKey.get(`@${id}`)?.find((it) => it !== decl);
+    };
+    const settingsWas = settingsOf(was);
+    const settingsNow = settingsOf(now);
     for (const [id, n] of nodesNow) {
       const b = nodesWas.get(id);
       if (!b) {
@@ -559,7 +575,7 @@ class Edit {
         continue;
       }
       // `run["Run it"]@{ shape: task }`, which the writer says on two lines.
-      const [setWas, setNow] = [settings(was, b, id), settings(now, n, id)];
+      const [setWas, setNow] = [settingsWas(b, id), settingsNow(n, id)];
       if (
         setWas &&
         n.open === undefined &&
@@ -741,10 +757,15 @@ class Edit {
       const there = n ?? instead.get(l);
       if (there) this.home.set(there, this.at(l.item));
     });
+    const opened = groupBy(
+      old.filter((it) => it.open !== undefined),
+      (it) => it.keys ?? [],
+    );
+    const isNew = new Set(come);
     for (const [id, n] of nodesNow) {
-      if (come.includes(n)) continue;
+      if (isNew.has(n)) continue;
       const o =
-        old.find((it) => it.keys?.includes(`#${id}`) && it.open !== undefined) ??
+        opened.get(`#${id}`)?.[0] ??
         refs(id).find(({ item, ref }) => ref.bracket && path(item) === path(n))?.item ??
         refs(id).find(({ item }) => path(item) === path(n))?.item;
       if (o) this.home.set(n, this.at(o));
