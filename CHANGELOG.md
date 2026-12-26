@@ -25,6 +25,11 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Fixed
+
+- **VS Code** — “Open on canvas” now appears above Mermaid blocks in Markdown
+  files with Windows line endings (#169).
+
 ## [2.0.1] — 2026-12-24
 
 ### Changed
