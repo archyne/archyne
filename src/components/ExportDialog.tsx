@@ -20,6 +20,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const edges = useGraphStore((s) => s.edges);
   const kind = useGraphStore((s) => s.kind);
   const classDefs = useGraphStore((s) => s.classDefs);
+  const seqItems = useGraphStore((s) => s.seqItems);
   const code = useGraphStore((s) => s.code);
   const [opts, setOpts] = useState<ExportOptions>(DEFAULT_EXPORT_OPTIONS);
   const [preview, setPreview] = useState("");
@@ -39,7 +40,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       setError(null);
       // A PDF cannot go in an <img>, so the preview is the image that will be
       // placed on the page. The paper is applied when the button is pressed.
-      buildExport(previewOptions(opts), nodes, code, { edges, kind, classDefs })
+      buildExport(previewOptions(opts), nodes, code, { edges, kind, classDefs, seqItems })
         .then((url) => {
           if (!alive) return;
           setPreview(url);
@@ -55,7 +56,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       alive = false;
       clearTimeout(t);
     };
-  }, [opts, nodes, edges, kind, classDefs, code]);
+  }, [opts, nodes, edges, kind, classDefs, seqItems, code]);
 
   const failed = (err: unknown) => setError(err instanceof Error ? err.message : String(err));
 

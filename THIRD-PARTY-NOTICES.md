@@ -254,7 +254,6 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | has-symbols@1.1.0 | MIT | git://github.com/inspect-js/has-symbols |
 | hasown@2.0.4 | MIT | https://github.com/inspect-js/hasOwn |
 | hono@4.13.3 | MIT | https://github.com/honojs/hono |
-| html-to-image@1.11.13 | MIT | https://github.com/bubkoo/html-to-image |
 | http-errors@2.0.1 | MIT | jshttp/http-errors |
 | iconv-lite@0.6.3 | MIT | https://github.com/pillarjs/iconv-lite |
 | iconv-lite@0.7.3 | MIT | https://github.com/pillarjs/iconv-lite |

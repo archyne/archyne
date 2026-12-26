@@ -43,7 +43,6 @@
                                    same five hosts as `connect-src`, because
                                    mermaid's image shape draws a node from a
                                    URL and that URL is the point of it
-        font-src data:             html-to-image inlines fonts as data URLs
 
       `frame-ancestors` is deliberately absent: it is ignored in a meta tag,
       and Archyne supports being embedded. Operators who want to restrict who
@@ -57,7 +56,7 @@
         script-src 'self' blob: 'wasm-unsafe-eval';
         style-src 'self' 'unsafe-inline';
         img-src 'self' data: blob: https://raw.githubusercontent.com https://gist.githubusercontent.com https://cdn.jsdelivr.net https://unpkg.com https://api.iconify.design;
-        font-src 'self' data:;
+        font-src 'self';
         connect-src 'self' https://raw.githubusercontent.com https://gist.githubusercontent.com https://cdn.jsdelivr.net https://unpkg.com https://api.iconify.design https://huggingface.co https://cdn.huggingface.co https://cdn-lfs.huggingface.co https://*.cdn.hf.co http://localhost:* http://127.0.0.1:*;
         worker-src 'self' blob:;
         object-src 'none';

@@ -229,6 +229,7 @@ export function initEmbedBridge(): void {
               edges: s.edges,
               kind: s.kind,
               classDefs: s.classDefs,
+              seqItems: s.seqItems,
             });
             post({ type: "exported", format: opts.format, dataUrl });
             break;

@@ -6,6 +6,7 @@ import {
   FORMAT_INFO,
   type ExportOptions,
   wellFormedSvg,
+  withViewBox,
 } from "./export";
 
 const withFormat = (format: ExportOptions["format"]): ExportOptions => ({
@@ -45,6 +46,21 @@ describe("reading a data URL back", () => {
   it("rejects anything that is not a data URL", () => {
     expect(() => dataUrlToBlob("https://example.com/x.png")).toThrow(/data URL/);
     expect(() => dataUrlToBlob("data:image/png;base64")).toThrow(/data URL/);
+  });
+});
+
+describe("a picture inside an export", () => {
+  it("is given a viewBox when it has only a size, so it is not stretched", () => {
+    expect(withViewBox('<svg width="40" height="20px"><g/></svg>')).toContain(
+      'viewBox="0 0 40 20"',
+    );
+  });
+
+  it("is left alone when it has one, or no size to make one from", () => {
+    const has = '<svg viewBox="0 0 1 1" width="40" height="40"/>';
+    const sizeless = '<svg width="100%" height="100%"/>';
+    expect(withViewBox(has)).toBe(has);
+    expect(withViewBox(sizeless)).toBe(sizeless);
   });
 });
 

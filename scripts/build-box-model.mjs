@@ -165,6 +165,10 @@ function palette(selector) {
     edgeLabel: "--edge-label",
     edgeLabelBg: "--edge-label-bg",
     markerHollow: "--marker-hollow",
+    textDim: "--text-dim",
+    border: "--border",
+    panel2: "--panel-2",
+    accent: "--accent",
   };
   const out = {};
   for (const [key, prop] of Object.entries(want)) {
@@ -184,6 +188,19 @@ function colour(r, prop) {
   return m[0];
 }
 
+/**
+ * A see-through `background`, as the colour and how much of it.
+ *
+ * Kept apart rather than as `rgba()`, which a `fill` takes in a browser and
+ * not in every program that opens an SVG.
+ */
+function tint(r) {
+  const m = /rgba\((\d+), (\d+), (\d+), ([\d.]+)\)/.exec(need(r, "background"));
+  if (!m) throw new Error(`"${r.selector}" has no rgba() in its background`);
+  const hex = m.slice(1, 4).map((v) => Number(v).toString(16).padStart(2, "0"));
+  return { fill: `#${hex.join("")}`, opacity: Number(m[4]) };
+}
+
 const model = {
   fontFamily: need(body, "font-family"),
   palette: {
@@ -196,7 +213,23 @@ const model = {
     fill: colour(c4Node, "background"),
     stroke: colour(c4Node, "border"),
     text: "#ffffff",
+    personFill: colour(rule(".c4-node.person"), "background"),
+    externalFill: colour(rule(".c4-node.external"), "background"),
+    externalStroke: colour(rule(".c4-node.external"), "border-color"),
   },
+  // The faint washes a title band and a container are filled with.
+  tints: {
+    tableTitle: tint(rule(".table-title")),
+    group: tint(rule(".group-node")),
+    groupSolid: tint(rule(".group-node.solid")),
+  },
+  // A sequence note is a paper one, the same under either theme.
+  seqNote: {
+    fill: colour(rule(".seq-note"), "background"),
+    stroke: colour(rule(".seq-note"), "border"),
+    text: colour(rule(".seq-note"), "color"),
+  },
+  radius: { box: px(rule(":root"), "--r"), large: px(rule(":root"), "--r-lg") },
   // Every bordered node uses the same width; taken from one of them so that
   // changing it in the stylesheet is caught rather than assumed.
   borderWidth: borderWidth(stateNode),

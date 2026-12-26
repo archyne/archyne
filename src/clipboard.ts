@@ -65,14 +65,13 @@ export function copyToSystem(as: CopyAs = "both"): Promise<void> {
   // key press still counts as the user's: the clipboard takes promises.
   const picture = picturePng(
     part.nodes,
-    part.edges,
-    s.kind,
+    // A sequence diagram is copied whole, so its rows are the document's.
+    { edges: part.edges, kind: s.kind, classDefs: s.classDefs, seqItems: s.seqItems },
     // The light palette whatever the app's theme: the picture has no ground
     // of its own and lands on a white slide or page, where the dark theme's
     // pale words — a caption, a group's name, anything outside a box — could
     // not be read.
     "light",
-    s.classDefs,
   );
   return navigator.clipboard.write([
     new ClipboardItem({

@@ -1,9 +1,20 @@
 import type { AnyNode, FlowEdge, TmBoxData } from "../model/types";
 import { PALETTE, type PaletteName } from "./boxModel";
 import { TM, tmColour, tmValue } from "./treemap";
+import { NODE_FONT, textMetrics } from "../textMetrics";
 import { esc, n } from "./svgText";
 
 const FONT = `font-family="Segoe UI, system-ui, sans-serif"`;
+
+/** As much of `text` as fits, with an ellipsis for the rest; none if nothing does. */
+function fitted(text: string, size: number, weight: number, room: number): string {
+  const wide = (s: string) =>
+    textMetrics().measure(s, { family: NODE_FONT.family, size, weight }).width;
+  if (wide(text) <= room) return text;
+  const letters = [...text];
+  while (letters.length > 0 && wide(`${letters.join("")}…`) > room) letters.pop();
+  return letters.length > 0 ? `${letters.join("")}…` : "";
+}
 
 /**
  * A treemap: the title, each section's box with its header — name and
@@ -42,18 +53,23 @@ export function treemapMarkup(
       `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" style="fill:${c};fill-opacity:${fill};stroke:${c};stroke-opacity:${stroke};stroke-width:${width}"/>`;
     let s: string;
     if (node.type === "tmsection") {
+      // The name gives way to the total, as it does on the canvas.
+      const total = d.showValues ? tmValue(d.total) : "";
+      const taken = total
+        ? textMetrics().measure(total, { family: NODE_FONT.family, size: 10 }).width + 6
+        : 0;
       s =
         box(0.12, 0.4, 2) +
         `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${TM.header}" style="fill:${c};fill-opacity:0.6"/>` +
-        text(b.x + 6, b.y + 17, d.label, 12, ` font-weight="700"`) +
+        text(
+          b.x + 6,
+          b.y + 17,
+          fitted(d.label, 12, 700, b.w - 16 - taken),
+          12,
+          ` font-weight="700"`,
+        ) +
         (d.showValues
-          ? text(
-              b.x + b.w - 10,
-              b.y + 16,
-              tmValue(d.total),
-              10,
-              ` text-anchor="end" font-style="italic"`,
-            )
+          ? text(b.x + b.w - 10, b.y + 16, total, 10, ` text-anchor="end" font-style="italic"`)
           : "");
     } else {
       s = box(0.3, 1, 3);
