@@ -174,5 +174,17 @@ export type PaletteName = keyof typeof PALETTE;
 /** A C4 element paints itself, in the same navy under either theme. */
 export const C4_COLOURS = BOX_MODEL.c4;
 
+/** The see-through fills: a table's title band, a container's ground. */
+export const TINTS = BOX_MODEL.tints;
+
+/** A sequence diagram's note, paper-coloured under either theme. */
+export const SEQ_NOTE = BOX_MODEL.seqNote;
+
+/** `--r` and `--r-lg`, the corners every box is drawn with. */
+export const BOX_RADIUS = BOX_MODEL.radius;
+
+/** The icon in a container's header, and the space before its name. */
+export const GROUP_ICON = { size: 15, gap: 6 };
+
 /** `.service-label` will not grow past this, whatever the node does. */
 export const SERVICE_LABEL_MAX = BOX_MODEL.serviceLabel.maxWidth;

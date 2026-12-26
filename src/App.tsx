@@ -20,12 +20,7 @@ import {
   gitGraphModule,
   ishikawaModule,
 } from "./model/diagram";
-import {
-  buildExport,
-  DEFAULT_EXPORT_OPTIONS,
-  exportDataUrlForTest,
-  type ExportOptions,
-} from "./export";
+import { buildExport, DEFAULT_EXPORT_OPTIONS, type ExportOptions } from "./export";
 import { useThemeStore } from "./theme";
 import { hostOwnsFile, initEmbedBridge, isEmbedded } from "./embed";
 import { useLayoutStore } from "./layoutStore";
@@ -143,7 +138,6 @@ export default function App() {
         const s = useGraphStore.getState();
         return s.nodes.length > 0 && s.nodes.every((n) => n.measured?.width);
       },
-      exportPng: () => exportDataUrlForTest(useGraphStore.getState().nodes),
       /** Drive the real export pipeline, either source, from a browser test. */
       exportWith: (opts: Partial<ExportOptions>) => {
         const s = useGraphStore.getState();
@@ -151,6 +145,7 @@ export default function App() {
           edges: s.edges,
           kind: s.kind,
           classDefs: s.classDefs,
+          seqItems: s.seqItems,
         });
       },
       store: useGraphStore,

@@ -37,8 +37,10 @@ try {
   await page.waitForTimeout(600); // icons/fonts settle
   const dataUrl = await page.evaluate(() =>
     (
-      window as unknown as { __graphTest: { exportPng: () => Promise<string> } }
-    ).__graphTest.exportPng(),
+      window as unknown as {
+        __graphTest: { exportWith: (o: Record<string, unknown>) => Promise<string> };
+      }
+    ).__graphTest.exportWith({ format: "png" }),
   );
   if (!dataUrl.startsWith("data:image/png;base64,")) {
     throw new Error(`unexpected result: ${dataUrl.slice(0, 120)}`);
@@ -99,6 +101,45 @@ try {
     writeFileSync(out, pdf);
     console.log(`saved ${out} (${Math.round(pdf.length / 1024)} KB)`);
   }
+
+  // A sequence's notes and blocks are rows of the store, not nodes, and an
+  // export that was not handed them drew the messages and dropped the rest.
+  // The participants are on screen by then, measured with their lifelines.
+  const sequence = [
+    "sequenceDiagram",
+    "  participant A",
+    "  participant B",
+    "  Note over A,B: a note",
+    "  alt valid",
+    "    A->>B: Look up",
+    "  end",
+  ].join("\n");
+  await page.evaluate((code) => {
+    const { store } = (
+      window as unknown as {
+        __graphTest: {
+          store: { getState: () => { applyCode: (code: string) => Promise<unknown> } };
+        };
+      }
+    ).__graphTest;
+    return store.getState().applyCode(code);
+  }, sequence);
+  await page.waitForSelector(".participant-head");
+  await page.waitForTimeout(500);
+  const svgUrl = await page.evaluate(() =>
+    (
+      window as unknown as {
+        __graphTest: { exportWith: (o: Record<string, unknown>) => Promise<string> };
+      }
+    ).__graphTest.exportWith({ format: "svg" }),
+  );
+  const svg = decodeURIComponent(svgUrl.slice(svgUrl.indexOf(",") + 1));
+  for (const words of ["a note", "alt [valid]", "Look up"]) {
+    if (!svg.includes(words)) throw new Error(`the sequence export lost "${words}"`);
+  }
+  const head = Number(/<rect class="sf"[^>]* height="([\d.]+)"/.exec(svg)?.[1]);
+  if (!(head < 80)) throw new Error(`a participant's head came out ${head}px tall`);
+  console.log("the sequence export has its notes, its blocks and its heads");
 } finally {
   await browser.close();
 }

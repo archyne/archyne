@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "./fromCode";
 import { renderSvg, UnsupportedFamilyError } from "./renderSvg";
+import { measureNode } from "../measureNode";
 import type { AnyNode, FlowEdge } from "../model/types";
 
 /**
@@ -87,8 +88,70 @@ describe("the document it produces", () => {
     } as unknown as AnyNode;
     const frame = parse(renderSvg([group], [], "flowchart")).querySelector("rect.gf")!;
     expect(frame.getAttribute("style")).toBe(
-      "fill:#dae8fc;stroke:#6c8ebf;stroke-dasharray:none",
+      "fill:#dae8fc;fill-opacity:1;stroke:#6c8ebf;stroke-dasharray:none",
     );
+  });
+
+  it("draws a connection over the container it runs in, and under its nodes", () => {
+    const group = {
+      id: "g",
+      type: "group",
+      position: { x: 0, y: 0 },
+      style: { width: 400, height: 400 },
+      data: { label: "VNet", subgraphId: "g", styles: ["fill:#ffffff"] },
+    } as unknown as AnyNode;
+    const doc = parse(renderSvg([...twoNodes(), group], [edge("a", "b")], "flowchart"));
+    const order = [...doc.querySelectorAll("[data-id]")].map((e) => e.getAttribute("data-id"));
+    expect(order).toEqual(["g", "a-b", "a", "b"]);
+  });
+
+  it("draws a thick link thick", () => {
+    const thick = { ...edge("a", "b"), style: { strokeWidth: 3 } } as FlowEdge;
+    const doc = parse(renderSvg(twoNodes(), [thick], "flowchart"));
+    expect(doc.querySelector("path.e")!.getAttribute("style")).toBe("stroke-width:3");
+  });
+
+  it("puts a label where the diagram's alignment puts it", () => {
+    const at = (styles: string[]) => {
+      const doc = parse(renderSvg([shape("a", "Hi", 0, 0, { styles })], [], "flowchart"));
+      const text = doc.querySelector("text.t")!;
+      const y = Number(text.querySelector("tspan")!.getAttribute("y"));
+      return { anchor: text.getAttribute("text-anchor"), y };
+    };
+    const middle = at([]);
+    const top = at(["text-align:left", "vertical-align:top"]);
+    const bottom = at(["text-align:right", "vertical-align:bottom"]);
+    expect([top.anchor, middle.anchor, bottom.anchor]).toEqual(["start", "middle", "end"]);
+    expect(top.y).toBeLessThan(middle.y);
+    expect(bottom.y).toBeGreaterThan(middle.y);
+  });
+
+  it("keeps a dark caption readable on the dark ground, and as given elsewhere", () => {
+    const caption = shape("a", "Hall", 0, 0, {
+      styles: ["fill:none", "stroke:none", "color:#222222"],
+    });
+    const colour = (theme: "dark" | "light", nodes = [caption]) =>
+      parse(renderSvg(nodes, [], "flowchart", { theme }))
+        .querySelector('[data-id="a"] tspan')!
+        .getAttribute("style");
+    expect(colour("dark")).toBeNull();
+    expect(colour("light")).toBe("fill:#222222");
+    // On a pale box laid beneath it, the dark words are the readable ones.
+    const room = shape("room", "", -20, -20, {
+      styles: ["fill:#ffffff"],
+      width: 400,
+      height: 300,
+    });
+    expect(colour("dark", [{ ...room, style: { width: 400, height: 300 } }, caption])).toBe(
+      "fill:#222222",
+    );
+  });
+
+  it("gives an icon drawn in currentColor the theme's ink", () => {
+    const root = (theme: "dark" | "light") =>
+      parse(renderSvg(twoNodes(), [], "flowchart", { theme })).documentElement;
+    expect(root("dark").getAttribute("color")).not.toBe(root("light").getAttribute("color"));
+    expect(root("dark").getAttribute("font-family")).toContain("sans-serif");
   });
 
   it("refuses a family it cannot draw, rather than drawing half of one", () => {
@@ -401,6 +464,51 @@ describe("the other families", () => {
     expect(doc.querySelectorAll("rect.seq-note")).toHaveLength(1);
     // The actor's stick figure, from the path the canvas draws.
     expect(doc.querySelector("path.glyph")).not.toBeNull();
+  });
+
+  it("draws a participant's head alone when the canvas measured its lifeline too", () => {
+    const participant = {
+      id: "A",
+      type: "participant",
+      position: { x: 0, y: 0 },
+      measured: { width: 130, height: 500 },
+      data: { label: "A", ptype: "participant", direction: "TB" },
+    } as unknown as AnyNode;
+    const doc = parse(renderSvg([participant], [], "sequence"));
+    expect(Number(doc.querySelector("rect.sf")!.getAttribute("height"))).toBeLessThan(60);
+  });
+
+  it("greys a C4 element outside the system", () => {
+    const c4 = (id: string, c4Shape: string) =>
+      ({
+        id,
+        type: "c4",
+        position: { x: 0, y: 0 },
+        data: { label: id, c4Shape, descr: "" },
+      }) as unknown as AnyNode;
+    const doc = parse(renderSvg([c4("a", "system"), c4("b", "external_system")], [], "c4"));
+    const classes = [...doc.querySelectorAll("rect.c4")].map((r) => r.getAttribute("class"));
+    expect(classes).toEqual(["c4", "c4 c4-ext"]);
+  });
+
+  it("keeps a row on one line in the box the canvas measured for it", () => {
+    // The browser hands back a rounded width, a pixel short of the words'.
+    const cls = {
+      id: "A",
+      type: "class",
+      position: { x: 0, y: 0 },
+      data: {
+        label: "A",
+        annotations: [],
+        members: ["part power : BatteryPack and more"],
+        methods: [],
+      },
+    } as unknown as AnyNode;
+    const { width, height } = measureNode(cls);
+    const measured = { ...cls, measured: { width: width - 1, height } } as AnyNode;
+    const doc = parse(renderSvg([measured], [], "class"));
+    const lines = [...doc.querySelectorAll("tspan")].map((t) => t.textContent);
+    expect(lines).toContain("part power : BatteryPack and more");
   });
 
   it("puts each message on the row its statement occupies", () => {

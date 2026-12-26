@@ -83,7 +83,6 @@ const FORBIDDEN = [
   "react-dom",
   "@xyflow",
   "zustand",
-  "html-to-image",
   "codemirror",
   "@iconify-json",
   "icons-azure.generated",

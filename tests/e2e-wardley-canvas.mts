@@ -95,6 +95,12 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
     "its components and anchors",
     (await page.locator(".react-flow .wlc-node").count()) === 9,
   );
+  // Links are drawn once the nodes they join have been measured.
+  await page
+    .locator(".react-flow__edge")
+    .nth(7)
+    .waitFor({ state: "attached", timeout: 5000 })
+    .catch(() => undefined);
   check("its links", (await page.locator(".react-flow__edge").count()) === 8);
   check("its note", (await page.locator(".react-flow .wlc-note").count()) === 1);
   const cup = await middle(page, "Cup of Tea");

@@ -16,7 +16,11 @@ export const BOX_MODEL = {
       "edge": "#8b91a3",
       "edgeLabel": "#e6e9f0",
       "edgeLabelBg": "#20242f",
-      "markerHollow": "#12141a"
+      "markerHollow": "#12141a",
+      "textDim": "#999ba8",
+      "border": "#30313b",
+      "panel2": "#1f2128",
+      "accent": "#7e8bdd"
     },
     "light": {
       "bg": "#f6f6f9",
@@ -26,13 +30,43 @@ export const BOX_MODEL = {
       "edge": "#5f6673",
       "edgeLabel": "#1c2230",
       "edgeLabelBg": "#ffffff",
-      "markerHollow": "#ffffff"
+      "markerHollow": "#ffffff",
+      "textDim": "#5e6173",
+      "border": "#d6d7e1",
+      "panel2": "#eff0f5",
+      "accent": "#384abc"
     }
   },
   "c4": {
     "fill": "#2b5797",
     "stroke": "#1f4177",
-    "text": "#ffffff"
+    "text": "#ffffff",
+    "personFill": "#1f4177",
+    "externalFill": "#6b6b6b",
+    "externalStroke": "#525252"
+  },
+  "tints": {
+    "tableTitle": {
+      "fill": "#5b8def",
+      "opacity": 0.16
+    },
+    "group": {
+      "fill": "#5b8def",
+      "opacity": 0.05
+    },
+    "groupSolid": {
+      "fill": "#5b8def",
+      "opacity": 0.08
+    }
+  },
+  "seqNote": {
+    "fill": "#f7e9a0",
+    "stroke": "#d9c96e",
+    "text": "#4a3f10"
+  },
+  "radius": {
+    "box": 3,
+    "large": 6
   },
   "borderWidth": 1.5,
   "shapeLabel": {

@@ -33,8 +33,26 @@ CSS class names and internal store shape are _not_ public API.
   choice is remembered. Asking for something that lives in a hidden panel —
   **Rename** on a node, **Generate** — brings the panel back.
 
+### Changed
+
+- **PNG and PDF exports are drawn, not captured.** The canvas's PNG and PDF
+  now come from the renderer the SVG export and the clipboard already used,
+  so every format of a diagram is the same picture. On a **light**
+  background it is drawn in the light palette, where it used to be dark
+  boxes on white with captions too pale to read. `html-to-image` is gone,
+  and with it the `data:` fonts the Content Security Policy allowed.
+
 ### Fixed
 
+- **SVG export and copied pictures** now show what the canvas shows, as do the
+  embedded viewer, the extensions and `archyne-render`, which draw the same
+  way: a sequence diagram's notes and `alt` / `loop` blocks, which an export
+  left out; connections inside a coloured container, which its fill covered;
+  the icons of an architecture diagram on a dark ground, which were black;
+  thick links; the grey of a C4 element outside the system; an entity's
+  columns and a table's title band; a container's icon and tint; where
+  `text-align` and `vertical-align` put a label; and the last word of a
+  class or requirement row, which could drop under its box.
 - **VS Code** — “Open on canvas” now appears above Mermaid blocks in Markdown
   files with Windows line endings (#169).
 
