@@ -19,16 +19,15 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Build and publish the demo
+  # Publishing is a job of its own. GitHub lists an artifact a moment after it
+  # is uploaded, and a deploy in the very next step could look too soon and
+  # find none. "Re-run failed jobs" now also publishes the build that is
+  # already there instead of uploading a second one.
+  build:
+    name: Build the demo
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-      contents: read
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      artifact: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -43,11 +42,30 @@ jobs:
       # so no repository-specific base URL has to be threaded through here.
       - run: npm run build
 
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      # Artifacts of earlier attempts stay in the run, and the deploy refuses
+      # two of the same name, so each attempt uploads under its own.
+      - id: artifact
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
+          name: ${{ steps.artifact.outputs.name }}
           path: dist
+
+  deploy:
+    name: Publish the demo
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
 
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
