@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { clampSideWidth, MIN_SIDE_WIDTH, useLayoutStore } from "./layoutStore";
+import { clampSideWidth, loadLayout, MIN_SIDE_WIDTH, useLayoutStore } from "./layoutStore";
 
 beforeEach(() => {
   localStorage.clear();
-  useLayoutStore.setState({ sideWidth: null, paletteOpen: false, sideOpen: false });
+  useLayoutStore.setState({
+    sideWidth: null,
+    paletteOpen: false,
+    sideOpen: false,
+    paletteHidden: false,
+    sideHidden: false,
+  });
 });
 
 describe("side panel width", () => {
@@ -38,5 +44,34 @@ describe("side panel width", () => {
     // A window smaller than panel + canvas cannot satisfy both; the panel
     // keeps its floor rather than collapsing to a sliver.
     expect(clampSideWidth(500, 400)).toBe(MIN_SIDE_WIDTH);
+  });
+});
+
+describe("hidden panels", () => {
+  const stored = () => JSON.parse(localStorage.getItem("graph:layout") ?? "null") as unknown;
+
+  it("hides each on its own, and remembers which", () => {
+    useLayoutStore.getState().setPaletteHidden(true);
+    expect(useLayoutStore.getState().sideHidden).toBe(false);
+    expect(loadLayout()).toEqual({ sideWidth: null, paletteHidden: true, sideHidden: false });
+    useLayoutStore.getState().setPaletteHidden(false);
+    expect(stored()).toBeNull();
+  });
+
+  it("keeps the width through a hide, and the hide through a width reset", () => {
+    useLayoutStore.getState().setSideWidth(420);
+    useLayoutStore.getState().setSideHidden(true);
+    expect(stored()).toEqual({ sideWidth: 420, sideHidden: true });
+    useLayoutStore.getState().resetSideWidth();
+    expect(stored()).toEqual({ sideHidden: true });
+  });
+
+  it("reads a layout stored before panels could be hidden, and survives a bad one", () => {
+    localStorage.setItem("graph:layout", '{"sideWidth":500}');
+    expect(loadLayout()).toEqual({ sideWidth: 500, paletteHidden: false, sideHidden: false });
+    localStorage.setItem("graph:layout", '{"sideWidth":"wide","sideHidden":true}');
+    expect(loadLayout()).toEqual({ sideWidth: null, paletteHidden: false, sideHidden: true });
+    localStorage.setItem("graph:layout", "{");
+    expect(loadLayout().sideHidden).toBe(false);
   });
 });

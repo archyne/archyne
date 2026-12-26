@@ -723,6 +723,22 @@ body,
   outline-offset: 1px;
 }
 
+/* Panels put away from the toolbar. Only where they are columns: below this
+   they are drawers, away until opened, and one hidden on a big screen must
+   still open there. */
+@media not all and (max-width: 900px) {
+  .main.palette-hidden .palette,
+  .main.side-hidden .side,
+  .main.side-hidden .side-resizer {
+    display: none;
+  }
+}
+
+/* The icon draws the window as it is laid out, which mirrors in RTL. */
+[dir="rtl"] .panel-icon {
+  transform: scaleX(-1);
+}
+
 /* While dragging, the pointer owns the whole window: without this, crossing
    the canvas mid-drag leaves a text cursor and a half-selected editor. */
 body.resizing-side {
@@ -2709,6 +2725,20 @@ body.resizing-side {
   .palette {
     width: 148px;
   }
+  /* One row down to the drawers: the two panel buttons took the room the
+     name had, and the mark says whose editor this is without it. */
+  .brand {
+    display: none;
+  }
+  .tb-compact {
+    max-width: 108px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .toolbar button {
+    padding-inline: 6px;
+  }
   .side {
     width: clamp(260px, var(--side-w, 320px), max(260px, calc(100vw - 520px)));
   }
@@ -2725,6 +2755,9 @@ body.resizing-side {
 
   .drawer-toggle {
     display: inline-flex;
+  }
+  .panel-toggles {
+    display: none;
   }
 
   .palette,

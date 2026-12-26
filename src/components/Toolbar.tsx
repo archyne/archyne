@@ -30,6 +30,18 @@ import { LayoutPreview } from "./LayoutPreview";
 import type { DiagramKind, Direction } from "../model/types";
 import type { Arrangement } from "../layout/autoLayout";
 
+/** A window with one of its side columns: filled while it is on screen. */
+function PanelIcon({ side, shown }: { side: "start" | "end"; shown: boolean }) {
+  const x = side === "start" ? 2 : 10;
+  return (
+    <svg className="panel-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" />
+      <path d={side === "start" ? "M6 2.5v11" : "M10 2.5v11"} stroke="currentColor" />
+      {shown && <rect x={x} y="3" width="4" height="10" fill="currentColor" opacity="0.55" />}
+    </svg>
+  );
+}
+
 /** What the fallback `<input type=file>` offers, per action. */
 const MERMAID_ACCEPT = ".mmd,.mermaid,.txt,.md";
 const IMPORT_ACCEPT =
@@ -104,6 +116,10 @@ export function Toolbar() {
   const sideOpen = useLayoutStore((s) => s.sideOpen);
   const togglePalette = useLayoutStore((s) => s.togglePalette);
   const toggleSide = useLayoutStore((s) => s.toggleSide);
+  const paletteHidden = useLayoutStore((s) => s.paletteHidden);
+  const sideHidden = useLayoutStore((s) => s.sideHidden);
+  const setPaletteHidden = useLayoutStore((s) => s.setPaletteHidden);
+  const setSideHidden = useLayoutStore((s) => s.setSideHidden);
   const saveFile = useFileStore((s) => s.save);
   const saveAsFile = useFileStore((s) => s.saveAs);
   // Subscribed rather than read once: the item has to appear the moment a
@@ -167,6 +183,7 @@ export function Toolbar() {
   const openAi = () => {
     const layout = useLayoutStore.getState();
     if (!layout.sideOpen) layout.toggleSide();
+    layout.setSideHidden(false);
     useGraphStore.getState().setAiOpen(true);
   };
 
@@ -380,6 +397,30 @@ export function Toolbar() {
             never make you go looking for. */}
         <button className="primary" onClick={() => setShowExport(true)}>
           {t("toolbar.export")}
+        </button>
+      </div>
+
+      {/* Put a panel away and bring it back. The names say what a press does,
+          since the picture alone says only which side. Where the panels are
+          drawers the buttons above open them, and CSS hides these. */}
+      <div className="tb-group panel-toggles">
+        <button
+          type="button"
+          className="icon-button"
+          title={t(paletteHidden ? "toolbar.showPalette" : "toolbar.hidePalette")}
+          aria-label={t(paletteHidden ? "toolbar.showPalette" : "toolbar.hidePalette")}
+          onClick={() => setPaletteHidden(!paletteHidden)}
+        >
+          <PanelIcon side="start" shown={!paletteHidden} />
+        </button>
+        <button
+          type="button"
+          className="icon-button"
+          title={t(sideHidden ? "toolbar.showSide" : "toolbar.hideSide")}
+          aria-label={t(sideHidden ? "toolbar.showSide" : "toolbar.hideSide")}
+          onClick={() => setSideHidden(!sideHidden)}
+        >
+          <PanelIcon side="end" shown={!sideHidden} />
         </button>
       </div>
 

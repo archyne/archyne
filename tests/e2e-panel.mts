@@ -102,6 +102,77 @@ check(
   `${await sideWidth()}px`,
 );
 
+/* ---------- hiding the panels ---------- */
+
+const canvasWidth = async () =>
+  (await page.locator(".canvas-column").boundingBox())?.width ?? 0;
+const button = (name: string) => page.getByRole("button", { name, exact: true });
+const before = await canvasWidth();
+await button("Hide the shapes panel").click();
+check(
+  "the shapes panel goes, and the canvas takes its room",
+  !(await page.locator(".palette").isVisible()) && (await canvasWidth()) > before + 150,
+  `${before}px → ${await canvasWidth()}px`,
+);
+await button("Hide the code panel").click();
+check(
+  "with both away the canvas has the whole window",
+  !(await page.locator(".side").isVisible()) &&
+    !(await page.locator(".side-resizer").isVisible()) &&
+    (await canvasWidth()) === 1440,
+  `${await canvasWidth()}px`,
+);
+await page.screenshot({ path: "e2e-out/panels-hidden.png" });
+
+await page.reload();
+await page.waitForSelector(".shape-node");
+await page.waitForTimeout(1000);
+check(
+  "both stay away after a reload",
+  !(await page.locator(".palette").isVisible()) && !(await page.locator(".side").isVisible()),
+  "a panel came back",
+);
+
+await page.locator(".shape-node").first().click({ button: "right" });
+await page.getByRole("menuitem", { name: "Rename" }).click();
+await page.waitForTimeout(300);
+check(
+  "renaming from the menu brings back the panel it happens in, focused",
+  (await page.locator("#inspector-label").isVisible()) &&
+    (await page.evaluate(() => document.activeElement?.id)) === "inspector-label",
+  `focus on ${await page.evaluate(() => document.activeElement?.id)}`,
+);
+await button("Hide the code panel").click();
+
+await page.setViewportSize({ width: 905, height: 900 });
+await page.waitForTimeout(300);
+const bar = (await page.locator(".toolbar").boundingBox())!.height;
+check("the toolbar stays on one row down to the drawers", bar < 50, `${bar}px high`);
+
+await page.setViewportSize({ width: 800, height: 900 });
+await page.waitForTimeout(300);
+await button("Code").click();
+await page.waitForTimeout(300);
+check(
+  "hidden on a wide window, it still opens as a drawer on a narrow one",
+  (await page.locator(".cm-content").isVisible()) &&
+    !(await page.locator(".panel-toggles").isVisible()),
+  "the drawer did not open",
+);
+await page.locator(".drawer-close").click();
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.waitForTimeout(300);
+
+await page.keyboard.press("Control+k");
+await page.keyboard.type("Show the code panel");
+await page.keyboard.press("Enter");
+await button("Show the shapes panel").click();
+check(
+  "the command palette and the button bring them back",
+  (await page.locator(".palette").isVisible()) && (await sideWidth()) === 380,
+  `side ${await sideWidth()}px`,
+);
+
 /* ---------- type size ---------- */
 
 check(

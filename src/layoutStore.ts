@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
 /**
- * Drawer state for narrow viewports, and the width of the side panel.
+ * Drawer state for narrow viewports, the width of the side panel, and which
+ * panels are hidden.
  *
  * The three-panel layout is fixed-width (170px palette + canvas + 380px side
  * panel), which leaves nothing for the canvas below roughly 1100px. Under the
@@ -15,6 +16,13 @@ import { create } from "zustand";
  * somebody drags the divider, and while it is null the stylesheet decides —
  * which is what keeps the responsive steps (380 → 320 → drawer) working for
  * everyone who never touches it.
+ *
+ * `paletteHidden` and `sideHidden` are the wide layout's: a panel put away to
+ * give the canvas its room, and remembered. They are apart from the drawers'
+ * `paletteOpen` and `sideOpen` because the defaults are opposite — a column is
+ * there until hidden, a drawer is away until opened — and the stylesheet reads
+ * them only above the drawer breakpoint, so a panel hidden on a big screen can
+ * still be opened on a small one.
  */
 const STORAGE_KEY = "graph:layout";
 
@@ -47,6 +55,12 @@ interface LayoutState {
   sideOpen: boolean;
   /** User-chosen width in px, or null to follow the stylesheet. */
   sideWidth: number | null;
+  /** The palette's column is put away (wide layout only). */
+  paletteHidden: boolean;
+  /** The side panel's column is put away (wide layout only). */
+  sideHidden: boolean;
+  setPaletteHidden: (hidden: boolean) => void;
+  setSideHidden: (hidden: boolean) => void;
   togglePalette: () => void;
   toggleSide: () => void;
   closeDrawers: () => void;
@@ -54,40 +68,62 @@ interface LayoutState {
   resetSideWidth: () => void;
 }
 
-function load(): number | null {
+type Stored = Pick<LayoutState, "sideWidth" | "paletteHidden" | "sideHidden">;
+
+/** What was stored, each part read on its own: one bad value costs only itself. */
+export function loadLayout(): Stored {
+  const none: Stored = { sideWidth: null, paletteHidden: false, sideHidden: false };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const value = (JSON.parse(raw) as { sideWidth?: unknown }).sideWidth;
-    return typeof value === "number" && Number.isFinite(value) ? value : null;
+    if (!raw) return none;
+    const { sideWidth, paletteHidden, sideHidden } = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      sideWidth: typeof sideWidth === "number" && Number.isFinite(sideWidth) ? sideWidth : null,
+      paletteHidden: paletteHidden === true,
+      sideHidden: sideHidden === true,
+    };
   } catch {
-    return null;
+    return none;
   }
 }
 
-function persist(sideWidth: number | null) {
+/** Only what differs from the default is written, and nothing when nothing does. */
+function persist({ sideWidth, paletteHidden, sideHidden }: Stored) {
+  const kept = {
+    ...(sideWidth === null ? {} : { sideWidth }),
+    ...(paletteHidden ? { paletteHidden } : {}),
+    ...(sideHidden ? { sideHidden } : {}),
+  };
   try {
-    if (sideWidth === null) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, JSON.stringify({ sideWidth }));
+    if (Object.keys(kept).length === 0) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, JSON.stringify(kept));
   } catch {
-    // Storage unavailable; the width still holds for this session.
+    // Storage unavailable; the layout still holds for this session.
   }
 }
 
-export const useLayoutStore = create<LayoutState>((set) => ({
+export const useLayoutStore = create<LayoutState>((set, get) => ({
   paletteOpen: false,
   sideOpen: false,
-  sideWidth: load(),
+  ...loadLayout(),
+  setPaletteHidden: (hidden) => {
+    set({ paletteHidden: hidden });
+    persist(get());
+  },
+  setSideHidden: (hidden) => {
+    set({ sideHidden: hidden });
+    persist(get());
+  },
   togglePalette: () => set((s) => ({ paletteOpen: !s.paletteOpen, sideOpen: false })),
   toggleSide: () => set((s) => ({ sideOpen: !s.sideOpen, paletteOpen: false })),
   closeDrawers: () => set({ paletteOpen: false, sideOpen: false }),
   setSideWidth: (px) => {
     const width = clampSideWidth(px);
     set({ sideWidth: width });
-    persist(width);
+    persist(get());
   },
   resetSideWidth: () => {
     set({ sideWidth: null });
-    persist(null);
+    persist(get());
   },
 }));
