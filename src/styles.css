@@ -2731,7 +2731,13 @@ body.resizing-side {
     display: none;
   }
   .tb-compact {
-    max-width: 116px;
+    max-width: 108px;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .toolbar button {
+    padding-inline: 6px;
   }
   .side {
     width: clamp(260px, var(--side-w, 320px), max(260px, calc(100vw - 520px)));
