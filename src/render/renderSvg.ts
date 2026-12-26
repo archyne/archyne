@@ -1099,9 +1099,13 @@ function edgeAttrs(edge: FlowEdge): string {
   // arrow the canvas does not. So once an edge names a marker at either end,
   // what it names is all it gets. An edge naming none ends in the plain
   // arrowhead only if it says nothing about its ends — one a consumer built
-  // by hand. A flowchart's open link (`---`) and an architecture edge drawn
-  // without `<` or `>` do say: no head, and the canvas draws none either.
-  const headless = edge.data?.arrow === "arrow_open" || edge.data?.arch !== undefined;
+  // by hand. A flowchart's open link (`---`), an architecture edge drawn
+  // without `<` or `>` and a class diagram's plain association (`A -- B`) do
+  // say: no head, and the canvas draws none either.
+  const headless =
+    edge.data?.arrow === "arrow_open" ||
+    edge.data?.arch !== undefined ||
+    edge.data?.cls !== undefined;
   const fallback = !end && !start && !headless ? "arch-arrow" : null;
   const drawn = edge.style as
     { strokeDasharray?: string; strokeWidth?: number | string } | undefined;
@@ -1548,11 +1552,13 @@ function kanbanMarkup(
  */
 export function renderSvg(
   nodes: AnyNode[],
-  edges: FlowEdge[],
+  links: FlowEdge[],
   kind: DiagramKind,
   options: RenderOptions = {},
 ): string {
   if (!SUPPORTED.has(kind)) throw new UnsupportedFamilyError(kind);
+  // `a ~~~ b` holds two nodes together and is not seen, as in Mermaid.
+  const edges = links.filter((e) => e.data?.stroke !== "invisible");
 
   const theme = options.theme ?? "dark";
   const pad = options.padding ?? 24;

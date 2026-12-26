@@ -1085,6 +1085,7 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
               <option value="normal">{t("insp.lineSolid")}</option>
               <option value="dotted">{t("insp.lineDotted")}</option>
               <option value="thick">{t("insp.lineThick")}</option>
+              <option value="invisible">{t("insp.lineInvisible")}</option>
             </select>
           </label>
           <label>

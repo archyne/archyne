@@ -10,6 +10,15 @@ import type {
 
 const DIRS = new Set(["L", "R", "T", "B"]);
 
+/**
+ * A label in its brackets — quoted when it holds one, which would otherwise
+ * close them.
+ */
+function bracketed(label: string): string {
+  if (!label) return "";
+  return /[[\]]/.test(label) ? `["${label.replace(/"/g, "'")}"]` : `[${label}]`;
+}
+
 function normDir(v: unknown, fallback: ArchDir): ArchDir {
   return typeof v === "string" && DIRS.has(v) ? (v as ArchDir) : fallback;
 }
@@ -58,6 +67,7 @@ export function parseArchitecture(db: Record<string, (...a: unknown[]) => unknow
       data: {
         label: s.title != null ? String(s.title) : "",
         icon: s.icon != null ? String(s.icon) : "",
+        ...(s.iconText != null ? { iconText: String(s.iconText) } : {}),
         direction: "TB",
       },
       ...(parent ? { parentId: parent } : {}),
@@ -122,18 +132,18 @@ export function serializeArchitecture(nodes: AnyNode[], edges: FlowEdge[]): stri
   const lines: string[] = ["architecture-beta"];
 
   const inSuffix = (n: AnyNode) => (n.parentId ? ` in ${n.parentId}` : "");
-  const iconPart = (icon: string | undefined) => (icon ? `(${icon})` : "");
-  const labelPart = (label: string) => (label ? `[${label}]` : "");
+  const iconPart = (icon: string | undefined, text?: string) =>
+    icon ? `(${icon})` : text ? ` ${JSON.stringify(text)}` : "";
   for (const n of nodes) {
     if (n.type !== "group") continue;
     lines.push(
-      `  group ${n.id}${iconPart(n.data.icon)}${labelPart(n.data.label)}${inSuffix(n)}`,
+      `  group ${n.id}${iconPart(n.data.icon)}${bracketed(n.data.label)}${inSuffix(n)}`,
     );
   }
   for (const n of nodes) {
     if (n.type === "service") {
       lines.push(
-        `  service ${n.id}${iconPart(n.data.icon)}${labelPart(n.data.label)}${inSuffix(n)}`,
+        `  service ${n.id}${iconPart(n.data.icon, n.data.iconText)}${bracketed(n.data.label)}${inSuffix(n)}`,
       );
     } else if (n.type === "junction") {
       lines.push(`  junction ${n.id}${inSuffix(n)}`);
@@ -146,7 +156,7 @@ export function serializeArchitecture(nodes: AnyNode[], edges: FlowEdge[]): stri
     if (!a) continue;
     const lhs = `${e.source}${a.lhsGroup ? "{group}" : ""}:${a.lhsDir}`;
     const rhs = `${a.rhsDir}:${e.target}${a.rhsGroup ? "{group}" : ""}`;
-    const label = e.data?.label ? `[${e.data.label}]` : "";
+    const label = bracketed(e.data?.label ?? "");
     const op = `${a.lhsInto ? "<" : ""}-${label}-${a.rhsInto ? ">" : ""}`;
     lines.push(`  ${lhs} ${op} ${rhs}`);
   }

@@ -60,6 +60,7 @@ function NormalState({
       className="state-node"
       selected={selected}
       styles={data.styles}
+      classes={data.classes}
       onDoubleClick={rename.begin}
     >
       {rename.editing ? rename.field : <Label text={data.label} />}
@@ -80,6 +81,7 @@ function SizedBox({
   children,
   onDoubleClick,
   styles,
+  classes,
 }: {
   id: string;
   className: string;
@@ -88,12 +90,16 @@ function SizedBox({
   onDoubleClick?: (e: React.MouseEvent) => void;
   /** The node's own `style` declarations, as far as they can be drawn. */
   styles?: string[];
+  /** The `classDef`s it was given, whose declarations come before its own. */
+  classes?: string[];
 }) {
   const sized = useSized(id);
+  const classDefs = useGraphStore((s) => s.classDefs);
+  const declared = [...(classes ?? []).flatMap((c) => classDefs[c] ?? []), ...(styles ?? [])];
   return (
     <div
       className={`${className}${selected ? " selected" : ""}${sized ? " sized" : ""}`}
-      style={boxStyleOf(readableLabel(styleProps(styles ?? [])))}
+      style={boxStyleOf(readableLabel(styleProps(declared)))}
       onDoubleClick={onDoubleClick}
     >
       <NodeResize id={id} visible={selected} />
@@ -107,7 +113,13 @@ export function EntityNodeView({ id, data, selected }: NodeProps<EntityNode>) {
   // own, and the inspector is where those are edited.
   const rename = useRename(id, data.label, { multiline: true });
   return (
-    <SizedBox id={id} className="table-node" selected={selected} styles={data.styles}>
+    <SizedBox
+      id={id}
+      className="table-node"
+      selected={selected}
+      styles={data.styles}
+      classes={data.classes}
+    >
       <div className="table-title" onDoubleClick={rename.begin}>
         {rename.editing ? rename.field : <Label text={data.label} />}
       </div>
@@ -132,7 +144,13 @@ export function ClassNodeView({ id, data, selected }: NodeProps<ClassNode>) {
   // syntax the inspector's textarea already takes.
   const rename = useRename(id, data.label, { multiline: true });
   return (
-    <SizedBox id={id} className="table-node" selected={selected} styles={data.styles}>
+    <SizedBox
+      id={id}
+      className="table-node"
+      selected={selected}
+      styles={data.styles}
+      classes={data.classes}
+    >
       <div className="table-title" onDoubleClick={rename.begin}>
         {(data.annotations ?? []).map((a) => (
           <div key={a} className="class-annotation">
@@ -179,16 +197,14 @@ export function RequirementNodeView({ id, data, selected }: NodeProps<Requiremen
   // which the store does when the edit is committed.
   const rename = useRename(id, data.label, { multiline: false });
   const rows = requirementRows(data);
-  // A class's colours first, then the node's own, as `ShapeNodeView` reads
-  // them: the parser took the class's declarations out of `styles`, so that
-  // leaving the class does not leave its colours behind.
-  const classDefs = useGraphStore((s) => s.classDefs);
-  const styles = [
-    ...(data.classes ?? []).flatMap((c) => classDefs[c] ?? []),
-    ...(data.styles ?? []),
-  ];
   return (
-    <SizedBox id={id} className="table-node" selected={selected} styles={styles}>
+    <SizedBox
+      id={id}
+      className="table-node"
+      selected={selected}
+      styles={data.styles}
+      classes={data.classes}
+    >
       <div className="table-title" onDoubleClick={rename.begin}>
         <div className="class-annotation">«{data.reqType}»</div>
         {rename.editing ? rename.field : <Label text={data.label} />}

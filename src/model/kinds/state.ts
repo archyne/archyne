@@ -1,6 +1,22 @@
-import type { AnyNode, Direction, FlowEdge, GroupNode, StateNode, StateType } from "../types";
+import type {
+  AnyNode,
+  ClassDefs,
+  Direction,
+  FlowEdge,
+  GroupNode,
+  StateNode,
+  StateType,
+} from "../types";
 import { isGroup } from "../types";
-import { entriesOf, styleLines, stylesOf } from "./shared";
+import {
+  classDefLines,
+  classDefsOf,
+  classesAndStyles,
+  classLines,
+  entriesOf,
+  styleLines,
+  unplaceholder,
+} from "./shared";
 
 interface DocState {
   stmt: "state";
@@ -18,6 +34,13 @@ interface DocRelation {
 }
 type DocStmt = DocState | DocRelation | { stmt: string };
 
+/** `class a, b hot` and `style a fill:#f9f`, as the document holds them. */
+interface DocApplied {
+  stmt: "applyClass" | "style";
+  id: string;
+  styleClass: string;
+}
+
 /**
  * The state db's getStates/getRelations only cover the root scope — states
  * and transitions inside composite states appear solely in the recursive
@@ -26,15 +49,50 @@ type DocStmt = DocState | DocRelation | { stmt: string };
 export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
   nodes: AnyNode[];
   edges: FlowEdge[];
+  classDefs: ClassDefs;
 } {
   const root = db.getRootDocV2?.() as { doc?: DocStmt[] } | undefined;
-  // The recursive document carries the states; their styles live beside it,
-  // in the map the `style` statement writes into.
-  const styleOf = new Map<string, string[]>();
+  const classDefs = classDefsOf(db.getClasses?.());
+  // The recursive document carries the states; what a `style` or a `class`
+  // statement gave them lives beside it, in the map those write into.
+  const styleOf = new Map<string, { classes?: string[]; styles?: string[] }>();
+  const moreOf = new Map<string, string[]>();
   for (const [id, v] of entriesOf(db.getStates?.())) {
-    const found = stylesOf(v).styles;
-    if (found) styleOf.set(id, found);
+    styleOf.set(id, classesAndStyles(v, classDefs));
+    const lines = ((v.descriptions ?? []) as unknown[]).map((d) => unplaceholder(String(d)));
+    if (lines.length > 1) moreOf.set(id, lines.slice(1));
   }
+  // That map has only the outermost states. The ones inside a composite are
+  // named by the statements themselves.
+  const collect = (doc: DocStmt[]) => {
+    for (const stmt of doc) {
+      if (stmt.stmt === "applyClass" || stmt.stmt === "style") {
+        const { id: ids, styleClass } = stmt as DocApplied;
+        for (const id of ids.split(",").map((s) => s.trim())) {
+          const was = styleOf.get(id) ?? {};
+          if (stmt.stmt === "applyClass") {
+            const classes = [...new Set([...(was.classes ?? []), styleClass.trim()])];
+            styleOf.set(id, { ...was, classes });
+          } else if (!was.styles) {
+            styleOf.set(id, { ...was, styles: styleClass.split(",").map((s) => s.trim()) });
+          }
+        }
+      }
+      for (const s of [stmt, (stmt as DocRelation).state1, (stmt as DocRelation).state2]) {
+        const state = s as (DocState & { classes?: unknown[] }) | undefined;
+        if (state?.stmt !== "state") continue;
+        if (state.classes?.length) {
+          const was = styleOf.get(state.id) ?? {};
+          const classes = [
+            ...new Set([...(was.classes ?? []), ...state.classes.map((c) => String(c))]),
+          ];
+          styleOf.set(state.id, { ...was, classes });
+        }
+        if (state.doc) collect(state.doc);
+      }
+    }
+  };
+  collect(root?.doc ?? []);
   const nodes: AnyNode[] = [];
   const edges: FlowEdge[] = [];
   const byId = new Map<string, AnyNode>();
@@ -57,8 +115,12 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
           type: "group",
           position: { x: 0, y: 0 },
           data: {
-            label: existing.data.label !== s.id ? existing.data.label : s.description || s.id,
+            label:
+              existing.data.label !== s.id
+                ? existing.data.label
+                : unplaceholder(s.description || s.id),
             subgraphId: s.id,
+            ...styleOf.get(s.id),
           },
           style: { width: 320, height: 220 },
           ...(existing.parentId ? { parentId: existing.parentId } : {}),
@@ -71,7 +133,7 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
         existing.parentId = parent;
       }
       if (s.description && !isGroup(existing) && existing.data.label === s.id) {
-        existing.data.label = s.description;
+        existing.data.label = unplaceholder(s.description);
       }
       return;
     }
@@ -80,7 +142,12 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
           id: s.id,
           type: "group",
           position: { x: 0, y: 0 },
-          data: { label: s.description || s.id, subgraphId: s.id },
+          data: {
+            label: s.type === "divider" ? "" : unplaceholder(s.description || s.id),
+            subgraphId: s.id,
+            ...(s.type === "divider" ? { region: true } : {}),
+            ...styleOf.get(s.id),
+          },
           style: { width: 320, height: 220 },
           ...(parent ? { parentId: parent } : {}),
         } as GroupNode)
@@ -89,10 +156,11 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
           type: "state",
           position: { x: 0, y: 0 },
           data: {
-            label: s.description || s.id,
+            label: unplaceholder(s.description || s.id),
             stateType: stateTypeOf(s),
             direction: "TB",
-            ...(styleOf.has(s.id) ? { styles: styleOf.get(s.id)! } : {}),
+            ...styleOf.get(s.id),
+            ...(moreOf.has(s.id) ? { more: moreOf.get(s.id)! } : {}),
           },
           ...(parent ? { parentId: parent } : {}),
         } as StateNode);
@@ -101,6 +169,7 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
   };
 
   const walk = (doc: DocStmt[], parent: string | undefined) => {
+    nameRegions(doc, parent);
     for (const stmt of doc) {
       if (stmt.stmt === "state") {
         const s = stmt as DocState;
@@ -114,7 +183,7 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
           id: `e${edges.length}_${r.state1.id}_${r.state2.id}`,
           source: r.state1.id,
           target: r.state2.id,
-          data: { label: r.description ?? "" },
+          data: { label: unplaceholder(r.description ?? "") },
         });
       }
     }
@@ -123,7 +192,29 @@ export function parseState(db: Record<string, (...a: unknown[]) => unknown>): {
 
   // Parents must precede children for React Flow.
   nodes.sort((a, b) => Number(isGroup(b)) - Number(isGroup(a)));
-  return { nodes, edges };
+  return { nodes, edges, classDefs };
+}
+
+/**
+ * The regions `--` divides a composite state into have no name in the file;
+ * Mermaid makes one up, a different one each time it reads it. Named after
+ * their place instead, a region keeps its position from one read to the next.
+ */
+function nameRegions(doc: DocStmt[], parent: string | undefined): void {
+  let count = 0;
+  for (const stmt of doc) {
+    const s = stmt as DocState;
+    if (s.stmt !== "state" || s.type !== "divider") continue;
+    const was = s.id;
+    s.id = `${parent ?? "root"}_region${++count}`;
+    // Its start and its end are named after it.
+    for (const inner of s.doc ?? []) {
+      for (const end of [(inner as DocRelation).state1, (inner as DocRelation).state2]) {
+        if (end?.id === `${was}_start`) end.id = `${s.id}_start`;
+        if (end?.id === `${was}_end`) end.id = `${s.id}_end`;
+      }
+    }
+  }
 }
 
 /* ---------- serialize ---------- */
@@ -132,6 +223,7 @@ export function serializeState(
   direction: Direction,
   nodes: AnyNode[],
   edges: FlowEdge[],
+  classDefs: ClassDefs = {},
 ): string {
   const lines: string[] = ["stateDiagram-v2"];
   if (direction !== "TB" && direction !== "TD") lines.push(`  direction ${direction}`);
@@ -156,6 +248,7 @@ export function serializeState(
     }
     lines.push(
       n.data.label !== n.id ? `${indent}${n.id} : ${n.data.label}` : `${indent}${n.id}`,
+      ...(n.data.more ?? []).map((line) => `${indent}${n.id} : ${line}`),
     );
   };
 
@@ -167,10 +260,20 @@ export function serializeState(
   };
 
   const emitScope = (parent: string | undefined, indent: string) => {
-    for (const n of nodes) {
-      if (n.parentId !== parent) continue;
-      if (isGroup(n)) {
-        lines.push(`${indent}state ${n.id} {`);
+    const inside = nodes.filter((n) => n.parentId === parent);
+    const regions = inside.filter((n) => isGroup(n) && n.data.region);
+    // Regions go last, one after another: whatever else is in the state is
+    // written above the first, which takes it in.
+    for (const n of [...inside.filter((n) => !regions.includes(n)), ...regions]) {
+      if (regions.includes(n)) {
+        if (n !== regions[0]) lines.push(`${indent}--`);
+        emitScope(n.id, indent);
+      } else if (isGroup(n)) {
+        const name =
+          n.data.label !== n.id && n.data.label
+            ? `"${n.data.label.replace(/"/g, "'")}" as ${n.id}`
+            : n.id;
+        lines.push(`${indent}state ${name} {`);
         emitScope(n.id, indent + "  ");
         lines.push(`${indent}}`);
       } else {
@@ -186,6 +289,9 @@ export function serializeState(
   emitScope(undefined, "  ");
   // After the states, and never indented into a composite: `style` is a
   // root-scope statement wherever the state it names happens to live.
-  lines.push(...styleLines(nodes.filter((n) => n.type === "state")));
+  const states = nodes.filter(
+    (n): n is StateNode | GroupNode => n.type === "state" || (isGroup(n) && !n.data.region),
+  );
+  lines.push(...classDefLines(classDefs), ...classLines(states), ...styleLines(states));
   return lines.join("\n") + "\n";
 }

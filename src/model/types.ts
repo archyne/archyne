@@ -81,7 +81,8 @@ export const SHAPE_LABELS: Record<Shape, string> = {
   lean_left: "Output/Input",
 };
 
-export type EdgeStroke = "normal" | "dotted" | "thick";
+/** `invisible` is `a ~~~ b`: a link that only pulls two nodes together. */
+export type EdgeStroke = "normal" | "dotted" | "thick" | "invisible";
 export type ArrowType = "arrow_point" | "arrow_open" | "arrow_circle" | "arrow_cross";
 
 /** State diagram node roles. */
@@ -113,7 +114,8 @@ export const CLASS_MARKERS = [
   "aggregation",
   "dependency",
 ] as const;
-export type ClassMarker = (typeof CLASS_MARKERS)[number];
+/** `lollipop` is `bar ()-- A`, read from a file and not offered to choose. */
+export type ClassMarker = (typeof CLASS_MARKERS)[number] | "lollipop";
 
 /* ---------- node data ---------- */
 
@@ -188,6 +190,22 @@ export interface ShapeNodeData extends Record<string, unknown> {
    * (`lin-doc`): drawn as a box, written back as it was while it stays one.
    */
   extShape?: string;
+  /** The outline Mermaid puts behind an `icon:` picture (`form: "circle"`). */
+  iconForm?: string;
+  /**
+   * What an `@{ … }` said that nothing here draws (`step`, an agent flow's
+   * `model`), written back as it was.
+   */
+  meta?: Record<string, unknown>;
+  /**
+   * Agent flows: what the file calls the shape (`shape: task`), which says
+   * what a step does and not only how it looks. Gone once another is chosen.
+   */
+  role?: { name: string; shape: Shape };
+  /** Agent flows: declared with `connector`. */
+  connector?: boolean;
+  /** Agent flows: named inside a `global … end` block. */
+  global?: boolean;
 }
 
 /** classDef name → style declarations ("fill:#f9f", "stroke:#333", …). */
@@ -205,6 +223,10 @@ export interface StateNodeData extends Record<string, unknown> {
    * is why a service has no such field to offer.
    */
   styles?: string[];
+  /** classDef names: `a:::hot`, `class a hot`. */
+  classes?: string[];
+  /** `a : one` then `a : two`: the lines after the first. */
+  more?: string[];
   stateType: StateType;
   direction: Direction;
 }
@@ -221,6 +243,8 @@ export interface EntityNodeData extends Record<string, unknown> {
    * is why a service has no such field to offer.
    */
   styles?: string[];
+  /** classDef names: `a:::hot`, `class a hot`. */
+  classes?: string[];
   attributes: EntityAttr[];
   direction: Direction;
 }
@@ -237,10 +261,17 @@ export interface ClassNodeData extends Record<string, unknown> {
    * is why a service has no such field to offer.
    */
   styles?: string[];
+  /** classDef names: `class A:::hot`, `cssClass "A" hot`. */
+  classes?: string[];
   members: string[];
   methods: string[];
   /** <<interface>>, <<abstract>>, … */
   annotations: string[];
+  /**
+   * The interface at the end of a lollipop (`bar ()-- A`). It is named only
+   * there: the file declares no class of that name.
+   */
+  lollipop?: boolean;
   /** Generic parameter, e.g. "T" for List~T~. */
   generic?: string;
   direction: Direction;
@@ -263,12 +294,21 @@ export const SEQ_OP_LABELS: Record<SeqOp, string> = {
 /** One row of a sequence diagram, in order. Messages reference edges. */
 export type SeqItem =
   | { kind: "message"; edgeId: string }
-  | { kind: "note"; placement: "left" | "right" | "over"; a: string; b?: string; text: string }
+  | {
+      kind: "note";
+      placement: "left" | "right" | "over";
+      a: string;
+      b?: string;
+      text: string;
+      /** `wrap:` or `nowrap:` in front of the text. */
+      wrap?: boolean;
+    }
   | { kind: "block"; op: string; label: string }
   | { kind: "divider"; op: string; label: string }
   | { kind: "end" }
   | { kind: "active"; on: boolean; actor: string }
-  | { kind: "autonumber" };
+  /** `args` is what follows the keyword: `10 5` (start, step) or `off`. */
+  | { kind: "autonumber"; args?: string };
 
 /** Free-floating note (class diagrams), optionally attached to a class. */
 export interface NoteNodeData extends Record<string, unknown> {
@@ -280,7 +320,26 @@ export interface NoteNodeData extends Record<string, unknown> {
 export interface ParticipantNodeData extends Record<string, unknown> {
   label: string;
   ptype: "participant" | "actor";
+  /** `participant A@{ "type": "database" }`: a symbol the canvas has no drawing of. */
+  symbol?: string;
+  /** `as wrap:A long name`. */
+  wrap?: boolean;
+  /** Written `create participant A`, just before the message that makes it. */
+  created?: boolean;
+  /** Written `destroy A`, just before its last message. */
+  destroyed?: boolean;
+  /** The `box … end` it is declared in; one object, shared by its members. */
+  box?: SeqBox;
   direction: Direction;
+}
+
+/** A coloured box around some participants. */
+export interface SeqBox {
+  /** Position among the file's boxes: two may share a name. */
+  index: number;
+  name: string;
+  /** `transparent` when the file gave no colour. */
+  fill: string;
 }
 
 export interface GroupNodeData extends Record<string, unknown> {
@@ -296,6 +355,17 @@ export interface GroupNodeData extends Record<string, unknown> {
   icon?: string;
   /** C4 boundary type: ENTERPRISE, SYSTEM, CONTAINER. */
   boundaryType?: string;
+  /** C4: what else a boundary or a deployment node says. */
+  c4?: C4Extra & { techn?: string; descr?: string; nodeType?: string };
+  /** classDef names assigned to the group. */
+  classes?: string[];
+  /** What an `@{ … }` on the group said; see `ShapeNodeData.meta`. */
+  meta?: Record<string, unknown>;
+  /**
+   * State diagrams: one of the regions `--` divides a composite state into.
+   * It has no name of its own in the file.
+   */
+  region?: boolean;
   /** How the container is drawn: dashed by default, solid, or a hairline. */
   style?: NodeStyle;
   /**
@@ -360,13 +430,25 @@ export interface C4NodeData extends Record<string, unknown> {
   label: string;
   c4Shape: C4Shape;
   descr: string;
+  /** What a container or a component is built with; people and systems have none. */
+  techn?: string;
+  extra?: C4Extra;
   direction: Direction;
+}
+
+/** The named arguments any C4 statement takes: `$tags="v1"`. */
+export interface C4Extra {
+  sprite?: string;
+  tags?: string;
+  link?: string;
 }
 
 export interface C4EdgeInfo {
   /** mermaid rel type: rel, birel, rel_u, rel_d, rel_l, rel_r, rel_b. */
   relType: string;
   techn: string;
+  descr?: string;
+  extra?: C4Extra;
 }
 
 /**
@@ -463,6 +545,8 @@ export interface ServiceNodeData extends Record<string, unknown> {
   /** How it is drawn: a box with the icon inside, or the icon alone. */
   style?: NodeStyle;
   /** Built-in name (cloud, database, disk, internet, server) or iconify "logos:aws-s3". */
+  /** `service a "txt"[Label]`: words where the icon would be. */
+  iconText?: string;
   icon: string;
   direction: Direction;
 }
@@ -1183,6 +1267,37 @@ export function isGroup(n: AnyNode): n is GroupNode {
 
 /* ---------- edge data ---------- */
 
+/**
+ * What a flowchart's link says that the canvas does not draw yet, kept so
+ * that writing the file does not take it out.
+ */
+export interface LinkInfo {
+  /** `a e1@--> b`. */
+  id?: string;
+  /** How many ranks it spans: `-->` is 1, `--->` 2. Left out when 1. */
+  length?: number;
+  /** `linkStyle 0 stroke:red`. */
+  styles?: string[];
+  /** `curve: linear` on its id, or `linkStyle 0 interpolate linear`. */
+  curve?: string;
+  classes?: string[];
+  /** Whatever else `e1@{ … }` said: `animate`, `animation`, `step`. */
+  meta?: Record<string, unknown>;
+}
+
+export interface SeqEdgeInfo {
+  op: SeqOp;
+  /**
+   * The arrow as written, when it is one `op` only comes close to
+   * (`<<->>`, `-|\\`). Picking another arrow leaves it behind.
+   */
+  raw?: string;
+  /** `A->>()B`: a dot on the lifeline it reaches, leaves, or both. */
+  central?: "to" | "from" | "both";
+  /** `wrap:` or `nowrap:` in front of the text. */
+  wrap?: boolean;
+}
+
 export interface ErEdgeInfo {
   cardA: ErCard;
   cardB: ErCard;
@@ -1211,11 +1326,13 @@ export interface FlowEdgeData extends Record<string, unknown> {
   markdown?: boolean;
   stroke?: EdgeStroke;
   arrow?: ArrowType;
+  /** Flowchart: what a link says beyond its line and its arrowhead. */
+  link?: LinkInfo;
   /** Flowchart: arrowheads at both ends (<-->, x--x, o--o). */
   both?: boolean;
   er?: ErEdgeInfo;
   cls?: ClassEdgeInfo;
-  seq?: { op: SeqOp };
+  seq?: SeqEdgeInfo;
   arch?: ArchEdgeInfo;
   c4?: C4EdgeInfo;
   /** Requirement diagrams: which SysML relationship the connection is. */

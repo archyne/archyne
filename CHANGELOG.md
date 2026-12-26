@@ -25,6 +25,34 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Fixed
+
+- **An edit on the canvas no longer drops what the canvas cannot show.**
+  Renaming one box in a flowchart, swimlane, agent flow, state, ER, class,
+  sequence, architecture, C4, requirement, mindmap, timeline or kanban diagram
+  wrote the whole file again from the drawing, and everything the drawing had
+  no word for went: every `%%` comment below the header, `click`,
+  `linkStyle`, a state diagram's notes, C4's `UpdateRelStyle`. Those lines
+  are now carried over beside the line they stood by, and go only with the
+  box they are about.
+- **More of Mermaid survives in the statements themselves**: link ids, lengths
+  and `e1@{ … }` metadata, classes on edges and subgraphs, icon forms;
+  participant types, `box`, `create`/`destroy`, `title`, `autonumber`'s
+  numbers, two-way and half arrows; concurrent regions and styles in state
+  diagrams; ER subgraphs and styles; class styles, lollipop interfaces and
+  names in backticks; C4 technologies, sprites, tags and links; an
+  architecture service's icon text.
+- A `par_over` block came back as a file Mermaid could not read.
+- A flowchart's invisible link (`A ~~~ B`) came back as a visible one. It
+  shows as a faint dotted line on the canvas, is left out of exports, and is
+  one of the line styles in the inspector.
+- A class diagram with a lollipop interface (`bar ()-- A`) opened as an
+  empty canvas, and a plain association (`A -- B`) was exported with an
+  arrowhead.
+- Diagrams with more than 500 connections open; the limit is now 5 000.
+- State, ER and class diagrams draw the colours of their `classDef`s on the
+  canvas and in canvas exports.
+
 ## [2.1.0] — 2026-12-26
 
 ### Added

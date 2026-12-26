@@ -1,5 +1,6 @@
-import type { AnyNode, C4Node, C4Shape, FlowEdge, GroupNode } from "../types";
+import type { AnyNode, C4Extra, C4Node, C4Shape, FlowEdge, GroupNode } from "../types";
 import { C4_SHAPES } from "../types";
+import { unplaceholder } from "./shared";
 
 /** typeC4Shape.text → element statement name. */
 const STMT_BY_SHAPE: Record<C4Shape, string> = {
@@ -29,9 +30,13 @@ const BOUNDARY_STMT: Record<string, string> = {
   ENTERPRISE: "Enterprise_Boundary",
   SYSTEM: "System_Boundary",
   CONTAINER: "Container_Boundary",
-  node: "Node",
-  node_l: "Node_L",
-  node_r: "Node_R",
+};
+
+/** A deployment node's own field for which of the three it is. */
+const NODE_STMT: Record<string, string> = {
+  node: "Deployment_Node",
+  nodeL: "Node_L",
+  nodeR: "Node_R",
 };
 
 const REL_STMT: Record<string, string> = {
@@ -45,7 +50,31 @@ const REL_STMT: Record<string, string> = {
 };
 
 function textOf(v: unknown): string {
-  return String((v as { text?: unknown } | null | undefined)?.text ?? "");
+  return unplaceholder(String((v as { text?: unknown } | null | undefined)?.text ?? ""));
+}
+
+function extraOf(v: Record<string, unknown>): C4Extra | null {
+  const extra: C4Extra = {};
+  for (const key of ["sprite", "tags", "link"] as const) {
+    if (typeof v[key] === "string" && v[key]) extra[key] = unplaceholder(v[key]);
+  }
+  return Object.keys(extra).length ? extra : null;
+}
+
+/**
+ * The arguments of a statement: ids bare, the rest quoted, the empty ones at
+ * the end left out, and the named ones after. One left empty in the middle
+ * stays, so that what follows it keeps its place.
+ */
+function args(ids: string[], texts: Array<string | undefined>, extra?: C4Extra): string {
+  const quoted = (v: string) => `"${v.replace(/"/g, "'")}"`;
+  let end = texts.length;
+  while (end > 1 && !texts[end - 1]) end--;
+  return [
+    ...ids,
+    ...texts.slice(0, end).map((v) => quoted(v ?? "")),
+    ...Object.entries(extra ?? {}).map(([k, v]) => `$${k}=${quoted(v)}`),
+  ].join(", ");
 }
 
 function normShape(v: string): C4Shape {
@@ -76,6 +105,15 @@ export function parseC4(db: Record<string, (...a: unknown[]) => unknown>): {
     if (!raw) return;
     const parent = parentOf(raw.parentBoundary);
     if (parent) emitBoundary(parent);
+    const extra = extraOf(raw);
+    const nodeType = raw.nodeType ? String(raw.nodeType) : undefined;
+    const type = textOf(raw.type);
+    const c4 = {
+      ...extra,
+      ...(nodeType ? { nodeType } : {}),
+      ...(nodeType && type && type !== "node" ? { techn: type } : {}),
+      ...(nodeType && textOf(raw.descr) ? { descr: textOf(raw.descr) } : {}),
+    };
     const g: GroupNode = {
       id: alias,
       type: "group",
@@ -83,7 +121,8 @@ export function parseC4(db: Record<string, (...a: unknown[]) => unknown>): {
       data: {
         label: textOf(raw.label),
         subgraphId: alias,
-        boundaryType: textOf(raw.type) || "SYSTEM",
+        boundaryType: type || "SYSTEM",
+        ...(Object.keys(c4).length ? { c4 } : {}),
       },
       style: { width: 340, height: 240 },
       ...(parent ? { parentId: parent } : {}),
@@ -94,6 +133,8 @@ export function parseC4(db: Record<string, (...a: unknown[]) => unknown>): {
 
   for (const s of shapes) {
     const parent = parentOf(s.parentBoundary);
+    const extra = extraOf(s);
+    const techn = textOf(s.techn);
     const node: C4Node = {
       id: String(s.alias),
       type: "c4",
@@ -102,6 +143,8 @@ export function parseC4(db: Record<string, (...a: unknown[]) => unknown>): {
         label: textOf(s.label),
         c4Shape: normShape(textOf(s.typeC4Shape)),
         descr: textOf(s.descr),
+        ...(techn ? { techn } : {}),
+        ...(extra ? { extra } : {}),
         direction: "TB",
       },
       ...(parent ? { parentId: parent } : {}),
@@ -118,6 +161,8 @@ export function parseC4(db: Record<string, (...a: unknown[]) => unknown>): {
       c4: {
         relType: String(r.type ?? "rel"),
         techn: textOf(r.techn),
+        ...(textOf(r.descr) ? { descr: textOf(r.descr) } : {}),
+        ...(extraOf(r) ? { extra: extraOf(r)! } : {}),
       },
     },
   }));
@@ -139,16 +184,26 @@ export function serializeC4(
   const emitElement = (n: AnyNode, indent: string) => {
     if (n.type !== "c4") return;
     const stmt = STMT_BY_SHAPE[n.data.c4Shape];
-    const descr = n.data.descr ? `, "${n.data.descr}"` : "";
-    lines.push(`${indent}${stmt}(${n.id}, "${n.data.label}"${descr})`);
+    const { label, descr, techn, extra } = n.data;
+    // A container and a component say what they are built with before what
+    // they do; a person and a system only the latter.
+    const built = /^(Container|Component)/.test(stmt);
+    const texts = built ? [label, techn, descr] : [label, descr];
+    lines.push(`${indent}${stmt}(${args([n.id], texts, extra)})`);
   };
 
   const emitScope = (parent: string | undefined, indent: string) => {
     for (const n of nodes) {
       if (n.parentId !== parent) continue;
       if (n.type === "group") {
-        const stmt = BOUNDARY_STMT[n.data.boundaryType ?? ""] ?? "System_Boundary";
-        lines.push(`${indent}${stmt}(${n.id}, "${n.data.label}") {`);
+        const { boundaryType: type, c4, label } = n.data;
+        const { nodeType, techn, descr, ...extra } = c4 ?? {};
+        const node = nodeType && NODE_STMT[nodeType];
+        // A type with a statement of its own is not said again; any other
+        // is `Boundary`'s third argument.
+        const stmt = node || BOUNDARY_STMT[type ?? "SYSTEM"] || "Boundary";
+        const texts = node ? [label, techn, descr] : [label, stmt === "Boundary" ? type : ""];
+        lines.push(`${indent}${stmt}(${args([n.id], texts, extra)}) {`);
         emitScope(n.id, indent + "  ");
         lines.push(`${indent}}`);
       } else {
@@ -162,8 +217,8 @@ export function serializeC4(
   for (const e of edges) {
     const c = e.data?.c4;
     const stmt = REL_STMT[c?.relType ?? "rel"] ?? "Rel";
-    const techn = c?.techn ? `, "${c.techn}"` : "";
-    lines.push(`  ${stmt}(${e.source}, ${e.target}, "${e.data?.label ?? ""}"${techn})`);
+    const texts = [e.data?.label ?? "", c?.techn, c?.descr];
+    lines.push(`  ${stmt}(${args([e.source, e.target], texts, c?.extra)})`);
   }
   return lines.join("\n") + "\n";
 }

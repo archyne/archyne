@@ -13,6 +13,12 @@ let mermaidPromise: Promise<Mermaid> | null = null;
 export const MAX_TEXT_SIZE = 5_000_000;
 
 /**
+ * The most links mermaid will read. Its own limit is 500, past which it
+ * refuses the file: a service map of a few hundred nodes did not open at all.
+ */
+export const MAX_EDGES = 5_000;
+
+/**
  * mermaid's per-kind parser DBs are singletons cleared at the start of each
  * parse/render — two concurrent calls corrupt each other (empty results, no
  * error). Every mermaid operation must go through this lock.
@@ -77,6 +83,7 @@ export function getMermaid(): Promise<Mermaid> {
         // `maxEdges` still caps; this one is on mermaid's `secure` list too, so
         // a `%%{init}%%` directive cannot change it.
         maxTextSize: MAX_TEXT_SIZE,
+        maxEdges: MAX_EDGES,
       });
       return m.default;
     });

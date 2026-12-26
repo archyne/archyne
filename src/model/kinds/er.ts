@@ -1,6 +1,24 @@
-import type { AnyNode, Direction, EntityAttr, EntityNode, ErCard, FlowEdge } from "../types";
-import { ER_CARDS } from "../types";
-import { entriesOf, styleLines, stylesOf } from "./shared";
+import type {
+  AnyNode,
+  ClassDefs,
+  Direction,
+  EntityAttr,
+  EntityNode,
+  ErCard,
+  FlowEdge,
+  GroupNode,
+} from "../types";
+import { ER_CARDS, isGroup } from "../types";
+import {
+  classDefLines,
+  classDefsOf,
+  classesAndStyles,
+  classLines,
+  entriesOf,
+  quote,
+  styleLines,
+  unplaceholder,
+} from "./shared";
 
 /**
  * Cardinality marker adjacent to the LEFT entity in the syntax. Note:
@@ -24,15 +42,54 @@ function normalizeCard(v: unknown): ErCard {
   return (ER_CARDS as readonly string[]).includes(String(v)) ? (v as ErCard) : "ONLY_ONE";
 }
 
+/** A name as the syntax takes it back: in quotes when it is not one word. */
+function erName(id: string): string {
+  return /^(?:[\u0080-\uFFFF]|\w|-)+$/.test(id) ? id : `"${id.replace(/"/g, "'")}"`;
+}
+
 export function parseEr(db: Record<string, (...a: unknown[]) => unknown>): {
   nodes: AnyNode[];
   edges: FlowEdge[];
+  classDefs: ClassDefs;
 } {
-  const entities = entriesOf(db.getEntities?.());
+  const classDefs = classDefsOf(db.getClasses?.());
+  // `subgraph Sales … end`: groups, inner ones listed before outer.
+  const subgraphs = (db.getSubGraphs?.() ?? []) as Array<Record<string, unknown>>;
+  const parentOf = new Map<string, string>();
+  for (const sg of subgraphs) {
+    for (const child of (sg.nodes ?? []) as unknown[]) {
+      parentOf.set(String(child), String(sg.id));
+    }
+  }
+  const groups: GroupNode[] = [];
+  const addGroup = (id: string) => {
+    const sg = subgraphs.find((x) => String(x.id) === id);
+    if (!sg || groups.some((g) => g.id === id)) return;
+    if (parentOf.has(id)) addGroup(parentOf.get(id)!);
+    groups.push({
+      id,
+      type: "group",
+      position: { x: 0, y: 0 },
+      data: {
+        label: unplaceholder(String(sg.title || id)),
+        subgraphId: id,
+        ...classesAndStyles(sg, classDefs),
+      },
+      style: { width: 340, height: 240 },
+      ...(parentOf.has(id) ? { parentId: parentOf.get(id)! } : {}),
+    });
+  };
+  for (const sg of subgraphs) addGroup(String(sg.id));
+
+  // A subgraph named in a relationship above its own block is listed as an
+  // entity as well; it is not one.
+  const entities = entriesOf(db.getEntities?.()).filter(
+    ([name]) => !groups.some((g) => g.id === name),
+  );
   const rels = (db.getRelationships?.() ?? []) as Array<Record<string, unknown>>;
 
   const nameByInternalId = new Map<string, string>();
-  const nodes: AnyNode[] = entities.map(([name, v]) => {
+  const tables: AnyNode[] = entities.map(([name, v]) => {
     nameByInternalId.set(String(v.id ?? name), name);
     const attributes: EntityAttr[] = (
       (v.attributes ?? []) as Array<Record<string, unknown>>
@@ -40,7 +97,7 @@ export function parseEr(db: Record<string, (...a: unknown[]) => unknown>): {
       type: String(a.type ?? ""),
       name: String(a.name ?? ""),
       keys: ((a.keys ?? []) as unknown[]).map(String),
-      comment: String(a.comment ?? ""),
+      comment: unplaceholder(String(a.comment ?? "")),
     }));
     const alias = String(v.alias ?? "");
     const node: EntityNode = {
@@ -48,11 +105,12 @@ export function parseEr(db: Record<string, (...a: unknown[]) => unknown>): {
       type: "entity",
       position: { x: 0, y: 0 },
       data: {
-        label: alias || String(v.label ?? name),
+        label: unplaceholder(alias || String(v.label ?? name)),
         attributes,
         direction: "TB",
-        ...stylesOf(v),
+        ...classesAndStyles(v, classDefs),
       },
+      ...(parentOf.has(name) ? { parentId: parentOf.get(name)! } : {}),
     };
     return node;
   });
@@ -66,7 +124,7 @@ export function parseEr(db: Record<string, (...a: unknown[]) => unknown>): {
       source,
       target,
       data: {
-        label: String(r.roleA ?? ""),
+        label: unplaceholder(String(r.roleA ?? "")),
         er: {
           cardA: normalizeCard(spec.cardA),
           cardB: normalizeCard(spec.cardB),
@@ -76,39 +134,59 @@ export function parseEr(db: Record<string, (...a: unknown[]) => unknown>): {
     };
   });
 
-  return { nodes, edges };
+  return { nodes: [...groups, ...tables], edges, classDefs };
 }
 
 /* ---------- serialize ---------- */
 
-export function serializeEr(direction: Direction, nodes: AnyNode[], edges: FlowEdge[]): string {
+export function serializeEr(
+  direction: Direction,
+  nodes: AnyNode[],
+  edges: FlowEdge[],
+  classDefs: ClassDefs = {},
+): string {
   const lines: string[] = ["erDiagram"];
   if (direction !== "TB" && direction !== "TD") lines.push(`  direction ${direction}`);
 
-  for (const n of nodes) {
-    if (n.type !== "entity") continue;
-    const head = n.data.label !== n.id ? `${n.id}["${n.data.label}"]` : n.id;
+  const emitEntity = (n: EntityNode, indent: string) => {
+    const name = erName(n.id);
+    const head = n.data.label !== n.id ? `${name}["${n.data.label}"]` : name;
     if (n.data.attributes.length === 0) {
-      lines.push(`  ${head}`);
-      continue;
+      lines.push(`${indent}${head}`);
+      return;
     }
-    lines.push(`  ${head} {`);
+    lines.push(`${indent}${head} {`);
     for (const a of n.data.attributes) {
       const keys = a.keys.length ? ` ${a.keys.join(", ")}` : "";
       const comment = a.comment ? ` "${a.comment}"` : "";
-      lines.push(`    ${a.type} ${a.name}${keys}${comment}`);
+      lines.push(`${indent}  ${a.type} ${a.name}${keys}${comment}`);
     }
-    lines.push("  }");
-  }
+    lines.push(`${indent}}`);
+  };
+  const emitScope = (parent: string | undefined, indent: string) => {
+    for (const n of nodes) {
+      if (n.parentId !== parent) continue;
+      if (n.type === "entity") emitEntity(n, indent);
+      if (!isGroup(n)) continue;
+      const title = n.data.label !== n.id && n.data.label ? ` [${quote(n.data.label)}]` : "";
+      lines.push(`${indent}subgraph ${erName(n.id)}${title}`);
+      emitScope(n.id, indent + "  ");
+      lines.push(`${indent}end`);
+    }
+  };
+  emitScope(undefined, "  ");
 
-  lines.push(...styleLines(nodes.filter((n): n is EntityNode => n.type === "entity")));
+  const styled = nodes.filter(
+    (n): n is EntityNode | GroupNode => n.type === "entity" || isGroup(n),
+  );
+  lines.push(...classDefLines(classDefs), ...classLines(styled), ...styleLines(styled));
 
   if (edges.length > 0) lines.push("");
   for (const e of edges) {
     const er = e.data?.er;
     if (!er) continue;
     const op = `${LEFT_MARK[er.cardB]}${er.identifying ? "--" : ".."}${RIGHT_MARK[er.cardA]}`;
-    lines.push(`  ${e.source} ${op} ${e.target} : "${e.data?.label ?? ""}"`);
+    lines.push(`  ${erName(e.source)} ${op} ${erName(e.target)} : "${e.data?.label ?? ""}"`);
   }
   return lines.join("\n") + "\n";
 }

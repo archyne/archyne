@@ -55,6 +55,9 @@ export function splitHead(code: string): Head | null {
  */
 const SPELLINGS: Array<{ written: RegExp; kept: RegExp }> = [
   { written: /^flowchart\b/, kept: /^(flowchart-elk|graph)\b/ },
+  { written: /^stateDiagram-v2\b/, kept: /^(stateDiagram)(?!-v2)\b/ },
+  { written: /^classDiagram\b/, kept: /^(classDiagram-v2)\b/ },
+  { written: /^agentflow\b/, kept: /^(agentflow-beta)\b/ },
 ];
 
 /** `next`, with `previous`'s preamble and header spelling where `next` has its own instead. */
@@ -66,8 +69,13 @@ export function keepPreamble(previous: string, next: string): string {
   for (const { written, kept } of SPELLINGS) {
     const keyword = kept.exec(before.header.trim())?.[1];
     if (!keyword || !written.test(after.header.trim())) continue;
-    const header = after.header.replace(/^(\s*)flowchart\b/, `$1${keyword}`);
+    const header = after.header.trimStart().replace(written, keyword);
     out = out.replace(after.header, header);
+  }
+  // `TD` and `TB` are one direction, and Mermaid reports only the second.
+  const written = splitHead(out);
+  if (written && /\sTD\b/.test(before.header) && /\sTB\s*$/.test(written.header)) {
+    out = out.replace(written.header, written.header.replace(/\bTB(\s*)$/, "TD$1"));
   }
   // A writer that kept a preamble of its own knows best what it holds.
   if (before.preamble && !after.preamble) out = before.preamble + out;
