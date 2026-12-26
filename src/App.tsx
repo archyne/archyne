@@ -445,6 +445,8 @@ export default function App() {
   const paletteOpen = useLayoutStore((s) => s.paletteOpen);
   const sideOpen = useLayoutStore((s) => s.sideOpen);
   const sideWidth = useLayoutStore((s) => s.sideWidth);
+  const paletteHidden = useLayoutStore((s) => s.paletteHidden);
+  const sideHidden = useLayoutStore((s) => s.sideHidden);
   const closeDrawers = useLayoutStore((s) => s.closeDrawers);
   const sideRef = useRef<HTMLElement>(null);
   const t = useT();
@@ -461,7 +463,7 @@ export default function App() {
       <div className="app">
         <Toolbar />
         <div
-          className={`main${paletteOpen ? " palette-open" : ""}${sideOpen ? " side-open" : ""}`}
+          className={`main${paletteOpen ? " palette-open" : ""}${sideOpen ? " side-open" : ""}${paletteHidden ? " palette-hidden" : ""}${sideHidden ? " side-hidden" : ""}`}
           // Unset until the divider is dragged, so the stylesheet's own
           // responsive widths stay in charge for anyone who never drags it.
           style={

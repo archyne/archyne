@@ -11,6 +11,7 @@ import { laidOutFromOrder } from "../model/diagram";
 import { useFileStore } from "../files";
 import { createDoc, documentList, openFileHere, switchTo } from "../documents";
 import { useThemeStore } from "../theme";
+import { useLayoutStore } from "../layoutStore";
 import { toast, toastError } from "../toast";
 import { useI18n, useT, type MessageKey, type Translate } from "../i18n";
 import { formatActiveEditor } from "./editorCommands";
@@ -200,6 +201,24 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
         run: wrap(() => void graph().runAutoLayout(style)),
       });
     }
+  }
+
+  // Only where the panels are columns: narrower, they are drawers, which the
+  // toolbar opens and which start out of the way.
+  if (!window.matchMedia?.("(max-width: 900px)").matches) {
+    const layout = useLayoutStore.getState();
+    commands.push({
+      id: "panel-palette",
+      group: "palette.groupCommands",
+      label: t(layout.paletteHidden ? "toolbar.showPalette" : "toolbar.hidePalette"),
+      run: wrap(() => layout.setPaletteHidden(!layout.paletteHidden)),
+    });
+    commands.push({
+      id: "panel-side",
+      group: "palette.groupCommands",
+      label: t(layout.sideHidden ? "toolbar.showSide" : "toolbar.hideSide"),
+      run: wrap(() => layout.setSideHidden(!layout.sideHidden)),
+    });
   }
 
   for (const [choice, key] of THEMES) {

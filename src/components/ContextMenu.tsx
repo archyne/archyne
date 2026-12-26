@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useReactFlow } from "@xyflow/react";
 import { absoluteBoxes, canGroup, useGraphStore } from "../store";
+import { useLayoutStore } from "../layoutStore";
 import { nearestSegment, type Point } from "../routing";
 import type { AnyNode, FlowEdge } from "../model/types";
 import { isGroup, type DiagramKind, type NodeSeed } from "../model/types";
@@ -73,6 +74,8 @@ function cornerIndexAt(edge: FlowEdge | undefined, at: Point, nodes: AnyNode[]):
 }
 
 function focusInspectorLabel() {
+  // The field cannot take the focus in a panel that is put away.
+  useLayoutStore.getState().setSideHidden(false);
   requestAnimationFrame(() => document.getElementById("inspector-label")?.focus());
 }
 

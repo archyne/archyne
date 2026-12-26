@@ -25,6 +25,14 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- **Hide the side panels** (#176). Two buttons in the toolbar put the shapes
+  panel and the code panel away and bring them back, each on its own, so the
+  canvas can have the whole window; the command palette has them too, and the
+  choice is remembered. Asking for something that lives in a hidden panel —
+  **Rename** on a node, **Generate** — brings the panel back.
+
 ### Fixed
 
 - **VS Code** — “Open on canvas” now appears above Mermaid blocks in Markdown
