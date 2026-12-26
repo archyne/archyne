@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-26
+
 ### Changed
 
 - **An edit on the canvas changes only the lines it is about.** Renaming a node
