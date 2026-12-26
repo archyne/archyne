@@ -29,7 +29,7 @@ describe("markdown strings survive an edit on the canvas", () => {
     const code = await editSomethingElse();
     expect(code).toContain('a["`**Bold** and _italic_\nsecond line`"]');
     expect(code).toContain('|"`edge **b**`"|');
-    expect(code).toContain('subgraph team ["`**Team** _A_`"]');
+    expect(code).toContain('subgraph team["`**Team** _A_`"]');
   });
 
   it("and a plain label stays plain, its asterisks characters", async () => {

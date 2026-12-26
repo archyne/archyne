@@ -44,7 +44,7 @@ function below(code: string, text: string): string {
  * One file per family with everything the canvas used to drop in it, the
  * lines that must still be there after an edit elsewhere, and that edit.
  */
-const FILES: Record<
+export const FILES: Record<
   string,
   { code: string; kept: string[]; change: (g: ParsedDiagram) => void }
 > = {

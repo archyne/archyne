@@ -214,9 +214,9 @@ export function serializeClass(
   for (const g of nodes) {
     if (g.type !== "group") continue;
     const inside = nodes.filter((n) => n.parentId === g.id && !named(n));
-    // `Shop`, when only `Shop.Orders` is written: Mermaid makes it itself.
-    const made = nodes.some((n) => n.type === "group" && n.id.startsWith(`${g.id}.`));
-    if (made && !inside.length && g.data.label === g.id) continue;
+    // An empty one is a syntax error, and the file would not open again. Nor
+    // is `Shop` written for `Shop.Orders`: Mermaid makes it itself.
+    if (!inside.length) continue;
     const label = g.data.label !== g.id && g.data.label ? `["${g.data.label}"]` : "";
     lines.push(`  namespace ${g.id}${label} {`);
     for (const n of inside) if (n.type === "class") emitClass(n, "    ");
