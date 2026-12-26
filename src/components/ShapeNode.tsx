@@ -251,7 +251,13 @@ export function GroupNodeView({
   // The colours the diagram gives it — a `style` on the subgraph, a draw.io
   // panel's own. Without them, every imported panel was the same faint
   // tint, and a card stacked on another showed the one behind through it.
-  const custom = readableLabel(styleProps(data.styles ?? []));
+  const classDefs = useGraphStore((s) => s.classDefs);
+  const custom = readableLabel(
+    styleProps([
+      ...(data.classes ?? []).flatMap((c) => classDefs[c] ?? []),
+      ...(data.styles ?? []),
+    ]),
+  );
   const dark = useThemeStore((s) => s.resolved) === "dark";
   const onPanel = onFilled(useGraphView().nodes).has(id);
   const shown = onCanvas(

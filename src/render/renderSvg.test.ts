@@ -687,3 +687,27 @@ describe("a SysML requirement", () => {
     expect(ys[risk]).toBeGreaterThan(ys[risk - 1] + 10);
   });
 });
+
+describe("the ends of a class diagram's lines", () => {
+  it("draws a circle at an interface, a head where there is one, nothing on a plain line", async () => {
+    const markers = async (line: string) =>
+      [
+        ...(await render(`classDiagram\n  ${line}\n`)).svg.matchAll(
+          /marker-(start|end)="[^"#]*#([\w-]+)/g,
+        ),
+      ].map((m) => [m[1], m[2]]);
+    expect(await markers("A -- B")).toEqual([]);
+    expect(await markers("A <|-- B")).toHaveLength(1);
+    const lollipop = await markers("bar ()-- A");
+    expect(lollipop).toHaveLength(1);
+    expect(lollipop[0][1]).toContain("uc-circle");
+  });
+
+  it("leaves an invisible link out", async () => {
+    const count = async (code: string) =>
+      (await render(code)).svg.match(/<path[^>]*class="e/g)?.length ?? 0;
+    expect(await count("flowchart TD\n  a --> b\n  a ~~~ c\n")).toBe(
+      await count("flowchart TD\n  a --> b\n  c\n"),
+    );
+  });
+});

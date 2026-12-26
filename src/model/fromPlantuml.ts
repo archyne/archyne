@@ -313,7 +313,10 @@ export function plantumlToMermaid(source: string): PlantumlImport {
         id: `m${edges.length}_${from}_${to}`,
         source: from,
         target: to,
-        data: { label: (message[4] ?? "").trim(), seq: { op: arrowOp(arrow, dotted) } },
+        data: {
+          label: (message[4] ?? "").trim() || "msg",
+          seq: { op: arrowOp(arrow, dotted) },
+        },
       };
       edges.push(edge);
       items.push({ kind: "message", edgeId: edge.id });

@@ -6,13 +6,71 @@ import type {
   EdgeStroke,
   FlowEdge,
   GroupNode,
+  LinkInfo,
   Shape,
   ShapeNode,
 } from "../types";
 import { IMG_SIZE, SHAPES, isGroup } from "../types";
-import { entriesOf, normalizeDirection, quote, unplaceholder } from "./shared";
+import { classLines, entriesOf, normalizeDirection, quote, unplaceholder } from "./shared";
+
+/** What of an `@{ … }` on a node has a field of its own in the model. */
+const DRAWN_META = new Set([
+  ...["shape", "label", "labelType", "icon", "form", "img", "pos", "constraint"],
+]);
+
+/** The rest of it, to be written back as it was; see `ShapeNodeData.meta`. */
+function metaOf(v: Record<string, unknown>, picture: boolean): Record<string, unknown> | null {
+  const left = Object.entries((v.metadata ?? {}) as Record<string, unknown>).filter(
+    ([k]) => !DRAWN_META.has(k) && !(picture && (k === "w" || k === "h")),
+  );
+  return left.length ? Object.fromEntries(left) : null;
+}
+
+/** `key: value` pairs as `@{ … }` takes them. */
+function metaParts(meta: Record<string, unknown> | undefined): string[] {
+  return Object.entries(meta ?? {}).map(([k, v]) => `${k}: ${JSON.stringify(v)}`);
+}
+
+/**
+ * The classes assigned to something, once each. `default` is Mermaid's own,
+ * on everything, and `clickable` is what a `click` statement adds: writing
+ * either out would put a line in the file that nobody wrote.
+ */
+function classesOf(v: Record<string, unknown>, classDefs: ClassDefs): string[] {
+  return [...new Set(((v.classes ?? []) as unknown[]).map(String))].filter(
+    (c) => c !== "default" && (c !== "clickable" || c in classDefs),
+  );
+}
+
+/** What a link says beyond its line and head; see `LinkInfo`. */
+function linkOf(
+  e: Record<string, unknown>,
+  classDefs: ClassDefs,
+  defaultCurve: unknown,
+): LinkInfo | null {
+  const length = Number(e.length);
+  const classes = classesOf(e, classDefs);
+  // Mermaid adds `fill:none` to any `linkStyle` that says nothing of fill.
+  const styles = ((e.style ?? []) as unknown[]).map(String).filter((s) => s !== "fill:none");
+  const meta = Object.fromEntries(
+    ["animate", "animation", "step"].filter((k) => e[k] !== undefined).map((k) => [k, e[k]]),
+  );
+  const link: LinkInfo = {
+    ...(e.isUserDefinedId ? { id: String(e.id) } : {}),
+    ...(length > 1 ? { length } : {}),
+    ...(styles.length ? { styles } : {}),
+    ...(typeof e.interpolate === "string" && e.interpolate !== defaultCurve
+      ? { curve: e.interpolate }
+      : {}),
+    ...(classes.length ? { classes } : {}),
+    ...(Object.keys(meta).length ? { meta } : {}),
+  };
+  return Object.keys(link).length ? link : null;
+}
 
 function normalizeShape(type: unknown): Shape {
+  // What an agent flow calls `(text)`: a name its own `@{ shape: … }` refuses.
+  if (type === "roundedRect") return "round";
   if (typeof type === "string" && (SHAPES as readonly string[]).includes(type)) {
     return type as Shape;
   }
@@ -38,6 +96,7 @@ function imageOf(v: Record<string, unknown>): Partial<ShapeNode["data"]> {
   return {
     ...(img ? { img } : {}),
     ...(icon ? { icon } : {}),
+    ...(icon && typeof v.form === "string" && v.form ? { iconForm: v.form } : {}),
     ...(v.pos === "t" || v.pos === "b" ? { imgPos: v.pos } : {}),
     ...(Number.isFinite(width) && width > 0 ? { imgWidth: width } : {}),
     ...(Number.isFinite(height) && height > 0 ? { imgHeight: height } : {}),
@@ -45,7 +104,25 @@ function imageOf(v: Record<string, unknown>): Partial<ShapeNode["data"]> {
   };
 }
 
-export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>): {
+/**
+ * An agent flow's names for its shapes, by node. Mermaid turns `task` into
+ * the outline it draws and does not say what it was, so they are read from
+ * the text.
+ */
+function rolesIn(code: string): Map<string, string> {
+  const roles = new Map<string, string>();
+  const named = /([^\s@&;[({>]+)(?:[[({][^\n@]*)?@\{([^}]*)\}/g;
+  for (const [, id, body] of code.matchAll(named)) {
+    const name = /(?:^|[\s,])shape\s*:\s*["']?([\w-]+)/.exec(body)?.[1];
+    if (name) roles.set(id, name);
+  }
+  return roles;
+}
+
+export function parseFlowchart(
+  db: Record<string, (...a: unknown[]) => unknown>,
+  agentflow?: string,
+): {
   direction: Direction;
   nodes: AnyNode[];
   edges: FlowEdge[];
@@ -65,6 +142,14 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
     }
   }
 
+  const classDefs: ClassDefs = {};
+  for (const [name, def] of entriesOf(db.getClasses?.())) {
+    if (name === "default") continue;
+    classDefs[name] = ((def.styles ?? []) as unknown[]).map(String);
+  }
+  const globals = (db as { globalNodes?: unknown }).globalNodes;
+  const roles = agentflow ? rolesIn(agentflow) : null;
+
   const nodes: AnyNode[] = [];
   const emitGroup = (gid: string) => {
     if (nodes.some((n) => n.id === gid)) return;
@@ -75,6 +160,8 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
     // mermaid keeps a `style` statement naming a subgraph with the vertices,
     // under the subgraph's id.
     const styles = ((vertexOf.get(gid)?.styles ?? []) as unknown[]).map(String);
+    const classes = classesOf(sg, classDefs);
+    const meta = metaOf(sg, false);
     const g: GroupNode = {
       id: gid,
       type: "group",
@@ -84,6 +171,8 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
         subgraphId: gid,
         ...(sg.labelType === "markdown" ? { markdown: true } : {}),
         ...(styles.length ? { styles } : {}),
+        ...(classes.length ? { classes } : {}),
+        ...(meta ? { meta } : {}),
       },
       style: { width: 320, height: 220 },
       ...(parent ? { parentId: parent } : {}),
@@ -92,17 +181,15 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
   };
   for (const sg of rawSubgraphs) emitGroup(String(sg.id));
 
-  const classDefs: ClassDefs = {};
-  for (const [name, def] of entriesOf(db.getClasses?.())) {
-    if (name === "default") continue;
-    classDefs[name] = ((def.styles ?? []) as unknown[]).map(String);
-  }
-
   for (const [id, v] of vertices) {
     if (groupIds.has(id)) continue;
     const parent = parentOf.get(id);
-    const classes = ((v.classes ?? []) as unknown[]).map(String).filter((c) => c !== "default");
+    const classes = classesOf(v, classDefs);
     const styles = ((v.styles ?? []) as unknown[]).map(String);
+    const picture = imageOf(v);
+    const meta = metaOf(v, Boolean(picture.img || picture.icon));
+    const shape = normalizeShape(v.type);
+    const role = roles?.get(id);
     const n: ShapeNode = {
       id,
       type: "shape",
@@ -110,22 +197,28 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
       data: {
         label: unplaceholder(String(v.text ?? id)),
         ...(v.labelType === "markdown" ? { markdown: true } : {}),
-        shape: normalizeShape(v.type),
+        shape,
         // A shape the canvas has no drawing for (`@{ shape: lin-doc }`):
         // drawn as a box, written back as it was.
-        ...(typeof v.type === "string" && v.type && normalizeShape(v.type) !== v.type
-          ? { extShape: v.type }
-          : {}),
+        ...(typeof v.type === "string" && v.type && shape === "square" && v.type !== shape
+          ? { extShape: role ?? v.type }
+          : role
+            ? { role: { name: role, shape } }
+            : {}),
         direction,
         ...(classes.length ? { classes } : {}),
         ...(styles.length ? { styles } : {}),
-        ...imageOf(v),
+        ...picture,
+        ...(meta ? { meta } : {}),
+        ...(v.isConnector ? { connector: true } : {}),
+        ...(globals instanceof Set && globals.has(id) ? { global: true } : {}),
       },
       ...(parent ? { parentId: parent } : {}),
     };
     nodes.push(n);
   }
 
+  const defaultCurve = (rawEdges as { defaultInterpolate?: unknown }).defaultInterpolate;
   const edges: FlowEdge[] = rawEdges.map((e, i) => {
     const raw = String(e.type ?? "arrow_point");
     const both = raw.startsWith("double_");
@@ -135,7 +228,9 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
         ? (t as ArrowType)
         : "arrow_point";
     const s = String(e.stroke ?? "normal");
-    const stroke: EdgeStroke = s === "dotted" || s === "thick" ? s : "normal";
+    const stroke: EdgeStroke =
+      s === "dotted" || s === "thick" || s === "invisible" ? s : "normal";
+    const link = linkOf(e, classDefs, defaultCurve);
     return {
       id: `e${i}_${e.start}_${e.end}`,
       source: String(e.start),
@@ -146,6 +241,7 @@ export function parseFlowchart(db: Record<string, (...a: unknown[]) => unknown>)
         stroke,
         arrow,
         ...(both ? { both: true } : {}),
+        ...(link ? { link } : {}),
       },
     };
   });
@@ -170,6 +266,7 @@ function pictureDecl(data: ShapeNode["data"]): string | null {
     data.img ? `img: ${quote(data.img)}` : `icon: ${quote(data.icon ?? "")}`,
     `label: ${quote(data.label)}`,
   ];
+  if (data.iconForm) parts.push(`form: "${data.iconForm}"`);
   if (data.imgPos) parts.push(`pos: "${data.imgPos}"`);
 
   if (data.img) {
@@ -199,6 +296,7 @@ function pictureDecl(data: ShapeNode["data"]): string | null {
     if (data.imgHeight) parts.push(`h: ${Math.round(data.imgHeight)}`);
     if (data.imgConstrained) parts.push(`constraint: "on"`);
   }
+  parts.push(...metaParts(data.meta));
   return `@{ ${parts.join(", ")} }`;
 }
 
@@ -260,7 +358,9 @@ function bracket(shape: Shape, label: string, markdown = false): string {
   }
 }
 
-function edgeOp(stroke: EdgeStroke, arrow: ArrowType, both?: boolean): string {
+function edgeOp(stroke: EdgeStroke, arrow: ArrowType, both?: boolean, length = 1): string {
+  // One mark more for each rank the link spans past the first.
+  const more = Math.max(0, length - 1);
   const head =
     arrow === "arrow_point"
       ? ">"
@@ -272,11 +372,13 @@ function edgeOp(stroke: EdgeStroke, arrow: ArrowType, both?: boolean): string {
   const tail = !both || !head ? "" : arrow === "arrow_point" ? "<" : head;
   switch (stroke) {
     case "dotted":
-      return head ? `${tail}-.-${head}` : "-.-";
+      return `${tail}-${".".repeat(1 + more)}-${head}`;
     case "thick":
-      return head ? `${tail}==${head}` : "===";
+      return `${tail}${"=".repeat((head ? 2 : 3) + more)}${head}`;
+    case "invisible":
+      return "~".repeat(3 + more);
     default:
-      return head ? `${tail}--${head}` : "---";
+      return `${tail}${"-".repeat((head ? 2 : 3) + more)}${head}`;
   }
 }
 
@@ -301,11 +403,24 @@ export function serializeFlowchart(
     const picture = pictureDecl(n.data);
     const ext =
       !picture && n.data.extShape && n.data.shape === "square"
-        ? `@{ shape: ${n.data.extShape}, label: "${n.data.label.replace(/"/g, "#quot;")}" }`
+        ? `@{ ${[`shape: ${n.data.extShape}`, `label: "${n.data.label.replace(/"/g, "#quot;")}"`, ...metaParts(n.data.meta)].join(", ")} }`
         : null;
-    lines.push(
-      `${indent}${n.id}${picture ?? ext ?? bracket(n.data.shape, n.data.label, n.data.markdown)}`,
-    );
+    if (n.data.connector) {
+      lines.push(`${indent}connector ${n.id}[${boxLabel(n.data.label, n.data.markdown)}]`);
+    } else {
+      lines.push(
+        `${indent}${n.id}${picture ?? ext ?? bracket(n.data.shape, n.data.label, n.data.markdown)}`,
+      );
+    }
+    // Beside brackets an `@{ … }` is a parse error; on a line of its own it is not.
+    const { role, meta, shape } = n.data;
+    const said = [
+      ...(role?.shape === shape ? [`shape: ${role.name}`] : []),
+      ...metaParts(meta),
+    ];
+    if (said.length && !picture && !ext) {
+      lines.push(`${indent}${n.id}@{ ${said.join(", ")} }`);
+    }
   };
 
   for (const n of byParent.get(undefined) ?? []) emitNode(n, "  ");
@@ -317,16 +432,43 @@ export function serializeFlowchart(
       emitGroup(nested, indent + "  ");
     }
     lines.push(`${indent}end`);
+    if (g.data.meta) lines.push(`${indent}${g.id}@{ ${metaParts(g.data.meta).join(", ")} }`);
   };
   for (const g of groups.filter((x) => !x.parentId)) emitGroup(g, "  ");
+
+  const globals = nodes.filter((n) => n.type === "shape" && n.data.global);
+  if (globals.length) {
+    lines.push("  global", ...globals.map((n) => `    ${n.id}`), "  end");
+  }
 
   if (edges.length > 0) lines.push("");
   for (const e of edges) {
     const d = e.data;
-    const op = edgeOp(d?.stroke ?? "normal", d?.arrow ?? "arrow_point", d?.both);
+    const op = edgeOp(
+      d?.stroke ?? "normal",
+      d?.arrow ?? "arrow_point",
+      d?.both,
+      d?.link?.length,
+    );
     const label = d?.label ? `|${d.markdown ? markdownQuote(d.label) : quote(d.label)}|` : "";
-    lines.push(`  ${e.source} ${op}${label} ${e.target}`);
+    const id = d?.link?.id ? `${d.link.id}@` : "";
+    lines.push(`  ${e.source} ${id}${op}${label} ${e.target}`);
   }
+  // A link's own settings: by its id when it has one, else by its place in
+  // the list — worked out here, so it follows the link when others come and go.
+  const byStyle = new Map<string, number[]>();
+  edges.forEach((e, i) => {
+    const link = e.data?.link;
+    if (!link) return;
+    const parts = metaParts(link.meta);
+    if (link.id && link.curve) parts.push(`curve: ${link.curve}`);
+    if (link.id && parts.length) lines.push(`  ${link.id}@{ ${parts.join(", ")} }`);
+    const rest = [
+      ...(link.curve && !link.id ? [`interpolate ${link.curve}`] : []),
+      ...(link.styles?.length ? [link.styles.join(",")] : []),
+    ].join(" ");
+    if (rest) byStyle.set(rest, [...(byStyle.get(rest) ?? []), i]);
+  });
 
   const styleLines: string[] = [];
   for (const [name, styles] of Object.entries(classDefs)) {
@@ -335,19 +477,21 @@ export function serializeFlowchart(
   for (const g of groups) {
     if (g.data.styles?.length) styleLines.push(`  style ${g.id} ${g.data.styles.join(",")}`);
   }
-  const byClass = new Map<string, string[]>();
   for (const n of nodes) {
-    if (n.type !== "shape") continue;
-    for (const c of n.data.classes ?? []) {
-      byClass.set(c, [...(byClass.get(c) ?? []), n.id]);
-    }
-    if (n.data.styles?.length) {
+    if (n.type === "shape" && n.data.styles?.length) {
       styleLines.push(`  style ${n.id} ${n.data.styles.join(",")}`);
     }
   }
-  for (const [name, ids] of byClass) {
-    styleLines.push(`  class ${ids.join(",")} ${name}`);
-  }
+  styleLines.push(
+    ...classLines([
+      ...nodes.filter((n) => n.type === "shape"),
+      ...groups,
+      ...edges.flatMap(({ data }) =>
+        data?.link?.id ? [{ id: data.link.id, data: { classes: data.link.classes } }] : [],
+      ),
+    ]),
+  );
+  for (const [style, at] of byStyle) styleLines.push(`  linkStyle ${at.join(",")} ${style}`);
   if (styleLines.length) lines.push("", ...styleLines);
   return lines.join("\n") + "\n";
 }

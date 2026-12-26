@@ -143,7 +143,7 @@ server.registerTool(
   {
     title: "Validate mermaid code",
     description:
-      "Validate mermaid diagram code without writing anything. Returns the parsed structure, or the parse error. Covers the seven families Archyne understands structurally: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, C4 and architecture-beta. Other types mermaid can render (gantt, pie, mindmap, timeline, …) are reported as an error here, because this tool answers with structure rather than with a yes.",
+      "Validate mermaid diagram code without writing anything. Returns the parsed structure, or the parse error. Covers every family Archyne edits on its canvas: flowchart, stateDiagram-v2, erDiagram, classDiagram, sequenceDiagram, C4, architecture-beta, requirementDiagram, mindmap, timeline, kanban, gantt, pie, gitGraph and the rest. A type mermaid can render but Archyne has no canvas for is reported as an error here, because this tool answers with structure rather than with a yes.",
     inputSchema: { code: z.string().describe("Mermaid diagram source") },
   },
   async ({ code }) => {

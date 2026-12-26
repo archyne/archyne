@@ -41,6 +41,16 @@ import { DEFAULT_AI_MODEL, type AiModel, type AiTurn } from "./ai/types";
 import type { LocalStatus } from "./ai/transformers";
 
 /**
+ * What carries a file's own lines over an edit on the canvas: loaded with the
+ * first file read, since until then there are none to carry. The parse that
+ * loads it always comes before the first edit (see `applyCode`).
+ */
+let keeper: typeof import("./model/keepSource") | null = null;
+async function loadKeeper(): Promise<void> {
+  keeper ??= await import("./model/keepSource");
+}
+
+/**
  * Generate's own code — the engines, the prompt, the house style, the
  * comparison of drawings — loaded with the first request rather than with
  * the editor, which most sessions use without ever asking for one.
@@ -1482,8 +1492,12 @@ export const useGraphStore = create<GraphState>((set, get) => {
       });
   };
 
-  /** The Mermaid for these nodes and edges, layout comments and all. */
-  const codeFor = (nodes: AnyNode[], edges: FlowEdge[]): string => {
+  /**
+   * The Mermaid for these nodes and edges, layout comments and all. A `part`
+   * is some of the diagram, to be put somewhere else: the file's comments,
+   * which are about the whole of it, stay behind.
+   */
+  const codeFor = (nodes: AnyNode[], edges: FlowEdge[], part = false): string => {
     const { kind, direction, classDefs, c4Flavor, title, accTitle, accDescr, seqItems } = get();
     const serialized = serializeDiagram({
       kind,
@@ -1498,11 +1512,14 @@ export const useGraphStore = create<GraphState>((set, get) => {
       items: seqItems,
       positions: collectPositions(nodes),
     });
+    // What the file said above its header, and below it where the canvas has
+    // no word for it: see model/preamble.ts and model/keepSource.ts.
+    const headed = keepPreamble(get().code, serialized);
+    const kept = keeper?.keepSource(get().code, headed, kind, { comments: !part }) ?? headed;
     return patchIconLibrary(
       patchNodeStyles(
         patchEdgeStyles(
-          // What the file said above its header, kept: see model/preamble.ts.
-          patchWaypoints(keepPreamble(get().code, serialized), collectWaypoints(edges)),
+          patchWaypoints(kept, collectWaypoints(edges)),
           collectEdgeStyles(edges),
         ),
         collectNodeStyles(nodes),
@@ -1661,7 +1678,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // one was — see the note on `lastArranged`.
       if (!opts?.editing) set({ lastArranged: null });
       try {
-        const parsed = await parseDiagram(code);
+        const [parsed] = await Promise.all([parseDiagram(code), loadKeeper()]);
         if (overtaken()) return;
         // A mindmap is laid out from its tree, always (see kinds/mindmap.ts).
         // So is a timeline, from its order (see kinds/timeline.ts).
@@ -3502,7 +3519,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
             : n,
         );
       const edges = allEdges.filter((e) => keep.has(e.source) && keep.has(e.target));
-      return { nodes, edges, code: codeFor(nodes, edges) };
+      return { nodes, edges, code: codeFor(nodes, edges, true) };
     },
 
     pasteImage: (picture, at) => {

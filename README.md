@@ -100,9 +100,9 @@ the file association), and **Save writes back to that same file** — as it does
 in the browser too, on engines with the File System Access API. Elsewhere,
 Save falls back to a download.
 
-Diagram families Archyne has no visual editor for — `treemap` and the
-newest betas — still open, rendered read-only, with the Mermaid code fully
-editable and the file untouched on save.
+Diagram families Archyne has no visual editor for — Mermaid's newest betas —
+still open, rendered read-only, with the Mermaid code fully editable and the
+file untouched on save.
 
 ### Offline, and as an installed app
 
@@ -204,11 +204,11 @@ dump always writes them — count the same as inline ones.
 
 ### PlantUML
 
-**Sequence diagrams only.** PlantUML is a dozen languages sharing a pair of
-`@start`/`@end` markers, and the sequence grammar is the one that lines up
-with Mermaid closely enough to convert without guessing. A class, state or
-component diagram is refused _by name_ rather than half-converted into
-something you would have to check line by line.
+**Sequence, class and state diagrams.** PlantUML is a dozen languages sharing
+a pair of `@start`/`@end` markers, and these are the grammars that line up
+with Mermaid closely enough to convert without guessing. A component diagram
+or a mind map is refused _by name_ rather than half-converted into something
+you would have to check line by line.
 
 Within sequence diagrams: participants and their kind, messages and arrow
 styles, activation (including the `++` shorthand), notes, and the
@@ -449,7 +449,9 @@ the other version.
 
 - **Canvas → code**: structural edits (add/delete/connect/rename/reshape) regenerate
   the Mermaid text; dragging a node only rewrites the positions comment, leaving the
-  rest of your text untouched.
+  rest of your text untouched. What the canvas has no control for — `%%` comments,
+  `click`, `linkStyle`, a state diagram's notes, C4's `UpdateRelStyle` — is carried
+  over beside the line it stood by.
 - **Code → canvas**: the text is parsed with mermaid's own parser, so anything
   mermaid accepts renders on the canvas. Parse errors are shown without destroying
   the last good canvas state.

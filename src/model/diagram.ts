@@ -353,7 +353,7 @@ async function parseDiagramLocked(
   } else if (type === "agentflow") {
     // The flowchart grammar under another header, its groups `flow … end`.
     kind = "agentflow";
-    parsed = parseFlowchart(db);
+    parsed = parseFlowchart(db, code);
   } else if (type === "swimlane") {
     // The flowchart grammar under another header; the lanes are its subgraphs.
     kind = "swimlane";
@@ -417,13 +417,13 @@ export function serializeDiagram({
       out = serializeFlowchart(direction, nodes, edges, classDefs);
       break;
     case "state":
-      out = serializeState(direction, nodes, edges);
+      out = serializeState(direction, nodes, edges, classDefs);
       break;
     case "er":
-      out = serializeEr(direction, nodes, edges);
+      out = serializeEr(direction, nodes, edges, classDefs);
       break;
     case "class":
-      out = serializeClass(direction, nodes, edges);
+      out = serializeClass(direction, nodes, edges, classDefs);
       break;
     case "sequence":
       out = serializeSequence(nodes, edges, items);
@@ -522,7 +522,19 @@ export function serializeDiagram({
   // acc statements are valid right after the header in every kind.
   const accLines = [
     ...(accTitle ? [`  accTitle: ${accTitle.replace(/\n/g, " ")}`] : []),
-    ...(accDescr ? [`  accDescr: ${accDescr.replace(/\n/g, " ")}`] : []),
+    // More than one line needs the braces, which a `}` would close.
+    ...(accDescr
+      ? accDescr.includes("\n")
+        ? [
+            "  accDescr {",
+            ...accDescr
+              .replace(/}/g, ")")
+              .split("\n")
+              .map((l) => `    ${l.trim()}`),
+            "  }",
+          ]
+        : [`  accDescr: ${accDescr}`]
+      : []),
   ];
   if (accLines.length > 0) {
     const lines = out.split("\n");
@@ -553,6 +565,7 @@ const CLS_MARKER: Record<string, string | undefined> = {
   composition: "cls-composition",
   aggregation: "cls-aggregation",
   dependency: "cls-dependency",
+  lollipop: "uc-circle",
 };
 
 const SEQ_MARKER: Record<string, string | undefined> = {
@@ -786,6 +799,14 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
     };
   }
   // flowchart
+  // `a ~~~ b` is not drawn, only laid out by. Here it is a faint row of dots,
+  // so that it can be picked and changed; an export leaves it out.
+  if (d.stroke === "invisible") {
+    return {
+      ...base,
+      style: { stroke: pal.stroke, strokeWidth: 1.5, strokeDasharray: "1 6", opacity: 0.5 },
+    };
+  }
   const flowMarker =
     d.arrow === "arrow_open"
       ? undefined
