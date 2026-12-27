@@ -325,7 +325,8 @@ function pageXml(page: Page, index: number): string {
       : // A style ends at a semicolon, so draw.io writes data without its own.
         item.href?.replace(/^(data:image\/[\w+.-]+);base64,/, "$1,");
     if (!data || data.includes(";")) return null;
-    return { shape: "image", imageAspect: 0, aspect: "fixed", image: data };
+    // One from elsewhere has proportions of its own, and is not stretched.
+    return { shape: "image", imageAspect: item.svg ? 0 : 1, aspect: "fixed", image: data };
   };
 
   const shape = (t: ShapeThing) => {
@@ -352,7 +353,7 @@ function pageXml(page: Page, index: number): string {
             ...ink(outline[0].paint),
             ...(words?.look ?? { html: 1 }),
           }
-        : { group: "", connectable: 0 };
+        : { group: "" };
     if (t.frame) Object.assign(look, { container: 1, collapsible: 0, recursiveResize: 0 });
     const style = written(look).replace(/^group=;/, "group;");
     add(id, parent, "vertex", style, at(t.box, from), words?.value ?? "", t.link);

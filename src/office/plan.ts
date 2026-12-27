@@ -115,6 +115,8 @@ export function pageOf(
 
 /** An end held by a shape, at a point given as parts of its box. */
 export interface Hold {
+  /** Where on the part of it that is held, in parts of that one's box. */
+  on: Pt;
   key: string;
   at: Pt;
 }
@@ -222,6 +224,15 @@ export const roomy = ({ x, y, w, h }: Box): Box => ({
 
 /** How far from an outline an end may stop and still be a connection to it. */
 const REACH = 6;
+/** The same for what has none: its lines stop at the room it was given. */
+const FRAMELESS_REACH = 24;
+
+/** What a line holds on to of a shape without an outline: its picture, before its name. */
+export const gripOf = ({ rest }: Figure): Item | undefined =>
+  rest.find((i) => i.type === "picture") ?? rest.find((i) => i.type === "path") ?? rest[0];
+
+const distanceTo = (b: Box, p: Pt) =>
+  Math.hypot(Math.max(b.x - p.x, 0, p.x - b.x - b.w), Math.max(b.y - p.y, 0, p.y - b.y - b.h));
 
 export function thingsOf(page: Page): Thing[] {
   const edges = new Map(page.edges.map((e) => [e.id, e]));
@@ -313,17 +324,16 @@ export function thingsOf(page: Page): Thing[] {
     t.names = names.get(t.key) ?? [];
     const hold = (id: string, p: Pt): Hold | undefined => {
       const shape = shapes.get(id);
-      const outline = shape?.figure.outline[0];
-      if (!shape || !outline) return undefined;
-      const { at } = nearestOn(outline.steps, p);
-      if (Math.hypot(at.x - p.x, at.y - p.y) > REACH) return undefined;
-      return {
-        key: shape.key,
-        at: {
-          x: part(p.x - shape.box.x, shape.box.w),
-          y: part(p.y - shape.box.y, shape.box.h),
-        },
-      };
+      if (!shape) return undefined;
+      const [outline] = shape.figure.outline;
+      const grip = outline ?? gripOf(shape.figure);
+      if (!grip) return undefined;
+      if (outline) {
+        const { at } = nearestOn(outline.steps, p);
+        if (Math.hypot(at.x - p.x, at.y - p.y) > REACH) return undefined;
+      } else if (distanceTo(grip.box, p) > FRAMELESS_REACH) return undefined;
+      const within = (b: Box): Pt => ({ x: part(p.x - b.x, b.w), y: part(p.y - b.y, b.h) });
+      return { key: shape.key, at: within(shape.box), on: within(grip.box) };
     };
     const ends = t.path.steps.filter((s) => s.op !== "Z");
     const from = hold(edge.source, ends[0].to);

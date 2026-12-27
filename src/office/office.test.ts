@@ -8,6 +8,7 @@ import { draw } from "../render/draw";
 import { prepare } from "../render/fromCode";
 import { colourOf } from "./colour";
 import { toDrawio } from "./drawio";
+import { sizeOfBytes, sizeOfSvg } from "./picture";
 import { boxOf, matrixOf, apply, stepsOf } from "./path";
 import {
   cornersOf,
@@ -139,6 +140,39 @@ describe("a PowerPoint deck", () => {
     const ends = [...named(slide, "a:stCxn"), ...named(slide, "a:endCxn")];
     expect(ends).toHaveLength(6);
     for (const end of ends) expect(ids).toContain(end.getAttribute("id"));
+  });
+
+  it("ties a line to a picture without a frame, and keeps its proportions", async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="M0 0h9v9z"/></svg>';
+    const page = await pageFrom(
+      `flowchart LR
+  a@{ img: "data:image/svg+xml;base64,${btoa(svg)}", label: "A", pos: "b", w: 60, h: 60, constraint: "on" }
+  a --> b[B]
+  style a fill:none,stroke:none`,
+    );
+    const { slide } = await deck([page]);
+    const [picture] = named(slide, "p:pic");
+    const [size] = [...picture.getElementsByTagName("a:ext")].filter((e) =>
+      e.hasAttribute("cx"),
+    );
+    expect(Number(size.getAttribute("cx")) / Number(size.getAttribute("cy"))).toBeCloseTo(2, 2);
+    const [start] = named(slide, "a:stCxn");
+    const id = picture.getElementsByTagName("p:cNvPr")[0].getAttribute("id");
+    expect(start.getAttribute("id")).toBe(id);
+    expect(toDrawio([page])).toContain("imageAspect=1");
+  });
+
+  it("knows how large a picture is", () => {
+    expect(sizeOfSvg('<svg width="10" height="20">')).toEqual({ w: 10, h: 20 });
+    expect(sizeOfSvg('<svg width="100%" height="100%">')).toBeNull();
+    const bytes = (...b: number[]) => sizeOfBytes(Uint8Array.from(b));
+    const png = [0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+    expect(bytes(...png, 0, 0, 1, 0, 0, 0, 0, 9)).toEqual({ w: 256, h: 9 });
+    expect(bytes(0x47, 0x49, 0x46, 56, 57, 97, 7, 0, 9, 0)).toEqual({ w: 7, h: 9 });
+    const jpeg = [0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 2, 0xff, 0xc0, 0, 11, 8, 0, 5, 0, 6, 3];
+    expect(bytes(...jpeg)).toEqual({ w: 6, h: 5 });
+    expect(bytes(1, 2, 3)).toBeNull();
   });
 
   it("never gives a connector an outline of its own: PowerPoint opens no such file", async () => {

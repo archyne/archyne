@@ -9,7 +9,9 @@
 import { strToU8, zipSync, type Zippable } from "fflate";
 import type { Colour } from "./colour";
 import { boxAround, type Box, type Pt, type Step } from "./path";
+import { sizeOfBytes, sizeOfSvg, type Size } from "./picture";
 import {
+  gripOf,
   paragraphs,
   roomy,
   thingsOf,
@@ -68,19 +70,29 @@ const ENDS: Record<string, string> = {
 };
 const plain = (marker: string | undefined) => (marker ?? "").replace(/__.*$/, "");
 
+/**
+ * How long the three sizes of an end are, in widths of its line. No line counts
+ * as thinner than two points: its ends would not be seen.
+ */
+const LENGTHS = { sm: 2, med: 3, lg: 5 };
+const THINNEST = 8 / 3;
+
 /** What a line ends in, and at which of the three sizes there are. */
 interface Ends {
   start?: { type: string; size: string };
   end?: { type: string; size: string };
 }
 
-function endsOf(path: PathItem, scene: Scene): Ends {
+function endsOf(path: PathItem, scene: Scene, scale: number): Ends {
   const one = (which: "start" | "end") => {
     const type = ENDS[plain(path[which])];
     if (!type) return {};
     const long = Math.max(...scene.marker(path, which).map((d) => Math.max(d.box.w, d.box.h)));
-    const widths = long / path.paint.width;
-    const size = widths < 2.5 ? "sm" : widths < 4 ? "med" : "lg";
+    // One longer than the last stretch of its line would pull that askew.
+    const widths = (long * scale) / Math.max(path.paint.width * scale, THINNEST);
+    const off = (size: keyof typeof LENGTHS) => Math.abs(LENGTHS[size] - widths);
+    const sizes = Object.keys(LENGTHS) as Array<keyof typeof LENGTHS>;
+    const size = sizes.reduce((best, s) => (off(s) < off(best) ? s : best));
     return { [which]: { type, size } };
   };
   return { ...one("start"), ...one("end") };
@@ -170,7 +182,7 @@ function inside(outline: PathItem[], box: Box): Box {
 
 /** Which of a shape's own points an end is nearest: PowerPoint numbers them. */
 function siteOf(hold: Hold, known: Known | undefined): number {
-  const { x, y } = hold.at;
+  const { x, y } = hold.on;
   const sides = [y, x, 1 - y, 1 - x].map(Math.abs);
   const side = sides.indexOf(Math.min(...sides));
   // An ellipse has the four corners between them as well.
@@ -323,6 +335,14 @@ interface Media {
   bytes: Uint8Array;
 }
 
+/** As large as it can be in the room it is given, in its middle and not stretched. */
+function fitted(room: Box, size: Size | null): Box {
+  if (!size) return room;
+  const by = Math.min(room.w / size.w, room.h / size.h);
+  const [w, h] = [size.w * by, size.h * by];
+  return { x: room.x + (room.w - w) / 2, y: room.y + (room.h - h) / 2, w, h };
+}
+
 /** A drawing at another size: what it says of its own is what it is made at. */
 function sized(svg: string, width: number, height: number): string {
   return svg.replace(/<svg\b[^>]*>/i, (opening) => {
@@ -410,7 +430,7 @@ async function slide(
   };
 
   const picture = async (item: PictureItem, id: number, name: string, link?: string) => {
-    const box = boxTo(item.box);
+    let box = boxTo(item.box);
     let svg = item.svg;
     let bytes: Uint8Array | null = null;
     let kind = "png";
@@ -426,6 +446,7 @@ async function slide(
         kind = data[1].slice(6);
       }
     }
+    if (!item.svg) box = fitted(box, svg ? sizeOfSvg(svg) : bytes && sizeOfBytes(bytes));
     if (svg) {
       // A picture of the drawing for what cannot show the drawing itself.
       const [w, h] = [Math.ceil(box.w * 3), Math.ceil(box.h * 3)];
@@ -510,9 +531,12 @@ async function slide(
     // The outline of a group is what a line holds on to.
     if (own) ids.set(t.key, next - 1);
     const more: string[] = [];
+    const grip = own ? undefined : gripOf(t.figure);
     for (const item of rest) {
       const at = rest.length === 1 && !own ? id : next++;
       const link = own ? undefined : t.link;
+      // A line holds on to no group, but to what is in it.
+      if (item === grip) ids.set(t.key, at);
       if (item.type === "text") more.push(words(item, at, name, link));
       else if (item.type === "picture") more.push(await picture(item, at, name, link));
       else more.push(figure([item], undefined, at, name, link));
@@ -556,11 +580,12 @@ async function slide(
     const out: string[] = [];
     // A line no connector can follow is drawn, and holds on to nothing:
     // PowerPoint opens no file with a connector of another shape.
-    if (!placed) out.push(figure([t.path], undefined, id, name, t.link, endsOf(t.path, scene)));
+    if (!placed)
+      out.push(figure([t.path], undefined, id, name, t.link, endsOf(t.path, scene, scale)));
     else {
       out.push(
         `<p:cxnSp><p:nvCxnSpPr>${named(id, name, t.link)}<p:cNvCxnSpPr>${tie("stCxn", t.from)}${tie("endCxn", t.to)}</p:cNvCxnSpPr><p:nvPr/></p:nvCxnSpPr>` +
-          `<p:spPr>${placed.xfrm}${placed.geometry}<a:noFill/>${stroked(path.paint, scale, endsOf(t.path, scene))}</p:spPr></p:cxnSp>`,
+          `<p:spPr>${placed.xfrm}${placed.geometry}<a:noFill/>${stroked(path.paint, scale, endsOf(t.path, scene, scale))}</p:spPr></p:cxnSp>`,
       );
     }
     for (const end of ["start", "end"] as const) {
