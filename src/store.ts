@@ -155,6 +155,7 @@ import {
   type NodeStyle,
   type NodeStyleMap,
 } from "./model/nodeStyle";
+import { isWordless } from "./render/namedShapes";
 import {
   CUSTOM,
   iconName,
@@ -2598,6 +2599,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
             position,
             data: { label: "New node", shape: seed.shape, direction },
           } satisfies ShapeNode;
+          // Never seen on a dot or a bar, so not written into the file either.
+          if (isWordless(seed.shape)) node.data.label = node.id;
           break;
         case "state": {
           const prefix = seed.stateType === "normal" ? "s" : seed.stateType;

@@ -14,6 +14,7 @@ import {
   openContentHere,
   openFileHere,
   reloadFromDisk,
+  usePendingImport,
 } from "../documents";
 import { toast, toastError } from "../toast";
 import { hostOwnsFile, isEmbedded } from "../embed";
@@ -22,9 +23,6 @@ import { installApp, useInstall } from "../pwa/register";
 import { closeHistory, openHistory, useHistoryDialog } from "../history/open";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { ExportDialog } from "./ExportDialog";
-import { AboutDialog } from "./AboutDialog";
-import { TemplateDialog } from "./TemplateDialog";
-import { PendingImport } from "./ImportDialog";
 import { MenuButton, MenuItem } from "./MenuButton";
 import { LayoutPreview } from "./LayoutPreview";
 import type { DiagramKind, Direction } from "../model/types";
@@ -85,6 +83,15 @@ const KINDS: DiagramKind[] = [
 
 // Loaded when first opened: the comparison pulls in the renderer and the
 // diff, which a session that never looks at its history does not need.
+const AboutDialog = lazy(() =>
+  import("./AboutDialog").then((m) => ({ default: m.AboutDialog })),
+);
+const TemplateDialog = lazy(() =>
+  import("./TemplateDialog").then((m) => ({ default: m.TemplateDialog })),
+);
+const ImportDialog = lazy(() =>
+  import("./ImportDialog").then((m) => ({ default: m.ImportDialog })),
+);
 const ExportAllDialog = lazy(() =>
   import("./ExportAllDialog").then((m) => ({ default: m.ExportAllDialog })),
 );
@@ -109,6 +116,7 @@ export function Toolbar() {
   const historyOpen = useHistoryDialog((s) => s.open);
   const [showExport, setShowExport] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
+  const pendingImport = usePendingImport((s) => s.pending);
   const [showExportAll, setShowExportAll] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [pickMode, setPickMode] = useState<PickMode>("open");
@@ -553,19 +561,31 @@ export function Toolbar() {
       </MenuButton>
 
       {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
-      {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
+      {showAbout && (
+        <Suspense fallback={null}>
+          <AboutDialog onClose={() => setShowAbout(false)} />
+        </Suspense>
+      )}
       {showExportAll && (
         <Suspense fallback={null}>
           <ExportAllDialog onClose={() => setShowExportAll(false)} />
         </Suspense>
       )}
-      {showTemplates && <TemplateDialog onClose={() => setShowTemplates(false)} />}
+      {showTemplates && (
+        <Suspense fallback={null}>
+          <TemplateDialog onClose={() => setShowTemplates(false)} />
+        </Suspense>
+      )}
       {historyOpen && (
         <Suspense fallback={null}>
           <HistoryDialog onClose={closeHistory} />
         </Suspense>
       )}
-      <PendingImport />
+      {pendingImport && (
+        <Suspense fallback={null}>
+          <ImportDialog opened={pendingImport} />
+        </Suspense>
+      )}
       <input
         ref={fileRef}
         type="file"

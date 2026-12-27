@@ -169,20 +169,24 @@ const BY_TYPE: Record<string, Shape> = {
   decision: "diamond",
   terminator: "stadium",
   database: "cylinder",
-  directAccessStorage: "cylinder",
-  internalStorage: "cylinder",
-  storedData: "cylinder",
+  directAccessStorage: "h-cyl",
+  internalStorage: "win-pane",
+  storedData: "bow-rect",
+  document: "doc",
+  multipleDocuments: "docs",
+  paperTape: "flag",
+  delay: "delay",
   data: "lean_right",
-  manualInput: "lean_right",
+  manualInput: "sl-rect",
   manualOperation: "inv_trapezoid",
   preparation: "hexagon",
   predefinedProcess: "subroutine",
   connector: "circle",
   or: "circle",
-  merge: "circle",
+  merge: "flip-tri",
   summingJunction: "circle",
   offPageLink: "odd",
-  display: "odd",
+  display: "curv-trap",
   // Containers arrive as the box they look like: the file holds no list of
   // a container's members, so a subgraph would come out empty.
   roundedRectangleContainer: "round",
@@ -194,7 +198,7 @@ const BY_TYPE: Record<string, Shape> = {
 /**
  * The Mermaid shape closest to what Lucid drew.
  *
- * Mermaid has fourteen vertex shapes and Lucid has a library of them, so
+ * Mermaid has some fifty shapes and Lucid has more, so
  * this is a best fit and nothing more. Everything unrecognised becomes a
  * rectangle, which is what an unrecognised Lucid shape looks like too.
  */

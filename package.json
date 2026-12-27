@@ -128,6 +128,7 @@
     "test:e2e:recipes": "tsx tests/e2e-recipes.mts",
     "test:e2e:paint": "tsx tests/e2e-paint.mts",
     "test:e2e:links": "tsx tests/e2e-links.mts",
+    "test:e2e:shapes": "tsx tests/e2e-shapes.mts",
     "test:e2e:legibility": "tsx tests/e2e-legibility.mts",
     "test:e2e:ai": "tsx tests/e2e-ai.mts",
     "test:e2e:ai-server": "tsx tests/e2e-ai-server.mts",

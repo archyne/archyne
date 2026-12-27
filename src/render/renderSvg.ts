@@ -106,6 +106,7 @@ import { onCanvas, onFilled, unpainted } from "./ground";
 import { markerDefs, markerId } from "./markers";
 import { FLOW_DASH, FLOW_SECONDS, headScale, linkPaint, linkWeight } from "../model/linkStyle";
 import { blockFrames, messageRows, sequenceGeometry } from "./sequence";
+import { isOpen, isWordless, labelDrop } from "./namedShapes";
 import { pointsAttr, shapeGeometry } from "./shapes";
 
 export { canRender };
@@ -239,6 +240,8 @@ function alignOf(s: { textAlign?: string }): TextBlock["align"] {
   return s.textAlign === "left" ? "start" : s.textAlign === "right" ? "end" : "middle";
 }
 
+const SHAPE_CLASS = { fill: "sf", line: "sl", solid: "sf so", ghost: "sg" };
+
 /** One shape's primitives, as elements. */
 function shapeMarkup(node: AnyNode, w: number, h: number, classDefs: ClassDefs): string {
   if (node.type !== "shape") return "";
@@ -251,11 +254,13 @@ function shapeMarkup(node: AnyNode, w: number, h: number, classDefs: ClassDefs):
       // The body takes the node's own colours if it has any; detail drawn over
       // it keeps the theme's, so a custom fill cannot swallow a subroutine's
       // bars or a cylinder's rim.
-      const cls = p.paint === "fill" ? "sf" : "sl";
-      const own = p.paint === "fill" ? bodyPaint : linePaint;
+      // A box seen only in the diagram's own colours is left out without any.
+      if (p.paint === "ghost" && !bodyPaint) return "";
+      const cls = SHAPE_CLASS[p.paint];
+      const own = p.paint === "line" ? linePaint : bodyPaint;
       switch (p.kind) {
         case "rect":
-          return `<rect class="${cls}" x="${n(p.x)}" y="${n(p.y)}" width="${n(p.width)}" height="${n(p.height)}"${p.rx !== undefined ? ` rx="${n(p.rx)}"` : ""}${own}/>`;
+          return `<rect class="${cls}" x="${n(p.x)}" y="${n(p.y)}" width="${n(p.width)}" height="${n(p.height)}"${p.rx !== undefined ? ` rx="${n(p.rx)}"` : ""}${p.edgeless ? own.replace(/"$|^$/, own ? `;stroke:none"` : ` style="stroke:none"`) : own}/>`;
         case "ellipse":
           return `<ellipse class="${cls}" cx="${n(p.cx)}" cy="${n(p.cy)}" rx="${n(p.rx)}" ry="${n(p.ry)}"${own}/>`;
         case "polygon":
@@ -452,11 +457,18 @@ function shapeLabel(node: AnyNode, w: number, h: number, ink: Ink): string {
   const custom = drawnStyle(node, ink.classDefs);
   // Neither fill nor stroke: no box to draw, nor to fit the words into.
   const boxless = unpainted(custom.fill) && unpainted(custom.stroke);
-  const shown = onCanvas(custom, ink.theme === "dark", boxless && !ink.filled.has(node.id));
+  const shape = node.type === "shape" ? node.data.shape : "square";
+  const open = isOpen(shape) && (!custom.fill || unpainted(custom.fill));
+  const shown = onCanvas(
+    custom,
+    ink.theme === "dark",
+    (boxless || open) && !ink.filled.has(node.id),
+  );
   const { font, attrs } = labelFace(shown, face(labelSize(data.styles)));
   if (data.img) {
     return pictureLabel(data, w, h, font, attrs, boxless, node.style?.width == null);
   }
+  if (isWordless(shape)) return "";
   // Words with no box round them, and a box too small for the usual padding,
   // keep 2px a side, as `.text-only` and `.compact` give them on the canvas.
   // With the full padding an imported caption — "Azure Firewall" in a box
@@ -471,7 +483,7 @@ function shapeLabel(node: AnyNode, w: number, h: number, ink: Ink): string {
     {
       x: padX / 2,
       width: w - padX,
-      top: slim ? 0 : BOXES.shape.padY / 2,
+      top: (slim ? 0 : BOXES.shape.padY / 2) + labelDrop(shape, w, h),
       height: slim ? h : h - BOXES.shape.padY,
       place:
         custom.verticalAlign === "top"
@@ -1719,6 +1731,8 @@ export function renderSvg(
 
   const style = [
     `.sf{fill:${c.nodeFill};stroke:${c.nodeStroke};stroke-width:${BOX_MODEL_BORDER};vector-effect:non-scaling-stroke}`,
+    `.so{fill:${c.nodeStroke}}`,
+    `.sg{fill:none;stroke:none;stroke-width:${BOX_MODEL_BORDER}}`,
     `.sl{fill:none;stroke:${c.nodeStroke};stroke-width:${BOX_MODEL_BORDER}}`,
     `.gf{${wash(TINTS.group)};stroke:${c.nodeStroke};stroke-width:1.5;stroke-dasharray:6 4}`,
     `.gf-solid{${wash(TINTS.groupSolid)};stroke-dasharray:none}`,

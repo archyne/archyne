@@ -62,24 +62,21 @@ export const SHAPES = [
   "lean_left",
 ] as const;
 
-export type Shape = (typeof SHAPES)[number];
+/**
+ * The shapes with no brackets, only `@{ shape: … }`, by Mermaid's short name;
+ * its other names for them are in `shapeNames.ts`. Ordered as they are offered.
+ */
+export const MORE_SHAPES = [
+  ...["doc", "docs", "lin-doc", "tag-doc", "notch-rect", "flag"],
+  ...["lin-rect", "div-rect", "st-rect", "tag-rect", "win-pane", "sl-rect"],
+  ...["bow-rect", "delay", "curv-trap", "notch-pent", "tri", "flip-tri"],
+  ...["h-cyl", "lin-cyl", "datastore", "bucket", "folder", "console", "browser"],
+  ...["person", "cloud", "bang", "text", "brace", "brace-r", "braces"],
+  ...["sm-circ", "fr-circ", "f-circ", "cross-circ", "fork", "hourglass", "bolt"],
+] as const;
 
-export const SHAPE_LABELS: Record<Shape, string> = {
-  square: "Process",
-  round: "Rounded",
-  stadium: "Terminator",
-  subroutine: "Subroutine",
-  cylinder: "Database",
-  circle: "Circle",
-  doublecircle: "Double circle",
-  diamond: "Decision",
-  hexagon: "Hexagon",
-  odd: "Flag",
-  trapezoid: "Trapezoid",
-  inv_trapezoid: "Trapezoid alt",
-  lean_right: "Input/Output",
-  lean_left: "Output/Input",
-};
+export type NamedShape = (typeof MORE_SHAPES)[number];
+export type Shape = (typeof SHAPES)[number] | NamedShape;
 
 /** `invisible` is `a ~~~ b`: a link that only pulls two nodes together. */
 export type EdgeStroke = "normal" | "dotted" | "thick" | "invisible";
@@ -186,8 +183,9 @@ export interface ShapeNodeData extends Record<string, unknown> {
    */
   icon?: string;
   /**
-   * A shape written as `@{ shape: … }` that the canvas has no drawing of
-   * (`lin-doc`): drawn as a box, written back as it was while it stays one.
+   * The name an `@{ shape: … }` gave the shape, when it is not the model's
+   * (`database`), or one the canvas has no drawing of (`bpmn-start`, drawn as
+   * a box). Written back as it was while the shape stays the one it names.
    */
   extShape?: string;
   /** The outline Mermaid puts behind an `icon:` picture (`form: "circle"`). */
@@ -1438,8 +1436,46 @@ export type NodeSeed =
 
 /* ---------- sizing ---------- */
 
-export function defaultSize(shape: Shape): { width: number; height: number } {
+export function defaultSize(
+  shape: Shape,
+  direction?: Direction,
+): { width: number; height: number } {
   switch (shape) {
+    case "sm-circ":
+    case "f-circ":
+    case "fr-circ":
+      return { width: 20, height: 20 };
+    case "cross-circ":
+      return { width: 60, height: 60 };
+    case "hourglass":
+      return { width: 40, height: 40 };
+    case "bolt":
+      return { width: 36, height: 60 };
+    case "fork":
+      // A bar across the flow.
+      return direction === "LR" || direction === "RL"
+        ? { width: 10, height: 70 }
+        : { width: 70, height: 10 };
+    case "tri":
+    case "flip-tri":
+      return { width: 150, height: 100 };
+    case "person":
+      return { width: 130, height: 110 };
+    case "cloud":
+    case "bang":
+      return { width: 180, height: 90 };
+    case "bucket":
+      return { width: 130, height: 84 };
+    case "docs":
+    case "st-rect":
+    case "sl-rect":
+    case "lin-cyl":
+    case "folder":
+    case "console":
+    case "browser":
+      return { width: 160, height: 70 };
+    case "text":
+      return { width: 140, height: 30 };
     case "circle":
     case "doublecircle":
       return { width: 96, height: 96 };

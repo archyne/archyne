@@ -156,7 +156,7 @@ function measureShape(
 ): { width: number; height: number } {
   const size = labelSize(data.styles);
   const font = face(size);
-  const floor = defaultSize(data.shape);
+  const floor = defaultSize(data.shape, data.direction);
 
   if (data.img && isFrameless(data.styles)) {
     // A picture with its frame switched off is the size of what it shows: the

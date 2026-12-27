@@ -572,6 +572,17 @@ class Edit {
         .filter((o) => o.keys?.[0] === `@${id}` || /^connector\b/.test(textOf(o)))
         .filter((o) => o.keys!.includes(`#${id}`) || o.keys![0] === `@${id}`);
 
+    /** Its shape and label, for the ones it has: `a:::hot[x]` and `a@{ … }:::hot` are errors. */
+    const say = ({ item, ref }: { item: Item; ref: Ref }, body: string) => {
+      const [name, end] = [ref.from + ref.id.length, ref.to];
+      const [at, over] = body.startsWith("@{")
+        ? [ref.meta, ref.bracket]
+        : [ref.bracket, ref.meta];
+      if (over) replace(item, ...over, "");
+      const to = at ?? (body.startsWith("@{") ? [end, end] : [name, name]);
+      replace(item, to[0], to[1], body);
+    };
+
     const come: Item[] = [];
     const settled = new Set<string>();
     const settingsOf = (items: Item[]) => {
@@ -640,10 +651,7 @@ class Edit {
         // `a@{ shape: doc, label: "x" }`: said in one place from now on.
         if (setWas || setNow) unsure(`${id} said twice`);
         const [main] = shaped.length ? shaped.slice(-1) : long.slice(-1);
-        if (main) {
-          const { item, ref } = main;
-          replace(item, (ref.bracket ?? ref.meta)![0], (ref.meta ?? ref.bracket)![1], body);
-        }
+        if (main) say(main, body);
         for (const { item, ref } of long)
           if (ref !== main?.ref) replace(item, ...ref.meta!, "");
         apart.forEach((o) => this.drop(o));
@@ -656,8 +664,7 @@ class Edit {
       }
       const at = shaped.at(-1) ?? all.find(({ item }) => path(item) === path(n));
       if (!at) come.push(n);
-      else if (at.ref.bracket) replace(at.item, ...at.ref.bracket, body);
-      else replace(at.item, at.ref.from + id.length, at.ref.from + id.length, body);
+      else say(at, body);
     }
     // `a@{ … }` on lines of their own, a link's or a node's.
     for (const b of was) {
@@ -807,6 +814,8 @@ class Edit {
       (n) =>
         !this.back.has(n) &&
         n.keys?.[0]?.startsWith("@") &&
+        // What declares a node has gone where the node is.
+        nodesNow.get(n.keys[0].slice(1)) !== n &&
         !rest.includes(n) &&
         !placed.has(n) &&
         !come.includes(n),

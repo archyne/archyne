@@ -23,6 +23,7 @@
  * would otherwise be clipped in half by the element's edge.
  */
 import type { Shape } from "../model/types";
+import { namedGeometry } from "./namedShapes";
 
 /**
  * Which of the two paints a primitive takes.
@@ -31,8 +32,12 @@ import type { Shape } from "../model/types";
  * also what carries a node's custom colours. `line` is the detail drawn over
  * it: a subroutine's inner bars, a cylinder's rim, the inner ring of a double
  * circle. They are separate because a custom fill must not swallow the detail.
+ *
+ * `solid` is a body filled with the border's colour, a junction's
+ * dot; `ghost` is one that shows only in the colours the diagram gives it, the
+ * box of a text block.
  */
-export type Paint = "fill" | "line";
+export type Paint = "fill" | "line" | "solid" | "ghost";
 
 export type Primitive =
   | {
@@ -43,6 +48,8 @@ export type Primitive =
       width: number;
       height: number;
       rx?: number;
+      /** Its border is drawn by the lines over it, where it has one. */
+      edgeless?: boolean;
     }
   | { kind: "ellipse"; paint: Paint; cx: number; cy: number; rx: number; ry: number }
   | { kind: "polygon"; paint: Paint; points: [number, number][] }
@@ -74,6 +81,8 @@ function body(w: number, h: number, rx?: number): Primitive {
  * adding a shape to the union without drawing it should not compile.
  */
 export function shapeGeometry(shape: Shape, w: number, h: number): Primitive[] {
+  const named = namedGeometry(shape, w, h);
+  if (named) return named;
   switch (shape) {
     case "round":
       return [body(w, h, 8)];
@@ -223,9 +232,8 @@ export function shapeGeometry(shape: Shape, w: number, h: number): Primitive[] {
       return [body(w, h)];
   }
 
-  // Unreachable for any `Shape`, and TypeScript proves it — `shape` is `never`
-  // by this line, so adding a member to the union without a case above still
-  // fails to compile. What this catches is the other direction: `data.shape`
+  // Unreachable for any `Shape`: `namedGeometry` answers for every one that is
+  // not above, and its table must list them all to compile. `data.shape`
   // is parsed out of a file, and a document naming a shape this build does not
   // have would otherwise fall out of the switch as `undefined` and take the
   // whole render down. A plain box is a poor drawing of an unknown shape and a
@@ -261,7 +269,7 @@ export function outlineDepth(
   face: Face,
   at: number,
 ): number {
-  const fill = shapeGeometry(shape, w, h).find((p) => p.paint === "fill");
+  const fill = shapeGeometry(shape, w, h).find((p) => p.paint !== "line");
   if (!fill) return 0;
   // The ray in from the face: where it starts, and which way is inwards.
   const across = face === "left" || face === "right";

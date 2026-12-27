@@ -475,7 +475,8 @@ Thirty-two Mermaid diagram families, all with visual editing and two-way
 sync. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
 
-- **Flowcharts** — all 14 vertex shapes, all edge stroke/arrow types,
+- **Flowcharts** — all 14 vertex shapes and 39 of those said by name
+  (`@{ shape: doc }`), all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
   subgraphs as groups (create/dissolve from the toolbar), and full
   `classDef`/`style` round-trip with color pickers in the inspector. Links have
