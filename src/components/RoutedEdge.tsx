@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { BaseEdge, EdgeLabelRenderer, useReactFlow, type EdgeProps } from "@xyflow/react";
 import type { FlowEdge } from "../model/types";
 import {
@@ -21,6 +21,7 @@ import {
 } from "../orthogonal";
 import { allEnds, allRoutes, faceReach, settleCorners } from "../routes";
 import { allLabels, midpointOf } from "../labels";
+import { mathVersion, onMath } from "../render/mathBox";
 import { Label } from "./Label";
 import { crossings } from "../jumps";
 import { edgeColors } from "../theme";
@@ -163,6 +164,8 @@ export function RoutedEdge({
   // decide alone. What the file remembers is the offset from the middle, so
   // a label the user placed follows its route when the nodes move.
   const middle = drawn.length === 0 ? { x: sourceX, y: sourceY } : midpointOf(drawn);
+  // Asked again once a formula has been read, and has the size it is drawn at.
+  useSyncExternalStore(onMath, mathVersion);
   const shown = allLabels(nodes, edges, kind).get(id)?.at ?? middle;
   const labelX = shown.x;
   const labelY = shown.y;

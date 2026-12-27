@@ -273,10 +273,14 @@ you do not. They are injected rather than bundled — five Iconify collections i
 import { iconNames } from "archyne-render/mermaid";
 
 const icons = Object.fromEntries(
-  await Promise.all(iconNames(nodes).map(async (n) => [n, await yourLoader(n)])),
+  await Promise.all(iconNames(nodes, edges).map(async (n) => [n, await yourLoader(n)])),
 );
 renderSvg(nodes, edges, "architecture", { icons });
 ```
+
+A label's Font Awesome icons are asked for in the same way: `fa:fa-user` is
+`fa:user` in that list, and without markup for it the label is drawn without it.
+A formula, `$$x^2$$`, is drawn as the text it is; reading TeX is Archyne's part.
 
 Markup passed this way is inserted verbatim. Sanitise anything you did not
 author.

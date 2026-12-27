@@ -72,7 +72,8 @@ import {
   TABLE_TITLE,
   face,
 } from "./render/boxModel";
-import { labelLines } from "./model/label";
+import { labelRuns, type Run } from "./model/markdownLabel";
+import { lineSize, wrapRuns } from "./render/runText";
 import { actorSize, caseSize } from "./render/usecase";
 import {
   measureBlock,
@@ -80,7 +81,6 @@ import {
   wrapText,
   type FontSpec,
   type TextMetrics,
-  type TextSize,
 } from "./textMetrics";
 
 /*
@@ -93,6 +93,9 @@ import {
 
 /* ---------- helpers ---------- */
 
+/** What is in a box, asked its size in the room the box leaves it. */
+type Measured = (limit: number) => { width: number; height: number };
+
 /**
  * A block of text in a box: the content measured, the padding and border added,
  * and the floor applied.
@@ -102,7 +105,7 @@ import {
  * it, the text wraps into whatever the padding leaves.
  */
 function boxed(
-  text: string,
+  text: string | Measured,
   font: FontSpec,
   box: { padX: number; padY: number; border: number; minWidth: number; maxWidth?: number },
   metrics: TextMetrics,
@@ -116,13 +119,40 @@ function boxed(
         ? box.maxWidth - chrome
         : Infinity;
 
-  const content: TextSize =
-    limit === Infinity ? metrics.measure(text, font) : measureBlock(text, font, limit, metrics);
+  const content =
+    typeof text === "function"
+      ? text(limit)
+      : limit === Infinity
+        ? metrics.measure(text, font)
+        : measureBlock(text, font, limit, metrics);
 
   return {
     width: Math.max(box.minWidth, Math.ceil(content.width + chrome)),
     height: Math.ceil(content.height + box.padY + box.border),
   };
+}
+
+/**
+ * A label's lines and their size: what the canvas draws with `<Label>`, so its
+ * tags take no room and its icons and formulas do. On one line each, or
+ * wrapped into `limit`.
+ */
+function measureLabel(
+  label: string,
+  font: FontSpec,
+  metrics: TextMetrics,
+  limit = Infinity,
+): { width: number; height: number } {
+  let width = 0;
+  let height = 0;
+  const fit = (line: Run[]) =>
+    limit === Infinity ? [line] : wrapRuns(line, font, limit, metrics).map((l) => l.runs);
+  for (const runs of labelRuns(label).flatMap(fit)) {
+    const size = lineSize(runs, font, metrics);
+    width = Math.max(width, size.width);
+    height += size.height;
+  }
+  return { width, height };
 }
 
 /** One row of a table node: its text, its padding, and the floor it sits on. */
@@ -168,16 +198,10 @@ function measureShape(
     // Line by line: a caption under an icon is very often two lines
     // ("Azure<br>Key Vault"), and measured as one it came out the width of
     // both and the height of neither.
-    let labelWidth = 0;
-    let labelHeight = 0;
-    for (const line of labelLines(data.label)) {
-      const size = metrics.measure(line, font);
-      labelWidth = Math.max(labelWidth, size.width);
-      labelHeight += size.height;
-    }
+    const label = measureLabel(data.label, font, metrics);
     return {
-      width: Math.ceil(Math.max(w, labelWidth) + 16),
-      height: Math.ceil(h + labelHeight + 4 + 12),
+      width: Math.ceil(Math.max(w, label.width) + 16),
+      height: Math.ceil(h + label.height + 4 + 12),
     };
   }
 
@@ -192,7 +216,7 @@ function measureEntity(
   metrics: TextMetrics,
   width?: number,
 ): { width: number; height: number } {
-  const title = metrics.measure(data.label, FONTS.tableTitle);
+  const title = measureLabel(data.label, FONTS.tableTitle, metrics);
   let widest = title.width + TABLE_TITLE.padX;
   let rows = 0;
 
@@ -235,8 +259,8 @@ function measureClass(
   /** Rows set in the table face rather than the code face: a requirement's. */
   plainRows: string[] = [],
 ): { width: number; height: number } {
-  const name = data.generic ? `${data.label}<${data.generic}>` : data.label;
-  const title = metrics.measure(name, FONTS.tableTitle);
+  const name = data.generic ? `${data.label}&lt;${data.generic}&gt;` : data.label;
+  const title = measureLabel(name, FONTS.tableTitle, metrics);
   let widest = title.width + TABLE_TITLE.padX;
   let titleHeight = title.height;
 
@@ -395,7 +419,9 @@ export function measureNode(
       if (t === "choice") return { width: 36, height: 36 }; // `.choice-state`
       if (t === "fork" || t === "join") return { width: 70, height: 10 }; // `.forkjoin-state`
       if (t !== "normal") return { width: 26, height: 26 }; // `.pseudo-state`
-      return boxed(n.data.label, FONTS.state, BOXES.state, metrics, width);
+      const label: Measured = (limit) =>
+        measureLabel(n.data.label, FONTS.state, metrics, limit);
+      return boxed(label, FONTS.state, BOXES.state, metrics, width);
     }
 
     case "entity":

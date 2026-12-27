@@ -39,8 +39,8 @@ describe("a markdown label, as runs", () => {
     expect(labelRuns("a ** b ** c", true)).toEqual([[r("a ** b ** c")]]);
   });
 
-  it("decodes the entities a label can carry, and keeps markup as text", () => {
-    expect(plainLines("**R&amp;D** <b>x</b>", true)).toEqual(["R&D <b>x</b>"]);
+  it("decodes the entities a label can carry, and shows markup that was escaped", () => {
+    expect(plainLines("**R&amp;D** &lt;b&gt;x", true)).toEqual(["R&D <b>x"]);
   });
 
   it("treats a plain label as plain: asterisks are characters there", () => {

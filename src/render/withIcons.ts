@@ -14,10 +14,11 @@
 import { getIconHtml } from "../icons";
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
 import { renderSvg, type RenderOptions } from "./renderSvg";
-import { iconNames } from "./iconNames";
+import { iconNames, labelDrawings } from "./iconNames";
+import { isLabelIcon, labelIconHtml } from "../labelIcons";
 
 /**
- * Resolve every icon the diagram names, then draw it.
+ * Resolve every icon the diagram names and every formula in it, then draw it.
  *
  * An icon that cannot be resolved is left out rather than failing the render:
  * `getIconHtml` already falls back to a built-in for an unknown name, and a
@@ -29,11 +30,14 @@ export async function renderSvgWithIcons(
   kind: DiagramKind,
   options: RenderOptions = {},
 ): Promise<string> {
-  const names = iconNames(nodes);
+  const names = iconNames(nodes, edges);
+  const { math } = labelDrawings(nodes, edges, options.seqItems);
+  if (math.length > 0) await (await import("../math")).loadMath(math);
   const resolved = await Promise.all(
     names.map(async (name) => {
       try {
-        return [name, await getIconHtml(name)] as const;
+        const markup = isLabelIcon(name) ? labelIconHtml(name) : getIconHtml(name);
+        return [name, await markup] as const;
       } catch {
         return [name, ""] as const;
       }

@@ -22,7 +22,6 @@ import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { installApp, useInstall } from "../pwa/register";
 import { closeHistory, openHistory, useHistoryDialog } from "../history/open";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
-import { ExportDialog } from "./ExportDialog";
 import { MenuButton, MenuItem } from "./MenuButton";
 import { LayoutPreview } from "./LayoutPreview";
 import type { DiagramKind, Direction } from "../model/types";
@@ -83,6 +82,9 @@ const KINDS: DiagramKind[] = [
 
 // Loaded when first opened: the comparison pulls in the renderer and the
 // diff, which a session that never looks at its history does not need.
+const ExportDialog = lazy(() =>
+  import("./ExportDialog").then((m) => ({ default: m.ExportDialog })),
+);
 const AboutDialog = lazy(() =>
   import("./AboutDialog").then((m) => ({ default: m.AboutDialog })),
 );
@@ -560,7 +562,11 @@ export function Toolbar() {
         </>
       </MenuButton>
 
-      {showExport && <ExportDialog onClose={() => setShowExport(false)} />}
+      {showExport && (
+        <Suspense fallback={null}>
+          <ExportDialog onClose={() => setShowExport(false)} />
+        </Suspense>
+      )}
       {showAbout && (
         <Suspense fallback={null}>
           <AboutDialog onClose={() => setShowAbout(false)} />

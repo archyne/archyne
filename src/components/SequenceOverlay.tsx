@@ -3,6 +3,7 @@ import { ViewportPortal } from "@xyflow/react";
 import { useGraphStore } from "../store";
 import { t } from "../i18n";
 import { measureNode } from "../measureNode";
+import { Label } from "./Label";
 import { SEQ_TOP, SEQ_SPACING, dropBlock, shiftedIndex, useSeqDrag } from "../seqLayout";
 
 interface Editing {
@@ -192,7 +193,7 @@ export function SequenceOverlay() {
           title={t("menu.editLabel")}
           onClick={open(i)}
         >
-          {item.text}
+          <Label text={item.text} math />
         </button>,
       );
     } else if (item.kind === "block") {

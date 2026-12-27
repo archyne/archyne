@@ -7,6 +7,7 @@
  * change in React Flow is still a compile error here.
  */
 const ARROW_CLOSED = "arrowclosed" as MarkerType.ArrowClosed;
+import { readFormulas } from "../render/mathBox";
 import type { MarkerType } from "@xyflow/react";
 import type {
   AnyNode,
@@ -261,7 +262,8 @@ export interface ParsedDiagram {
   accDescr?: string;
 }
 
-export function parseDiagram(code: string): Promise<ParsedDiagram> {
+export async function parseDiagram(code: string): Promise<ParsedDiagram> {
+  await readFormulas(code);
   return withMermaid((mermaid) => parseDiagramLocked(mermaid, code));
 }
 

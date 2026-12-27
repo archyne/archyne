@@ -1,5 +1,5 @@
 import { familyModule, isFamily } from "./model/families";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { Toolbar } from "./components/Toolbar";
 import { DocumentTabs } from "./components/DocumentTabs";
@@ -29,12 +29,15 @@ import { useWorkspace } from "./workspace";
 import { adoptFileHere, openFileHere, openSharedHere, unsavedDocuments } from "./documents";
 import { toast, toastError } from "./toast";
 import { Toasts } from "./components/Toasts";
-import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { CommandPalette } from "./components/CommandPalette";
 import { useT } from "./i18n";
 import { singleKeyShortcutsEnabled } from "./prefs";
 import { watchDisk } from "./diskWatch";
 import { copyNow } from "./clipboard";
+
+const ShortcutsDialog = lazy(() =>
+  import("./components/ShortcutsDialog").then((m) => ({ default: m.ShortcutsDialog })),
+);
 
 export default function App() {
   const applyCode = useGraphStore((s) => s.applyCode);
@@ -509,7 +512,11 @@ export default function App() {
         </div>
         <StatusAnnouncer />
         <Toasts />
-        {showShortcuts && <ShortcutsDialog onClose={() => setShowShortcuts(false)} />}
+        {showShortcuts && (
+          <Suspense fallback={null}>
+            <ShortcutsDialog onClose={() => setShowShortcuts(false)} />
+          </Suspense>
+        )}
         {showPalette && <CommandPalette onClose={() => setShowPalette(false)} />}
       </div>
     </ReactFlowProvider>

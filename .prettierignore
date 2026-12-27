@@ -8,6 +8,7 @@ package-lock.json
 extensions/*/out
 extensions/*/media/app
 src/icon-names.generated.json
+src/fa-names.generated.json
 # Written by scripts/build-box-model.mjs and compared byte for byte by
 # `npm run boxmodel:check`, so it must be exactly what the script emits.
 src/render/boxModel.generated.ts

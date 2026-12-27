@@ -36,8 +36,8 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
           React&nbsp;Flow, Mermaid, the Eclipse Layout Kernel, and Iconify, each under a license
           compatible with this one. The complete inventory, with every notice, lives in{" "}
           <em>THIRD-PARTY-NOTICES.md</em> alongside the source code. Icon collections are openly
-          licensed (CC0, MIT, Apache-2.0), though the vendor logos they depict remain trademarks
-          of their respective owners.
+          licensed (CC0, MIT, Apache-2.0, and CC BY 4.0 for Font Awesome&apos;s), though the
+          vendor logos they depict remain trademarks of their respective owners.
         </p>
         <p>
           {/* Stated here and not only in a file, because the licence in the

@@ -914,6 +914,52 @@ body.resizing-side {
   overflow-wrap: break-word;
 }
 
+/* What a label can hold besides words. The sizes are `render/runText.ts`'s,
+   which sets the same label in a picture; and nothing here makes its line any
+   taller, so the words stay where they are without it. */
+.label-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+}
+.label-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.label-math {
+  display: inline-block;
+  overflow: visible;
+  fill: currentColor;
+}
+:is(.shape-label, .group-title, .state-node, .table-title, .mm-text, .edge-label) {
+  & sub,
+  & sup {
+    position: relative;
+    font-size: 0.75em;
+    line-height: 0;
+    vertical-align: baseline;
+  }
+  & sup {
+    top: -0.5em;
+  }
+  & sub {
+    top: 0.24em;
+  }
+  & small {
+    font-size: 0.85em;
+  }
+  & code {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.95em;
+  }
+  & mark {
+    background: #ffe066;
+    color: #1b1b1b;
+  }
+}
+
 /* A node too small for the padding above: draw.io's little 40×20 tags. The
    words get the room, and a single word is never broken into letters —
    overflowing a pixel or two reads better than "A" for "AV11". */

@@ -9,6 +9,7 @@ import {
 } from "@xyflow/react";
 import type { FlowEdge, ParticipantNode } from "../model/types";
 import { ActorGlyph } from "./ActorGlyph";
+import { Label } from "./Label";
 import { useRename } from "./useRename";
 import { useGraphStore } from "../store";
 import { t } from "../i18n";
@@ -165,7 +166,7 @@ export function MessageEdge({
           title={t("seq.dragReorder")}
           {...drag}
         >
-          {label}
+          <Label text={label} math />
         </div>
       </EdgeLabelRenderer>
     </>
