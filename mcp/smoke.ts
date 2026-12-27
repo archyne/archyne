@@ -143,6 +143,20 @@ try {
   assert.deepEqual(await readFile(join(root, "demo", "flow.png")), png);
   console.log("✓ draw_diagram returns a PNG, and keeps it");
 
+  for (const name of ["flow.pptx", "flow.drawio"]) {
+    const made = await client.callTool({
+      name: "draw_diagram",
+      arguments: { path: "demo/flow.mmd", save_as: `demo/${name}` },
+    });
+    assert.notEqual(made.isError, true, JSON.stringify(made.content).slice(0, 300));
+  }
+  const deck = await readFile(join(root, "demo", "flow.pptx"));
+  assert.equal(deck.subarray(0, 2).toString(), "PK");
+  assert.ok(deck.includes("ppt/slides/slide1.xml"));
+  const drawio = await readFile(join(root, "demo", "flow.drawio"), "utf8");
+  assert.match(drawio, /source="a" target="b"/);
+  console.log("✓ and keeps it as a slide or a draw.io page");
+
   // listing
   const l = JSON.parse(
     firstText(await client.callTool({ name: "list_diagrams", arguments: {} })),

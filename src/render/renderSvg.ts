@@ -1068,10 +1068,13 @@ function edgeLabelMarkup(
   at: { x: number; y: number },
   icons: Record<string, string>,
   colour?: string,
+  /** The connection it is the name of, for whoever reads the drawing back. */
+  of?: string,
 ): string {
   if (!lines.some((runs) => runs.some((r) => r.text))) return "";
   const { w, h } = plateOf(lines);
-  const place = `<g transform="translate(${n(at.x - w / 2)},${n(at.y - h / 2)})">`;
+  const whose = of === undefined ? "" : ` data-for="${esc(of)}"`;
+  const place = `<g${whose} transform="translate(${n(at.x - w / 2)},${n(at.y - h / 2)})">`;
   const plate = `<rect class="el-bg" x="0" y="0" width="${n(w)}" height="${n(h)}" rx="4"/>`;
   const paint = colour ? ` style="fill:${esc(colour)}"` : "";
   if (lines.some(isRich)) {
@@ -1709,6 +1712,25 @@ export function renderSvg(
     grow(b.x + b.w, b.y + b.h);
   }
   for (const points of routes.values()) for (const p of points) grow(p.x, p.y);
+
+  // Where the labels ended up is not each edge's own business — one that would
+  // land on a box or on its neighbour is slid clear, which can only be decided
+  // for all of them together. The canvas asks the same question of the same
+  // module, so a diagram exports with its labels where they were on screen.
+  const names = new Map(
+    sequence || mindmap !== null || sankey || git
+      ? []
+      : [...allLabels(nodes, edges, kind)].map(
+          ([id, { text, markdown, at }]) =>
+            [id, { at, lines: labelRuns(text, markdown) }] as const,
+        ),
+  );
+  // A long one beside the outermost line reaches past it.
+  for (const { at, lines } of names.values()) {
+    const { w, h } = plateOf(lines);
+    grow(at.x - w / 2, at.y - h / 2);
+    grow(at.x + w / 2, at.y + h / 2);
+  }
   for (const [x, y] of git?.extent ?? []) grow(x, y);
   if (sankey && Number.isFinite(sankey.minX)) {
     grow(sankey.minX, y1);
@@ -1754,23 +1776,15 @@ export function renderSvg(
     })
     .join("");
 
-  // Where the labels ended up is not each edge's own business — one that would
-  // land on a box or on its neighbour is slid clear, which can only be decided
-  // for all of them together. The canvas asks the same question of the same
-  // module, so a diagram exports with its labels where they were on screen.
-  const placed =
-    sequence || mindmap !== null || sankey || git ? new Map() : allLabels(nodes, edges, kind);
   const labelMarkup = edges
     .map((edge) => {
-      const at = placed.get(edge.id);
+      const name = names.get(edge.id);
       const { color } = onCanvas(
         { color: linkPaint(edge.data, ink.classDefs).color },
         theme === "dark",
         true,
       );
-      return at
-        ? edgeLabelMarkup(labelRuns(at.text, at.markdown), at.at, ink.icons, color)
-        : "";
+      return name ? edgeLabelMarkup(name.lines, name.at, ink.icons, color, edge.id) : "";
     })
     .join("");
 

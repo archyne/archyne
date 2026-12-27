@@ -5,17 +5,28 @@ import { toast } from "../toast";
 import { bundle, saveBlob, workspaceDiagrams, type BundleFormat } from "../exportAll";
 import "./exportAll.css";
 
-/** "Export all diagrams": pick one of the two formats, and save. */
+/** "Export all diagrams": pick one of the formats, and save. */
 export function ExportAllDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
   const [format, setFormat] = useState<BundleFormat>("markdown");
   const diagrams = workspaceDiagrams();
 
-  const save = () => {
-    const file = bundle(format, diagrams);
-    saveBlob(file.name, file.data);
-    toast("toast.exportedAll", "info", { count: String(diagrams.length) });
-    onClose();
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const { name, data, left } = await bundle(format, diagrams);
+      saveBlob(name, data);
+      const count = String(diagrams.length - left.length);
+      if (left.length === 0) toast("toast.exportedAll", "info", { count });
+      else toast("toast.exportedSome", "error", { count, names: left.join(", ") });
+      onClose();
+    } catch (err) {
+      const names = err instanceof Error ? err.message : String(err);
+      toast("toast.exportedSome", "error", { count: "0", names });
+      setBusy(false);
+    }
   };
 
   return (
@@ -24,7 +35,7 @@ export function ExportAllDialog({ onClose }: { onClose: () => void }) {
         <p className="field-hint">{t("exportAll.count", { count: String(diagrams.length) })}</p>
         <fieldset className="export-all-formats">
           <legend className="visually-hidden">{t("exportAll.format")}</legend>
-          {(["markdown", "zip"] as const).map((f) => (
+          {(["markdown", "zip", "pptx", "drawio"] as const).map((f) => (
             <div key={f} className="export-all-format">
               <label>
                 <input
@@ -46,7 +57,11 @@ export function ExportAllDialog({ onClose }: { onClose: () => void }) {
       </div>
       <div className="modal-actions">
         <button onClick={onClose}>{t("common.cancel")}</button>
-        <button className="primary" disabled={diagrams.length === 0} onClick={save}>
+        <button
+          className="primary"
+          disabled={busy || diagrams.length === 0}
+          onClick={() => void save()}
+        >
           {t("exportAll.save")}
         </button>
       </div>

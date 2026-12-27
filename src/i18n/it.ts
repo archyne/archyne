@@ -254,12 +254,16 @@ export const messages: Messages = {
   "export.formatPng": "PNG",
   "export.formatSvg": "SVG (vettoriale)",
   "export.formatPdf": "PDF",
+  "export.formatPptx": "PowerPoint, modificabile",
+  "export.formatDrawio": "draw.io, modificabile",
   "export.page": "Pagina",
   "export.pageFit": "Adatta al diagramma",
   "export.pageA4": "A4",
   "export.pageLetter": "Letter",
   "export.pdfHint":
     "Il PDF contiene il diagramma come immagine alla qualità scelta. Esporta in SVG per un disegno che si ingrandisce senza limiti.",
+  "export.officeHint":
+    "Il file contiene forme e connettori, non un'immagine: il testo si può modificare e un connettore segue la forma a cui è agganciato.",
   "export.copyImage": "Copia immagine",
   "export.copyMarkup": "Copia codice",
   "export.copied": "Copiato",
@@ -1223,8 +1227,14 @@ export const messages: Messages = {
   "exportAll.zip": "Uno .zip di file .mmd",
   "exportAll.zipHint":
     "Un file per diagramma, per la cartella dei diagrammi di un repository; anche lo .zip si reimporta con Importa.",
+  "exportAll.pptx": "Una presentazione PowerPoint",
+  "exportAll.pptxHint":
+    "Una diapositiva per diagramma, fatta di forme e connettori modificabili.",
+  "exportAll.drawio": "Un file draw.io",
+  "exportAll.drawioHint": "Una pagina per diagramma, fatta di forme e connettori modificabili.",
   "exportAll.save": "Esporta",
   "toast.exportedAll": "Esportati {count} diagrammi",
+  "toast.exportedSome": "Esportati {count} diagrammi. Questi non si possono disegnare: {names}",
   "history.title": "Cronologia versioni",
   "history.pick": "Scegli una versione per confrontarla con quello che è sullo schermo.",
   "history.saveVersion": "Salva versione",

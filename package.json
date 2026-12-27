@@ -136,6 +136,7 @@
     "test:e2e:node-links": "tsx tests/e2e-node-links.mts",
     "test:e2e:order": "tsx tests/e2e-order.mts",
     "test:e2e:print": "tsx tests/e2e-print.mts",
+    "test:e2e:office": "tsx tests/e2e-office.mts",
     "test:e2e:legibility": "tsx tests/e2e-legibility.mts",
     "test:e2e:ai": "tsx tests/e2e-ai.mts",
     "test:e2e:ai-server": "tsx tests/e2e-ai-server.mts",

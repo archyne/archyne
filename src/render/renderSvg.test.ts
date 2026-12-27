@@ -54,6 +54,18 @@ describe("the document it produces", () => {
     expect(doc.documentElement.tagName).toBe("svg");
   });
 
+  it("makes room for a label wider than the boxes it is between", () => {
+    const long = "a name that goes on a good deal longer than the boxes are wide";
+    const doc = parse(renderSvg(twoNodes(), [edge("a", "b", long)], "flowchart"));
+    const width = Number(doc.documentElement.getAttribute("width"));
+    const plate = doc.querySelector(".el-bg")!;
+    const at = (el: Element) =>
+      Number(/translate\(([-\d.]+)/.exec(el.getAttribute("transform")!)![1]);
+    const left = at(plate.parentElement!) + at(plate.parentElement!.parentElement!);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(left + Number(plate.getAttribute("width"))).toBeLessThanOrEqual(width);
+  });
+
   it("sizes the canvas around what is drawn, with padding on each side", () => {
     const doc = parse(renderSvg(twoNodes(), [], "flowchart", { padding: 24 }));
     const svg = doc.documentElement;

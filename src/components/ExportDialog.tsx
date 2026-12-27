@@ -11,6 +11,7 @@ import {
   previewOptions,
   DEFAULT_EXPORT_OPTIONS,
   FORMAT_INFO,
+  isOffice,
   type ExportOptions,
 } from "../export";
 
@@ -58,6 +59,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     };
   }, [opts, nodes, edges, kind, classDefs, seqItems, code]);
 
+  const office = isOffice(opts.format);
+
   const failed = (err: unknown) => setError(err instanceof Error ? err.message : String(err));
 
   const doExport = () => {
@@ -67,14 +70,15 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       downloadDataUrl(url, `diagram.${extension}`);
       onClose();
     };
-    if (opts.format !== "pdf") return deliver(preview);
+    if (opts.format !== "pdf" && !office) return deliver(preview);
     setBusy(true);
-    pdfFromPng(preview, opts)
-      .then(deliver)
-      .catch((err: unknown) => {
-        failed(err);
-        setBusy(false);
-      });
+    const made = office
+      ? buildExport(opts, nodes, code, { edges, kind, classDefs, seqItems })
+      : pdfFromPng(preview, opts);
+    made.then(deliver).catch((err: unknown) => {
+      failed(err);
+      setBusy(false);
+    });
   };
 
   const doCopy = () => {
@@ -91,25 +95,36 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t("export.title")} onClose={onClose}>
       <div className="modal-body">
         <div className="export-opts">
-          <label>
-            {t("export.source")}
-            <select
-              value={opts.source}
-              onChange={(e) => set({ source: e.target.value as ExportOptions["source"] })}
-            >
-              <option value="canvas">{t("export.sourceCanvas")}</option>
-              <option value="mermaid">{t("export.sourceMermaid")}</option>
-            </select>
-          </label>
+          {!office && (
+            <label>
+              {t("export.source")}
+              <select
+                value={opts.source}
+                onChange={(e) => set({ source: e.target.value as ExportOptions["source"] })}
+              >
+                <option value="canvas">{t("export.sourceCanvas")}</option>
+                <option value="mermaid">{t("export.sourceMermaid")}</option>
+              </select>
+            </label>
+          )}
           <label>
             {t("export.format")}
             <select
               value={opts.format}
-              onChange={(e) => set({ format: e.target.value as ExportOptions["format"] })}
+              onChange={(e) => {
+                const format = e.target.value as ExportOptions["format"];
+                // A slide and a draw.io page are white, until they are asked not to be.
+                set({
+                  format,
+                  ...(isOffice(format) && !office ? { background: "light" } : {}),
+                });
+              }}
             >
               <option value="png">{t("export.formatPng")}</option>
               <option value="svg">{t("export.formatSvg")}</option>
               <option value="pdf">{t("export.formatPdf")}</option>
+              <option value="pptx">{t("export.formatPptx")}</option>
+              <option value="drawio">{t("export.formatDrawio")}</option>
             </select>
           </label>
           {opts.format === "pdf" && (
@@ -135,10 +150,10 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             >
               <option value="dark">{t("export.bgDark")}</option>
               <option value="light">{t("export.bgLight")}</option>
-              <option value="transparent">{t("export.bgTransparent")}</option>
+              {!office && <option value="transparent">{t("export.bgTransparent")}</option>}
             </select>
           </label>
-          {opts.source === "mermaid" && (
+          {!office && opts.source === "mermaid" && (
             <label>
               {t("export.mermaidTheme")}
               <select
@@ -153,7 +168,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               </select>
             </label>
           )}
-          {opts.format !== "svg" && (
+          {opts.format !== "svg" && !office && (
             <label>
               {t("export.quality")}
               <select
@@ -168,7 +183,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               </select>
             </label>
           )}
-          {opts.source === "canvas" && (
+          {!office && opts.source === "canvas" && (
             <label>
               {t("export.margin", { padding: opts.padding })}
               <input
@@ -182,6 +197,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             </label>
           )}
           {opts.format === "pdf" && <p className="field-hint">{t("export.pdfHint")}</p>}
+          {office && <p className="field-hint">{t("export.officeHint")}</p>}
         </div>
         {/* The preview is regenerated as options change, so announce the
               outcome rather than leaving it to sighted users only. */}

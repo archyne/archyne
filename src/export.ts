@@ -8,12 +8,13 @@ import { explainRenderError } from "./labelFaults";
 const renderSvgWithIcons: typeof import("./render/withIcons").renderSvgWithIcons = async (
   ...args
 ) => (await import("./render/withIcons")).renderSvgWithIcons(...args);
+import { activeDoc } from "./workspace";
 import type { PageSize, PdfImage } from "./pdf";
 
 export interface ExportOptions {
   /** What to render: the canvas as-is, or mermaid's own renderer. */
   source: "canvas" | "mermaid";
-  format: "png" | "svg" | "pdf";
+  format: "png" | "svg" | "pdf" | "pptx" | "drawio";
   background: "dark" | "light" | "transparent";
   /** PNG pixel density; for PDF, how much detail goes on the page. */
   scale: 1 | 2 | 3;
@@ -41,7 +42,19 @@ export const FORMAT_INFO: Record<ExportOptions["format"], { mime: string; extens
     png: { mime: "image/png", extension: "png" },
     svg: { mime: "image/svg+xml", extension: "svg" },
     pdf: { mime: "application/pdf", extension: "pdf" },
+    pptx: {
+      mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      extension: "pptx",
+    },
+    drawio: { mime: "application/vnd.jgraph.mxfile", extension: "drawio" },
   };
+
+/**
+ * The formats that hold the diagram as shapes and connectors to go on editing,
+ * and not as a picture of it (`office/`).
+ */
+export const isOffice = (format: ExportOptions["format"]): format is "pptx" | "drawio" =>
+  format === "pptx" || format === "drawio";
 
 const BG: Record<ExportOptions["background"], string | undefined> = {
   dark: "#12141a",
@@ -116,7 +129,7 @@ function prepareSvg(svg: string, background: string | undefined) {
   return { svg: out, width, height };
 }
 
-function svgToPng(
+export function drawRaster(
   svgText: string,
   width: number,
   height: number,
@@ -153,7 +166,7 @@ async function renderMermaid(opts: ExportOptions, code: string): Promise<string>
   if (opts.format === "svg") {
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
   }
-  return svgToPng(svg, width, height, opts.scale, BG[opts.background]);
+  return drawRaster(svg, width, height, opts.scale, BG[opts.background]);
 }
 
 /* ---------- pdf source ---------- */
@@ -203,9 +216,11 @@ function decodePng(dataUrl: string): Promise<PdfImage> {
 
 /**
  * The options to render a preview with: a PDF is a PNG on a page, so the
- * preview is that PNG and the page is applied on the way out.
+ * preview is that PNG and the page is applied on the way out. An office file is
+ * shown as the PNG of the drawing it is made from.
  */
 export function previewOptions(opts: ExportOptions): ExportOptions {
+  if (isOffice(opts.format)) return { ...opts, format: "png", source: "canvas" };
   return opts.format === "pdf" ? { ...opts, format: "png" } : opts;
 }
 
@@ -237,6 +252,12 @@ export async function buildExport(
   if (opts.format === "pdf") {
     return pdfFromPng(await buildExport(previewOptions(opts), nodes, code, graph), opts);
   }
+  if (isOffice(opts.format)) {
+    if (nodes.length === 0) return "";
+    const { exportOffice } = await import("./office/export");
+    const name = activeDoc()?.name ?? "Diagram";
+    return readDataUrl(await exportOffice(opts.format, name, nodes, graph, opts.background));
+  }
   if (opts.source === "mermaid") return renderMermaid(opts, code);
   if (nodes.length === 0) return "";
 
@@ -258,7 +279,7 @@ export async function buildExport(
   const background = BG[opts.background];
   const { svg, width, height } = prepareSvg(await inlinePictures(drawn), background);
   const zoom = Math.min(1, MAX_SIDE / width, MAX_SIDE / height);
-  return svgToPng(svg, width * zoom, height * zoom, opts.scale, background);
+  return drawRaster(svg, width * zoom, height * zoom, opts.scale, background);
 }
 
 /** An SVG string as the data URL every other export path here returns. */
@@ -422,7 +443,7 @@ export async function picturePng(
     }),
   );
   const { svg, width, height } = prepareSvg(raw, BG.transparent);
-  return { dataUrl: await svgToPng(svg, width, height, 2, BG.transparent), width, height };
+  return { dataUrl: await drawRaster(svg, width, height, 2, BG.transparent), width, height };
 }
 
 export function downloadDataUrl(dataUrl: string, filename: string) {

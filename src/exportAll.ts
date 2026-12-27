@@ -7,13 +7,16 @@
  * GitLab, Obsidian and most wikis already draw, so the export is readable the
  * moment it is pushed. Either one, imported, opens again as one tab per
  * diagram (`fromMarkdown.ts`, `fromMermaidZip.ts`), layout comments and all.
+ *
+ * And two for whoever does not have the editor: a deck with a slide to each
+ * diagram, and a draw.io file with a page to each, of shapes they can edit.
  */
 import { codeOwner, useGraphStore } from "./store";
 import { readDocCode, useWorkspace } from "./workspace";
 import { toMarkdown } from "./model/fromMarkdown";
 import { toMermaidZip } from "./model/fromMermaidZip";
 
-export type BundleFormat = "zip" | "markdown";
+export type BundleFormat = "zip" | "markdown" | "pptx" | "drawio";
 
 /** Every document, in tab order, with what it holds now. */
 export function workspaceDiagrams(): Array<{ name: string; code: string }> {
@@ -30,19 +33,26 @@ export function workspaceDiagrams(): Array<{ name: string; code: string }> {
     .filter((d) => d.code.trim());
 }
 
-export function bundle(
+/** The file; and the diagrams left out of it, which only a drawing leaves any. */
+export async function bundle(
   format: BundleFormat,
   diagrams: Array<{ name: string; code: string }>,
-): { name: string; data: Blob } {
+): Promise<{ name: string; data: Blob; left: string[] }> {
+  if (format === "pptx" || format === "drawio") {
+    const { exportOfficeAll } = await import("./office/export");
+    return { name: `diagrams.${format}`, ...(await exportOfficeAll(format, diagrams)) };
+  }
   if (format === "zip") {
     return {
       name: "diagrams.zip",
       data: new Blob([toMermaidZip(diagrams) as BlobPart], { type: "application/zip" }),
+      left: [],
     };
   }
   return {
     name: "diagrams.md",
     data: new Blob([toMarkdown("Diagrams", diagrams)], { type: "text/markdown" }),
+    left: [],
   };
 }
 
