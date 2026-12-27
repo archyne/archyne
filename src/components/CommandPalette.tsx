@@ -7,7 +7,8 @@ import {
   useGraphStore,
   type AlignEdge,
 } from "../store";
-import { laidOutFromOrder } from "../model/diagram";
+import { laidOutFromOrder, placedByHand } from "../model/diagram";
+import { isLocked } from "../model/order";
 import { useFileStore } from "../files";
 import { createDoc, documentList, openFileHere, switchTo } from "../documents";
 import { useThemeStore } from "../theme";
@@ -228,6 +229,18 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       label: `${t("toolbar.theme")}: ${t(key)}`,
       run: wrap(() => useThemeStore.getState().setTheme(choice)),
     });
+  }
+
+  const picked = nodes.filter((n) => n.selected);
+  if (picked.length > 0 && placedByHand(graph().kind)) {
+    const held = picked.every(isLocked);
+    for (const [id, key, run] of [
+      ["front", "menu.toFront", () => graph().stackSelection("front")],
+      ["back", "menu.toBack", () => graph().stackSelection("back")],
+      ["lock", held ? "menu.unlock" : "menu.lock", () => graph().lockSelection(!held)],
+    ] as Array<[string, MessageKey, () => void]>) {
+      commands.push({ id, group: "palette.groupArrange", label: t(key), run: wrap(run) });
+    }
   }
 
   // Arranging only means anything with a selection to arrange, so these

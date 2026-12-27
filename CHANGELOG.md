@@ -71,6 +71,13 @@ CSS class names and internal store shape are _not_ public API.
 - **Cut.** Ctrl+X, and **Cut** in the menu of the right button, take the selection
   away and keep it to paste. In a diagram that could not take it back, a pie or a
   Gantt chart, nothing is cut and a message says so.
+- **To the front, to the back.** In the menu of the right button and the command
+  palette, for the diagrams whose nodes are placed by hand. A container stays under
+  what is not one.
+- **Lock.** A locked node is not dragged, nudged, resized or deleted, and
+  Auto-layout arranges the others round it. In the same menu, and in the inspector.
+  Both are kept in the `%% graph:nodes` comment, so the diagram's text is the same
+  for every other tool.
 - **Copying takes what is inside.** A group is copied with its nodes, a mindmap's
   idea with its branch, a kanban column with its cards, a sequence's participants
   with their notes. Before, a group was left out and a column came back empty. The
@@ -85,6 +92,8 @@ CSS class names and internal store shape are _not_ public API.
   pasting twice put the second copy over the first.
 - Nodes pasted into another kind of diagram were written nowhere, and left their
   positions in its file. The paste is now refused, with the reason.
+- A selected node is drawn where it is in the order. It jumped over the others, so
+  that picking a background hid what stood on it.
 - Deleting a sequence's participant brings it back no more, by way of a note
   that was still over it.
 - A link in the preview and in the viewer can be clicked. It opens in a new tab,

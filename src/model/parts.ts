@@ -1,6 +1,7 @@
 import { flowLike, isGroup } from "./types";
 import type { AnyNode, ClassDefs, DiagramKind, FlowEdge, SeqItem } from "./types";
 import { freeLinkId } from "./linkStyle";
+import type { NodeStyle } from "./nodeStyle";
 
 /**
  * Part of a diagram, taken out of it and put into it — or into another.
@@ -204,6 +205,9 @@ export function placePart(part: Part, into: Whole, edgeId: (i: number) => string
     // A requirement's name is its id: the copy is saved as `speed_2`, so it
     // has to be shown as that too, not as the `speed` it came from.
     if (node.type === "requirement") node.data.label = id;
+    // A copy is there to be put somewhere.
+    const style = node.data.style as NodeStyle | undefined;
+    if (style?.locked) node.data.style = { ...style, locked: undefined };
     if (isGroup(node) && node.data.subgraphId) node.data.subgraphId = id;
     if (node.type === "kbcard") {
       const home = node.data.column;

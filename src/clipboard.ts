@@ -18,6 +18,7 @@
  */
 import { useGraphStore } from "./store";
 import { canCopyImage, dataUrlToBlob, picturePng, readDataUrl } from "./export";
+import { isLocked } from "./model/order";
 import { canPlace } from "./model/parts";
 import { toast, toastError } from "./toast";
 
@@ -103,7 +104,7 @@ export function copyNow(as: CopyAs = "both"): void {
  */
 export function cutNow(): void {
   const s = useGraphStore.getState();
-  if (!s.nodes.some((n) => n.selected)) return;
+  if (!s.nodes.some((n) => n.selected && !isLocked(n))) return;
   if (!canPlace(s.kind)) {
     toast("toast.cutUnavailable", "error");
     return;

@@ -154,6 +154,10 @@ export function laidOutFromOrder(kind: DiagramKind): boolean {
   );
 }
 
+/** Whether a node stands where it is put: neither in a tree or a list, nor in a row. */
+export const placedByHand = (kind: DiagramKind): boolean =>
+  !laidOutFromOrder(kind) && kind !== "sequence";
+
 /** The timeline module, loading it if this is the first timeline. */
 export async function loadTimeline(): Promise<TimelineModule> {
   lazyKinds.timeline ??= await import("./kinds/timeline");

@@ -14,18 +14,21 @@
  * not. So every container keeps the depth React Flow gives it, one above the
  * container holding it, and everything else — boxes and connections alike —
  * is lifted above the deepest of them. Among themselves they keep the order
- * they always had.
+ * they always had, but for what was brought to the front or sent to the back:
+ * the order React Flow is given them in is the one it paints equals in.
  */
 import type { Edge, Node } from "@xyflow/react";
+import { inOrder } from "./model/order";
 
 /**
  * The nodes and edges with their stacking set, or the very same arrays when
  * there is no container for anything to be hidden under.
  */
 export function stacked<N extends Node, E extends Edge>(
-  nodes: N[],
+  given: N[],
   edges: E[],
 ): { nodes: N[]; edges: E[] } {
+  const nodes = inOrder(given);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const holders = new Set<string>();
   for (const n of nodes) if (n.parentId) holders.add(n.parentId);

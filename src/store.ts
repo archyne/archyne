@@ -134,6 +134,7 @@ import {
   ishikawaModule,
   eventModelingModule,
   laidOutFromOrder,
+  placedByHand,
   parseDiagram,
   presentEdge,
   serializeDiagram,
@@ -152,6 +153,7 @@ import {
   type WaypointMap,
 } from "./model/waypoints";
 import { isPlain, patchEdgeStyles, type EdgeStyle, type EdgeStyleMap } from "./model/edgeStyle";
+import { aroundLocked, isLocked, placesAt } from "./model/order";
 import {
   canPlace,
   fits,
@@ -880,6 +882,10 @@ export interface GraphState {
   copySelection: () => boolean;
   /** The same, and take it away: only where it could be pasted back. */
   cutSelection: () => boolean;
+  /** Hold the selection where it is, or let it go. */
+  lockSelection: (on: boolean) => void;
+  /** Draw the selection over, or under, everything else. */
+  stackSelection: (end: "front" | "back") => void;
   pasteClipboard: () => "pasted" | "empty" | "otherKind" | "unavailable";
   /**
    * What a copy hands to other applications: the selection — a group with
@@ -1618,6 +1624,22 @@ export const useGraphStore = create<GraphState>((set, get) => {
     persist(code);
   };
 
+  /** How nodes are presented: kept beside their places, not in the diagram's text. */
+  const restyleNodes = (
+    patches: Map<string, Omit<NodeStyle, "locked"> & { locked?: boolean }>,
+  ) => {
+    if (patches.size === 0) return;
+    set({
+      nodes: get().nodes.map((n) => {
+        const patch = patches.get(n.id);
+        if (!patch) return n;
+        const style = { ...(n.data as { style?: NodeStyle }).style, ...patch };
+        return { ...n, data: { ...n.data, style } };
+      }) as AnyNode[],
+    });
+    repatchPositions();
+  };
+
   /** Move every node to where a layout pass says it should be. */
   const applyPositions = (positions: PositionMap, dropCorners: boolean) => {
     if (Object.keys(positions).length === 0) return;
@@ -2325,7 +2347,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     resizeNode: (id, w, h) => {
       const node = get().nodes.find((n) => n.id === id);
-      if (!node) return;
+      if (!node || isLocked(node)) return;
       if (node.type === "shape" && node.data.img && isFrameless(node.data.styles)) {
         get().fitPictureTo(id, w, h);
         return;
@@ -2425,21 +2447,20 @@ export const useGraphStore = create<GraphState>((set, get) => {
       return `${CUSTOM}:${key}`;
     },
 
-    setNodeStyle: (nodeId, patch) => {
-      set({
-        nodes: get().nodes.map((n) =>
-          n.id === nodeId
-            ? {
-                ...n,
-                data: {
-                  ...n.data,
-                  style: { ...(n.data as { style?: NodeStyle }).style, ...patch },
-                },
-              }
-            : n,
-        ) as AnyNode[],
-      });
-      repatchPositions();
+    setNodeStyle: (nodeId, patch) => restyleNodes(new Map([[nodeId, patch]])),
+
+    lockSelection: (on) => {
+      const { nodes, kind } = get();
+      if (!placedByHand(kind)) return;
+      restyleNodes(new Map(nodes.filter((n) => n.selected).map((n) => [n.id, { locked: on }])));
+    },
+
+    stackSelection: (end) => {
+      const { nodes, kind } = get();
+      if (!placedByHand(kind)) return;
+      const ids = new Set(nodes.filter((n) => n.selected).map((n) => n.id));
+      const places = placesAt(end, nodes, ids);
+      restyleNodes(new Map([...places].map(([id, z]) => [id, { z }])));
     },
 
     setEdgeStyle: (edgeId, patch, commit = true) => {
@@ -3262,13 +3283,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           set({ lastArranged: null });
           return;
         }
-        const { positions, arranged, routes } = await autoLayout(
-          nodes,
-          edges,
-          direction,
-          style,
-          kind,
-        );
+        const drawn = await autoLayout(nodes, edges, direction, style, kind);
         if (loadedDoc !== doc) return;
         // The old corners go. A corner is layout — the store patches it back
         // into the document through `repatchPositions` for that very reason —
@@ -3281,9 +3296,24 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // In their place, the corners the arrangement routed each line through,
         // where it routed them (`autoLayout`): the boxes were placed so those
         // lines would have room, and a line routed afresh went its own way.
+        const { places, dx, dy } = aroundLocked(get().nodes, drawn.positions);
+        const kept = new Set(
+          get()
+            .nodes.filter(isLocked)
+            .map((n) => n.id),
+        );
+        const routes = Object.fromEntries(
+          Object.entries(drawn.routes)
+            // A line to a node that was not moved is not the one arranged.
+            .filter(([id]) => {
+              const e = kept.size ? get().edges.find((x) => x.id === id) : undefined;
+              return !e || !(kept.has(e.source) || kept.has(e.target));
+            })
+            .map(([id, points]) => [id, points.map((p) => ({ x: p.x + dx, y: p.y + dy }))]),
+        );
         set({ edges: withRoutes(get().edges, routes) });
-        applyPositions(positions, false);
-        set({ lastArranged: arranged });
+        applyPositions(places, false);
+        set({ lastArranged: drawn.arranged });
       } finally {
         set({ arranging: false });
       }
@@ -3500,10 +3530,17 @@ export const useGraphStore = create<GraphState>((set, get) => {
     },
 
     cutSelection: () => {
-      if (!canPlace(get().kind) || !get().copySelection()) return false;
+      if (!canPlace(get().kind)) return false;
+      const free = get().nodes.filter((n) => n.selected && !isLocked(n));
+      const part = takePart(
+        get(),
+        free.map((n) => n.id),
+      );
+      if (!part) return false;
+      clipboard = part;
       // What was copied, and nothing else that is selected: a link picked
       // along with it would be gone for good.
-      get().onNodesChange(clipboard!.nodes.map((n) => ({ type: "remove", id: n.id })));
+      get().onNodesChange(part.nodes.map((n) => ({ type: "remove", id: n.id })));
       return true;
     },
 
@@ -3702,10 +3739,12 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     nudgeSelection: (dx, dy) => {
       const nodes = get().nodes;
-      if (!nodes.some((n) => n.selected)) return;
+      if (!nodes.some((n) => n.selected && !isLocked(n))) return;
       set({
         nodes: nodes.map((n) =>
-          n.selected ? { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } } : n,
+          n.selected && !isLocked(n)
+            ? { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } }
+            : n,
         ),
       });
       // Position-only change: rewrite the positions comment and leave the
@@ -3811,7 +3850,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
               height: size.height,
             };
           }
-          const next = moved.get(n.id);
+          const next = isLocked(n) ? undefined : moved.get(n.id);
           return next ? { ...n, position: next } : n;
         }),
       });
@@ -3852,7 +3891,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // vanished after one click and nothing could be chained — which is
         // why `nudgeSelection` touches only what it moves too.
         nodes: get().nodes.map((n) => {
-          const next = moved.get(n.id);
+          const next = isLocked(n) ? undefined : moved.get(n.id);
           return next ? { ...n, position: next } : n;
         }),
       });
@@ -3876,7 +3915,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       set({
         nodes: get().nodes.map((n) => {
           const b = boxes.get(n.id);
-          if (!b) return n;
+          if (!b || isLocked(n)) return n;
           const w = dim === "width" ? size : b.w;
           const h = dim === "height" ? size : b.h;
           if (n.type === "shape" && n.data.img && isFrameless(n.data.styles)) {
@@ -3909,7 +3948,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     deleteSelection: () => {
       const nodeRemovals = get()
-        .nodes.filter((n) => n.selected)
+        .nodes.filter((n) => n.selected && !isLocked(n))
         .map((n) => ({ type: "remove" as const, id: n.id }));
       const edgeRemovals = get()
         .edges.filter((e) => e.selected)
@@ -3937,6 +3976,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const clone = structuredClone(node);
       // As in `pasteClipboard`: a requirement is named by its id.
       if (clone.type === "requirement") clone.data.label = newId;
+      const { style } = clone.data as { style?: NodeStyle };
+      if (style?.locked) clone.data.style = { ...style, locked: undefined };
       const copy: AnyNode = {
         ...clone,
         id: newId,
