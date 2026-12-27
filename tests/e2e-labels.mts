@@ -201,5 +201,32 @@ check(
 );
 check("so has a note", (await page.locator(".seq-note svg.label-math").count()) === 1);
 
+// The words that are not a label: a relation's ends, an attribute's comment, the title.
+const titled = (body: string) => codeUrl(`---\ntitle: The title\n---\n${body}`);
+await page.goto(titled('classDiagram\n  A "1" --> "0..*" B : has\n'));
+await node("B").waitFor();
+const ends = await page.locator(".end-label").allInnerTexts();
+check("a relation has its cardinalities at its ends", ends.join() === "1,0..*", ends);
+const [title, top] = [
+  await page.locator(".diagram-heading").boundingBox(),
+  await node("A").boundingBox(),
+];
+check(
+  "the title is over the drawing",
+  title!.y > 0 && title!.y + title!.height < top!.y,
+  title,
+);
+await page.goto(codeUrl('erDiagram\n  A {\n    int id PK "The key"\n    string name\n  }\n'));
+const comment = node("A").locator(".comment").first();
+check(
+  "an attribute's comment is in its row, in italics",
+  (await comment.innerText()) === "The key" &&
+    (await comment.evaluate((el) => getComputedStyle(el).fontStyle)) === "italic",
+);
+check(
+  "and there is no title where none is said",
+  !(await page.locator(".diagram-heading").count()),
+);
+
 await browser.close();
 process.exit(failed ? 1 : 0);

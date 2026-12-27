@@ -37,6 +37,7 @@ import {
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
+import { headingOf } from "../model/heading";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
@@ -98,6 +99,7 @@ export async function render(
     // A sequence diagram's rows are its layout; without the stream it has
     // participants and nothing else.
     seqItems: graph.seqItems,
+    heading: graph.heading,
     ...options,
     icons: { ...carriedIcons(code), ...options.icons },
   });
@@ -123,6 +125,7 @@ export interface PreparedGraph {
   edges: FlowEdge[];
   classDefs: RenderOptions["classDefs"];
   seqItems: RenderOptions["seqItems"];
+  heading: RenderOptions["heading"];
 }
 
 /**
@@ -211,5 +214,6 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     edges: annotateParallel(parsed.kind, looked.edges),
     classDefs: parsed.classDefs,
     seqItems: parsed.items,
+    heading: headingOf(parsed.kind, code) ?? undefined,
   };
 }

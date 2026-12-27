@@ -64,6 +64,7 @@ import {
   ARCH_ICON,
   BOXES,
   C4_HEAD,
+  COMMENT_MAX,
   ER_TYPE_MIN,
   FONTS,
   NOTE_LINE_HEIGHT,
@@ -261,6 +262,17 @@ function measureShape(
   return { width: width ?? floor.width, height: floor.height };
 }
 
+/** How wide the comments of an entity's attributes are, all of them; 0 with none. */
+export function commentWidth(
+  attributes: { comment: string }[],
+  metrics: TextMetrics = textMetrics(),
+): number {
+  const widths = attributes.map((a) =>
+    a.comment ? metrics.measure(a.comment, FONTS.comment).width : 0,
+  );
+  return Math.min(COMMENT_MAX, Math.ceil(Math.max(0, ...widths)));
+}
+
 /** An ER entity: a title, then one row per attribute. */
 function measureEntity(
   data: EntityNodeData,
@@ -270,6 +282,7 @@ function measureEntity(
   const title = measureLabel(data.label, FONTS.tableTitle, metrics);
   let widest = title.width + TABLE_TITLE.padX;
   let rows = 0;
+  const comment = commentWidth(data.attributes, metrics);
 
   for (const attr of data.attributes) {
     // `.table-row` is a flex line of three spans: the type column (with a 48px
@@ -281,7 +294,18 @@ function measureEntity(
     const name = metrics.measure(attr.name, FONTS.table);
     // Joined with a comma, as the view joins them.
     const keys = metrics.measure(attr.keys.join(","), FONTS.keys).width;
-    const line = row(type + TABLE_ROWS.gap + name.width + TABLE_ROWS.gap + keys, name.height);
+    const words = attr.comment
+      ? measureBlock(attr.comment, FONTS.comment, comment + 1.5, metrics).height
+      : 0;
+    const line = row(
+      type +
+        TABLE_ROWS.gap +
+        name.width +
+        TABLE_ROWS.gap +
+        keys +
+        (comment ? TABLE_ROWS.gap + comment : 0),
+      Math.max(name.height, words),
+    );
     widest = Math.max(widest, line.width);
     rows += line.height;
   }

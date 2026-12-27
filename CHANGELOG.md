@@ -108,6 +108,11 @@ CSS class names and internal store shape are _not_ public API.
   A flowchart can be told a step at a time: a link given a **step** in the
   inspector appears at that step with what it leads to. It is written as Mermaid's
   own `e1@{ step: 2 }`.
+- **The diagram's title.** The `title:` of the front matter, and a sequence's or a
+  C4 diagram's own, is over the drawing on the canvas and in every export. Before,
+  only the families with a title among their shapes showed one. (#201)
+- **What an attribute is for.** The comments of an ER diagram's attributes are a
+  column of the table, in italics, on the canvas and in the exports. (#201)
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
@@ -121,6 +126,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- The cardinalities of a class diagram, `"1" --> "0..*"`, were read and not drawn.
+  They are at the ends of the relation, on the canvas and in the exports. (#193)
 - A connection's label that reaches past the last box is whole in the exports. It
   was cut at the edge of the picture.
 - The list of keyboard shortcuts, when it is longer than the window, is scrolled

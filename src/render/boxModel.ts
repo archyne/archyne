@@ -118,6 +118,12 @@ export const TABLE_ROWS = {
   gap: BOX_MODEL.tableRow.gap,
 };
 
+/** Where an ER attribute's comment wraps: a sentence is not a reason for a wide box. */
+export const COMMENT_MAX = 200;
+
+/** The diagram's title, and how far over the drawing it stands. */
+export const HEADING = { font: face(16, 600), gap: 16 };
+
 /** `.table-row .dim`: the column an ER attribute's type sits in. */
 export const ER_TYPE_MIN = BOX_MODEL.erTypeColumn.minWidth;
 // The two that are props rather than declarations, so no reading of the
@@ -139,6 +145,8 @@ export const FONTS = {
   tableTitle: face(BOX_MODEL.tableNode.fontSize, BOX_MODEL.tableTitle.fontWeight),
   /** `.table-row .keys`. */
   keys: face(BOX_MODEL.tableRowKeys.fontSize),
+  /** `.table-row .comment`. */
+  comment: { ...face(BOX_MODEL.tableRowComment.fontSize), style: "italic" as const },
   /** `.table-row.mono`, in the code face. */
   mono: { family: BOX_MODEL.tableRowMono.fontFamily, size: BOX_MODEL.tableRowMono.fontSize },
   /** `.class-annotation`. */

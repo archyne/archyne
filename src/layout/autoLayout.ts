@@ -2,6 +2,7 @@ import type { ElkNode } from "elkjs/lib/elk-api";
 import type ELKType from "elkjs/lib/elk-api";
 import type { AnyNode, DiagramKind, Direction, FlowEdge } from "../model/types";
 import { isGroup } from "../model/types";
+import { labelTextOf, plateSize } from "../labels";
 import { measureNode } from "../measureNode";
 import { laneLayout } from "./laneLayout";
 import type { PositionMap } from "../model/positions";
@@ -284,6 +285,23 @@ const SPACING: Record<string, string> = {
   "elk.layered.spacing.edgeEdgeBetweenLayers": "20",
 };
 
+/**
+ * Between two ranks set side by side, room for what a class relation says: its
+ * two cardinalities and its name are on one line there, and in seventy units the
+ * name went under the next connection. One above the other they have it already.
+ */
+function rankGap(edges: FlowEdge[], direction: string): Record<string, string> {
+  if (direction !== "RIGHT" && direction !== "LEFT") return {};
+  const needs = edges.map((e) => {
+    const { card1, card2 } = e.data?.cls ?? {};
+    if (!card1 && !card2) return 0;
+    const words = [card1, labelTextOf(e), card2].filter((s): s is string => !!s);
+    return words.reduce((sum, s) => sum + plateSize(s).w + 4, 0);
+  });
+  const gap = Math.min(240, Math.ceil(Math.max(70, ...needs)));
+  return { "elk.layered.spacing.nodeNodeBetweenLayers": String(gap) };
+}
+
 const ELK_DIRECTION: Record<Direction, string> = {
   TD: "DOWN",
   TB: "DOWN",
@@ -392,6 +410,8 @@ export async function autoLayout(
     !edges.some((e) => e.data?.arch) &&
     nodes.some((n) => isGroup(n) && (childrenOf.get(n.id) ?? []).some(isGroup));
   const opts = nested ? NESTED_LAYERED : ELK_OPTIONS[style];
+  const heading = ELK_DIRECTION[statedDirection(edges) ?? direction];
+  const spacing = { ...SPACING, ...rankGap(edges, heading) };
 
   const toElk = (n: AnyNode): ElkNode => {
     if (isGroup(n)) {
@@ -401,7 +421,7 @@ export async function autoLayout(
         children: children.map(toElk),
         layoutOptions: {
           "elk.padding": "[top=40,left=16,bottom=16,right=16]",
-          ...SPACING,
+          ...spacing,
           ...(opts.group?.(children.some(isGroup), order.get(n.id) ?? 0, !!n.parentId) ?? {}),
         },
       };
@@ -427,8 +447,8 @@ export async function autoLayout(
   const graph: ElkNode = {
     id: "root",
     layoutOptions: {
-      "elk.direction": ELK_DIRECTION[statedDirection(edges) ?? direction],
-      ...SPACING,
+      "elk.direction": heading,
+      ...spacing,
       ...opts.root(top.some(isGroup)),
     },
     children: top.map(toElk),

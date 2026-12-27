@@ -67,7 +67,9 @@ const CORPUS: Record<string, string> = {
     int id
   }
   ORDER {
-    int id PK
+    int id PK "What the invoice says"
+    date placed "When the customer pressed the button, by the clock of the server and not of the browser"
+    string note
   }
   CUSTOMER ||--o{ ORDER : "places"
 `,

@@ -1,0 +1,6 @@
+.diagram-heading {
+  position: absolute;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}

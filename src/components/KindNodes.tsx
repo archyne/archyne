@@ -2,6 +2,7 @@ import { type NodeProps } from "@xyflow/react";
 import { Label } from "./Label";
 import type { ClassNode, EntityNode, RequirementNode, StateNode } from "../model/types";
 import { requirementRows } from "../model/types";
+import { commentWidth } from "../measureNode";
 import { NodeResize } from "./NodeResize";
 import { useSized } from "./useSized";
 
@@ -115,6 +116,7 @@ export function EntityNodeView({ id, data, selected }: NodeProps<EntityNode>) {
   // The title only: the rows below it are attributes with a syntax of their
   // own, and the inspector is where those are edited.
   const rename = useRename(id, data.label, { multiline: true });
+  const comment = commentWidth(data.attributes);
   return (
     <SizedBox
       id={id}
@@ -133,6 +135,11 @@ export function EntityNodeView({ id, data, selected }: NodeProps<EntityNode>) {
               <span className="dim">{a.type}</span>
               <span>{a.name}</span>
               <span className="keys">{a.keys.join(",")}</span>
+              {comment > 0 && (
+                <span className="comment" style={{ width: comment }}>
+                  {a.comment}
+                </span>
+              )}
             </div>
           ))}
         </div>

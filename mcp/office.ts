@@ -16,10 +16,11 @@ export async function officeFile(
   theme: "light" | "dark",
   file = "Diagram",
 ): Promise<string | Uint8Array> {
-  const { nodes, edges, kind, classDefs, seqItems } = await prepare(code);
+  const { nodes, edges, kind, classDefs, seqItems, heading } = await prepare(code);
   const { svg } = await draw(nodes, edges, kind, {
     classDefs,
     seqItems,
+    heading,
     theme,
     background: theme === "dark",
     icons: carriedIcons(code),

@@ -103,6 +103,9 @@ export const BOX_MODEL = {
   "tableRowKeys": {
     "fontSize": 10
   },
+  "tableRowComment": {
+    "fontSize": 11
+  },
   "tableRowMono": {
     "fontFamily": "\"Cascadia Code\", Consolas, monospace",
     "fontSize": 11.5

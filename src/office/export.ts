@@ -40,6 +40,7 @@ async function drawn(
     background: dark,
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
+    heading: graph.heading,
     ...(icons ? { icons } : {}),
   });
   const page = pageOf(name, await inlinePictures(svg), nodes, graph.edges);

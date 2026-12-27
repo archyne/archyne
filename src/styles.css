@@ -1309,6 +1309,15 @@ body.resizing-side {
   font-size: 10px;
 }
 
+/* What the attribute is for. As wide in every row as in the widest, up to
+   where it wraps: `commentWidth` says how much. */
+.table-row .comment {
+  flex: none;
+  color: var(--text-dim);
+  font-size: 11px;
+  font-style: italic;
+}
+
 /* A requirement row's label — `Id:`, `Risk:` — set back so the value reads
    first. Colour only: the row is measured as one run of text, and a change of
    weight or size here would make it wider than the box measured for it. */
