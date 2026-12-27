@@ -811,6 +811,7 @@ function c4Markup(node: AnyNode, w: number, h: number): string {
   return (
     `<rect class="${cls}" x="0.75" y="0.75" width="${n(w - 1.5)}" height="${n(h - 1.5)}" rx="${radius}"/>` +
     head +
+    `<g class="c4-ink">` +
     textStack(blocks, {
       // Centred on the node itself. Wrapping uses the content width, which the
       // border shrinks, but the *centre* of a border-box is still its middle —
@@ -819,7 +820,8 @@ function c4Markup(node: AnyNode, w: number, h: number): string {
       x: (w - (w - box.padX - box.border)) / 2,
       width: w - box.padX - box.border,
       top: box.padY / 2 + (person ? C4_HEAD : 0),
-    })
+    }) +
+    `</g>`
   );
 }
 
@@ -1813,7 +1815,9 @@ export function renderSvg(
     // Every label. A C4 element paints its own, being a dark box in both
     // themes; everything else takes the theme's text colour.
     `.t{fill:${c.text}}`,
-    `.c4 ~ .t tspan{fill:${C4_COLOURS.text}}`,
+    // By what is round it, not beside it: few programs but browsers know `~`,
+    // and in the others the words were dark on dark.
+    `.c4-ink .t{fill:${C4_COLOURS.text}}`,
     `.dim{fill:${c.textDim}}`,
     `.keys{fill:${c.accent}}`,
     `.seq-ink{fill:${SEQ_NOTE.text}}`,

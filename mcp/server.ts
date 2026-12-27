@@ -2,25 +2,14 @@
  * MCP server exposing Archyne's mermaid diagrams to LLM agents.
  *
  * Diagrams are plain .mmd files under GRAPH_DIR (default: cwd). Agents can
- * list, read, validate and write them; writes are parser-validated, and a
+ * list, read, validate, draw, edit and write them; writes are parser-validated, and a
  * rewrite that drops the %% graph:positions line inherits the old manual
  * layout for nodes that still exist.
  *
  * Run:  npx tsx mcp/server.ts
  */
-import { JSDOM } from "jsdom";
-
-// mermaid needs DOM globals at module-evaluation time, so install them
-// before any (dynamic) import of the model code.
-const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>");
-const g = globalThis as Record<string, unknown>;
-g.window = dom.window;
-g.document = dom.window.document;
-try {
-  g.navigator = dom.window.navigator;
-} catch {
-  // Node ≥21 exposes a read-only global navigator; that one works too.
-}
+// First: it makes the globals that the rest reads as it is loaded.
+import "./dom.ts";
 
 const { McpServer } = await import("@modelcontextprotocol/sdk/server/mcp.js");
 const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");
@@ -28,8 +17,11 @@ const { z } = await import("zod");
 const path = await import("node:path");
 const fs = await import("node:fs/promises");
 const { parseDiagram } = await import("../src/model/diagram.ts");
-const { carryOverPositions, readPositions } = await import("../src/model/positions.ts");
-const { carryOverWaypoints, waypointKeys } = await import("../src/model/waypoints.ts");
+const { readPositions } = await import("../src/model/positions.ts");
+const { carriedOver, edited, operation } = await import("./edit.ts");
+// The vendors' icons, so that a picture has the ones the editor draws.
+await import("../src/iconPacks.ts");
+const { render } = await import("../src/render/fromCode.ts");
 
 const ROOT = path.resolve(process.env.GRAPH_DIR ?? process.cwd());
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git"]);
@@ -76,6 +68,14 @@ async function structureOf(code: string) {
     })),
     hasManualLayout: readPositions(code) !== null,
   };
+}
+
+/** One change to the files at a time: two edits of a file would lose the first. */
+let last: Promise<unknown> = Promise.resolve();
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const next = last.then(work, work);
+  last = next.catch(() => {});
+  return next;
 }
 
 function text(data: unknown) {
@@ -160,42 +160,109 @@ server.registerTool(
   {
     title: "Write diagram",
     description:
-      "Create or overwrite a .mmd diagram file. The code is validated with mermaid's parser first — invalid code is rejected and nothing is written. If the file already had %% graph:positions or %% graph:waypoints lines and the new code has none, the layout is carried over for the nodes and edges that still exist, so the user's manual work survives your edit.",
+      "Create or overwrite a .mmd diagram file. The code is validated with mermaid's parser first — invalid code is rejected and nothing is written. The %% graph: lines at the end of a file hold what the user arranged by hand: places, corners, looks, locks, icons. Those the new code leaves out are carried over for the nodes and edges that still exist. To change part of a file, prefer edit_diagram.",
     inputSchema: {
       path: z.string().describe("Path relative to the diagram root, e.g. docs/flow.mmd"),
       code: z.string().describe("Complete mermaid diagram source"),
     },
   },
-  async ({ path: rel, code }) => {
-    try {
-      const abs = resolveSafe(rel);
-      const parsed = await parseDiagram(code); // validate before touching disk
-      let finalCode = code;
+  ({ path: rel, code }) =>
+    inTurn(async () => {
       try {
-        const existing = await fs.readFile(abs, "utf8");
-        finalCode = carryOverPositions(
-          existing,
-          code,
-          parsed.nodes.map((n) => n.id),
-        );
-        // The same bargain for hand-routed edges: an edit that does not
-        // mention the corners should not be read as removing them.
-        finalCode = carryOverWaypoints(
-          existing,
-          finalCode,
-          waypointKeys(parsed.edges).values(),
-        );
-      } catch {
-        // new file — nothing to carry over
+        const abs = resolveSafe(rel);
+        const parsed = await parseDiagram(code); // validate before touching disk
+        const existing = await fs.readFile(abs, "utf8").catch(() => null);
+        const finalCode = existing === null ? code : carriedOver(existing, code, parsed);
+        await fs.mkdir(path.dirname(abs), { recursive: true });
+        await fs.writeFile(abs, finalCode, "utf8");
+        return text({
+          path: rel,
+          written: true,
+          layoutCarriedOver: finalCode !== code,
+          structure: await structureOf(finalCode),
+        });
+      } catch (err) {
+        return errorText(err);
       }
-      await fs.mkdir(path.dirname(abs), { recursive: true });
-      await fs.writeFile(abs, finalCode, "utf8");
-      return text({
-        path: rel,
-        written: true,
-        layoutCarriedOver: finalCode !== code,
-        structure: await structureOf(finalCode),
-      });
+    }),
+);
+
+server.registerTool(
+  "edit_diagram",
+  {
+    title: "Edit diagram",
+    description:
+      "Change part of a .mmd file and leave the rest as it is: comments, spelling, layout. Prefer it to write_diagram for anything short of a new diagram. The operations are applied in order, each to the result of the one before, and all or none: if one fails, or what they leave is not valid mermaid, nothing is written. In a diagram whose nodes have no ids of their own (a pie, a gantt, a timeline) an id is the node's place, and changes when one before it is removed. Returns the file as it now is.",
+    inputSchema: {
+      path: z.string().describe("Path relative to the diagram root"),
+      operations: z.array(operation).min(1),
+    },
+  },
+  ({ path: rel, operations }) =>
+    inTurn(async () => {
+      try {
+        const abs = resolveSafe(rel);
+        const before = await fs.readFile(abs, "utf8");
+        const code = await edited(before, operations);
+        if (code !== before) await fs.writeFile(abs, code, "utf8");
+        return text({ path: rel, written: code !== before, code });
+      } catch (err) {
+        return errorText(err);
+      }
+    }),
+);
+
+server.registerTool(
+  "draw_diagram",
+  {
+    title: "Draw diagram",
+    description:
+      "See a diagram: returns a PNG of a .mmd file, or of mermaid code that is not in a file yet, drawn as Archyne draws it, with the user's layout. Use it to check what you wrote: labels that are cut, nodes that overlap, a link that goes the wrong way. Give save_as to also keep the picture as a .png or .svg file.",
+    inputSchema: {
+      path: z.string().optional().describe("Path relative to the diagram root"),
+      code: z.string().optional().describe("Mermaid source, instead of a path"),
+      theme: z.enum(["light", "dark"]).default("light"),
+      save_as: z
+        .string()
+        .regex(/\.(png|svg)$/i, "a .png or .svg file")
+        .optional()
+        .describe("Where to keep the picture, relative to the diagram root"),
+    },
+  },
+  async ({ path: rel, code, theme, save_as }) => {
+    try {
+      if ((rel === undefined) === (code === undefined)) {
+        throw new Error("Give either a path or code.");
+      }
+      const source = code ?? (await fs.readFile(resolveSafe(rel!), "utf8"));
+      const { svg, width, height, problems } = await render(source, { theme });
+      const { toPng } = await import("./picture.ts");
+      const { png, scale, missingFonts } = await toPng(svg, { width, height });
+      if (save_as) {
+        const abs = resolveSafe(save_as);
+        await fs.mkdir(path.dirname(abs), { recursive: true });
+        await fs.writeFile(abs, /svg$/i.test(save_as) ? svg : png);
+      }
+      const about = {
+        width: Math.round(width),
+        height: Math.round(height),
+        scale: Number(scale.toFixed(2)),
+        ...(save_as ? { saved: save_as } : {}),
+        ...(problems.length > 0 ? { problems } : {}),
+        ...(missingFonts
+          ? { note: "This computer has no font for some of the characters: they are left out." }
+          : {}),
+      };
+      return {
+        content: [
+          {
+            type: "image" as const,
+            data: Buffer.from(png).toString("base64"),
+            mimeType: "image/png",
+          },
+          { type: "text" as const, text: JSON.stringify(about) },
+        ],
+      };
     } catch (err) {
       return errorText(err);
     }

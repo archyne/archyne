@@ -79,7 +79,7 @@ try {
     cwd: app,
     stdio: ["pipe", "pipe", "inherit"],
   });
-  const [hello, checked] = await ask(mcp, [
+  const [hello, drawn] = await ask(mcp, [
     {
       id: 1,
       method: "initialize",
@@ -93,13 +93,13 @@ try {
     {
       id: 2,
       method: "tools/call",
-      params: { name: "validate_mermaid", arguments: { code: "flowchart TD\n  a --> b\n" } },
+      params: { name: "draw_diagram", arguments: { code: "flowchart TD\n  a --> b\n" } },
     },
   ]);
   mcp.removeAllListeners("exit").kill();
   assert.equal(hello.result.serverInfo.version, JSON.parse(manifest).version);
-  assert.match(checked.result.content[0].text, /"valid": true/);
-  console.log("✓ `archyne mcp` answers");
+  assert.equal(drawn.result.content[0].mimeType, "image/png");
+  console.log("✓ `archyne mcp` draws a diagram");
 
   const port = 4291;
   const editor = spawn(process.execPath, [bin, "--no-open", "--port", String(port)], {

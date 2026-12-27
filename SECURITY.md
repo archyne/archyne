@@ -71,7 +71,8 @@ https://archyne.example/?embed=1&origin=https://your.app
 
 `npx archyne mcp` (`mcp/server.ts`) gives an LLM agent read/write access to
 `.mmd` files under one folder: the one named on its command line or in
-`GRAPH_DIR`, or else the one it is started in. Path traversal outside that root is refused, and invalid Mermaid
+`GRAPH_DIR`, or else the one it is started in. It also writes pictures there,
+`.png` and `.svg`, when it is asked to keep one. Path traversal outside that root is refused, and invalid Mermaid
 is rejected before anything touches disk. Reports are in scope where either
 control can be bypassed.
 

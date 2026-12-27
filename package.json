@@ -170,6 +170,7 @@
     "@iconify-json/tabler": "^1.2.38",
     "@iconify/utils": "^3.1.4",
     "@modelcontextprotocol/sdk": "^1.30.0",
+    "@resvg/resvg-wasm": "^2.6.2",
     "@upsetjs/venn.js": "^2.0.0",
     "@xyflow/react": "^13.0.2",
     "codemirror": "^6.0.2",

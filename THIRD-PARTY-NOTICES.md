@@ -112,6 +112,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | @protobufjs/path@1.1.2 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/pool@1.1.0 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/utf8@1.1.2 | BSD-3-Clause | https://github.com/protobufjs/protobuf.js |
+| @resvg/resvg-wasm@2.6.2 | MPL-2.0 | git@github.com:yisibl/resvg-js |
 | @types/d3@7.4.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/d3-array@3.2.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/d3-axis@3.0.6 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
@@ -404,6 +405,9 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
   pre-processing. Archyne ships and runs the browser WASM build of
   Transformers.js, which never loads them, so their licences never reach the
   delivered application.
+- **@resvg/resvg-wasm** (MPL-2.0) makes the PNG that the MCP server returns. It is
+  used unmodified, as published, and its source is at
+  <https://github.com/yisibl/resvg-js>.
 - Icon collections (**logos**, **simple-icons**: CC0-1.0; **devicon**,
   **tabler**: MIT; **carbon**: Apache-2.0) are openly licensed. The vendor
   logos they depict remain trademarks of their respective owners and are

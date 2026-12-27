@@ -9,7 +9,7 @@
  * Run:  npm run build:mcp
  */
 import { build } from "esbuild";
-import { rm } from "node:fs/promises";
+import { copyFile, cp, rm } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +35,31 @@ const noSyncXhr = {
   },
 };
 
+/**
+ * What no tool here reaches, and what stands in for it.
+ *
+ * The editor's store comes with Generate, and that with the engine that runs a
+ * model on the computer: an agent has its own. jsdom comes with an HTTP client
+ * to fetch a page's scripts and pictures, which stops the server from starting
+ * on the oldest Node the package says it runs on. Without it the server has
+ * nothing to fetch with.
+ */
+const LEFT_OUT = {
+  "@huggingface/transformers": "export {};",
+  undici:
+    "module.exports = { getGlobalDispatcher: () => null, Dispatcher: class {}, DecoratorHandler: class {} };",
+};
+const leaveOut = {
+  name: "leave-out",
+  setup(b) {
+    const names = new RegExp(`^(${Object.keys(LEFT_OUT).join("|")})$`);
+    b.onResolve({ filter: names }, ({ path }) => ({ path, namespace: "left-out" }));
+    b.onLoad({ filter: /.*/, namespace: "left-out" }, ({ path }) => ({
+      contents: LEFT_OUT[path],
+    }));
+  },
+};
+
 await rm(outdir, { recursive: true, force: true });
 const { metafile } = await build({
   absWorkingDir: root,
@@ -51,10 +76,17 @@ const { metafile } = await build({
   banner: {
     js: 'import{createRequire as __archyneRequire}from"node:module";const require=__archyneRequire(import.meta.url);',
   },
-  plugins: [noSyncXhr],
+  plugins: [noSyncXhr, leaveOut],
   metafile: true,
   logLevel: "warning",
 });
+
+// What is read as a file: the rasteriser, and the letters it writes with.
+await copyFile(
+  resolve(root, "node_modules/@resvg/resvg-wasm/index_bg.wasm"),
+  resolve(outdir, "resvg.wasm"),
+);
+await cp(resolve(root, "mcp/fonts"), resolve(outdir, "fonts"), { recursive: true });
 
 const outputs = Object.values(metafile.outputs);
 // jsdom draws a <canvas> if this happens to be installed, and does without.

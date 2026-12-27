@@ -446,12 +446,19 @@ requests. In this repository, `.mcp.json` registers it from the sources.
 | `read_diagram`     | Raw mermaid source + parsed structure (nodes/edges/groups) |
 | `validate_mermaid` | Parse-check code without writing                           |
 | `write_diagram`    | Validated write; rejects broken mermaid outright           |
+| `edit_diagram`     | Change a label, a node or a line, and leave the rest alone |
+| `draw_diagram`     | A PNG of the diagram, for the agent to look at or to keep  |
 
 Writes are safe by construction: invalid code never touches disk, paths can't
 escape the root, and if an agent rewrites a diagram without the
-`%% graph:positions` and `%% graph:waypoints` lines, the previous manual
-layout is carried over for the nodes and edges that still exist — an LLM
+`%% graph:` lines, the previous manual layout, looks, locks and icons are
+carried over for the nodes and edges that still exist — an LLM
 restructuring your diagram won't scramble your hand-arranged layout.
+
+An edit is made as the same one on the canvas is: only the lines it is about
+change, a locked node is refused, and if one operation of several fails none is
+written. The picture is drawn by the same renderer as the exports, icons and
+formulas included, without a browser.
 
 **Live co-editing.** A file open in the editor is watched, so an agent's write
 lands on the canvas within a couple of seconds without a reload. A document

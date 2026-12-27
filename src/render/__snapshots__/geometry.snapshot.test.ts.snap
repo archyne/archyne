@@ -6,10 +6,11 @@ g transform=translate(24,24)
   g transform=translate(0,0)
     rect class=c4 c4-person x=0.75 y=0.75 width=168.5 height=105.5 rx=6
     circle class=c4-head cx=85 cy=25 r=13
-    text class=t text-anchor=middle
-      tspan x=85 y=52.4 font-size=10 "«Person»"
-      tspan x=85 y=68.82 font-size=13 "A person"
-      tspan x=85 y=84.03 font-size=11 "Uses the system""
+    g class=c4-ink
+      text class=t text-anchor=middle
+        tspan x=85 y=52.4 font-size=10 "«Person»"
+        tspan x=85 y=68.82 font-size=13 "A person"
+        tspan x=85 y=84.03 font-size=11 "Uses the system""
 `;
 
 exports[`the geometry it emits > places a flowchart the same way every time 1`] = `
