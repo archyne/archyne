@@ -258,12 +258,16 @@ export const en = {
   "export.formatPng": "PNG",
   "export.formatSvg": "SVG (vector)",
   "export.formatPdf": "PDF",
+  "export.formatPptx": "PowerPoint, editable",
+  "export.formatDrawio": "draw.io, editable",
   "export.page": "Page",
   "export.pageFit": "Fit to diagram",
   "export.pageA4": "A4",
   "export.pageLetter": "Letter",
   "export.pdfHint":
     "The PDF holds the diagram as an image at the chosen quality. Export SVG for artwork that scales without limit.",
+  "export.officeHint":
+    "The file holds shapes and connectors, not a picture: text can be edited, and a connector follows the shape it is tied to.",
   "export.copyImage": "Copy image",
   "export.copyMarkup": "Copy markup",
   "export.copied": "Copied",
@@ -1218,8 +1222,15 @@ export const en = {
   "exportAll.zip": "A .zip of .mmd files",
   "exportAll.zipHint":
     "One file per diagram, for a repository's diagrams folder; Import reads the .zip back too.",
+  "exportAll.pptx": "A PowerPoint deck",
+  "exportAll.pptxHint":
+    "A slide per diagram, of shapes and connectors that can be edited there.",
+  "exportAll.drawio": "A draw.io file",
+  "exportAll.drawioHint":
+    "A page per diagram, of shapes and connectors that can be edited there.",
   "exportAll.save": "Export",
   "toast.exportedAll": "Exported {count} diagrams",
+  "toast.exportedSome": "Exported {count} diagrams. These could not be drawn: {names}",
   "history.title": "Version history",
   "history.pick": "Pick a version to compare it with what is on screen.",
   "history.saveVersion": "Save version",

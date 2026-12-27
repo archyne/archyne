@@ -16,6 +16,7 @@ const g = globalThis as Record<string, unknown>;
 g.window = window;
 g.document = window.document;
 g.DOMParser = window.DOMParser;
+g.XMLSerializer = window.XMLSerializer;
 g.Node = window.Node;
 g.localStorage = window.localStorage;
 g.sessionStorage = window.sessionStorage;

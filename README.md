@@ -301,7 +301,9 @@ either a single Markdown document, a heading and a ` ```mermaid ` fence per
 diagram, which GitHub, GitLab, Obsidian and most wikis draw as it is, or a
 `.zip` of `.mmd` files for a repository's diagrams folder. Both are ordinary
 files rather than a project format of Archyne's own, and **Import** reads
-either one back into the same tabs.
+either one back into the same tabs. For whoever does not have the editor, the
+same command writes a PowerPoint deck with a slide per diagram, or a draw.io
+file with a page per diagram, of shapes that can be edited there.
 
 ## Version history
 
@@ -447,7 +449,7 @@ requests. In this repository, `.mcp.json` registers it from the sources.
 | `validate_mermaid` | Parse-check code without writing                           |
 | `write_diagram`    | Validated write; rejects broken mermaid outright           |
 | `edit_diagram`     | Change a label, a node or a line, and leave the rest alone |
-| `draw_diagram`     | A PNG of the diagram, for the agent to look at or to keep  |
+| `draw_diagram`     | A PNG to look at; also SVG, PowerPoint or draw.io to keep  |
 
 Writes are safe by construction: invalid code never touches disk, paths can't
 escape the root, and if an agent rewrites a diagram without the
@@ -783,7 +785,8 @@ included — a copy is also a picture for a slide and Mermaid for an editor,
 and a picture pasted onto a flowchart becomes an image node), **resizing** with drag handles or typed width and height,
 snap-to-grid, **alignment guides** while dragging, double-click any node or
 edge to rename it, drag-and-drop, direction switch, ELK auto-layout,
-`.mmd` open/save, **PNG/SVG/PDF export** of the canvas — to a file, or
+`.mmd` open/save, **PNG/SVG/PDF export** of the canvas, or an
+**editable PowerPoint or draw.io file** — to a file, or
 straight to the clipboard to paste into a document — **printing** on one page
 (Ctrl+P), copy code, localStorage
 autosave, live Mermaid preview tab.
@@ -802,6 +805,15 @@ Letter, turned landscape when the diagram is wider than it is tall. It
 carries the diagram as a losslessly compressed image at the chosen quality
 rather than as vector paths — 3× is 288 dpi, which prints cleanly, and SVG
 remains the export for artwork that has to scale without limit.
+
+**PowerPoint** and **draw.io** files hold shapes and connectors, not a picture
+of them. A node is one shape with its words in it, a connector is tied to the
+two it joins and follows when one is moved, a container in draw.io takes along
+what is inside, and an icon stays a drawing. Every family is exported, from the
+same drawing as the SVG: what neither program has a shape for, such as the slice
+of a pie, is drawn point by point and can still be recoloured. PowerPoint has no
+elbow connector with round corners, so there they are square; and it has three
+arrowheads, so a diamond or a crow's foot is a small shape beside the line.
 
 ## For reviewers and buyers
 

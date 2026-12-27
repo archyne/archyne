@@ -252,12 +252,16 @@ export const messages: Messages = {
   "export.formatPng": "PNG",
   "export.formatSvg": "SVG（ベクター）",
   "export.formatPdf": "PDF",
+  "export.formatPptx": "PowerPoint（編集可能）",
+  "export.formatDrawio": "draw.io（編集可能）",
   "export.page": "ページ",
   "export.pageFit": "図に合わせる",
   "export.pageA4": "A4",
   "export.pageLetter": "レター",
   "export.pdfHint":
     "PDF には選んだ画質の画像として図が入ります。無制限に拡大できる図版が必要な場合は SVG で書き出してください。",
+  "export.officeHint":
+    "ファイルには画像ではなく図形とコネクタが入ります。テキストは編集でき、コネクタはつながった図形に付いて動きます。",
   "export.copyImage": "画像をコピー",
   "export.copyMarkup": "ソースをコピー",
   "export.copied": "コピーしました",
@@ -1204,8 +1208,14 @@ export const messages: Messages = {
   "exportAll.zip": ".mmd ファイルの .zip",
   "exportAll.zipHint":
     "図ごとに 1 ファイル。リポジトリの図フォルダー向けです。.zip もインポートで読み込めます。",
+  "exportAll.pptx": "PowerPoint プレゼンテーション",
+  "exportAll.pptxHint": "図ごとに 1 枚のスライド。図形とコネクタはそのまま編集できます。",
+  "exportAll.drawio": "draw.io ファイル",
+  "exportAll.drawioHint": "図ごとに 1 ページ。図形とコネクタはそのまま編集できます。",
   "exportAll.save": "エクスポート",
   "toast.exportedAll": "{count} 個の図をエクスポートしました",
+  "toast.exportedSome":
+    "{count} 個の図をエクスポートしました。次の図は描画できませんでした: {names}",
   "history.title": "バージョン履歴",
   "history.pick": "バージョンを選ぶと、画面の内容と比較できます。",
   "history.saveVersion": "バージョンを保存",

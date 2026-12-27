@@ -255,12 +255,16 @@ export const messages: Messages = {
   "export.formatPng": "PNG",
   "export.formatSvg": "SVG (Vektor)",
   "export.formatPdf": "PDF",
+  "export.formatPptx": "PowerPoint, bearbeitbar",
+  "export.formatDrawio": "draw.io, bearbeitbar",
   "export.page": "Seite",
   "export.pageFit": "An Diagramm anpassen",
   "export.pageA4": "A4",
   "export.pageLetter": "Letter",
   "export.pdfHint":
     "Das PDF enthält das Diagramm als Bild in der gewählten Qualität. Für beliebig skalierbare Grafik als SVG exportieren.",
+  "export.officeHint":
+    "Die Datei enthält Formen und Verbinder, kein Bild: Text lässt sich bearbeiten, und ein Verbinder folgt der Form, an der er hängt.",
   "export.copyImage": "Bild kopieren",
   "export.copyMarkup": "Quelltext kopieren",
   "export.copied": "Kopiert",
@@ -1231,8 +1235,16 @@ export const messages: Messages = {
   "exportAll.zip": "Ein .zip mit .mmd-Dateien",
   "exportAll.zipHint":
     "Eine Datei pro Diagramm, für den Diagrammordner eines Repositorys; auch das .zip lässt sich wieder importieren.",
+  "exportAll.pptx": "Eine PowerPoint-Präsentation",
+  "exportAll.pptxHint":
+    "Eine Folie pro Diagramm, aus Formen und Verbindern, die sich dort bearbeiten lassen.",
+  "exportAll.drawio": "Eine draw.io-Datei",
+  "exportAll.drawioHint":
+    "Eine Seite pro Diagramm, aus Formen und Verbindern, die sich dort bearbeiten lassen.",
   "exportAll.save": "Exportieren",
   "toast.exportedAll": "{count} Diagramme exportiert",
+  "toast.exportedSome":
+    "{count} Diagramme exportiert. Diese ließen sich nicht zeichnen: {names}",
   "history.title": "Versionsverlauf",
   "history.pick": "Wähle eine Version, um sie mit dem Bildschirminhalt zu vergleichen.",
   "history.saveVersion": "Version speichern",

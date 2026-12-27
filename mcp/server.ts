@@ -217,16 +217,18 @@ server.registerTool(
   {
     title: "Draw diagram",
     description:
-      "See a diagram: returns a PNG of a .mmd file, or of mermaid code that is not in a file yet, drawn as Archyne draws it, with the user's layout. Use it to check what you wrote: labels that are cut, nodes that overlap, a link that goes the wrong way. Give save_as to also keep the picture as a .png or .svg file.",
+      "See a diagram: returns a PNG of a .mmd file, or of mermaid code that is not in a file yet, drawn as Archyne draws it, with the user's layout. Use it to check what you wrote: labels that are cut, nodes that overlap, a link that goes the wrong way. Give save_as to also keep the picture as a .png or .svg file, or the diagram as a .pptx slide or a .drawio page: shapes and connectors that can be edited there.",
     inputSchema: {
       path: z.string().optional().describe("Path relative to the diagram root"),
       code: z.string().optional().describe("Mermaid source, instead of a path"),
       theme: z.enum(["light", "dark"]).default("light"),
       save_as: z
         .string()
-        .regex(/\.(png|svg)$/i, "a .png or .svg file")
+        .regex(/\.(png|svg|pptx|drawio)$/i, "a .png, .svg, .pptx or .drawio file")
         .optional()
-        .describe("Where to keep the picture, relative to the diagram root"),
+        .describe(
+          "Where to keep the picture or the editable file, relative to the diagram root",
+        ),
     },
   },
   async ({ path: rel, code, theme, save_as }) => {
@@ -241,7 +243,16 @@ server.registerTool(
       if (save_as) {
         const abs = resolveSafe(save_as);
         await fs.mkdir(path.dirname(abs), { recursive: true });
-        await fs.writeFile(abs, /svg$/i.test(save_as) ? svg : png);
+        const kind = path.extname(save_as).slice(1).toLowerCase();
+        const { officeFile } = await import("./office.ts");
+        await fs.writeFile(
+          abs,
+          kind === "svg"
+            ? svg
+            : kind === "png"
+              ? png
+              : await officeFile(kind === "pptx" ? "pptx" : "drawio", source, theme, save_as),
+        );
       }
       const about = {
         width: Math.round(width),

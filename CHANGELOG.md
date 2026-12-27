@@ -93,6 +93,11 @@ CSS class names and internal store shape are _not_ public API.
   server: `draw_diagram` returns a PNG, and `edit_diagram` renames, moves, removes,
   adds or replaces, touching only the lines it is about. Before, an agent wrote
   the whole file again and could not look at the result.
+- **Export to PowerPoint and draw.io**, as shapes and connectors to go on editing,
+  not as a picture. A node is one shape with its words in it, and a connector
+  follows the shapes it is tied to. Every diagram family is exported, icons
+  included, on a white, a dark or a transparent ground. **Export all diagrams** writes a slide, or a page, to each tab; and an
+  agent gets the same files from `draw_diagram`, with `save_as`.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
@@ -106,6 +111,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- A connection's label that reaches past the last box is whole in the exports. It
+  was cut at the edge of the picture.
 - The list of keyboard shortcuts, when it is longer than the window, is scrolled
   with the arrow keys. It took a mouse.
 - A diagram an agent wrote again kept its layout and lost the look of its nodes and

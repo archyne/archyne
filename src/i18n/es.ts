@@ -253,12 +253,16 @@ export const messages: Messages = {
   "export.formatPng": "PNG",
   "export.formatSvg": "SVG (vectorial)",
   "export.formatPdf": "PDF",
+  "export.formatPptx": "PowerPoint, editable",
+  "export.formatDrawio": "draw.io, editable",
   "export.page": "Página",
   "export.pageFit": "Ajustar al diagrama",
   "export.pageA4": "A4",
   "export.pageLetter": "Carta",
   "export.pdfHint":
     "El PDF contiene el diagrama como imagen con la calidad elegida. Exporta en SVG si necesitas un dibujo que se amplíe sin límite.",
+  "export.officeHint":
+    "El archivo contiene formas y conectores, no una imagen: el texto se puede editar y un conector sigue a la forma a la que está unido.",
   "export.copyImage": "Copiar imagen",
   "export.copyMarkup": "Copiar código",
   "export.copied": "Copiado",
@@ -1214,8 +1218,16 @@ export const messages: Messages = {
   "exportAll.zip": "Un .zip de archivos .mmd",
   "exportAll.zipHint":
     "Un archivo por diagrama, para la carpeta de diagramas de un repositorio; Importar también lee el .zip.",
+  "exportAll.pptx": "Una presentación de PowerPoint",
+  "exportAll.pptxHint":
+    "Una diapositiva por diagrama, con formas y conectores que se pueden editar allí.",
+  "exportAll.drawio": "Un archivo de draw.io",
+  "exportAll.drawioHint":
+    "Una página por diagrama, con formas y conectores que se pueden editar allí.",
   "exportAll.save": "Exportar",
   "toast.exportedAll": "Se exportaron {count} diagramas",
+  "toast.exportedSome":
+    "Se exportaron {count} diagramas. Estos no se pudieron dibujar: {names}",
   "history.title": "Historial de versiones",
   "history.pick": "Elige una versión para compararla con lo que hay en pantalla.",
   "history.saveVersion": "Guardar versión",
