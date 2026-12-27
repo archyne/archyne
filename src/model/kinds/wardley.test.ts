@@ -14,6 +14,7 @@ import {
 } from "./wardley";
 import type { AnyNode, FlowEdge, WlMapData } from "../types";
 import { project } from "../../render/wardley";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `wardley-beta
   title Tea
@@ -35,7 +36,7 @@ const DOC = `wardley-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const byLabel = (nodes: AnyNode[], label: string) => nodes.find((n) => n.data.label === label)!;

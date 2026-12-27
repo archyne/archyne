@@ -13,7 +13,7 @@
  * turns runs into `<strong>`/`<em>` elements and the SVG into `<tspan>`s with
  * escaped text; a label cannot put HTML into the page by being markdown.
  */
-import { decodeLabel } from "./label";
+import { decodeLabel, withBreaks } from "./label";
 import { DRAWN, hasMarkup, readMarkup, type Piece, type RunLook } from "./labelMarkup";
 
 /** A piece of a line that is drawn one way: see `Piece` for the two drawings. */
@@ -154,7 +154,8 @@ const plain = (text: string): Run => ({ text, bold: false, italic: false });
  * class's member — as runs: split on `<br>`, and nothing else in it means
  * anything. Except, with `math`, a formula: a sequence diagram has those.
  */
-export function textRuns(text: string, math = false): Run[][] {
+export function textRuns(label: string, math = false): Run[][] {
+  const text = withBreaks(label);
   if (!math || !text.includes("$$")) {
     // Split before it is decoded: a `&lt;br&gt;` is one somebody writes about.
     return text.split(/<br\s*\/?>/i).map((line) => [plain(decodeLabel(line))]);
@@ -175,7 +176,7 @@ export function textRuns(text: string, math = false): Run[][] {
  */
 export function labelRuns(label: string, markdown = false): Run[][] {
   if (!markdown && !hasMarkup(label)) return textRuns(label);
-  return readMarkup(label, markdown).map((pieces) => {
+  return readMarkup(withBreaks(label), markdown).map((pieces) => {
     const runs = merged(markdown ? emphasised(pieces) : pieces.map(asRun));
     return runs.length > 0 || markdown ? runs : [plain("")];
   });

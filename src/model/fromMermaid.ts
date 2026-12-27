@@ -9,6 +9,40 @@ import type { Mermaid } from "mermaid";
 // to exist before the module is evaluated.
 let mermaidPromise: Promise<Mermaid> | null = null;
 
+/** A file as Mermaid read it: which diagram it is, and the store its parser filled. */
+export interface MermaidRead {
+  type: string;
+  db: Record<string, (...a: unknown[]) => unknown>;
+  /** Mermaid 13 only: its model, which `db` is made from. */
+  model?: Record<string, unknown>;
+}
+
+/** What Mermaid 11 and 12 had, and 13 does not. */
+interface WithStore {
+  mermaidAPI?: { getDiagramFromText?(code: string): Promise<unknown> };
+}
+
+let reader: typeof import("./mermaid13") | undefined;
+
+/**
+ * Read a file with whichever Mermaid is installed. Rejects, as Mermaid does,
+ * for one it cannot read. Call it inside `withMermaid`.
+ */
+export async function readMermaid(mermaid: Mermaid, code: string): Promise<MermaidRead> {
+  const api = (mermaid as unknown as WithStore).mermaidAPI;
+  if (api?.getDiagramFromText) return (await api.getDiagramFromText(code)) as MermaidRead;
+  // Kept, not imported each time: even of a module already there, `import()`
+  // lets the page draw first, and a box just ticked shows as it was.
+  reader ??= await import("./mermaid13");
+  try {
+    return await reader.readWithMermaid13(mermaid, code);
+  } catch (err) {
+    // Advice to whoever programs with Mermaid, not to whoever writes a diagram.
+    const [said, advice] = String((err as Error)?.message).split(/\nTo use a plugin's diagram/);
+    throw advice === undefined ? err : new Error(said, { cause: err });
+  }
+}
+
 /** The longest source mermaid will draw — see `maxTextSize` below. */
 export const MAX_TEXT_SIZE = 5_000_000;
 
@@ -62,6 +96,9 @@ export function getMermaid(): Promise<Mermaid> {
         // inert here either way — binding it requires calling mermaid's
         // `bindFunctions`, which Archyne never does.)
         //
+        // Mermaid 13 refuses such a link at every level, but this is also read
+        // with whichever Mermaid an embedder has.
+        //
         // The CSP in index.html blocks javascript: URLs too, but that is a
         // meta tag a self-hoster can drop or a proxy can rewrite; this is the
         // layer that must hold on its own. Archyne uses no `click`
@@ -84,6 +121,9 @@ export function getMermaid(): Promise<Mermaid> {
         // a `%%{init}%%` directive cannot change it.
         maxTextSize: MAX_TEXT_SIZE,
         maxEdges: MAX_EDGES,
+        // Mermaid 13 has a limit on what it draws as well, four million
+        // characters, which the same pictures are in again.
+        limits: { maxOutputLength: 4 * MAX_TEXT_SIZE },
       });
       return m.default;
     });

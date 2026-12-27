@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { decodeLabel, labelLines, labelToText, textToLabel } from "./label";
+import { decodeLabel, labelLines, labelToText, textToLabel, withBreaks } from "./label";
+import { labelRuns, textRuns } from "./markdownLabel";
 
 describe("a label as it is drawn", () => {
   it("splits on every spelling of a mermaid line break", () => {
     expect(labelLines("a<br>b<BR/>c<br />d")).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("breaks at a written \\n, but not in a formula", () => {
+    expect(withBreaks("a\\nb $$\\nabla x$$")).toBe("a<br>b $$\\nabla x$$");
+    expect(textRuns("a\\nb")).toHaveLength(2);
+    expect(labelRuns("<b>a\\nb</b>")).toHaveLength(2);
+    expect(labelToText("a\\nb")).toBe("a\nb");
   });
 
   it("decodes the entities mermaid's own parser hands back", () => {

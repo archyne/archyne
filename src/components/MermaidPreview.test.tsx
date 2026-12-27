@@ -14,7 +14,7 @@ import { MermaidPreview } from "./MermaidPreview";
 vi.mock("../model/mermaidRender", () => ({
   renderWithMermaid: vi.fn(async (id: string) => {
     document.getElementById(id)?.remove();
-    return { svg: `<svg id="${id}"></svg>` };
+    return { svg: `<svg id="${id}"></svg>`, warnings: [] };
   }),
 }));
 
@@ -46,5 +46,20 @@ describe("two previews on screen at once", () => {
     await waitFor(() => expect(document.querySelector(".two svg")).not.toBeNull());
 
     expect(document.querySelector(".one svg")).not.toBeNull();
+  });
+});
+
+describe("a formula Mermaid cannot read", () => {
+  it("is explained under the drawing, with its line", async () => {
+    vi.mocked(renderWithMermaid).mockResolvedValueOnce({
+      svg: "<svg></svg>",
+      warnings: [{ code: "MATH_ERROR", message: "not valid TeX" }],
+    });
+    render(<MermaidPreview code={'flowchart LR\n a["$$\\fraz$$"]\n'} className="one" />);
+    await waitFor(() =>
+      expect(document.querySelector(".one svg + .preview-error")?.textContent).toBe(
+        "Line 2, $$\\fraz$$: There is no command called \\fraz. Did you mean \\frac?",
+      ),
+    );
   });
 });

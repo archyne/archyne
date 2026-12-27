@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import { add, canonicalIds, dropped, move, parse, serialize, withValue } from "./xychart";
 import type { AnyNode, XyPictureData, XyPointData } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `xychart-beta
   title "Monthly sales"
@@ -14,7 +15,7 @@ const DOC = `xychart-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const data = (n: AnyNode) => n.data as XyPointData;

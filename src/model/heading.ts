@@ -31,6 +31,16 @@ const DRAWN = new Set<DiagramKind>([
   "xychart",
 ]);
 
+/** The `title` a diagram says in a statement of its own, not in its front matter. */
+export function saidTitle(code: string): string | null {
+  // Not `title ->> Bob: hi`, a message from somebody of that name.
+  const own = /^[ \t]*title(?:[ \t]*:|[ \t])[ \t]*(?![-<:])(\S.*)$/m
+    .exec(code.replace(/^\s*---\r?\n[\s\S]*?\r?\n---/, ""))?.[1]
+    .trim()
+    .replace(/^"(.*)"$/, "$1");
+  return own || null;
+}
+
 /**
  * The title that goes over the drawing: the family's own `title` where it has
  * one, which Mermaid too prefers, or the one in the front matter. None for a
@@ -38,11 +48,7 @@ const DRAWN = new Set<DiagramKind>([
  */
 export function headingOf(kind: DiagramKind, code: string): string | null {
   if (SAID.has(kind) || DRAWN.has(kind)) {
-    // Not `title ->> Bob: hi`, a message from somebody of that name.
-    const own = /^[ \t]*title(?:[ \t]*:|[ \t])[ \t]*(?![-<:])(\S.*)$/m
-      .exec(code.replace(/^\s*---\r?\n[\s\S]*?\r?\n---/, ""))?.[1]
-      .trim()
-      .replace(/^"(.*)"$/, "$1");
+    const own = saidTitle(code);
     if (own) return DRAWN.has(kind) ? null : own;
   }
   return diagramTitle(code);

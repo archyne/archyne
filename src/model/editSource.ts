@@ -1183,12 +1183,17 @@ class Edit {
     if (sort(n) === "style") return this.styleEnd();
     // The end of its block, or of the diagram: before what is said of its looks.
     if (n.scope.block) {
+      // The end of its region, in a state that has several: a line in another
+      // one moves the state there.
+      const { block, closer: end } =
+        this.old.find((it) => path(it) === scope && it.scope.closer)?.scope ?? {};
       const open = this.old.find((it) => it.open !== undefined && blockPath(it) === scope);
       const o =
+        block ??
         open ??
         this.old.find((it) => it.keys?.[0] === `#${n.scope.name}` && it.type === "statement");
       if (!o) unsure(`no block ${scope}`);
-      const closer = o.open === undefined ? null : this.closerOf(o);
+      const closer = end ?? (o.open === undefined ? null : this.closerOf(o));
       if (!closer) unsure(`${textOf(o)} has no block`);
       const indent = `${indentOf(o.text[0])}  `;
       const child = this.old.find(

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import { parseUsecase, serializeUsecase } from "./usecase";
 import type { AnyNode, FlowEdge } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `usecase-beta
   direction LR
@@ -21,7 +22,7 @@ const DOC = `usecase-beta
 
 async function read(code: string) {
   await expect(mermaid.parse(code)).resolves.toBeTruthy();
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parseUsecase(d.db as never, code);
 }
 const node = (nodes: AnyNode[], id: string) => nodes.find((n) => n.id === id)!;

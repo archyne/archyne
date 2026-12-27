@@ -3,6 +3,7 @@ import mermaid from "mermaid";
 import { add, canonicalIds, move, parse, serialize, withValue } from "./pie";
 import type { AnyNode, PiPictureData, PiSliceData } from "../types";
 import { pieSlices } from "../../render/pie";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `pie showData
   title Where the time goes
@@ -15,7 +16,7 @@ const DOC = `pie showData
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const slice = (nodes: AnyNode[], label: string) => nodes.find((n) => n.data.label === label)!;

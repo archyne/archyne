@@ -3646,7 +3646,7 @@ body.resizing-side {
 .preview-error {
   color: var(--error);
   font-size: 12px;
-  white-space: pre-line;
+  white-space: pre-wrap;
 }
 
 /* The preview, out of the side panel and across the window. */
@@ -4747,6 +4747,7 @@ body.resizing-side {
   line-height: 1.35;
   padding: 3px 6px;
   border-radius: 4px;
+  text-align: center;
   white-space: nowrap;
   pointer-events: none;
 }

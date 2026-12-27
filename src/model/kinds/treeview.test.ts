@@ -11,6 +11,7 @@ import {
   withNode,
 } from "./treeview";
 import type { AnyNode, TvNodeData } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `treeView-beta
   title Project
@@ -25,7 +26,7 @@ const DOC = `treeView-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const node = (nodes: AnyNode[], label: string) => nodes.find((n) => n.data.label === label)!;

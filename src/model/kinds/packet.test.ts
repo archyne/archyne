@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import { add, canonicalIds, move, parse, serialize, withFieldEdit } from "./packet";
 import type { AnyNode, PkBlockData } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `packet-beta
   title UDP
@@ -14,7 +15,7 @@ const DOC = `packet-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const blocks = (nodes: AnyNode[]) => nodes.filter((n) => n.type === "pkblock");

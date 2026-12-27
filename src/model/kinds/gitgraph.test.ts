@@ -16,6 +16,7 @@ import {
 } from "./gitgraph";
 import type { AnyNode, FlowEdge, GitBranchNode, GitCommitNode } from "../types";
 import { GT } from "../../render/gitgraph";
+import { readMermaid } from "../fromMermaid";
 
 const GRAPH = `gitGraph
   commit id: "init"
@@ -56,15 +57,12 @@ type MermaidCommit = {
 /** What Mermaid makes of `code`: its commits in order, and its lanes. */
 async function mermaids(code: string) {
   await expect(mermaid.parse(code)).resolves.toBeTruthy();
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
-  const db = d.db as unknown as {
-    getCommitsArray(): MermaidCommit[];
-    getBranchesAsObjArray(): Array<{ name: string }>;
+  const d = await readMermaid(mermaid, code);
+  const model = d.model as unknown as {
+    commits: MermaidCommit[];
+    branches: Array<{ name: string }>;
   };
-  return {
-    commits: db.getCommitsArray(),
-    lanes: db.getBranchesAsObjArray().map((b) => b.name),
-  };
+  return { commits: model.commits, lanes: model.branches.map((b) => b.name) };
 }
 
 /** Mermaid takes `code`, and this reads the history and the lanes it does. */

@@ -7,7 +7,10 @@ import { CodePanel } from "./CodePanel";
 // Mermaid is ~2 MB and draws by measuring text, which jsdom cannot do; the
 // panel's own behaviour is what is under test, so the drawing is stubbed.
 vi.mock("../model/mermaidRender", () => ({
-  renderWithMermaid: vi.fn(async () => ({ svg: `<svg data-testid="drawn"></svg>` })),
+  renderWithMermaid: vi.fn(async () => ({
+    svg: `<svg data-testid="drawn"></svg>`,
+    warnings: [],
+  })),
 }));
 
 // CodeMirror wants a real layout to mount into.

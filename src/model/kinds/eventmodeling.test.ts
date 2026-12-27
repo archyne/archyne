@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import {
   addFrame,
@@ -12,6 +12,7 @@ import {
 } from "./eventmodeling";
 import { emLayout, EM_ENTITY, type EmFrameIn } from "../../render/eventmodeling";
 import type { AnyNode, EmFrameData, FlowEdge } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `eventmodeling
   %% the cart
@@ -33,40 +34,27 @@ gwt 02 given evt ItemAdded
   then evt ItemAdded
 `;
 
-interface MBox {
-  frame: { name: string; entityIdentifier: string };
-  x: number;
-  dimension: { width: number; height: number };
-  swimlane: { index: number; label: string; y: number; height: number };
-}
-interface MState {
-  boxes: MBox[];
-  relations: Array<{ sourceBox: MBox; targetBox: MBox }>;
-  sortedSwimlanesArray: Array<{ index: number; label: string; y: number; height: number }>;
-}
-
-beforeAll(() => {
-  // jsdom lays nothing out; Mermaid measures its text with getBBox.
-  (
-    globalThis as unknown as { SVGElement: { prototype: Record<string, unknown> } }
-  ).SVGElement.prototype.getBBox = function (this: Element) {
-    return { x: 0, y: 0, width: (this.textContent ?? "").length * 8, height: 19 };
-  };
-});
-
-/** Mermaid's own layout of a file. */
-async function mermaids(code: string): Promise<MState> {
-  await expect(mermaid.parse(code)).resolves.toBeTruthy();
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
-  return (d.db as unknown as { getState(): MState }).getState();
+/**
+ * Where Mermaid 12.4 put a file's frames, drawn with letters 8 wide: each
+ * one's name, place and size, the links between them, and the lanes. Mermaid
+ * 13, which lays out alike, does not say where.
+ */
+interface Layout {
+  boxes: Array<[name: string, x: number, y: number, w: number, h: number]>;
+  relations: string[];
+  lanes: Array<[label: string, y: number, height: number]>;
 }
 
 /** Ours, laid out with Mermaid's box sizes so the places can be compared. */
-async function agrees(code: string, places = true) {
-  const m = await mermaids(code);
+async function agrees(code: string, m: Layout, places = true) {
+  await expect(mermaid.parse(code)).resolves.toBeTruthy();
+  const { model } = await readMermaid(mermaid, code);
   const read = readEm(code);
   const fs = read.stmts.filter((s) => s.kind === "frame");
-  expect(fs.map((f) => f.fid)).toEqual(m.boxes.map((b) => b.frame.name));
+  expect(fs.map((f) => f.fid)).toEqual(
+    (model!.frames as Array<{ id: string }>).map((f) => f.id),
+  );
+  expect(fs.map((f) => f.fid)).toEqual(m.boxes.map(([name]) => name));
   const byFid = new Map(fs.map((f) => [f.fid, `f${f.fid}`]));
   const input: EmFrameIn[] = fs.map((f) => ({
     id: `f${f.fid}`,
@@ -75,20 +63,14 @@ async function agrees(code: string, places = true) {
     reset: f.reset,
     sources: f.refs.length ? f.refs.map((r) => byFid.get(r) ?? `?${r}`) : null,
   }));
-  const size = new Map(
-    m.boxes.map((b) => [`f${b.frame.name}`, { w: b.dimension.width, h: b.dimension.height }]),
-  );
+  const size = new Map(m.boxes.map(([name, , , w, h]) => [`f${name}`, { w, h }]));
   const ours = emLayout(input, (f) => size.get(f.id)!);
-  expect(ours.relations.map((r) => `${r.source}>${r.target}`)).toEqual(
-    m.relations.map((r) => `f${r.sourceBox.frame.name}>f${r.targetBox.frame.name}`),
-  );
-  expect(ours.lanes.map((l) => [l.label, l.y, l.height])).toEqual(
-    m.sortedSwimlanesArray.map((l) => [l.label, l.y, l.height]),
-  );
-  for (const b of m.boxes) {
+  expect(ours.relations.map((r) => `${r.source}>${r.target}`)).toEqual(m.relations);
+  expect(ours.lanes.map((l) => [l.label, l.y, l.height])).toEqual(m.lanes);
+  for (const [name, x, y] of m.boxes) {
     if (!places) break;
-    const o = ours.boxes.get(`f${b.frame.name}`)!;
-    expect([b.frame.name, o.x, o.y]).toEqual([b.frame.name, b.x, b.swimlane.y + 15]);
+    const o = ours.boxes.get(`f${name}`)!;
+    expect([name, o.x, o.y]).toEqual([name, x, y]);
   }
 }
 
@@ -103,18 +85,83 @@ describe("reading", () => {
         "tf 07 evt Payments.Paid",
         "tf 07 evt Paid",
       ),
+      {
+        boxes: [
+          ["01", 250, 15, 176, 100],
+          ["02", 356, 295, 272, 100],
+          ["03", 558, 451, 168, 100],
+          ["04", 656, 295, 240, 116],
+          ["05", 826, 15, 160, 100],
+          ["06", 916, 155, 128, 100],
+          ["07", 974, 451, 128, 100],
+        ],
+        relations: ["f01>f02", "f02>f03", "f03>f04", "f01>f06", "f03>f06", "f06>f07"],
+        lanes: [
+          ["UI/Automation", 0, 130],
+          ["UI/A: Shop", 140, 130],
+          ["Command/Read Model", 280, 146],
+          ["Events", 436, 130],
+        ],
+      },
     );
-    await agrees("eventmodeling\n  tf 01 ui A\n  tf 02 ui B\n  tf 03 ui C\n");
+    await agrees("eventmodeling\n  tf 01 ui A\n  tf 02 ui B\n  tf 03 ui C\n", {
+      boxes: [
+        ["01", 250, 15, 104, 100],
+        ["02", 364, 15, 104, 100],
+        ["03", 478, 15, 104, 100],
+      ],
+      relations: [],
+      lanes: [["UI/Automation", 0, 130]],
+    });
     await agrees(
       "eventmodeling\ntf 01 rmo A\ntf 02 ui B\ntf 03 cmd C ->> 02\ntf 04 evt D ->> 03\ntf 05 rmo E ->> 04\n",
+      {
+        boxes: [
+          ["01", 250, 155, 104, 100],
+          ["02", 284, 15, 104, 100],
+          ["03", 318, 155, 104, 100],
+          ["04", 352, 295, 104, 100],
+          ["05", 386, 155, 104, 100],
+        ],
+        relations: ["f01>f02", "f02>f03", "f03>f04", "f04>f05"],
+        lanes: [
+          ["UI/Automation", 0, 130],
+          ["Command/Read Model", 140, 130],
+          ["Events", 280, 130],
+        ],
+      },
       // Places apart: see the next test.
       false,
     );
     // A `->>` to a frame written later, or to none, is not drawn, and keeps
     // the frame from one drawn from order.
-    await agrees("eventmodeling\ntf 01 ui A\ntf 02 cmd B ->> 03\ntf 03 evt C ->> 09\n");
+    await agrees("eventmodeling\ntf 01 ui A\ntf 02 cmd B ->> 03\ntf 03 evt C ->> 09\n", {
+      boxes: [
+        ["01", 250, 15, 104, 100],
+        ["02", 284, 155, 104, 100],
+        ["03", 318, 295, 104, 100],
+      ],
+      relations: [],
+      lanes: [
+        ["UI/Automation", 0, 130],
+        ["Command/Read Model", 140, 130],
+        ["Events", 280, 130],
+      ],
+    });
     // A frame's namespace opens a lane of its own.
-    await agrees("eventmodeling\ntf 01 ui A\ntf 02 evt Shop.B\ntf 03 ui Shop.C\n");
+    await agrees("eventmodeling\ntf 01 ui A\ntf 02 evt Shop.B\ntf 03 ui Shop.C\n", {
+      boxes: [
+        ["01", 250, 15, 104, 100],
+        ["02", 284, 295, 104, 100],
+        ["03", 318, 155, 104, 100],
+      ],
+      relations: ["f01>f02", "f02>f03"],
+      lanes: [
+        ["UI/Automation", 0, 130],
+        ["UI/A: Shop", 140, 130],
+        ["Stream: Shop", 280, 130],
+      ],
+    });
   });
 
   it("never puts a frame on the one before it in its lane, which Mermaid does", () => {

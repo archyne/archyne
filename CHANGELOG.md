@@ -25,6 +25,27 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Changed
+
+- **Mermaid 13.** The preview, and an export drawn by Mermaid, have its new look:
+  the colours, the rounded links, the labels as real text. A file that asks for
+  the old one says `theme: classic` or `theme: classic-dark`. The canvas draws
+  as it did, and `archyne-render` still takes Mermaid 11 and 12 as well.
+- A `\n` written in a label breaks the line on the canvas and in the exports, in
+  every family, as it does in Mermaid 13.
+- A label in braces, `a@{ label: "**x**" }`, is bold only with
+  `labelType: markdown`, or in backticks: Mermaid 13 no longer takes it for
+  markdown by itself. Archyne writes `labelType`, which 11 and 12 read too.
+- A formula Mermaid cannot read no longer costs the whole preview: the diagram is
+  drawn with the formula as it is written, and what is wrong is said under it.
+
+### Fixed
+
+- A state edited in a composite state with several regions is written in its own
+  region. In the last one, where it went, Mermaid 13 moves the state there.
+- A label of several lines on a link is centred on the canvas, as it is in the
+  exports.
+
 ## [2.3.0] — 2026-12-27
 
 ### Added

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import { add, canonicalIds, inside, move, parse, serialize, withValue } from "./treemap";
 import type { AnyNode, TmBoxData } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `treemap-beta
 title Budget
@@ -17,7 +18,7 @@ title Budget
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const box = (nodes: AnyNode[], label: string) => nodes.find((n) => n.data.label === label)!;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { renderWithMermaid } from "../model/mermaidRender";
-import { explainRenderError } from "../labelFaults";
+import { explainWarnings } from "../labelFaults";
 import { t } from "../i18n";
 
 /**
@@ -16,6 +16,13 @@ import { t } from "../i18n";
  * three when a read-only diagram fills the canvas beside the Preview tab.
  */
 let previews = 0;
+
+function say(host: HTMLElement, message: string): void {
+  const div = document.createElement("div");
+  div.className = "preview-error";
+  div.textContent = message;
+  host.appendChild(div);
+}
 
 /**
  * Render Mermaid code with Mermaid's own renderer.
@@ -37,17 +44,17 @@ export function MermaidPreview({ code, className = "" }: { code: string; classNa
     // Renders are async and racy; only the newest one may write to the DOM.
     const seq = ++seqRef.current;
     renderWithMermaid(`preview-${instance}-${seq}`, code)
-      .then(({ svg }) => {
-        if (seq === seqRef.current && ref.current) ref.current.innerHTML = svg;
+      .then(async ({ svg, warnings }) => {
+        const message = await explainWarnings(warnings, code);
+        if (seq !== seqRef.current || !ref.current) return;
+        ref.current.innerHTML = svg;
+        if (message) say(ref.current, message);
       })
-      .catch(async (err: unknown) => {
-        const message = await explainRenderError(err, code);
+      .catch((err: unknown) => {
         if (seq !== seqRef.current || !ref.current) return;
         ref.current.textContent = "";
-        const div = document.createElement("div");
-        div.className = "preview-error";
-        div.textContent = t("panel.cannotRender", { message });
-        ref.current.appendChild(div);
+        const message = err instanceof Error ? err.message : String(err);
+        say(ref.current, t("panel.cannotRender", { message }));
       });
     // `instance` never changes; it is listed because the effect reads it.
   }, [code, instance]);

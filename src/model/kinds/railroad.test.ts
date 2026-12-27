@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import { add, canonicalIds, move, parse, rules, serialize, withDefinition } from "./railroad";
 import type { AnyNode, RrRuleData } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `railroad-beta
   title Numbers
@@ -13,7 +14,7 @@ const DOC = `railroad-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const rule = (nodes: AnyNode[], name: string) =>
