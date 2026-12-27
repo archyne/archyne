@@ -86,13 +86,32 @@ CSS class names and internal store shape are _not_ public API.
   with their notes. Before, a group was left out and a column came back empty. The
   classes come along to a diagram that has not got them, and a branch is pasted
   under the idea that is selected.
+- **`npx archyne mcp`**, the MCP server in the npm package. An agent gets it with
+  `claude mcp add archyne -- npx -y archyne mcp`; before, it took a clone of the
+  repository.
+- **An agent sees the diagram and edits part of it.** Two tools more in the MCP
+  server: `draw_diagram` returns a PNG, and `edit_diagram` renames, moves, removes,
+  adds or replaces, touching only the lines it is about. Before, an agent wrote
+  the whole file again and could not look at the result.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
+
+### Changed
+
+- `npx archyne` installs Archyne and nothing else: 100 MB instead of 800. The
+  libraries it uses were in it already, and npm fetched them all a second time.
+  What it carries is listed in the package's `sbom.json`.
+- The desktop app takes 420 MB on Windows once installed, and took 1130, for the
+  same reason. The installers are smaller on every system.
 
 ### Fixed
 
 - The list of keyboard shortcuts, when it is longer than the window, is scrolled
   with the arrow keys. It took a mouse.
+- A diagram an agent wrote again kept its layout and lost the look of its nodes and
+  links, and the icons imported into it.
+- The words of a C4 diagram, in an SVG opened outside a browser, were dark on
+  dark.
 - A node copied from inside a group was pasted far from where it stood, and
   pasting twice put the second copy over the first.
 - Nodes pasted into another kind of diagram were written nowhere, and left their

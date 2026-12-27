@@ -60,5 +60,12 @@ colour.
 
 --------------------------------------------------------------------------------
 
+Selawik (https://github.com/microsoft/Selawik), Copyright 2015 Microsoft
+Corporation, with Reserved Font Name Selawik, is licensed under the SIL Open Font
+License 1.1: see mcp/fonts/LICENSE.txt, and dist-mcp/fonts/LICENSE.txt in the npm
+package. The MCP server writes the labels of its pictures with it.
+
+--------------------------------------------------------------------------------
+
 Licences for the packages Archyne depends on are listed in
 THIRD-PARTY-NOTICES.md.

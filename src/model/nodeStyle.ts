@@ -116,6 +116,22 @@ export function patchNodeStyles(code: string, map: NodeStyleMap): string {
 }
 
 /**
+ * Carry the looks across a rewrite that dropped the line, for the nodes that
+ * still exist: the bargain `carryOverPositions` strikes for places.
+ */
+export function carryOverNodeStyles(
+  oldCode: string,
+  newCode: string,
+  currentIds: Iterable<string>,
+): string {
+  if (readNodeStyles(newCode)) return newCode;
+  const old = Object.entries(readNodeStyles(oldCode) ?? {});
+  const alive = new Set(currentIds);
+  const kept = old.filter(([id]) => alive.has(id));
+  return kept.length > 0 ? patchNodeStyles(newCode, Object.fromEntries(kept)) : newCode;
+}
+
+/**
  * The drawable half of a node's `style` declarations.
  *
  * The shape takes fill and stroke; the label takes the rest. Mermaid makes

@@ -11,6 +11,7 @@ export default tseslint.config(
     ignores: [
       "dist/**",
       "dist-host/**",
+      "dist-mcp/**",
       // The VS Code that tests/e2e-vscode-ai.mts downloads: thousands of
       // minified files, enough to run the linter out of memory.
       ".vscode-test/**",

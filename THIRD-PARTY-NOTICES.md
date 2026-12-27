@@ -55,6 +55,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | @esbuild/win32-arm64@0.28.2 | MIT |  |
 | @esbuild/win32-ia32@0.28.2 | MIT |  |
 | @esbuild/win32-x64@0.28.2 | MIT | https://github.com/evanw/esbuild |
+| @exodus/bytes@1.16.0 | MIT | https://github.com/ExodusOSS/bytes |
 | @hono/node-server@2.1.8 | MIT | https://github.com/honojs/node-server |
 | @huggingface/jinja@0.5.10 | MIT | https://github.com/huggingface/huggingface.js |
 | @huggingface/tokenizers@0.2.0 | Apache-2.0 | https://github.com/huggingface/tokenizers.js |
@@ -111,6 +112,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | @protobufjs/path@1.1.2 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/pool@1.1.0 | BSD-3-Clause | https://github.com/dcodeIO/protobuf.js |
 | @protobufjs/utf8@1.1.2 | BSD-3-Clause | https://github.com/protobufjs/protobuf.js |
+| @resvg/resvg-wasm@2.6.2 | MPL-2.0 | git@github.com:yisibl/resvg-js |
 | @types/d3@7.4.3 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/d3-array@3.2.2 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 | @types/d3-axis@3.0.6 | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
@@ -154,10 +156,13 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | adm-zip@0.6.1 | MIT | https://github.com/cthackers/adm-zip |
 | ajv@8.20.0 | MIT | ajv-validator/ajv |
 | ajv-formats@3.0.1 | MIT | https://github.com/ajv-validator/ajv-formats |
+| bcp-47@3.0.1 | MIT | wooorm/bcp-47 |
+| bcp-47-match@3.0.0 | MIT | wooorm/bcp-47-match |
 | body-parser@2.4.0 | MIT | expressjs/body-parser |
 | bytes@3.1.2 | MIT | visionmedia/bytes.js |
 | call-bind-apply-helpers@1.0.2 | MIT | https://github.com/ljharb/call-bind-apply-helpers |
 | call-bound@1.0.4 | MIT | https://github.com/ljharb/call-bound |
+| character-entities@2.0.2 | MIT |  |
 | chevrotain@13.2.0 | Apache-2.0 | git://github.com/Chevrotain/chevrotain |
 | classcat@5.0.5 | MIT | jorgebucaran/classcat |
 | codemirror@6.0.2 | MIT | https://github.com/codemirror/basic-setup |
@@ -216,8 +221,10 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | d3-transition@3.0.1 | ISC | https://github.com/d3/d3-transition |
 | d3-zoom@3.0.0 | ISC | https://github.com/d3/d3-zoom |
 | dagre-d3-es@7.0.14 | MIT | https://github.com/tbo47/dagre-es |
+| data-urls@8.0.0 | MIT | https://github.com/jsdom/data-urls |
 | dayjs@1.11.23 | MIT | https://github.com/iamkun/dayjs |
 | debug@4.4.3 | MIT | git://github.com/debug-js/debug |
+| decimal.js@10.6.0 | MIT | https://github.com/MikeMcl/decimal.js |
 | define-data-property@1.1.4 | MIT | https://github.com/ljharb/define-data-property |
 | define-properties@1.2.1 | MIT | git://github.com/ljharb/define-properties |
 | delaunator@5.1.0 | ISC | https://github.com/mapbox/delaunator |
@@ -228,6 +235,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | ee-first@1.1.1 | MIT | jonathanong/ee-first |
 | elkjs@0.12.2 | EPL-2.0 OR GPL-3.0-or-later | https://github.com/kieler/elkjs |
 | encodeurl@2.0.0 | MIT | pillarjs/encodeurl |
+| entities@9.0.0 | BSD-2-Clause | https://github.com/fb55/entities |
 | es-define-property@1.0.1 | MIT | https://github.com/ljharb/es-define-property |
 | es-errors@1.3.0 | MIT | https://github.com/ljharb/es-errors |
 | es-object-atoms@1.1.2 | MIT | https://github.com/ljharb/es-object-atoms |
@@ -260,6 +268,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | has-symbols@1.1.0 | MIT | git://github.com/inspect-js/has-symbols |
 | hasown@2.0.4 | MIT | https://github.com/inspect-js/hasOwn |
 | hono@4.13.28 | MIT | https://github.com/honojs/hono |
+| html-encoding-sniffer@7.0.0 | MIT | https://github.com/jsdom/html-encoding-sniffer |
 | http-errors@2.0.1 | MIT | jshttp/http-errors |
 | iconv-lite@0.6.3 | MIT | https://github.com/pillarjs/iconv-lite |
 | iconv-lite@0.7.3 | MIT | https://github.com/pillarjs/iconv-lite |
@@ -269,9 +278,14 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | internmap@2.0.3 | ISC | https://github.com/mbostock/internmap |
 | ip-address@10.7.4 | MIT | https://github.com/beaugunderson/ip-address |
 | ipaddr.js@1.9.1 | MIT | git://github.com/whitequark/ipaddr.js |
+| is-alphabetical@2.0.1 | MIT | wooorm/is-alphabetical |
+| is-alphanumerical@2.0.1 | MIT | wooorm/is-alphanumerical |
+| is-decimal@2.0.1 | MIT | wooorm/is-decimal |
+| is-potential-custom-element-name@1.0.1 | MIT | https://github.com/mathiasbynens/is-potential-custom-element-name |
 | is-promise@4.0.0 | MIT | https://github.com/then/is-promise |
 | isexe@2.0.0 | ISC | https://github.com/isaacs/isexe |
 | jose@6.2.10 | MIT | panva/jose |
+| jsdom@31.3.0 | MIT | https://github.com/jsdom/jsdom |
 | json-schema-traverse@1.0.0 | MIT | https://github.com/epoberezkin/json-schema-traverse |
 | json-schema-typed@8.0.2 | BSD-2-Clause | https://github.com/RemyRylan/json-schema-typed |
 | katex@0.18.10 | MIT | https://github.com/KaTeX/KaTeX |
@@ -280,6 +294,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | layout-base@2.0.1 | MIT | https://github.com/iVis-at-Bilkent/layout-base |
 | lodash-es@4.18.1 | MIT | lodash/lodash |
 | long@5.3.2 | Apache-2.0 | https://github.com/dcodeIO/long.js |
+| lru-cache@11.6.6 | BlueOak-1.0.0 | git://github.com/isaacs/node-lru-cache |
 | marked@16.4.2 | MIT | git://github.com/markedjs/marked |
 | matcher@4.0.0 | MIT | sindresorhus/matcher |
 | math-intrinsics@1.1.0 | MIT | https://github.com/es-shims/math-intrinsics |
@@ -300,6 +315,8 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | onnxruntime-node@1.30.0 | MIT | https://github.com/Microsoft/onnxruntime |
 | onnxruntime-web@1.31.0-dev.20260914-8d85527a0 | MIT | https://github.com/Microsoft/onnxruntime |
 | package-manager-detector@1.8.0 | MIT | https://github.com/antfu-collective/package-manager-detector |
+| parse5@8.1.1 | MIT | git://github.com/inikulin/parse5 |
+| parse5-parser-stream@8.1.1 | MIT | git://github.com/inikulin/parse5 |
 | parseurl@1.3.3 | MIT | pillarjs/parseurl |
 | path-data-parser@0.1.0 | MIT | https://github.com/pshihn/path-data-parser |
 | path-key@3.1.1 | MIT | sindresorhus/path-key |
@@ -310,6 +327,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | points-on-path@0.2.1 | MIT | https://github.com/pshihn/points-on-path |
 | protobufjs@7.6.6 | BSD-3-Clause | protobufjs/protobuf.js |
 | proxy-addr@2.0.8 | MIT | jshttp/proxy-addr |
+| punycode@2.3.1 | MIT | https://github.com/mathiasbynens/punycode.js |
 | qs@6.16.1 | BSD-3-Clause | https://github.com/ljharb/qs |
 | range-parser@1.3.0 | MIT | jshttp/range-parser |
 | raw-body@3.0.2 | MIT | stream-utils/raw-body |
@@ -322,6 +340,7 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | router@2.2.0 | MIT | pillarjs/router |
 | rw@1.3.3 | BSD-3-Clause | http://github.com/mbostock/rw |
 | safer-buffer@2.1.2 | MIT | https://github.com/ChALkeR/safer-buffer |
+| saxes@6.0.0 | ISC | https://github.com/lddubeau/saxes |
 | scheduler@0.28.0 | MIT | https://github.com/react/react |
 | semver@7.8.6 | ISC | https://github.com/npm/node-semver |
 | semver@7.8.6 | ISC | https://github.com/npm/node-semver |
@@ -340,18 +359,29 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | style-mod@4.1.3 | MIT | https://github.com/marijnh/style-mod |
 | stylis@4.4.0 | MIT | https://github.com/thysultan/stylis.js |
 | tinyexec@1.3.1 | MIT | https://github.com/tinylibs/tinyexec |
+| tldts@7.6.10 | MIT | ssh://git@github.com/remusao/tldts |
+| tldts-core@7.6.10 | MIT | ssh://git@github.com/remusao/tldts |
 | toidentifier@1.0.1 | MIT | component/toidentifier |
+| tough-cookie@6.1.1 | BSD-3-Clause | git://github.com/salesforce/tough-cookie |
+| tr46@7.0.0 | MIT | https://github.com/jsdom/tr46 |
 | ts-dedent@2.3.0 | MIT | https://github.com/tamino-martinius/node-ts-dedent |
 | tslib@2.8.1 | 0BSD | https://github.com/Microsoft/tslib |
 | tsx@4.23.16 | MIT | privatenumber/tsx |
 | type-fest@0.20.2 | (MIT OR CC0-1.0) | sindresorhus/type-fest |
 | type-is@2.1.0 | MIT | jshttp/type-is |
+| undici@8.14.1 | MIT | https://github.com/nodejs/undici |
 | undici-types@8.9.0 | MIT | https://github.com/nodejs/undici |
 | unpipe@1.0.0 | MIT | stream-utils/unpipe |
 | vary@1.1.2 | MIT | jshttp/vary |
 | w3c-keyname@2.2.8 | MIT | https://github.com/marijnh/w3c-keyname |
+| w3c-xmlserializer@6.0.0 | MIT | https://github.com/jsdom/w3c-xmlserializer |
+| webidl-conversions@8.0.1 | BSD-2-Clause | https://github.com/jsdom/webidl-conversions |
+| whatwg-mimetype@5.0.0 | MIT | jsdom/whatwg-mimetype |
+| whatwg-url@17.3.2 | MIT | https://github.com/jsdom/whatwg-url |
 | which@2.0.2 | ISC | git://github.com/isaacs/node-which |
 | wrappy@1.0.2 | ISC | https://github.com/npm/wrappy |
+| xml-name-validator@5.0.0 | Apache-2.0 | jsdom/xml-name-validator |
+| xmlchars@2.2.0 | MIT | https://github.com/lddubeau/xmlchars |
 | zod@4.6.7 | MIT | https://github.com/colinhacks/zod |
 | zod-to-json-schema@3.25.2 | ISC | https://github.com/StefanTerdell/zod-to-json-schema |
 | zustand@5.1.1 | MIT | https://github.com/pmndrs/zustand |
@@ -375,6 +405,9 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
   pre-processing. Archyne ships and runs the browser WASM build of
   Transformers.js, which never loads them, so their licences never reach the
   delivered application.
+- **@resvg/resvg-wasm** (MPL-2.0) makes the PNG that the MCP server returns. It is
+  used unmodified, as published, and its source is at
+  <https://github.com/yisibl/resvg-js>.
 - Icon collections (**logos**, **simple-icons**: CC0-1.0; **devicon**,
   **tabler**: MIT; **carbon**: Apache-2.0) are openly licensed. The vendor
   logos they depict remain trademarks of their respective owners and are

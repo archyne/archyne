@@ -2,6 +2,10 @@ node_modules
 dist
 # The host half of Generate, built by `npm run build:host` (vite.host.config.ts).
 dist-host
+# The MCP server that the npm package carries (scripts/build-mcp.mjs).
+dist-mcp
+# The manifest as it was, while npm packs (scripts/pack-manifest.mjs).
+package.json.before-pack
 
 # VS Code downloaded by @vscode/test-electron for tests/e2e-vscode-ai.mts.
 .vscode-test

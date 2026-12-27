@@ -61,6 +61,7 @@ jobs:
       - run: npm run audit
       - run: npm run notices:check
       - run: npm run mcp:smoke
+      - run: npm run test:package
 
   # Created as a draft so nobody can download a release whose installers are
   # still building. The last job flips it live once every asset is attached.
