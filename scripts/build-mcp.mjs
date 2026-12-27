@@ -46,8 +46,12 @@ const noSyncXhr = {
  */
 const LEFT_OUT = {
   "@huggingface/transformers": "export {};",
-  undici:
-    "module.exports = { getGlobalDispatcher: () => null, Dispatcher: class {}, DecoratorHandler: class {} };",
+  undici: `module.exports = {
+    getGlobalDispatcher: () => null,
+    interceptors: { decompress: () => (dispatch) => dispatch },
+    Dispatcher: class {},
+    DecoratorHandler: class {},
+  };`,
 };
 const leaveOut = {
   name: "leave-out",
