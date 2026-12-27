@@ -271,6 +271,15 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      # A link's colour, width and motion, from the inspector to the file, the
+      # canvas and an exported picture. A head is a `<marker>` found by name,
+      # and one whose name does not match is a line with no arrow, not an error.
+      - name: A link looks as its file says
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:links
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The router and the label placer have unit tests, and those check the
       # rules on cases written to exercise them. This checks the thing the
       # rules exist for, on every diagram the repo ships: that nothing a

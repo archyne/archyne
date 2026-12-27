@@ -103,7 +103,8 @@ import {
 } from "./boxModel";
 import { ACTOR_PATH } from "./actorPath";
 import { onCanvas, onFilled, unpainted } from "./ground";
-import { markerDefs } from "./markers";
+import { markerDefs, markerId } from "./markers";
+import { FLOW_DASH, FLOW_SECONDS, headScale, linkPaint, linkWeight } from "../model/linkStyle";
 import { blockFrames, messageRows, sequenceGeometry } from "./sequence";
 import { pointsAttr, shapeGeometry } from "./shapes";
 
@@ -1037,7 +1038,12 @@ function groupMarkup(node: AnyNode, w: number, h: number, ink: Ink): string {
  * could go, down to the padding: a label placed clear of a box and then drawn
  * wider than the space claimed for it is back to overlapping the box.
  */
-function edgeLabelMarkup(text: string, at: { x: number; y: number }, markdown = false): string {
+function edgeLabelMarkup(
+  text: string,
+  at: { x: number; y: number },
+  markdown = false,
+  colour?: string,
+): string {
   if (!text) return "";
   const { w, h } = plateSize(text, markdown);
   const lines = labelRuns(text, markdown);
@@ -1056,7 +1062,7 @@ function edgeLabelMarkup(text: string, at: { x: number; y: number }, markdown = 
   return (
     `<g transform="translate(${n(at.x - w / 2)},${n(at.y - h / 2)})">` +
     `<rect class="el-bg" x="0" y="0" width="${n(w)}" height="${n(h)}" rx="4"/>` +
-    `<text class="el" x="${n(w / 2)}" y="${n(y)}" text-anchor="middle" dominant-baseline="central">${body}</text>` +
+    `<text class="el" x="${n(w / 2)}" y="${n(y)}" text-anchor="middle" dominant-baseline="central"${colour ? ` style="fill:${esc(colour)}"` : ""}>${body}</text>` +
     `</g>`
   );
 }
@@ -1079,14 +1085,22 @@ const EDGE_WEIGHT = 1.5;
  * plain closed arrowhead wherever the model uses it — a flowchart's, a state's,
  * a C4 relationship's — so it is drawn as `arch-arrow`, at whichever end has it.
  */
-function edgeAttrs(edge: FlowEdge): string {
+function edgeAttrs(edge: FlowEdge, classDefs: ClassDefs = {}, heads?: Set<string>): string {
+  // Read from what the link says rather than from the edge, which was painted
+  // for the canvas's theme and not for this picture's.
+  const paint = linkPaint(edge.data, classDefs);
+  const own = { colour: paint.stroke, scale: headScale(paint.width ?? linkWeight(edge.data)) };
   // Flowchart edges carry their arrowhead as an object, not a marker id;
   // map it to the plain arrow so `<-->` keeps both heads.
   const named = (m: unknown) => {
     if (typeof m === "string" && m) {
+      // One with a colour or a size of its own is needed among the `<defs>`.
+      if (m.includes("__")) heads?.add(m);
       return m;
     } else if (typeof m === "object" && m) {
-      return "arch-arrow";
+      const id = markerId("arch-arrow", own);
+      if (id.includes("__")) heads?.add(id);
+      return id;
     } else {
       return null;
     }
@@ -1109,15 +1123,21 @@ function edgeAttrs(edge: FlowEdge): string {
   const fallback = !end && !start && !headless ? "arch-arrow" : null;
   const drawn = edge.style as
     { strokeDasharray?: string; strokeWidth?: number | string } | undefined;
-  const dash = drawn?.strokeDasharray;
-  // A thick link (`==>`). Inline, since `.e` states the ordinary weight.
-  const weight = Number(drawn?.strokeWidth);
+  const dash = paint.flow ? FLOW_DASH : (paint.dash ?? drawn?.strokeDasharray);
+  // Inline, since `.e` states the ordinary colour and weight, and a class
+  // wins over an attribute.
+  const weight = paint.width ?? Number(drawn?.strokeWidth);
+  const css = [
+    ...(paint.stroke ? [`stroke:${paint.stroke}`] : []),
+    ...(weight > 0 && weight !== EDGE_WEIGHT ? [`stroke-width:${n(weight)}`] : []),
+    ...(paint.opacity ? [`opacity:${paint.opacity}`] : []),
+  ].join(";");
 
   return (
     (end || fallback ? ` marker-end="url(#${end ?? fallback})"` : "") +
     (start ? ` marker-start="url(#${start})"` : "") +
     (dash ? ` stroke-dasharray="${esc(String(dash))}"` : "") +
-    (weight > 0 && weight !== EDGE_WEIGHT ? ` style="stroke-width:${n(weight)}"` : "")
+    (css ? ` style="${esc(css)}"` : "")
   );
 }
 
@@ -1669,11 +1689,13 @@ export function renderSvg(
   const groupLayer = drawNodes(nodes.filter((node) => isGroup(node)));
   const nodeLayer = drawNodes(nodes.filter((node) => !isGroup(node)));
 
+  const heads = new Set<string>();
   const edgeMarkup = edges
     .map((edge) => {
       const points = routes.get(edge.id);
       if (!points || points.length < 2) return "";
-      return `<path class="e" data-id="${esc(edge.id)}" d="${roundedPolyline(points)}"${edgeAttrs(edge)}/>`;
+      const { flow } = linkPaint(edge.data, ink.classDefs);
+      return `<path class="e${flow ? ` flow-${flow}` : ""}" data-id="${esc(edge.id)}" d="${roundedPolyline(points)}"${edgeAttrs(edge, ink.classDefs, heads)}/>`;
     })
     .join("");
 
@@ -1686,7 +1708,12 @@ export function renderSvg(
   const labelMarkup = edges
     .map((edge) => {
       const at = placed.get(edge.id);
-      return at ? edgeLabelMarkup(at.text, at.at, at.markdown) : "";
+      const { color } = onCanvas(
+        { color: linkPaint(edge.data, ink.classDefs).color },
+        theme === "dark",
+        true,
+      );
+      return at ? edgeLabelMarkup(at.text, at.at, at.markdown, color) : "";
     })
     .join("");
 
@@ -1698,6 +1725,16 @@ export function renderSvg(
     `.gf-plain{fill:none;stroke:${c.border};stroke-width:1;stroke-dasharray:none}`,
     `.tt{${wash(TINTS.tableTitle)}}`,
     `.e{fill:none;stroke:${c.edge};stroke-width:${EDGE_WEIGHT}}`,
+    ...(edges.some((e) => linkPaint(e.data, ink.classDefs).flow)
+      ? [
+          `@keyframes link-flow{from{stroke-dashoffset:900}}`,
+          ...(["slow", "fast"] as const).map(
+            (flow) =>
+              `.flow-${flow}{stroke-linecap:round;animation:link-flow ${FLOW_SECONDS[flow]}s linear infinite}`,
+          ),
+          `@media (prefers-reduced-motion:reduce){.e{animation:none}}`,
+        ]
+      : []),
     `.el{fill:${c.edgeLabel};font-family:${NODE_FONT.family};font-size:11px}`,
     `.el-bg{fill:${c.edgeLabelBg}}`,
     // Sequence: the lifelines, the frames a block draws, and a note's plate.
@@ -1737,7 +1774,7 @@ export function renderSvg(
     // Every marker, not only the arrowhead: a class diagram's edges end in
     // diamonds and an ER diagram's in crow's feet, and the same table draws
     // them for the canvas.
-    `<defs>${markerDefs(c.edge, c.markerHollow)}</defs>` +
+    `<defs>${markerDefs(c.edge, c.markerHollow, heads)}</defs>` +
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.

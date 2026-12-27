@@ -495,7 +495,19 @@ class Edit {
       const id = /^\S+\s+([^\s"@]+)@/.exec(textOf(b));
       if (id) linkIds.add(id[1]);
       if (!n) goneLinks.add(links[i]);
-      else if (!this.isSame(b, n)) newLinks.set(links[i], linkText(textOf(n)));
+      else if (!this.isSame(b, n)) {
+        const [text, before] = [linkText(textOf(n)), linkText(textOf(b))];
+        const name = text.slice(0, -before.length);
+        const { item, at } = links[i];
+        // Only given a name: `-- x -->` stays as it is spelled.
+        const same = text.endsWith(before) && /^[^\s@]+@$/.test(name);
+        const here =
+          same &&
+          textOf(item)
+            .slice(...chains.get(item)!.links[at])
+            .trim();
+        newLinks.set(links[i], here ? name + here : text);
+      }
     });
 
     // A link with other ends is written where it was: the links are counted.
@@ -852,7 +864,24 @@ class Edit {
     instead: Map<Item, Item>,
   ) {
     const parse = (it: Item) => /^linkStyle\s+([\d\s,]+?)\s+(\D[\s\S]*)$/.exec(textOf(it));
-    const want = new Set(now.flatMap((n) => parse(n)?.[1].split(",").map(Number) ?? []));
+    /** What the writer says of each link, by number. */
+    const looks = (items: Item[]) =>
+      new Map(
+        items.flatMap((it) => {
+          const m = parse(it);
+          return m ? m[1].split(",").map((i): [number, string] => [Number(i), m[2]]) : [];
+        }),
+      );
+    const want = looks(now);
+    const had = looks(this.was);
+    // The links whose own looks were changed: what the file says of them goes,
+    // and what the writer says now is put in its place.
+    const other = new Set<number>();
+    wasLinks.forEach((b, i) => {
+      const n = this.pairs.get(b);
+      const at = n ? nowLinks.indexOf(n) : -1;
+      if (at >= 0 && had.get(i) !== want.get(at)) other.add(at);
+    });
     // A link with other ends keeps its place, and its looks if it has them.
     const follow = (b: Item) => {
       const n = this.pairs.get(b) ?? instead.get(b);
@@ -863,13 +892,21 @@ class Edit {
     for (const o of old) {
       const m = parse(o);
       if (!m) continue;
-      const at = m[1]
+      const all = m[1]
         .split(",")
         .filter((i) => wasLinks[Number(i)])
         .flatMap((i) => follow(wasLinks[Number(i)]));
+      const at = all.filter((i) => !other.has(i));
+      const indent = indentOf(o.text[0]);
+      // Said of the changed ones alone, and they are all alike still.
+      const [look, ...rest] = new Set(all.map((i) => want.get(i)));
+      if (!at.length && all.length && look && !rest.length && !all.some((i) => told.has(i))) {
+        for (const i of all) told.set(i, [look]);
+        this.changed.set(o, [`${indent}linkStyle ${all.join(",")} ${look}`]);
+        continue;
+      }
       for (const i of at) told.set(i, [...(told.get(i) ?? []), m[2]]);
       if (at.join() === m[1].replace(/\s/g, "")) continue;
-      const indent = indentOf(o.text[0]);
       this.changed.set(o, at.length ? [`${indent}linkStyle ${at.join(",")} ${m[2]}`] : null);
     }
     for (const n of now) {
@@ -1102,6 +1139,16 @@ class Edit {
   private placeFor(n: Item): Anchor {
     const scope = path(n);
     if (this.family.ordered) return this.placeInOrder(n);
+    // `e1@{ … }` right below the link it names: above it, `e1` is a node.
+    const named = this.flow && /^([\w-]+)@\{/.exec(textOf(n))?.[1];
+    const link =
+      named && this.now.find((it) => isLink(it.keys?.[0]) && textOf(it).includes(` ${named}@`));
+    if (link) {
+      const home = this.home.get(link);
+      const below = home && this.lift(home, scope);
+      if (!below) unsure(`where ${named} is`);
+      return below;
+    }
     const sort = (it: Item) =>
       this.styled(it) ? "style" : isLink(it.keys?.[0]) ? "link" : "node";
     const siblings = this.now.filter(

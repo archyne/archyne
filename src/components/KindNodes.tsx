@@ -6,6 +6,7 @@ import { NodeResize } from "./NodeResize";
 import { useSized } from "./useSized";
 
 import { SideHandles } from "./SideHandles";
+import { useGraphView } from "./useGraphView";
 import { useRename } from "./useRename";
 import { boxStyleOf, labelStyleOf, readableLabel, styleProps } from "../model/nodeStyle";
 import { edgeColors, useThemeStore } from "../theme";
@@ -236,15 +237,21 @@ export function MarkerDefs() {
   // colours, so they have to be redrawn when the theme flips.
   useThemeStore((s) => s.resolved);
   const { stroke, hollowFill } = edgeColors();
+  // The heads in a colour or at a size of their own, by name.
+  const { edges } = useGraphView();
+  const used = [...new Set(edges.flatMap((e) => [e.markerStart, e.markerEnd]))].filter(
+    (m): m is string => typeof m === "string" && m.includes("__"),
+  );
   // The canvas adapter over `render/markers.ts`. The eleven definitions live
   // there so the SVG renderer emits the same crow's foot this draws; all that
   // is left here is handing them the theme's two colours and letting React
   // insert the result. `dangerouslySetInnerHTML` is the only way to put an
   // already-serialised SVG subtree into the tree, and what goes in is built
-  // from a table in this repository with no input from a document.
+  // from a table in this repository; the one thing a document has a say in, the
+  // colour of a link's head, is escaped there.
   return (
     <svg style={{ position: "absolute", width: 0, height: 0 }}>
-      <defs dangerouslySetInnerHTML={{ __html: markerDefs(stroke, hollowFill) }} />
+      <defs dangerouslySetInnerHTML={{ __html: markerDefs(stroke, hollowFill, used) }} />
     </svg>
   );
 }

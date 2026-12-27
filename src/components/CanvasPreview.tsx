@@ -269,12 +269,13 @@ export function CanvasPreview({ code }: { code: string }) {
 
   return (
     <ReactFlowProvider>
-      {/* Arrowheads live in a defs block beside the flow, as they do on the
-          canvas — an edge with no marker is an edge with no arrow. */}
-      <MarkerDefs />
       {/* The edge components route from the whole graph, not from their own
           two endpoints, so they need to be told which graph this is. */}
       <StaticGraphProvider graph={{ nodes: graph.nodes, edges: graph.edges, kind: graph.kind }}>
+        {/* Arrowheads live in a defs block beside the flow, as they do on the
+            canvas — an edge with no marker is an edge with no arrow. Told
+            which graph too, for the heads its links colour. */}
+        <MarkerDefs />
         <Flow nodes={graph.nodes} edges={graph.edges} />
       </StaticGraphProvider>
     </ReactFlowProvider>

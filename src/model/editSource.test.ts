@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import mermaid from "mermaid";
 import { parseDiagram, serializeDiagram, type ParsedDiagram } from "./diagram";
 import { editSource } from "./editSource";
+import { withLinkFlow, withLinkStyle } from "./linkStyle";
+import type { LinkInfo } from "./types";
 import { FILES } from "./keepSource.test";
 
 const write = (g: ParsedDiagram) => serializeDiagram({ ...g });
@@ -257,6 +259,94 @@ describe.each(Object.entries(FILES))(
     });
   },
 );
+
+describe("how a link looks", () => {
+  const link =
+    (at: number, change: (link: LinkInfo | undefined) => LinkInfo | undefined): Change =>
+    (g) => {
+      const data = g.edges[at].data!;
+      data.link = change(data.link);
+    };
+  const colour = (at: number, value: string | null) =>
+    link(at, (l) => withLinkStyle(l, "stroke", value));
+
+  it("is said on a line of its own when nothing was", async () => {
+    expect(await edit("flowchart LR\n  A --> B -- x --> C;\n", colour(1, "#f00"))).toBe(
+      "flowchart LR\n  A --> B -- x --> C;\n  linkStyle 1 stroke:#f00\n",
+    );
+  });
+
+  it("changes where it was said", async () => {
+    const code =
+      "flowchart LR\n  linkA --> B --> C\n    linkStyle 1 stroke:#0f0,color:red\n  D\n";
+    expect(await edit(code, colour(1, "#f00"))).toBe(
+      code.replace("stroke:#0f0,color:red", "color:red,stroke:#f00"),
+    );
+  });
+
+  it("parts from the links it was said with", async () => {
+    const code = "flowchart LR\n  A --> B --> C\n  linkStyle 0,1 stroke:#0f0\n  %% end\n";
+    expect(await edit(code, colour(1, "#f00"))).toBe(
+      code.replace(
+        "linkStyle 0,1 stroke:#0f0",
+        "linkStyle 0 stroke:#0f0\n  linkStyle 1 stroke:#f00",
+      ),
+    );
+  });
+
+  it("is taken out, its line with it", async () => {
+    const code = "flowchart LR\n  A --> B --> C\n  linkStyle 1 stroke:#0f0\n  %% end\n";
+    expect(await edit(code, colour(1, null))).toBe(
+      code.replace("  linkStyle 1 stroke:#0f0\n", ""),
+    );
+  });
+
+  it("leaves `linkStyle default` alone", async () => {
+    const code = "flowchart LR\n  A --> B --> C\n  linkStyle default stroke:#00f\n";
+    expect(await edit(code, colour(0, "#f00"))).toBe(`${code}  linkStyle 0 stroke:#f00\n`);
+  });
+
+  it("moves, under a name it is given in its chain", async () => {
+    const code = "flowchart LR\n  A --> B -- x --> C\n  C --> D\n";
+    expect(
+      await edit(
+        code,
+        link(1, (l) => withLinkFlow(l, "fast", "e1")),
+      ),
+    ).toBe(
+      code
+        .replace("  C --> D", '  e1@{ animation: "fast" }\n  C --> D')
+        .replace("B --", "B e1@--"),
+    );
+  });
+
+  it("moves, said below the link and never above it", async () => {
+    // Above, `e1` would be a node.
+    const code = "flowchart LR\n  A[One]\n  subgraph S\n    B --> C\n  end\n  A --> B\n";
+    const said = '  e1@{ animation: "slow" }\n';
+    const slow = (at: number) => link(at, (l) => withLinkFlow(l, "slow", "e1"));
+    expect(await edit(code, slow(1))).toBe(code.replace("A -->", "A e1@-->") + said);
+    expect(await edit(code, slow(0))).toBe(
+      code.replace("B -->", "B e1@-->").replace("  end\n", `  end\n${said}`),
+    );
+  });
+
+  it("moves otherwise, and stops, where its name says so", async () => {
+    const code = "flowchart LR\n  A e1@--> B --> C\n  e1@{ animate: true }\n  C --> D\n";
+    expect(
+      await edit(
+        code,
+        link(0, (l) => withLinkFlow(l, "slow", "e9")),
+      ),
+    ).toBe(code.replace("animate: true", 'animation: "slow"'));
+    expect(
+      await edit(
+        code,
+        link(0, (l) => withLinkFlow(l, undefined, "e9")),
+      ),
+    ).toBe(code.replace("  e1@{ animate: true }\n", ""));
+  });
+});
 
 it("is quick on a large file", async () => {
   const lines = Array.from({ length: 1500 }, (_, i) => `  n${i}[Node ${i}] --> n${i + 1}`);
