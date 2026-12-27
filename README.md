@@ -450,7 +450,7 @@ the other version.
 - **Canvas → code**: structural edits (add/delete/connect/rename/reshape) change
   the lines they are about; dragging a node only rewrites the positions comment. When
   a node changes group the file is written again whole. What the canvas has no control for — `%%` comments,
-  `click`, `linkStyle default`, a state diagram's notes, C4's `UpdateRelStyle` — is carried
+  a `click` that calls a function, `linkStyle default`, a state diagram's notes, C4's `UpdateRelStyle` — is carried
   over beside the line it stood by.
 - **Code → canvas**: the text is parsed with mermaid's own parser, so anything
   mermaid accepts renders on the canvas. Parse errors are shown without destroying
@@ -483,7 +483,9 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
   and explained,
   subgraphs as groups (create/dissolve from the toolbar), and full
   `classDef`/`style` round-trip with color pickers in the inspector. Links have
-  their colour, width and animation there too (`linkStyle`, `e1@{ animation }`).
+  their colour, width and animation there too (`linkStyle`, `e1@{ animation }`),
+  and a node the **address it opens** (`click a href "https://…"`), in the exported
+  SVG as well.
 - **State diagrams** (`stateDiagram-v2`) — states, start/end pseudo-states,
   transitions with labels, composite states as groups (nested transitions
   round-trip correctly).

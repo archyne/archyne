@@ -1524,6 +1524,9 @@ const FORM_EDITORS: Record<FormFamily, React.LazyExoticComponent<() => React.JSX
 };
 
 // A sankey diagram's node and flow fields, loaded with its canvas views.
+const LinkFieldsLazy = lazy(() =>
+  import("./LinkFields").then((m) => ({ default: m.LinkFields })),
+);
 const SankeyNodeFieldsLazy = lazy(() =>
   import("./sankey/SankeyFields").then((m) => ({ default: m.SankeyNodeFields })),
 );
@@ -1654,7 +1657,14 @@ export function Inspector() {
             <BlockNodeFieldsLazy node={node} />
           </Suspense>
         ) : (
-          <NodeFields node={node} />
+          <>
+            <NodeFields node={node} />
+            {/^(shape|state|class)$/.test(node.type ?? "") && (
+              <Suspense fallback={null}>
+                <LinkFieldsLazy node={node} />
+              </Suspense>
+            )}
+          </>
         )}
       </section>
     );

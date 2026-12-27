@@ -397,6 +397,12 @@ export const messages: Messages = {
   "insp.lookPlain": "Haarlinie",
   "insp.image": "Bild (URL) — auf dem Knoten gezeichnet, auch von anderen Mermaid-Werkzeugen",
   "insp.imagePos": "Beschriftung",
+  "link.address": "Öffnet (Adresse)",
+  "link.tip": "Hinweistext des Links",
+  "link.newTab": "In einem neuen Tab",
+  "link.open": "{href} öffnen",
+  "link.blocked":
+    "Mermaid öffnet diese Art von Adresse nicht, die Zeichnungen also auch nicht.",
   "insp.imagePosAbove": "Oben",
   "insp.imagePosBelow": "Unten",
   "insp.imageSize": "Größe",

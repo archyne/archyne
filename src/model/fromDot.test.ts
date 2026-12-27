@@ -473,3 +473,14 @@ describe("what comes out is a Mermaid document", () => {
     expect(graph.edges).toHaveLength(4);
   });
 });
+
+it("keeps the address a node opens", async () => {
+  const { code } = dotToMermaid(
+    'digraph { a [URL="https://a.example", tooltip="Go", target="_blank"]; b [href="b.html", tooltip="\\N"]; a -> b }',
+  );
+  const { nodes } = await parseDiagram(code);
+  expect(nodes.map((n) => n.data.link)).toEqual([
+    { href: "https://a.example", tip: "Go", target: "_blank" },
+    { href: "b.html" },
+  ]);
+});

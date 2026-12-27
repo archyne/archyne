@@ -1372,3 +1372,16 @@ describe("a curve with no points of its own", () => {
     ]);
   });
 });
+
+it("keeps the address a shape opens, unless only draw.io can open it", () => {
+  const linked = (id: string, attrs: string) =>
+    `<UserObject label="${id}" id="${id}" ${attrs}>${box(id, "")}</UserObject>`;
+  const { code } = drawioToMermaid(
+    file(
+      linked("One", 'link="https://one.example" linkTarget="_blank" tooltip="The one"') +
+        linked("Two", 'link="data:page/id,abc"'),
+    ),
+  );
+  expect(code).toContain('click One href "https://one.example" "The one" _blank\n');
+  expect(code.match(/click/g)).toHaveLength(1);
+});

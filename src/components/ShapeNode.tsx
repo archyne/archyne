@@ -10,6 +10,7 @@ import { GROUP_MIN, useGraphStore } from "../store";
 import { laidOutFromOrder } from "../model/diagram";
 import { NodeResize } from "./NodeResize";
 import { IconView } from "./ArchView";
+import { NodeLinkMark } from "./NodeLinkMark";
 import { SideHandles } from "./SideHandles";
 import { isOpen, isWordless, labelDrop } from "../render/namedShapes";
 import { pointsAttr, shapeGeometry } from "../render/shapes";
@@ -239,6 +240,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
           </span>
         ) : null}
       </div>
+      <NodeLinkMark link={data.link} />
       <SideHandles />
     </div>
   );

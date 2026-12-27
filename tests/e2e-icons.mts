@@ -270,7 +270,7 @@ await page.waitForTimeout(1500);
 await page.locator(".shape-node").nth(1).click();
 await page.waitForTimeout(400);
 
-const url = page.locator(".inspector input[placeholder^='https']");
+const url = page.locator(".inspector input[placeholder^='https://api']");
 // The look, asked in the same words a service is asked it: a box with the
 // icon in it, or the icon alone. It is the last select in the panel — the
 // shape comes first.

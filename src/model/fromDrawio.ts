@@ -25,6 +25,7 @@ import type {
   Shape,
   ShapeNode,
 } from "./types";
+import { importedLink, writeClicks } from "./clicks";
 import { serializeFlowchart } from "./kinds/flowchart";
 import { measureNode } from "../measureNode";
 import { textMetrics, wrapText } from "../textMetrics";
@@ -1705,6 +1706,7 @@ export function drawioToMermaid(
         label: cell.label,
         shape: picture ? "square" : mapShape(style, cell.geometry),
         direction: "TB",
+        ...importedLink(cell.vars.link, cell.vars.tooltip, cell.vars.linkTarget),
         ...(styles.length ? { styles } : {}),
         ...(picture
           ? {
@@ -2201,7 +2203,7 @@ export function drawioToMermaid(
     if (direct) routes[key] = { route };
   }
 
-  const body = serializeFlowchart("TB", nodes, edges);
+  const body = writeClicks(serializeFlowchart("TB", nodes, edges), "flowchart", nodes);
   const trailer = [positionsLine(positions)];
   if (Object.keys(waypoints).length) trailer.push(waypointsLine(waypoints));
   if (Object.keys(routes).length) trailer.push(edgeStylesLine(routes));

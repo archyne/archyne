@@ -292,6 +292,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: A node opens the address its file gives it, and no other
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:node-links
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The router and the label placer have unit tests, and those check the
       # rules on cases written to exercise them. This checks the thing the
       # rules exist for, on every diagram the repo ships: that nothing a

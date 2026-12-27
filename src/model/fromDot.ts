@@ -28,6 +28,7 @@ import type {
   ShapeNode,
 } from "./types";
 import type { Direction } from "./types";
+import { importedLink, writeClicks } from "./clicks";
 import { serializeFlowchart } from "./kinds/flowchart";
 import { serializeClass } from "./kinds/cls";
 import { positionsLine, type PositionMap } from "./positions";
@@ -730,6 +731,12 @@ export function dotToMermaid(source: string, as?: "flowchart" | "class"): DotImp
         label,
         shape: BY_SHAPE[(node.attrs.shape ?? "").toLowerCase()] ?? "square",
         direction: "TB",
+        ...importedLink(
+          node.attrs.url ?? node.attrs.href,
+          // `\\N` and its like stand for the node's own names.
+          /\\/.test(node.attrs.tooltip ?? "") ? undefined : node.attrs.tooltip,
+          node.attrs.target,
+        ),
         ...(styles.length ? { styles } : {}),
       },
       ...(parentId ? { parentId } : {}),
@@ -790,7 +797,7 @@ export function dotToMermaid(source: string, as?: "flowchart" | "class"): DotImp
 
   const rankdir = (parsed.graphAttrs.rankdir ?? "TB").toUpperCase();
   const direction = DIRECTION[rankdir] ?? "TB";
-  const body = serializeFlowchart(direction, nodes, edges);
+  const body = writeClicks(serializeFlowchart(direction, nodes, edges), "flowchart", nodes);
 
   // Only when every node has one: a half-placed graph is worse than a laid
   // out one, because the placed half pins the layout the rest works around.

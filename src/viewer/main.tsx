@@ -11,12 +11,14 @@ import { createRoot } from "react-dom/client";
 import "../styles.css";
 import "./viewer.css";
 import { initI18n } from "../i18n";
+import { openDrawnLinks } from "../openLinks";
 import { sharedCodeIn } from "../share";
 import { setResolvedTheme } from "../edgeTheme";
 import { Viewer } from "./Viewer";
 import { viewOptions } from "./options";
 
 initI18n();
+openDrawnLinks();
 
 const options = viewOptions(
   location.search,

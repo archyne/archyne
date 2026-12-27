@@ -21,6 +21,7 @@ import type {
   Shape,
   ShapeNode,
 } from "./types";
+import { importedLink, writeClicks } from "./clicks";
 import { serializeFlowchart } from "./kinds/flowchart";
 import { positionsLine, type PositionMap } from "./positions";
 import { idFactory, readableOn } from "./importShared";
@@ -56,6 +57,7 @@ interface Element {
   startArrowhead?: unknown;
   endArrowhead?: unknown;
   points?: unknown;
+  link?: unknown;
 }
 
 const num = (value: unknown, fallback = 0): number =>
@@ -181,6 +183,7 @@ export function excalidrawToMermaid(json: string): ExcalidrawImport {
         label: text,
         shape: mapShape(element),
         direction: "TB",
+        ...importedLink(element.link),
         ...(styles.length ? { styles } : {}),
       },
       ...(parentId ? { parentId } : {}),
@@ -240,7 +243,7 @@ export function excalidrawToMermaid(json: string): ExcalidrawImport {
     });
   }
 
-  const body = serializeFlowchart("TB", nodes, edges);
+  const body = writeClicks(serializeFlowchart("TB", nodes, edges), "flowchart", nodes);
   const trailer = Object.keys(positions).length ? `${positionsLine(positions)}\n` : "";
   return { code: `${body}${trailer}`, nodes: nodes.length, edges: edges.length, dropped };
 }

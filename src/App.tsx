@@ -7,7 +7,6 @@ import { Palette } from "./components/Palette";
 import { CanvasView } from "./components/CanvasView";
 import { CodePanel } from "./components/CodePanel";
 import { SideResizer } from "./components/SideResizer";
-import { Inspector } from "./components/Inspector";
 import { StatusAnnouncer } from "./components/StatusAnnouncer";
 import { forgetShareInAddress, loadInitialCode, useGraphStore } from "./store";
 import { sharedCodeIn } from "./share";
@@ -35,6 +34,10 @@ import { singleKeyShortcutsEnabled } from "./prefs";
 import { watchDisk } from "./diskWatch";
 import { copyNow } from "./clipboard";
 
+// After the page is drawn: it is about what is picked, and nothing is yet.
+const Inspector = lazy(() =>
+  import("./components/Inspector").then((m) => ({ default: m.Inspector })),
+);
 const ShortcutsDialog = lazy(() =>
   import("./components/ShortcutsDialog").then((m) => ({ default: m.ShortcutsDialog })),
 );
@@ -482,7 +485,9 @@ export default function App() {
           <SideResizer targetRef={sideRef} />
           <aside ref={sideRef} className="side" aria-label={t("panel.sourceAndInspector")}>
             <CodePanel />
-            <Inspector />
+            <Suspense fallback={<section className="inspector" />}>
+              <Inspector />
+            </Suspense>
           </aside>
           {/* Only rendered while a drawer is open, and only reachable at the
               narrow breakpoint where drawers exist. */}
