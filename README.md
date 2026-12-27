@@ -29,6 +29,7 @@ Or run it locally, with no clone and no build:
 ```sh
 npx archyne                 # opens http://localhost:4173
 npx archyne diagram.mmd     # …with a diagram already loaded
+npx archyne mcp             # the MCP server, for an agent to work on your diagrams
 ```
 
 Or inside the editor you already have open:
@@ -418,17 +419,30 @@ without saving it as the user's choice.
 
 ## MCP server — let agents edit your diagrams
 
-`mcp/server.ts` exposes the diagrams as MCP tools, so Claude Code (or any MCP
-client) can work with them directly. The included `.mcp.json` registers it
-automatically when you open this project in Claude Code; elsewhere:
+The diagrams of a folder as MCP tools, so Claude Code (or any MCP client) can
+work with them directly:
 
 ```sh
-claude mcp add archyne -- npx tsx mcp/server.ts
+claude mcp add archyne -- npx -y archyne mcp
 ```
+
+or, in a client that is configured with a file:
+
+```json
+{
+  "mcpServers": {
+    "archyne": { "command": "npx", "args": ["-y", "archyne", "mcp", "/path/to/diagrams"] }
+  }
+}
+```
+
+On Windows the command is `cmd`, with `/c` and `npx` before the rest. Without a
+folder, the server works in the one it is started in. It makes no network
+requests. In this repository, `.mcp.json` registers it from the sources.
 
 | Tool               | What it does                                               |
 | ------------------ | ---------------------------------------------------------- |
-| `list_diagrams`    | Find all `.mmd` files under `GRAPH_DIR` (default: cwd)     |
+| `list_diagrams`    | Find all `.mmd` files under the folder                     |
 | `read_diagram`     | Raw mermaid source + parsed structure (nodes/edges/groups) |
 | `validate_mermaid` | Parse-check code without writing                           |
 | `write_diagram`    | Validated write; rejects broken mermaid outright           |

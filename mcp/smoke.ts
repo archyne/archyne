@@ -2,7 +2,8 @@
  * End-to-end smoke test: spawns the MCP server over stdio and exercises
  * every tool, including the layout carry-over on rewrite.
  *
- * Run:  npx tsx mcp/smoke.ts
+ * Run:  npx tsx mcp/smoke.ts            the server from its sources
+ *       npx tsx mcp/smoke.ts --built    the one `npx archyne mcp` starts
  */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -12,11 +13,16 @@ import { join } from "node:path";
 import assert from "node:assert/strict";
 
 const root = await mkdtemp(join(tmpdir(), "graph-mcp-"));
-const transport = new StdioClientTransport({
-  command: process.platform === "win32" ? "npx.cmd" : "npx",
-  args: ["tsx", "mcp/server.ts"],
-  env: { ...process.env, GRAPH_DIR: root },
-});
+const env = process.env as Record<string, string>;
+const transport = new StdioClientTransport(
+  process.argv.includes("--built")
+    ? { command: process.execPath, args: ["bin/archyne.mjs", "mcp", root], env }
+    : {
+        command: process.platform === "win32" ? "npx.cmd" : "npx",
+        args: ["tsx", "mcp/server.ts"],
+        env: { ...env, GRAPH_DIR: root },
+      },
+);
 const client = new Client({ name: "smoke", version: "0.0.0" });
 
 function firstText(res: Awaited<ReturnType<Client["callTool"]>>): string {

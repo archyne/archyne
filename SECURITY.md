@@ -69,13 +69,14 @@ https://archyne.example/?embed=1&origin=https://your.app
 
 ### The MCP server
 
-`mcp/server.ts` gives an LLM agent read/write access to `.mmd` files under
-`GRAPH_DIR`. Path traversal outside that root is refused, and invalid Mermaid
+`npx archyne mcp` (`mcp/server.ts`) gives an LLM agent read/write access to
+`.mmd` files under one folder: the one named on its command line or in
+`GRAPH_DIR`, or else the one it is started in. Path traversal outside that root is refused, and invalid Mermaid
 is rejected before anything touches disk. Reports are in scope where either
 control can be bypassed.
 
 Note that the MCP server is, by design, a tool that writes files on behalf of
-an agent. Grant it a `GRAPH_DIR` you are comfortable with it modifying.
+an agent. Grant it a folder you are comfortable with it modifying.
 
 ### The desktop shell
 

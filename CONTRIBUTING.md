@@ -35,6 +35,7 @@ npm run audit
 | `size`                    | Initial-load bundle budget (see below)         |
 | `audit`                   | Advisory gate on production deps (see below)   |
 | `mcp` / `mcp:smoke`       | MCP server, and its end-to-end test            |
+| `test:package`            | Pack, install and start what npm would publish |
 | `icons:index`             | Regenerate the icon name index (see below)     |
 | `sbom`                    | Write `sbom.json` (CycloneDX, production deps) |
 | `notices:check`           | Fail if THIRD-PARTY-NOTICES.md has drifted     |
@@ -156,7 +157,10 @@ oversight.
 
 Two further checks run outside Vitest:
 
-- `npm run mcp:smoke` — spawns the MCP server and exercises every tool
+- `npm run mcp:smoke` — spawns the MCP server and exercises every tool, from the
+  sources and as built (`npm run build:mcp`)
+- `npm run test:package` — packs the npm package, installs it in an empty folder
+  and starts it; needs a build
 - the `test:e2e:*` scripts — drive the real app in a browser; see
   [Browser-driven tests](#browser-driven-tests) above
 

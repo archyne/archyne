@@ -86,8 +86,17 @@ CSS class names and internal store shape are _not_ public API.
   with their notes. Before, a group was left out and a column came back empty. The
   classes come along to a diagram that has not got them, and a branch is pasted
   under the idea that is selected.
+- **`npx archyne mcp`**, the MCP server in the npm package. An agent gets it with
+  `claude mcp add archyne -- npx -y archyne mcp`; before, it took a clone of the
+  repository.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
+
+### Changed
+
+- `npx archyne` installs Archyne and nothing else: 75 MB instead of 800. The
+  libraries it uses were in it already, and npm fetched them all a second time.
+  What it carries is listed in the package's `sbom.json`.
 
 ### Fixed
 

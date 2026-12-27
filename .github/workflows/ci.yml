@@ -62,6 +62,11 @@ jobs:
       - name: MCP server smoke test
         run: npm run mcp:smoke
 
+      # Packed, installed in an empty folder and started: what `npx archyne`
+      # and `npx archyne mcp` give to somebody who has nothing else here.
+      - name: The npm package works by itself
+        run: npm run test:package
+
       - name: Third-party notices are up to date
         run: npm run notices:check
 
