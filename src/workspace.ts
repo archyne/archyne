@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { isEmbedded } from "./host";
-import { diagramTitle } from "./share";
+import { diagramTitle } from "./model/heading";
 
 /**
  * The set of diagrams a user is working on, and which one is on screen.

@@ -45,6 +45,7 @@ export function Viewer({ code, options }: { code: string | null; options: ViewOp
           theme: options.theme,
           classDefs: graph.classDefs,
           seqItems: graph.seqItems,
+          heading: graph.heading,
           background: options.background,
         });
         if (alive) setDrawn({ state: "svg", svg });

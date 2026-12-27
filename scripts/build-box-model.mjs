@@ -123,6 +123,7 @@ const tableRows = rule(".table-rows");
 const tableRow = rule(".table-row");
 const erType = rule(".table-row .dim");
 const tableKeys = rule(".table-row .keys");
+const tableComment = rule(".table-row .comment");
 const tableMono = rule(".table-row.mono");
 const classAnnotation = rule(".class-annotation");
 const participantHead = rule(".participant-head");
@@ -248,6 +249,7 @@ const model = {
   tableRow: { ...padding(tableRow), gap: px(tableRow, "gap") },
   erTypeColumn: { minWidth: px(erType, "min-width") },
   tableRowKeys: { fontSize: px(tableKeys, "font-size") },
+  tableRowComment: { fontSize: px(tableComment, "font-size") },
   tableRowMono: {
     fontFamily: need(tableMono, "font-family"),
     fontSize: px(tableMono, "font-size"),

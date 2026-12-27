@@ -5,7 +5,8 @@
  * this end reaches the store, the clipboard and the toasts.
  */
 import { useGraphStore } from "./store";
-import { diagramTitle, encodeShare, LONG_LINK, shareBase, shareLink } from "./share";
+import { diagramTitle } from "./model/heading";
+import { encodeShare, LONG_LINK, shareBase, shareLink } from "./share";
 import { embedSnippet } from "./viewer/options";
 import { t } from "./i18n";
 import { toast, toastError } from "./toast";

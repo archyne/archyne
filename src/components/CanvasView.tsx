@@ -43,6 +43,7 @@ import { useDragGuides } from "./useDragGuides";
 import { useCoarsePointer } from "./useMediaQuery";
 import { embedDragPans } from "../host";
 import { GuideLines } from "./GuideLines";
+import { Heading } from "./Heading";
 import { GRID } from "../guides";
 import { MermaidPreview } from "./MermaidPreview";
 import { useT } from "../i18n";
@@ -479,6 +480,7 @@ export function CanvasView() {
       >
         <Background gap={18} />
         <GuideLines />
+        <Heading />
         {kind === "sequence" && <SequenceOverlay />}
         <Controls>
           {/* One button, the pointer or the hand, whichever is in use: a

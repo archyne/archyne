@@ -350,12 +350,13 @@ inserted verbatim: sanitise anything you did not author.
 
 ## Options
 
-| Option       | Meaning                               |
-| ------------ | ------------------------------------- |
-| `theme`      | `"dark"` (default) or `"light"`       |
-| `padding`    | Space around the diagram, in px       |
-| `background` | `false` leaves the ground transparent |
-| `icons`      | Resolved icon markup, by name         |
+| Option       | Meaning                                             |
+| ------------ | --------------------------------------------------- |
+| `theme`      | `"dark"` (default) or `"light"`                     |
+| `padding`    | Space around the diagram, in px                     |
+| `background` | `false` leaves the ground transparent               |
+| `icons`      | Resolved icon markup, by name                       |
+| `heading`    | The title over it: the file's own, or `""` for none |
 
 ## Licence
 

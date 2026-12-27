@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { embedSnippet, viewOptions } from "./options";
-import { diagramTitle } from "../share";
+import { diagramTitle } from "../model/heading";
 
 describe("what an embedding page can ask of the viewer", () => {
   it("follows the reader's system theme unless the page names one", () => {

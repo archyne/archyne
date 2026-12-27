@@ -20,7 +20,8 @@ import {
   type FaceReach,
 } from "../orthogonal";
 import { allEnds, allRoutes, faceReach, settleCorners } from "../routes";
-import { allLabels, midpointOf } from "../labels";
+import { allEndLabels, allLabels, midpointOf } from "../labels";
+import "./endLabel.css";
 import { mathVersion, onMath } from "../render/mathBox";
 import { Label } from "./Label";
 import { crossings } from "../jumps";
@@ -167,6 +168,7 @@ export function RoutedEdge({
   // Asked again once a formula has been read, and has the size it is drawn at.
   useSyncExternalStore(onMath, mathVersion);
   const shown = allLabels(nodes, edges, kind).get(id)?.at ?? middle;
+  const endWords = allEndLabels(nodes, edges, kind).get(id) ?? [];
   const labelX = shown.x;
   const labelY = shown.y;
   const pal = edgeColors();
@@ -533,6 +535,22 @@ export function RoutedEdge({
             {/* Broken where Mermaid breaks it, as the plate was measured. */}
             <Label text={String(label)} markdown={Boolean(data?.markdown)} />
           </div>
+        </EdgeLabelRenderer>
+      )}
+      {endWords.length > 0 && (
+        <EdgeLabelRenderer>
+          {endWords.map(({ text, at }, i) => (
+            <div
+              key={i}
+              className="end-label"
+              style={{
+                transform: `translate(-50%, -50%) translate(${at.x}px, ${at.y}px)`,
+                color: pal.labelFill,
+              }}
+            >
+              {text}
+            </div>
+          ))}
         </EdgeLabelRenderer>
       )}
       {/* Pull the line anywhere and the run under the pointer slides, which

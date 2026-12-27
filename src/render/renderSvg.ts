@@ -72,9 +72,9 @@ import {
   type ShapeNodeData,
 } from "../model/types";
 import { absoluteBoxes } from "../boxes";
-import { givenSize, iconLayout, measureNode } from "../measureNode";
+import { commentWidth, givenSize, iconLayout, measureNode } from "../measureNode";
 import { isIconNode, plateShape } from "./iconNode";
-import { allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labels";
+import { allEndLabels, allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labels";
 import { allRoutes } from "../routes";
 import { roundedPolyline, type Point } from "../routing";
 import {
@@ -96,6 +96,7 @@ import {
   C4_HEAD,
   ER_TYPE_MIN,
   FONTS,
+  HEADING,
   TABLE_ROWS,
   GROUP_ICON,
   GROUP_TITLE,
@@ -152,6 +153,11 @@ export interface RenderOptions {
    * participants and nothing else. `parseDiagram` returns it as `items`.
    */
   seqItems?: SeqItem[];
+  /**
+   * The diagram's title, drawn over it. Not for a family that draws its own;
+   * `headingOf` tells, and `render()` passes it on.
+   */
+  heading?: string;
   /**
    * Icon markup by name, for the families that draw one.
    *
@@ -671,6 +677,9 @@ interface AttributeRow extends TextBlock {
   type: string;
   name: string;
   keys: string;
+  comment: string;
+  /** The room the comments have, which is the same in every row. */
+  commentWidth: number;
   /** The diagram names the text's colour, so the keys give up the accent. */
   coloured: boolean;
 }
@@ -678,8 +687,9 @@ interface AttributeRow extends TextBlock {
 type TableRow = TextBlock | AttributeRow;
 
 /**
- * An attribute's three columns, as `.table-row` sets them: the type dimmed in
- * a column of its own, the name beside it, the keys small at the far end.
+ * An attribute's columns, as `.table-row` sets them: the type dimmed in
+ * a column of its own, the name beside it, the keys small at the far end, and
+ * past them what the attribute is for.
  * Null in a box too narrow for them, where the row is drawn as one line that
  * wraps.
  */
@@ -689,29 +699,48 @@ function columnsMarkup(
   top: number,
   width: number,
   metrics: TextMetrics,
-): string | null {
+): { markup: string; height: number } | null {
   const type = Math.max(ER_TYPE_MIN, metrics.measure(row.type, row.font).width);
   const name = metrics.measure(row.name, row.font).width;
   const keys = metrics.measure(row.keys, FONTS.keys).width;
   const { gap, rowPadY } = TABLE_ROWS;
-  if (type + gap + name + gap + keys > width + WRAP_SLACK) return null;
+  const comment = row.commentWidth;
+  const before = width - (comment ? comment + gap : 0);
+  if (type + gap + name + gap + keys > before + WRAP_SLACK) return null;
   const at = (text: string, left: number, align: "start" | "end", extra: Partial<TextBlock>) =>
     text
       ? textStack([{ text, font: row.font, align, attrs: row.attrs, ...extra }], {
           x: left,
-          width: align === "end" ? width : metrics.measure(text, row.font).width,
+          width: align === "end" ? before : metrics.measure(text, row.font).width,
           top: top + rowPadY / 2,
           metrics,
         })
       : "";
-  return (
-    at(row.type, x, "start", { attrs: `${row.attrs ?? ""} opacity="0.7"` }) +
-    at(row.name, x + type + gap, "start", {}) +
-    at(row.keys, x, "end", {
-      font: FONTS.keys,
-      attrs: row.coloured ? row.attrs : ' class="keys"',
-    })
-  );
+  const said: TextBlock = {
+    text: row.comment,
+    font: FONTS.comment,
+    align: "start",
+    attrs: ` font-style="italic"${row.coloured ? `${row.attrs ?? ""} opacity="0.7"` : ' class="dim"'}`,
+  };
+  const lines = row.comment ? blockHeight(said, comment, metrics) : 0;
+  return {
+    markup:
+      at(row.type, x, "start", { attrs: `${row.attrs ?? ""} opacity="0.7"` }) +
+      at(row.name, x + type + gap, "start", {}) +
+      at(row.keys, x, "end", {
+        font: FONTS.keys,
+        attrs: row.coloured ? row.attrs : ' class="keys"',
+      }) +
+      (row.comment
+        ? textStack([said], {
+            x: x + before + gap,
+            width: comment,
+            top: top + rowPadY / 2,
+            metrics,
+          })
+        : ""),
+    height: Math.max(metrics.measure(row.text, row.font).height, lines),
+  };
 }
 
 /** The height `textStack` gives a block in `width`. */
@@ -778,8 +807,8 @@ function tableMarkup(
     for (const row of group) {
       const columns = "type" in row ? columnsMarkup(row, rowX, y, rowWidth, metrics) : null;
       if (columns) {
-        parts.push(columns);
-        y += metrics.measure(row.text, row.font).height + TABLE_ROWS.rowPadY;
+        parts.push(columns.markup);
+        y += columns.height + TABLE_ROWS.rowPadY;
         continue;
       }
       const rowBlock: TextBlock = row;
@@ -926,10 +955,12 @@ function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
         [
           node.data.attributes.map((a) => ({
             // The row as one line, for a box too narrow for its columns.
-            text: [a.type, a.name, a.keys.join(",")].filter(Boolean).join("  "),
+            text: [a.type, a.name, a.keys.join(","), a.comment].filter(Boolean).join("  "),
             type: a.type,
             name: a.name,
             keys: a.keys.join(","),
+            comment: a.comment,
+            commentWidth: commentWidth(node.data.attributes),
             coloured: Boolean(custom.color),
             font: row.font,
             align: "start" as const,
@@ -1786,6 +1817,11 @@ export function renderSvg(
     grow(at.x - w / 2, at.y - h / 2);
     grow(at.x + w / 2, at.y + h / 2);
   }
+  const ends = routes.size > 0 ? [...allEndLabels(nodes, edges, kind).values()].flat() : [];
+  for (const { box } of ends) {
+    grow(box.x, box.y);
+    grow(box.x + box.w, box.y + box.h);
+  }
   for (const [x, y] of git?.extent ?? []) grow(x, y);
   if (sankey && Number.isFinite(sankey.minX)) {
     grow(sankey.minX, y1);
@@ -1800,6 +1836,20 @@ export function renderSvg(
     y1 = 0;
     x2 = 0;
     y2 = 0;
+  }
+
+  // Over everything else, and in the middle of it.
+  let heading = "";
+  if (options.heading) {
+    const { width: w, height: h } = textMetrics().measure(options.heading, HEADING.font);
+    const x = (x1 + x2 - w) / 2;
+    const top = y1 - HEADING.gap - h;
+    heading = textStack(
+      [{ text: options.heading, font: HEADING.font, align: "middle", label: false }],
+      { x, width: w, top },
+    );
+    grow(x, top);
+    grow(x + w, top);
   }
 
   const width = Math.ceil(x2 - x1 + pad * 2);
@@ -1841,6 +1891,13 @@ export function renderSvg(
       );
       return name ? edgeLabelMarkup(name.lines, name.at, ink.icons, color, edge.id) : "";
     })
+    .join("");
+
+  const endMarkup = ends
+    .map(
+      ({ text, at }) =>
+        `<text class="el" x="${n(at.x)}" y="${n(at.y)}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`,
+    )
     .join("");
 
   const style = [
@@ -1908,7 +1965,7 @@ export function renderSvg(
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.
-    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : git ? git.markup : (mindmap ?? groupLayer + edgeMarkup + nodeLayer + labelMarkup)}</g>` +
+    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : git ? git.markup : (mindmap ?? groupLayer + edgeMarkup + nodeLayer + labelMarkup + endMarkup)}${heading}</g>` +
     `</svg>`
   );
 }

@@ -1,0 +1,7 @@
+/* A word at the end of a connection: no plate, being beside the line. */
+.end-label {
+  position: absolute;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}

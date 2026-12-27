@@ -39,6 +39,7 @@ import { mathVersion } from "./render/mathBox";
 import { lineSize } from "./render/runText";
 import type { Rect } from "./avoid";
 import { absoluteBoxes } from "./boxes";
+import { placeEnds, type EndLabel } from "./endLabels";
 import { isGroup, type AnyNode, type DiagramKind, type FlowEdge } from "./model/types";
 import { allRoutes } from "./routes";
 import { drawnPoints, type Point } from "./routing";
@@ -636,9 +637,9 @@ export function placeLabels(
     const off = e.data?.style?.label;
     return off && (off.x !== 0 || off.y !== 0) ? off : null;
   };
-  const settled = [...labelled].sort((a, b) => Number(!!moved(b)) - Number(!!moved(a)));
+  const order = [...labelled].sort((a, b) => Number(!!moved(b)) - Number(!!moved(a)));
 
-  for (const edge of settled) {
+  for (const edge of order) {
     const route = routes.get(edge.id);
     const text = labelTextOf(edge);
     const markdown = Boolean(edge.data?.markdown);
@@ -692,6 +693,7 @@ let cached: {
   /** A formula's label takes its size when the formula has been read. */
   math: number;
   labels: Map<string, Placed>;
+  ends: Map<string, EndLabel[]>;
 } | null = null;
 
 /**
@@ -711,6 +713,23 @@ export function allLabels(
   edges: FlowEdge[],
   kind: DiagramKind,
 ): Map<string, Placed> {
+  return settled(nodes, edges, kind).labels;
+}
+
+/** What is written at the ends of each connection, by its id. */
+export function allEndLabels(
+  nodes: AnyNode[],
+  edges: FlowEdge[],
+  kind: DiagramKind,
+): Map<string, EndLabel[]> {
+  return settled(nodes, edges, kind).ends;
+}
+
+function settled(
+  nodes: AnyNode[],
+  edges: FlowEdge[],
+  kind: DiagramKind,
+): NonNullable<typeof cached> {
   const math = mathVersion();
   if (
     cached &&
@@ -719,12 +738,15 @@ export function allLabels(
     cached.kind === kind &&
     cached.math === math
   ) {
-    return cached.labels;
+    return cached;
   }
   const solid = nodes.filter((n) => !isGroup(n));
   const boxes = absoluteBoxes(nodes);
   const obstacles = solid.map((n) => boxes.get(n.id)).filter((b): b is Rect => !!b);
-  const labels = placeLabels(edges, allRoutes(nodes, edges, kind), obstacles);
-  cached = { nodes, edges, kind, math, labels };
-  return labels;
+  const routes = allRoutes(nodes, edges, kind);
+  const ends = placeEnds(edges, routes, obstacles, drawnLines(routes));
+  const words = [...ends.values()].flat().map((e) => e.box);
+  const labels = placeLabels(edges, routes, [...obstacles, ...words]);
+  cached = { nodes, edges, kind, math, labels, ends };
+  return cached;
 }
