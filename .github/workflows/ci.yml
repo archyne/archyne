@@ -298,6 +298,18 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: What is over what, and a locked node stays put
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:order
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: The diagram alone on one page of paper
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:print
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The router and the label placer have unit tests, and those check the
       # rules on cases written to exercise them. This checks the thing the
       # rules exist for, on every diagram the repo ships: that nothing a

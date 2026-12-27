@@ -8,7 +8,8 @@
  * diagram itself and survives a re-parse, so it needs none of the endpoint
  * bookkeeping the edge comments do.
  *
- * Only what mermaid has no way of saying goes here. A service in an
+ * Only what mermaid has no way of saying goes here: how a node looks, that it
+ * is locked, and what it is drawn over. A service in an
  * architecture diagram is drawn as a labelled box with its icon inside;
  * Visio and draw.io more often show the icon alone, standing on the canvas
  * with its name beneath, and there is no mermaid syntax for the difference.
@@ -38,6 +39,10 @@ export const GROUP_LOOKS: NodeLook[] = ["boxed", "solid", "plain"];
 export interface NodeStyle {
   /** Omitted when boxed, which is what a node is unless told otherwise. */
   look?: NodeLook;
+  /** Held where it is: see model/order.ts. */
+  locked?: true;
+  /** Over the others when positive, under them when negative. */
+  z?: number;
 }
 
 export type NodeStyleMap = Record<string, NodeStyle>;
@@ -47,9 +52,18 @@ const LINE_RE = /^\s*%%\s*graph:nodes\s+(\{.*\})\s*$/m;
 const isLook = (v: unknown): v is NodeLook =>
   typeof v === "string" && (NODE_LOOKS as string[]).includes(v);
 
+/** What of a style is worth writing down: nothing that is so anyway. */
+function told(style: NodeStyle | undefined): NodeStyle {
+  return {
+    ...(style?.look && style.look !== "boxed" ? { look: style.look } : {}),
+    ...(style?.locked ? { locked: true } : {}),
+    ...(style?.z ? { z: style.z } : {}),
+  };
+}
+
 /** Nothing worth writing down: the node looks as it would anyway. */
 export function isPlainNode(style: NodeStyle | undefined): boolean {
-  return !style?.look || style.look === "boxed";
+  return Object.keys(told(style)).length === 0;
 }
 
 export function readNodeStyles(code: string): NodeStyleMap | null {
@@ -60,8 +74,13 @@ export function readNodeStyles(code: string): NodeStyleMap | null {
     const out: NodeStyleMap = {};
     for (const [id, value] of Object.entries(raw)) {
       if (typeof value !== "object" || value === null) continue;
-      const look = (value as { look?: unknown }).look;
-      if (isLook(look) && look !== "boxed") out[id] = { look };
+      const { look, locked, z } = value as Record<string, unknown>;
+      const style = told({
+        ...(isLook(look) ? { look } : {}),
+        ...(locked === true ? { locked } : {}),
+        ...(Number.isSafeInteger(z) ? { z: z as number } : {}),
+      });
+      if (!isPlainNode(style)) out[id] = style;
     }
     return out;
   } catch {
@@ -74,9 +93,9 @@ export function stripNodeStyles(code: string): string {
 }
 
 export function nodeStylesLine(map: NodeStyleMap): string {
-  const written: Record<string, { look: NodeLook }> = {};
+  const written: NodeStyleMap = {};
   for (const [id, style] of Object.entries(map)) {
-    if (!isPlainNode(style)) written[id] = { look: style.look! };
+    if (!isPlainNode(style)) written[id] = told(style);
   }
   return `%% graph:nodes ${JSON.stringify(written)}`;
 }

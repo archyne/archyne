@@ -854,6 +854,21 @@ body.resizing-side {
   justify-content: center;
 }
 
+/* A node held where it is says so when it is picked, where the handles to make
+   it larger would be. */
+.react-flow__node.locked.selected::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -9px;
+  inset-inline-start: -26px;
+  width: 18px;
+  height: 18px;
+  background: var(--text);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7zm2 0h4V5a2 2 0 0 0-4 0z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 /* On the corner of a node that opens something, and what opens it. */
 .node-link {
   position: absolute;
@@ -5706,4 +5721,25 @@ body.resizing-side {
 }
 .icon-cell .remove:hover {
   color: var(--danger, #d64545);
+}
+
+/* The browser's own Print, which does not go through print.ts: what is on the
+   canvas, without the panels round it. */
+@media print {
+  .toolbar,
+  .palette,
+  .side,
+  .side-resizer,
+  .doc-tabs,
+  .react-flow__panel {
+    display: none !important;
+  }
+
+  .main {
+    display: block !important;
+  }
+
+  .canvas-column {
+    height: 100%;
+  }
 }

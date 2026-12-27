@@ -68,11 +68,39 @@ CSS class names and internal store shape are _not_ public API.
   exported SVG and in what `archyne-render` draws; an address that would run a
   script is left out, as in Mermaid. Before, the line was kept in the file and
   nothing else came of it.
+- **Cut.** Ctrl+X, and **Cut** in the menu of the right button, take the selection
+  away and keep it to paste. In a diagram that could not take it back, a pie or a
+  Gantt chart, nothing is cut and a message says so.
+- **To the front, to the back.** In the menu of the right button and the command
+  palette, for the diagrams whose nodes are placed by hand. A container stays under
+  what is not one.
+- **Lock.** A locked node is not dragged, nudged, resized or deleted, and
+  Auto-layout arranges the others round it. In the same menu, and in the inspector.
+  Both are kept in the `%% graph:nodes` comment, so the diagram's text is the same
+  for every other tool.
+- **Print.** Ctrl+P, and **Print…** in the toolbar's menu and the command palette,
+  print the diagram by itself on one page, turned the way the drawing is wider, in
+  the light colours. Before, the browser printed the window, panels and all.
+- **Copying takes what is inside.** A group is copied with its nodes, a mindmap's
+  idea with its branch, a kanban column with its cards, a sequence's participants
+  with their notes. Before, a group was left out and a column came back empty. The
+  classes come along to a diagram that has not got them, and a branch is pasted
+  under the idea that is selected.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
 ### Fixed
 
+- The list of keyboard shortcuts, when it is longer than the window, is scrolled
+  with the arrow keys. It took a mouse.
+- A node copied from inside a group was pasted far from where it stood, and
+  pasting twice put the second copy over the first.
+- Nodes pasted into another kind of diagram were written nowhere, and left their
+  positions in its file. The paste is now refused, with the reason.
+- A selected node is drawn where it is in the order. It jumped over the others, so
+  that picking a background hid what stood on it.
+- Deleting a sequence's participant brings it back no more, by way of a note
+  that was still over it.
 - A link in the preview and in the viewer can be clicked. It opens in a new tab,
   and never in place of the editor or of the embedded diagram.
 - A file with statements on the header's own line, `graph TD; a --> b`, could

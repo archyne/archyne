@@ -103,6 +103,7 @@ import { ACTOR_PATH } from "./actorPath";
 import { onCanvas, onFilled, unpainted } from "./ground";
 import { iconMarkup } from "./iconMarkup";
 import { linked } from "./nodeLink";
+import { inOrder } from "../model/order";
 import { markerDefs, markerId } from "./markers";
 import { isRich, lineSize, placeRuns, runMarkup, wrapRuns } from "./runText";
 import { FLOW_DASH, FLOW_SECONDS, headScale, linkPaint, linkWeight } from "../model/linkStyle";
@@ -1621,12 +1622,13 @@ function kanbanMarkup(
  * which is the same resolution the canvas uses and ends at `measureNode`.
  */
 export function renderSvg(
-  nodes: AnyNode[],
+  given: AnyNode[],
   links: FlowEdge[],
   kind: DiagramKind,
   options: RenderOptions = {},
 ): string {
   if (!SUPPORTED.has(kind)) throw new UnsupportedFamilyError(kind);
+  const nodes = inOrder(given);
   // `a ~~~ b` holds two nodes together and is not seen, as in Mermaid.
   const edges = links.filter((e) => e.data?.stroke !== "invisible");
 

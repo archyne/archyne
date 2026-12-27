@@ -757,13 +757,14 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
-history a stack of snapshots), **copy/paste** (Ctrl+C/V, id-remapped, edges
+history a stack of snapshots), **cut/copy/paste** (Ctrl+X/C/V, id-remapped, edges
 included — a copy is also a picture for a slide and Mermaid for an editor,
 and a picture pasted onto a flowchart becomes an image node), **resizing** with drag handles or typed width and height,
 snap-to-grid, **alignment guides** while dragging, double-click any node or
 edge to rename it, drag-and-drop, direction switch, ELK auto-layout,
 `.mmd` open/save, **PNG/SVG/PDF export** of the canvas — to a file, or
-straight to the clipboard to paste into a document — copy code, localStorage
+straight to the clipboard to paste into a document — **printing** on one page
+(Ctrl+P), copy code, localStorage
 autosave, live Mermaid preview tab.
 
 The source panel behaves like an editor: **drag its edge** to give the code

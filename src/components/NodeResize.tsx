@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { NodeResizer } from "@xyflow/react";
 import { NODE_MIN, useGraphStore } from "../store";
 import { contentMinSize } from "../contentSize";
+import { isLocked } from "../model/order";
 
 /**
  * The resize handles, and the store plumbing behind them.
@@ -60,10 +61,12 @@ export function NodeResize({
   // before the first move, which is the first thing there is to clamp.
   const [minWidth, setMinWidth] = useState(NODE_MIN.width);
   const startY = useRef(0);
+  // Asked only for the few that are selected.
+  const held = useGraphStore((s) => visible && s.nodes.some((n) => n.id === id && isLocked(n)));
 
   return (
     <NodeResizer
-      isVisible={visible}
+      isVisible={visible && !held}
       minWidth={minWidth}
       minHeight={picture ? 16 : NODE_MIN.height}
       keepAspectRatio={picture}

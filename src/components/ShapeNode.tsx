@@ -307,7 +307,7 @@ export function GroupNodeView({
       style={paint}
     >
       <NodeResizer
-        isVisible={selected && !fixedSize}
+        isVisible={selected && !fixedSize && !data.style?.locked}
         minWidth={GROUP_MIN.width}
         minHeight={GROUP_MIN.height}
         onResize={(_, p) => setNodeSize(id, p.width, p.height, p.x, p.y)}

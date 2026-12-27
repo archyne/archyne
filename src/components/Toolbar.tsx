@@ -17,6 +17,7 @@ import {
   usePendingImport,
 } from "../documents";
 import { toast, toastError } from "../toast";
+import { printNow } from "../printNow";
 import { hostOwnsFile, isEmbedded } from "../embed";
 import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { installApp, useInstall } from "../pwa/register";
@@ -504,6 +505,8 @@ export function Toolbar() {
               host has no file for. */}
           {!hosted && <MenuItem onSelect={docActions.rename}>{t("doc.rename")}</MenuItem>}
           {!hosted && <MenuItem onSelect={docActions.duplicate}>{t("doc.duplicate")}</MenuItem>}
+          {/* A host prints its own page, and knows where it goes. */}
+          {!isEmbedded() && <MenuItem onSelect={printNow}>{t("toolbar.print")}</MenuItem>}
           <MenuItem onSelect={() => void copy()}>
             {copied ? t("toolbar.copied") : t("toolbar.copyCode")}
           </MenuItem>

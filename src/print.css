@@ -1,0 +1,40 @@
+/* The diagram alone, on a page of its own (see print.ts). Loaded the first time
+   one is printed; kept out of styles.css, which build-box-model.mjs reads. */
+@page {
+  margin: 12mm;
+}
+
+@page wide {
+  size: landscape;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  html:has(.print-sheet),
+  body:has(> .print-sheet) {
+    height: auto;
+    overflow: visible;
+    /* Paper is white in the dark theme too. */
+    color-scheme: light;
+    background: #fff;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  /* No larger than life: two boxes do not fill a sheet. */
+  .print-sheet {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    object-fit: scale-down;
+  }
+
+  .print-sheet.wide {
+    page: wide;
+  }
+}

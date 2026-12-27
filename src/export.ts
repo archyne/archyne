@@ -262,7 +262,7 @@ export async function buildExport(
 }
 
 /** An SVG string as the data URL every other export path here returns. */
-function svgDataUrl(svg: string): string {
+export function svgDataUrl(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
@@ -359,7 +359,7 @@ async function scalable(blob: Blob): Promise<Blob> {
  * that cannot be fetched (a host the page may not reach) is left as it was,
  * and is missing, as before, rather than failing the whole picture.
  */
-async function inlinePictures(svg: string): Promise<string> {
+export async function inlinePictures(svg: string): Promise<string> {
   const linked = /<image href="((?:https?:|data:image\/svg\+xml)[^"]+)" xlink:href="\1"/g;
   const urls = [...new Set([...svg.matchAll(linked)].map((m) => m[1]))];
   const data = new Map<string, string>();

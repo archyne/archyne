@@ -32,6 +32,8 @@ import { edgeColors } from "../theme";
 import { useIconPrefs } from "../iconPrefs";
 import { labelToText, textToLabel } from "../model/label";
 import { FormattedLabelField } from "./FormattedLabelField";
+import { placedByHand } from "../model/diagram";
+import { isLocked } from "../model/order";
 import { InsertIcon, LabelProblems } from "./LabelTools";
 import { useInsertIcon } from "./useInsertIcon";
 import { MindmapFields } from "./mindmap/MindmapFields";
@@ -1003,6 +1005,24 @@ function NodeImage({ node }: { node: AnyNode & { type: "shape" } }) {
  * same functionality without one. Typing a size is also the only way to make
  * two boxes exactly equal, which dragging never quite manages.
  */
+/** Whether the node is held where it is, for the families where a node is put by hand. */
+function NodeLock({ node }: { node: AnyNode }) {
+  const t = useT();
+  const kind = useGraphStore((s) => s.kind);
+  const lockSelection = useGraphStore((s) => s.lockSelection);
+  if (!placedByHand(kind)) return null;
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={isLocked(node)}
+        onChange={(e) => lockSelection(e.target.checked)}
+      />
+      {t("insp.locked")}
+    </label>
+  );
+}
+
 function NodeSize({ node }: { node: AnyNode }) {
   const t = useT();
   const resizeNode = useGraphStore((s) => s.resizeNode);
@@ -1659,6 +1679,7 @@ export function Inspector() {
         ) : (
           <>
             <NodeFields node={node} />
+            <NodeLock node={node} />
             {/^(shape|state|class)$/.test(node.type ?? "") && (
               <Suspense fallback={null}>
                 <LinkFieldsLazy node={node} />

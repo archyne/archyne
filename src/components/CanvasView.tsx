@@ -50,6 +50,7 @@ import type { EdgeTypes } from "@xyflow/react";
 import { isGroup } from "../model/types";
 import { pasteFrom } from "../clipboard";
 import { addSeed } from "../iconPicture";
+import { isLocked } from "../model/order";
 import { stacked } from "../stacking";
 import { MIN_ZOOM } from "../zoom";
 import { CONNECT_RADIUS } from "../reconnect";
@@ -287,8 +288,20 @@ export function CanvasView() {
   const layered = useMemo(() => stacked(nodes, edges), [nodes, edges]);
   const flowNodes = useMemo(() => {
     const changed = new Set(aiHighlight?.nodes ?? []);
-    if (!connect.source && changed.size === 0) return layered.nodes;
-    return layered.nodes.map((n) => {
+    const held = layered.nodes.some(isLocked)
+      ? layered.nodes.map((n) =>
+          isLocked(n)
+            ? {
+                ...n,
+                className: `${n.className ?? ""} locked`.trim(),
+                draggable: false,
+                deletable: false,
+              }
+            : n,
+        )
+      : layered.nodes;
+    if (!connect.source && changed.size === 0) return held;
+    return held.map((n) => {
       const extra = [
         n.id === connect.source ? "connect-source" : "",
         changed.has(n.id) ? "ai-changed" : "",
@@ -458,6 +471,9 @@ export function CanvasView() {
         // node, above the nodes; 12 did not. Kept as it was: a line drawn
         // over the boxes it joins hides their labels.
         elevateEdgesOnSelect={false}
+        // Nor a selected node: what is under another is seen under it, or
+        // "Send to back" would seem to do nothing to the node just sent.
+        elevateNodesOnSelect={false}
         proOptions={{ hideAttribution: true }}
         deleteKeyCode={["Delete", "Backspace"]}
       >
