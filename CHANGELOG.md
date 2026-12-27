@@ -25,6 +25,13 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Security
+
+- semver 7.8.6, which closes a moderate advisory (GHSA-rfgr-cjwv-66j6) in
+  packages that Generate's local models bring along. The tools that build the
+  installers and the VS Code extension are updated too: tar 8, minimatch 11
+  and vsce 4 close 28 more, none of them in what is shipped.
+
 ## [2.2.0] — 2026-12-26
 
 ### Changed

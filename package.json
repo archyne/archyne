@@ -209,5 +209,10 @@
     "name": "dariodd",
     "email": "57635667+dariodd@users.noreply.github.com",
     "url": "https://github.com/dariodd"
+  },
+  "overrides": {
+    "minimatch@9 || 10": "^11.0.14",
+    "semver@~7.7.3": "^7.8.6",
+    "tar@7": "^8.1.10"
   }
 }
