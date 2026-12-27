@@ -91,6 +91,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Fixed
 
+- The list of keyboard shortcuts, when it is longer than the window, is scrolled
+  with the arrow keys. It took a mouse.
 - A node copied from inside a group was pasted far from where it stood, and
   pasting twice put the second copy over the first.
 - Nodes pasted into another kind of diagram were written nowhere, and left their

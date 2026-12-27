@@ -76,6 +76,8 @@ const SURFACES: Array<{
   label: string;
   /** Toolbar button, by accessible name. */
   open?: string;
+  /** The window's height while this one is audited. */
+  height?: number;
   /** Source-panel tab, by accessible name. */
   tab?: string;
   /** Keyboard shortcut that opens the surface. */
@@ -100,7 +102,9 @@ const SURFACES: Array<{
   { label: "template gallery", open: "Templates", appears: ".modal" },
   { label: "overflow menu", open: "More", appears: ".menu-popover" },
   { label: "command palette", key: "Control+k", appears: ".modal.command-palette" },
-  { label: "shortcuts sheet", key: "Shift+Slash", appears: ".modal" },
+  // Low enough to scroll, whatever the letters measure on this machine: the
+  // rule about reaching what is scrolled is asked only of what does.
+  { label: "shortcuts sheet", key: "Shift+Slash", appears: ".modal", height: 520 },
   // The two document dialogs: rename from the overflow menu, delete from a
   // tab's close button.
   // Selecting an edge fills the inspector with its label and line controls
@@ -191,7 +195,19 @@ for (const theme of ["dark", "light"] as const) {
   await page.locator(".menu-popover").waitFor({ state: "hidden", timeout: 15000 });
   await page.waitForTimeout(TRANSITION_MS);
 
-  for (const { label, open, tab, key, then, click, appears, dismiss, force } of SURFACES) {
+  for (const {
+    label,
+    open,
+    tab,
+    key,
+    then,
+    click,
+    appears,
+    dismiss,
+    force,
+    height,
+  } of SURFACES) {
+    if (height) await page.setViewportSize({ width: 1500, height });
     if (tab) await page.getByRole("tab", { name: tab }).click();
     if (key) await page.keyboard.press(key);
     if (click) await page.locator(click).first().click({ force });
@@ -209,6 +225,7 @@ for (const theme of ["dark", "light"] as const) {
     }
 
     report(`${theme} / ${label}`, await audit(page));
+    if (height) await page.setViewportSize({ width: 1500, height: 900 });
 
     if (open || key || click) {
       if (dismiss) await page.locator(dismiss).click({ position: { x: 5, y: 5 } });
