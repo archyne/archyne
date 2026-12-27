@@ -466,6 +466,110 @@ const drawn = await page.evaluate(() => {
 });
 check("and the picture draws", !!drawn && drawn.complete && drawn.w > 0, JSON.stringify(drawn));
 
+/* ---------- a flowchart node that is an icon, by its name in a set ---------- */
+
+const ICON_NODE =
+  'flowchart LR\n  %% mine\n  a@{ icon: "logos:redis", form: "circle", label: "Cache", pos: "t" }\n  a --> b["Box"]\n';
+await page.goto(codeUrl(ICON_NODE));
+await page.locator(".shape-icon svg.shape-svg + .arch-icon svg").waitFor();
+const lineOf = async () =>
+  (
+    await page.evaluate(
+      () =>
+        (
+          window as unknown as { __graphTest: { store: { getState(): { code: string } } } }
+        ).__graphTest.store.getState().code,
+    )
+  )
+    .split("\n")
+    .slice(0, 3)
+    .join("|");
+const start = "flowchart LR|  %% mine|  a@{ ";
+const iconSide = async () =>
+  page.evaluate(
+    () => document.querySelector<HTMLElement>(".shape-icon .arch-icon")!.offsetWidth,
+  );
+const says = async (label: string, line: string) =>
+  check(label, (await lineOf()) === start + line, await lineOf());
+
+await page.locator(".shape-node").first().click();
+const field = page.locator(".inspector").getByLabel(/^Icon —/);
+check("the icon has a field", (await field.inputValue()) === "logos:redis", "");
+check(
+  "and no shape to choose",
+  (await page.getByLabel("Shape", { exact: true }).count()) === 0,
+  "",
+);
+await field.fill("fa:user");
+await field.blur();
+await page.waitForTimeout(700);
+await says(
+  "another is written by name",
+  'icon: "fa:user", label: "Cache", form: "circle", pos: "t" }',
+);
+check(
+  "and drawn, though it is one of Font Awesome's",
+  (await page.locator(".shape-icon .arch-icon path").count()) > 0,
+  "nothing drawn",
+);
+await page.locator(".inspector").getByLabel("Size", { exact: true }).fill("80");
+await page.waitForTimeout(700);
+await says(
+  "so is its size",
+  'icon: "fa:user", label: "Cache", form: "circle", pos: "t", w: 80, h: 80 }',
+);
+check("which it is drawn at", (await iconSide()) === 80, String(await iconSide()));
+await page.locator(".inspector").getByLabel("Look").selectOption("icon");
+await page.waitForTimeout(700);
+await says(
+  "alone, it stands on nothing",
+  'icon: "fa:user", label: "Cache", pos: "t", w: 80, h: 80 }',
+);
+check(
+  "and no plate is drawn",
+  (await page.locator(".shape-icon .shape-svg").count()) === 0,
+  "",
+);
+
+const corner = page.locator(".react-flow__resize-control.handle.bottom.right").first();
+const grip = (await corner.boundingBox())!;
+await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+await page.mouse.down();
+await page.mouse.move(grip.x + 60, grip.y + 60, { steps: 6 });
+const midway = await iconSide();
+await page.mouse.up();
+await page.waitForTimeout(700);
+const dragged = await iconSide();
+check("dragged by a corner it grows, under the pointer", midway > 90, String(midway));
+check(
+  "and stays as it was let go",
+  Math.abs(dragged - midway) <= 2,
+  `${midway} then ${dragged}`,
+);
+check(
+  "and the file has the size",
+  (await lineOf()).includes(`w: ${dragged}, h: ${dragged} }`),
+  await lineOf(),
+);
+
+await field.fill("");
+await field.blur();
+await page.waitForTimeout(700);
+check(
+  "without an icon it is a box again",
+  (await page.locator(".shape-icon").count()) === 0 && !(await lineOf()).includes("icon"),
+  await lineOf(),
+);
+await page.keyboard.press("Escape");
+await page.locator(".react-flow__pane").click({ position: { x: 5, y: 5 } });
+await page.keyboard.press("ControlOrMeta+z");
+await page.waitForTimeout(700);
+check(
+  "and undoing brings it back",
+  (await page.locator(".shape-icon").count()) === 1,
+  await lineOf(),
+);
+
 check("nothing threw", errors.length === 0, errors.join(" | "));
 
 await browser.close();

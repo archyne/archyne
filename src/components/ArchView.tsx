@@ -24,7 +24,11 @@ export const IconView = memo(function IconView({ name, size }: { name: string; s
   const [html, setHtml] = useState("");
   useEffect(() => {
     let alive = true;
-    void getIconHtml(name).then((svg) => {
+    // Font Awesome's are a label's, and a node's that is one of them.
+    const found = /^fa[bklrs]?:/.test(name)
+      ? import("../labelIcons").then((m) => m.labelIconHtml(name)).catch(() => "")
+      : getIconHtml(name);
+    void found.then((svg) => {
       if (alive) setHtml(svg);
     });
     return () => {

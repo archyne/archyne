@@ -73,7 +73,7 @@ export function renderWithMermaid(id: string, code: string): Promise<{ svg: stri
     m.registerIconPacks([{ name: CUSTOM, icons: carriedIconPack() }]);
     // Likewise the icons in its labels, which Mermaid otherwise leaves to a
     // stylesheet that is not here.
-    if (/\bfa[bklrs]?:fa-/.test(code)) {
+    if (/\bfa[bklrs]?:[\w-]/.test(code)) {
       const { labelIconPacks } = await import("../labelIcons");
       m.registerIconPacks(await labelIconPacks(code));
     }

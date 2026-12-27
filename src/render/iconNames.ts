@@ -44,6 +44,7 @@ export function iconNames(nodes: AnyNode[], edges: FlowEdge[] = []): string[] {
   for (const node of nodes) {
     if (node.type === "service" && node.data.icon) names.add(node.data.icon);
     if (node.type === "group" && node.data.icon) names.add(node.data.icon);
+    if (node.type === "shape" && node.data.icon && !node.data.img) names.add(node.data.icon);
   }
   return [...names];
 }

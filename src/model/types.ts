@@ -187,9 +187,9 @@ export interface ShapeNodeData extends Record<string, unknown> {
    */
   imgConstrained?: boolean;
   /**
-   * Mermaid's `icon:` form, kept only so that re-serialising a file written
-   * elsewhere does not throw it away. Archyne does not offer it: it names an
-   * icon pack the reader may not have, which is the problem `img` solves.
+   * Mermaid's `icon:` form: the node is an icon by its name in a set, drawn as
+   * `render/iconNode.ts` lays it out. Read, drawn and changed, but the palette
+   * makes an `img` instead: a name needs a pack the reader may not have.
    */
   icon?: string;
   /**

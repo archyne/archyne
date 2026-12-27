@@ -276,8 +276,9 @@ page, or use `<archyne-diagram>`.
 ## Icons and formulas
 
 `render()` and `<archyne-diagram>` draw them with nothing to set up: the Font
-Awesome icons in a label, the formulas between `$$`, an architecture diagram's
-built-in icons, and those a diagram carries inside itself.
+Awesome icons in a label or as a node of their own (`a@{ icon: "fa:user" }`), the
+formulas between `$$`, an architecture diagram's built-in icons, and those a
+diagram carries inside itself.
 
 Font Awesome's icons and KaTeX are loaded by the first diagram that has any. A
 bundler that writes a single file has them in it either way, the icons for about

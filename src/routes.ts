@@ -42,6 +42,8 @@ import {
 import { holds, SAME_LINE, spreadRuns } from "./spread";
 import type { Point } from "./routing";
 import { outlineDepth } from "./render/shapes";
+import { givenSize, iconLayout } from "./measureNode";
+import { iconFormOf, isIconNode, plateShape } from "./render/iconNode";
 import type { Shape } from "./model/types";
 import { styleProps } from "./model/nodeStyle";
 
@@ -584,7 +586,7 @@ function obstaclesOf(
     b.x + b.w <= a.x + a.w + 0.5 &&
     b.y + b.h <= a.y + a.h + 0.5;
   const bare = (n: AnyNode) => {
-    if (n.type !== "shape" || (n.data as { img?: string }).img) return false;
+    if (n.type !== "shape" || n.data.img || n.data.icon) return false;
     const drawn = styleProps((n.data as { styles?: string[] }).styles ?? []);
     const none = (v?: string) => v === "none" || v === "transparent";
     return none(drawn.fill) && none(drawn.stroke);
@@ -617,6 +619,10 @@ function pictureOnly(n: AnyNode, box: Rect): Rect {
     imgHeight?: number;
     imgPos?: string;
   };
+  if (n.type === "shape" && isIconNode(n.data)) {
+    const { plate, plateTop } = iconLayout(n.data, givenSize(n.style));
+    return { x: box.x + (box.w - plate) / 2, y: box.y + plateTop, w: plate, h: plate };
+  }
   if (n.type !== "shape" || !data.img || !data.imgWidth || !data.imgHeight) return box;
   const w = Math.min(box.w, data.imgWidth);
   const h = Math.min(box.h, data.imgHeight);
@@ -634,6 +640,10 @@ function pictureOnly(n: AnyNode, box: Rect): Rect {
  */
 function outlineOf(node: AnyNode | undefined): Shape | null {
   if (!node) return null;
+  if (node.type === "shape" && isIconNode(node.data)) {
+    const form = iconFormOf(node.data);
+    return form && plateShape(form);
+  }
   if (node.type === "shape") return (node.data as { shape?: Shape }).shape ?? null;
   if (node.type === "state") {
     const t = (node.data as { stateType?: string }).stateType;

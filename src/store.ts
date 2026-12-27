@@ -81,7 +81,8 @@ function loadAi() {
     diagramChanges: changes.diagramChanges,
   }));
 }
-import { IMG_SIZE, isFrameless, isGroup } from "./model/types";
+import { IMG_SIZE, isGroup } from "./model/types";
+import { hugsPicture, isIconNode } from "./render/iconNode";
 
 /** `.shape-label.with-image`'s padding, left plus right. */
 const PICTURE_PAD_X = 16;
@@ -94,7 +95,18 @@ const MIN_PICTURE = 8;
  * tighter of the two directions decides — and the node hugs it again.
  */
 function pictureAt(node: AnyNode, w: number, h: number): AnyNode {
-  if (node.type !== "shape" || !node.data.img) return node;
+  if (node.type !== "shape" || !hugsPicture(node.data)) return node;
+  if (isIconNode(node.data)) {
+    const { icon } = iconLayout(node.data, { width: w, height: h });
+    return {
+      ...node,
+      data: { ...node.data, imgWidth: icon, imgHeight: icon },
+      style: { ...node.style, width: undefined, height: undefined },
+      width: undefined,
+      height: undefined,
+      measured: undefined,
+    };
+  }
   const img = { w: node.data.imgWidth ?? IMG_SIZE, h: node.data.imgHeight ?? IMG_SIZE };
   // What the node adds round the picture when it hugs it: the label's
   // padding, and its name under or over it.
@@ -121,7 +133,7 @@ function pictureAt(node: AnyNode, w: number, h: number): AnyNode {
     measured: undefined,
   } as AnyNode;
 }
-import { measureNode } from "./measureNode";
+import { iconLayout, measureNode } from "./measureNode";
 import {
   defaultEdgeData,
   mindmapModule,
@@ -2348,7 +2360,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     resizeNode: (id, w, h) => {
       const node = get().nodes.find((n) => n.id === id);
       if (!node || isLocked(node)) return;
-      if (node.type === "shape" && node.data.img && isFrameless(node.data.styles)) {
+      if (node.type === "shape" && hugsPicture(node.data)) {
         get().fitPictureTo(id, w, h);
         return;
       }
@@ -2365,7 +2377,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
     fitPictureTo: (id, w, h) => {
       const node = get().nodes.find((n) => n.id === id);
-      if (!node || node.type !== "shape" || !node.data.img) return;
+      if (!node || node.type !== "shape" || !hugsPicture(node.data)) return;
       set({ nodes: get().nodes.map((n) => (n.id === id ? pictureAt(n, w, h) : n)) });
       regenerate();
     },
@@ -3918,7 +3930,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           if (!b || isLocked(n)) return n;
           const w = dim === "width" ? size : b.w;
           const h = dim === "height" ? size : b.h;
-          if (n.type === "shape" && n.data.img && isFrameless(n.data.styles)) {
+          if (n.type === "shape" && hugsPicture(n.data)) {
             // Only the direction asked about binds: a picture held to its
             // own height would not widen at all.
             pictures = true;
