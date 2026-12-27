@@ -103,6 +103,11 @@ CSS class names and internal store shape are _not_ public API.
   `a@{ icon: "logos:aws", form: "circle" }`, and what **Generate** answers with,
   has its icon on the canvas and in every export, and its icon, size, look and
   name's place in the inspector. Before, it was a plain box with the name in it.
+- **Present.** Ctrl+Alt+Enter, and **Present** in the toolbar's menu and the
+  command palette, show the diagrams over the whole screen, a slide to each tab.
+  A flowchart can be told a step at a time: a link given a **step** in the
+  inspector appears at that step with what it leads to. It is written as Mermaid's
+  own `e1@{ step: 2 }`.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 

@@ -34,10 +34,14 @@ import { singleKeyShortcutsEnabled } from "./prefs";
 import { watchDisk } from "./diskWatch";
 import { copyNow, cutNow } from "./clipboard";
 import { printNow } from "./printNow";
+import { present, usePresenting } from "./present/state";
 
 // After the page is drawn: it is about what is picked, and nothing is yet.
 const Inspector = lazy(() =>
   import("./components/Inspector").then((m) => ({ default: m.Inspector })),
+);
+const Presentation = lazy(() =>
+  import("./present/Presentation").then((m) => ({ default: m.Presentation })),
 );
 const ShortcutsDialog = lazy(() =>
   import("./components/ShortcutsDialog").then((m) => ({ default: m.ShortcutsDialog })),
@@ -48,6 +52,7 @@ export default function App() {
   // Declared above the effects that reference it, not alongside the other
   // render-time reads further down.
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const presenting = usePresenting((s) => s.on);
   const [showPalette, setShowPalette] = useState(false);
 
   useEffect(() => {
@@ -198,6 +203,11 @@ export default function App() {
         if (isEmbedded()) return;
         e.preventDefault();
         printNow();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.altKey && e.key === "Enter") {
+        e.preventDefault();
+        present();
         return;
       }
       const el = e.target as HTMLElement;
@@ -530,6 +540,11 @@ export default function App() {
         </div>
         <StatusAnnouncer />
         <Toasts />
+        {presenting && (
+          <Suspense fallback={null}>
+            <Presentation />
+          </Suspense>
+        )}
         {showShortcuts && (
           <Suspense fallback={null}>
             <ShortcutsDialog onClose={() => setShowShortcuts(false)} />

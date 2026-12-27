@@ -315,6 +315,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: The diagrams as a presentation, step by step
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:present
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: The diagram as shapes, for PowerPoint and draw.io
         if: matrix.shard == 'import'
         run: npm run test:e2e:office

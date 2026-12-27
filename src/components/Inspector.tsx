@@ -1,4 +1,5 @@
 import { iconFormOf, iconLook, isIconNode } from "../render/iconNode";
+import { stepOf } from "../present/steps";
 import { FamilyFields } from "./families/registry";
 import { FAMILY_FORM, FAMILY_META } from "./families/catalogue";
 import { isFamily } from "../model/families";
@@ -26,6 +27,7 @@ import {
   linkPaint,
   linkWeight,
   withLinkFlow,
+  withLinkStep,
   withLinkStyle,
   type LinkFlow,
 } from "../model/linkStyle";
@@ -1237,6 +1239,23 @@ function LinkStyleRow({ edge, data }: { edge: FlowEdge; data: FlowEdgeData }) {
           <option value="fast">{t("insp.animationFast")}</option>
         </select>
       </label>
+      <label>
+        {t("insp.step")}
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={stepOf(edge) ?? ""}
+          onChange={(e) => {
+            const step = Number(e.target.value);
+            if (e.target.value && !(Number.isInteger(step) && step > 0)) return;
+            const { nodes, edges } = useGraphStore.getState();
+            const link = withLinkStep(data.link, step || undefined, freeLinkId(nodes, edges));
+            updateEdgeData(edge.id, { link }, { burst: "step" });
+          }}
+        />
+      </label>
+      <p className="field-hint">{t("insp.stepHint")}</p>
     </>
   );
 }
