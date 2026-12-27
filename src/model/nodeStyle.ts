@@ -201,6 +201,16 @@ export function readableLabel(s: DrawnStyle): DrawnStyle {
   return color ? { ...s, color } : s;
 }
 
+/**
+ * The colour of an icon that has none of its own: the border's, as Mermaid draws
+ * it, or one that can be read on what it stands on.
+ */
+export function iconInk(s: DrawnStyle, plated: boolean): string | undefined {
+  const none = (v?: string) => !v || v === "none" || v === "transparent";
+  if (!none(s.stroke)) return s.stroke;
+  return (plated && !none(s.fill) && readableOn(s.fill!)) || undefined;
+}
+
 /** What a label is drawn with, as inline style for the element holding it. */
 export function labelStyleOf(s: DrawnStyle): React.CSSProperties {
   return {

@@ -79,8 +79,7 @@ function linkOf(
  * Mermaid keeps these beside the vertex rather than in its `type`, and a
  * node that has one has no `type` at all — which is why an image node used
  * to come back as a plain rectangle with its picture quietly dropped on the
- * next save. `icon` is read for the same reason and only to hand it back
- * unchanged; Archyne never writes one.
+ * next save. `icon` is read for the same reason.
  */
 function imageOf(v: Record<string, unknown>): Partial<ShapeNode["data"]> {
   const img = typeof v.img === "string" && v.img ? v.img : undefined;
@@ -298,8 +297,7 @@ function pictureDecl(data: ShapeNode["data"]): string | null {
       `constraint: "on"`,
     );
   } else {
-    // An `icon:` node is somebody else's, down to its sizing: hand back
-    // what was there and invent nothing.
+    // An `icon:` node says its size only when it was given one.
     if (data.imgWidth) parts.push(`w: ${Math.round(data.imgWidth)}`);
     if (data.imgHeight) parts.push(`h: ${Math.round(data.imgHeight)}`);
     if (data.imgConstrained) parts.push(`constraint: "on"`);

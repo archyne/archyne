@@ -26,13 +26,18 @@ export interface RenderProblem {
 const like = (names: string[]) => (names.length ? ` Did you mean ${names.join(", ")}?` : "");
 
 /** One icon's markup, or why there is none. */
-async function resolveIcon(name: string): Promise<{ markup: string; message?: string }> {
+async function resolveIcon(
+  name: string,
+  /** Named by a node that is the icon, `fa:user`, and not in a label, `fa:fa-user`. */
+  alone: boolean,
+): Promise<{ markup: string; message?: string }> {
   if (/^fa[bklrs]?:/.test(name)) {
     const { labelIconHtml, iconsLike, isNoIcon } = await import("../labelIcons");
     const markup = await labelIconHtml(name);
     if (markup) return { markup };
     if (!isNoIcon(name)) return { markup, message: "The icon could not be loaded." };
-    const near = (await iconsLike(name)).map((ref) => ref.replace(":", ":fa-"));
+    const found = await iconsLike(name);
+    const near = alone ? found : found.map((ref) => ref.replace(":", ":fa-"));
     return { markup, message: `There is no Font Awesome icon by this name.${like(near)}` };
   }
   const prefix = name.slice(0, Math.max(name.indexOf(":"), 0));
@@ -79,12 +84,13 @@ export async function draw(
   const given = options.icons ?? {};
   const icons: Record<string, string> = { ...given };
   const { math } = labelDrawings(nodes, edges, options.seqItems);
+  const own = new Set(nodes.map((n) => (n.data as { icon?: string }).icon));
   const names = iconNames(nodes, edges).filter((name) => !Object.hasOwn(given, name));
   await Promise.all([
     math.length > 0 ? readMath(math).catch(() => {}) : undefined,
     ...names.map(async (name) => {
       try {
-        const { markup, message } = await resolveIcon(name);
+        const { markup, message } = await resolveIcon(name, own.has(name));
         if (markup) icons[name] = markup;
         if (message) problems.push({ kind: "icon", source: name, message });
       } catch (err) {

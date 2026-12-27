@@ -1,0 +1,21 @@
+/* A flowchart node drawn as an icon. Kept out of styles.css, whose values
+   scripts/build-box-model.mjs reads and CI compares byte for byte. */
+
+.shape-icon {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.shape-icon .shape-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.shape-icon .arch-icon {
+  position: relative;
+  color: inherit;
+}

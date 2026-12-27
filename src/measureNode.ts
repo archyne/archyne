@@ -74,6 +74,7 @@ import {
 } from "./render/boxModel";
 import { labelRuns, type Run } from "./model/markdownLabel";
 import { lineSize, wrapRuns } from "./render/runText";
+import { iconLook, isIconNode, type IconLook } from "./render/iconNode";
 import { actorSize, caseSize } from "./render/usecase";
 import {
   measureBlock,
@@ -155,6 +156,52 @@ function measureLabel(
   return { width, height };
 }
 
+/** `.shape-label.with-image`: its padding, and what is between picture and name. */
+const PICTURE = { padX: 16, padY: 12, gap: 4 };
+
+export interface IconLayout extends IconLook {
+  width: number;
+  height: number;
+  /** Where the plate starts, and the name, down from the top of the node. */
+  plateTop: number;
+  wordsTop: number;
+}
+
+/** A node drawn as an icon, at its own size or in the one it has been given. */
+export function iconLayout(
+  data: ShapeNodeData,
+  given?: { width: number; height: number },
+  metrics: TextMetrics = textMetrics(),
+): IconLayout {
+  const named = data.label.trim() !== "";
+  const name = measureLabel(data.label, face(labelSize(data.styles)), metrics);
+  const words = named ? name.height + PICTURE.gap : 0;
+  const look = iconLook(
+    data,
+    given && Math.min(given.width - PICTURE.padX, given.height - PICTURE.padY - words),
+  );
+  const width =
+    given?.width ?? Math.ceil(Math.max(look.plate, named ? name.width : 0) + PICTURE.padX);
+  const height = given?.height ?? Math.ceil(look.plate + words + PICTURE.padY);
+  const top = (height - look.plate - words) / 2;
+  const above = data.imgPos === "t";
+  return {
+    ...look,
+    width,
+    height,
+    plateTop: above ? top + words : top,
+    wordsTop: above ? top : top + look.plate + PICTURE.gap,
+  };
+}
+
+/** The size a node was given by hand, if it was. */
+export function givenSize(
+  style: AnyNode["style"],
+): { width: number; height: number } | undefined {
+  const [width, height] = [Number(style?.width), Number(style?.height)];
+  return width > 0 && height > 0 ? { width, height } : undefined;
+}
+
 /** One row of a table node: its text, its padding, and the floor it sits on. */
 function row(width: number, height: number) {
   return { width: width + TABLE_ROWS.rowPadX, height: height + TABLE_ROWS.rowPadY };
@@ -184,6 +231,10 @@ function measureShape(
   metrics: TextMetrics,
   width?: number,
 ): { width: number; height: number } {
+  if (isIconNode(data)) {
+    const { width, height } = iconLayout(data, undefined, metrics);
+    return { width, height };
+  }
   const size = labelSize(data.styles);
   const font = face(size);
   const floor = defaultSize(data.shape, data.direction);

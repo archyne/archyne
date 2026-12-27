@@ -1,3 +1,4 @@
+import { iconFormOf, iconLook, isIconNode } from "../render/iconNode";
 import { FamilyFields } from "./families/registry";
 import { FAMILY_FORM, FAMILY_META } from "./families/catalogue";
 import { isFamily } from "../model/families";
@@ -386,24 +387,27 @@ function NodeFields({ node }: { node: AnyNode }) {
               onChange={(patch) => updateNodeData(node.id, patch)}
             />
           )}
-          <label>
-            {t("insp.shape")}
-            <select
-              value={node.data.shape}
-              onChange={(e) => updateNodeData(node.id, { shape: e.target.value as Shape })}
-            >
-              {/* An agent flow takes few of them, and Mermaid draws a box for
+          {/* An icon stands on a plate, or on nothing: it has no other shape. */}
+          {!isIconNode(node.data) && (
+            <label>
+              {t("insp.shape")}
+              <select
+                value={node.data.shape}
+                onChange={(e) => updateNodeData(node.id, { shape: e.target.value as Shape })}
+              >
+                {/* An agent flow takes few of them, and Mermaid draws a box for
                   the rest: only the one the node already has. */}
-              {[
-                ...SHAPES,
-                ...MORE_SHAPES.filter((s) => kind !== "agentflow" || s === node.data.shape),
-              ].map((s) => (
-                <option key={s} value={s}>
-                  {t(`shape.${s}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+                {[
+                  ...SHAPES,
+                  ...MORE_SHAPES.filter((s) => kind !== "agentflow" || s === node.data.shape),
+                ].map((s) => (
+                  <option key={s} value={s}>
+                    {t(`shape.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <StyleRow nodes={[node]} />
           <label>
             CSS classes (classDef names, space-separated)
@@ -416,7 +420,7 @@ function NodeFields({ node }: { node: AnyNode }) {
               }
             />
           </label>
-          <NodeImage node={node} />
+          {isIconNode(node.data) ? <NodeIcon node={node} /> : <NodeImage node={node} />}
           <NodeSize node={node} />
         </>
       );
@@ -994,6 +998,85 @@ function NodeImage({ node }: { node: AnyNode & { type: "shape" } }) {
           <p className="field-hint">{t("insp.imageHint")}</p>
         </>
       )}
+    </>
+  );
+}
+
+/** The icon a flowchart node is, by the name it has in a set: `icon: "logos:aws"`. */
+function NodeIcon({ node }: { node: AnyNode & { type: "shape" } }) {
+  const t = useT();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const { icon, imgPos } = node.data;
+  const form = iconFormOf(node.data);
+  // Without one the node is a box again, and nothing is left of what it was.
+  const setIcon = (name: string) =>
+    updateNodeData(
+      node.id,
+      name
+        ? { icon: name }
+        : {
+            icon: undefined,
+            iconForm: undefined,
+            imgPos: undefined,
+            imgWidth: undefined,
+            imgHeight: undefined,
+          },
+    );
+  return (
+    <>
+      <label>
+        {t("insp.icon")}
+        <input
+          key={`si-${node.id}-${icon ?? ""}`}
+          defaultValue={icon}
+          onBlur={(e) => {
+            const name = e.target.value.trim();
+            if (name !== icon) setIcon(name);
+          }}
+        />
+      </label>
+      <div className="size-row">
+        <IconField value={icon} onChange={setIcon} />
+        <label>
+          {t("insp.imagePos")}
+          <select
+            value={imgPos ?? "b"}
+            onChange={(e) => updateNodeData(node.id, { imgPos: e.target.value as "t" | "b" })}
+          >
+            <option value="b">{t("insp.imagePosBelow")}</option>
+            <option value="t">{t("insp.imagePosAbove")}</option>
+          </select>
+        </label>
+        <label>
+          {t("insp.imageSize")}
+          <input
+            type="number"
+            min={8}
+            max={400}
+            value={iconLook(node.data).icon}
+            onChange={(e) => {
+              const size = Number(e.target.value);
+              if (!Number.isFinite(size) || size <= 0) return;
+              updateNodeData(node.id, { imgWidth: size, imgHeight: size });
+            }}
+          />
+        </label>
+      </div>
+      <label>
+        {t("insp.look")}
+        <select
+          value={form ? "boxed" : "icon"}
+          onChange={(e) =>
+            updateNodeData(node.id, {
+              iconForm: e.target.value === "icon" ? undefined : "square",
+            })
+          }
+        >
+          <option value="boxed">{t("insp.lookBoxed")}</option>
+          <option value="icon">{t("insp.lookIcon")}</option>
+        </select>
+      </label>
+      <p className="field-hint">{t("insp.imageHint")}</p>
     </>
   );
 }

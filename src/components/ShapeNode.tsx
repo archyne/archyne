@@ -16,7 +16,11 @@ import { isOpen, isWordless, labelDrop } from "../render/namedShapes";
 import { pointsAttr, shapeGeometry } from "../render/shapes";
 import { COMPACT_SHAPE } from "../render/boxModel";
 import { onCanvas, onFilled } from "../render/ground";
+import { iconInk } from "../model/nodeStyle";
+import { iconLayout } from "../measureNode";
+import { isIconNode, plateShape } from "../render/iconNode";
 import { useThemeStore } from "../theme";
+import "./shapeIcon.css";
 
 /**
  * The canvas's adapter over `render/shapes.ts`.
@@ -96,6 +100,14 @@ export function ShapeDrawing({ shape, w, h }: { shape: Shape; w: number; h: numb
   );
 }
 
+/** A node's own colours, as the variables the stylesheet paints a shape with. */
+const customPaint = (s: { fill?: string; stroke?: string; strokeWidth?: string }) =>
+  ({
+    ...(s.fill ? { "--custom-fill": s.fill } : {}),
+    ...(s.stroke ? { "--custom-stroke": s.stroke } : {}),
+    ...(s.strokeWidth ? { "--custom-stroke-width": s.strokeWidth } : {}),
+  }) as React.CSSProperties;
+
 export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) {
   const classDefs = useGraphStore((s) => s.classDefs);
   // A block diagram's block is as big as its grid cells: nothing to drag.
@@ -113,28 +125,33 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   const fallback = defaultSize(data.shape, data.direction);
   const w = Number(style?.width ?? fallback.width);
   const h = Number(style?.height ?? fallback.height);
-  const custom = readableLabel(
-    styleProps([
-      ...(data.classes ?? []).flatMap((c) => classDefs[c] ?? []),
-      ...(data.styles ?? []),
-    ]),
-  );
+  const stated = styleProps([
+    ...(data.classes ?? []).flatMap((c) => classDefs[c] ?? []),
+    ...(data.styles ?? []),
+  ]);
+  const icon = isIconNode(data)
+    ? iconLayout(data, style?.width == null ? undefined : { width: w, height: h })
+    : null;
+  // A name beside its plate takes no colour from the plate's fill.
+  const custom = icon ? stated : readableLabel(stated);
   // A picture with its frame switched off has no box to be fitted into, so
   // the node is the size of what it shows rather than a 160×54 rectangle
   // standing 50px clear of a 60px logo — which is also where the selection
   // outline and the arriving edges would otherwise stop. A size actually
   // chosen for the node still wins; dragging a handle chooses one.
-  const bare = Boolean(data.img) && custom.fill === "none" && custom.stroke === "none";
+  const bare =
+    icon !== null || (Boolean(data.img) && custom.fill === "none" && custom.stroke === "none");
   // Words with no box: no fill and no stroke. draw.io lets these run past
   // the box they were given, and imported ones are sized that tightly — so
   // with the usual padding, and clipped to the box, a caption read "Gateway
   // (to On-". They keep the words whole instead.
   const unboxed = (v?: string) => v === "none" || v === "transparent";
-  const textOnly = !data.img && unboxed(custom.fill) && unboxed(custom.stroke);
+  const pictured = Boolean(data.img) || icon !== null;
+  const textOnly = !pictured && unboxed(custom.fill) && unboxed(custom.stroke);
   const fitted = bare && style?.width == null;
   // A brace or a block of text: nothing behind the words either.
-  const open = !data.img && isOpen(data.shape) && (!custom.fill || unboxed(custom.fill));
-  const drop = data.img ? 0 : labelDrop(data.shape, w, h);
+  const open = !pictured && isOpen(data.shape) && (!custom.fill || unboxed(custom.fill));
+  const drop = pictured ? 0 : labelDrop(data.shape, w, h);
   // What the label is drawn with — and the rename field too, since it stands
   // in for the label and a field two sizes off the text it replaces is a
   // node that changes shape the moment you double-click it.
@@ -147,6 +164,10 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   const labelStyle = labelStyleOf(
     onCanvas(custom, dark, (textOnly || bare || open) && !onPanel),
   );
+  const iconColour =
+    icon &&
+    onCanvas({ color: iconInk(stated, icon.form !== null) }, dark, !icon.form && !onPanel)
+      .color;
 
   // Renaming, shared with every other family. A flowchart label may hold a
   // second line, and mermaid spells one `<br>`.
@@ -155,7 +176,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   // background instead, the dark text an imported pale box carries was black
   // on black.
   const fieldFill =
-    custom.fill && custom.fill !== "none" && custom.fill !== "transparent"
+    !icon && custom.fill && custom.fill !== "none" && custom.fill !== "transparent"
       ? ({ "--rename-bg": custom.fill } as React.CSSProperties)
       : {};
   const rename = useRename(id, data.label, {
@@ -181,7 +202,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
         (textOnly ? " text-only" : "")
       }
       style={
-        fitted ? undefined : { width: w, height: h, ...(data.img ? {} : labelPlaceOf(custom)) }
+        fitted ? undefined : { width: w, height: h, ...(pictured ? {} : labelPlaceOf(custom)) }
       }
       onDoubleClick={rename.begin}
     >
@@ -190,20 +211,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
           put a shape back on selection, since `.shape-node.selected` colours
           the outline the fill and stroke had blanked. */}
       {!bare && (
-        <svg
-          width={w}
-          height={h}
-          className="shape-svg"
-          style={{
-            ...(custom.fill ? ({ "--custom-fill": custom.fill } as React.CSSProperties) : {}),
-            ...(custom.stroke
-              ? ({ "--custom-stroke": custom.stroke } as React.CSSProperties)
-              : {}),
-            ...(custom.strokeWidth
-              ? ({ "--custom-stroke-width": custom.strokeWidth } as React.CSSProperties)
-              : {}),
-          }}
-        >
+        <svg width={w} height={h} className="shape-svg" style={customPaint(custom)}>
           <ShapeDrawing shape={data.shape} w={w} h={h} />
         </svg>
       )}
@@ -218,7 +226,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
           there was no telling what they would look like once done. */}
 
       <div
-        className={`shape-label${data.img ? ` with-image pos-${data.imgPos ?? "b"}` : ""}`}
+        className={`shape-label${pictured ? ` with-image pos-${data.imgPos ?? "b"}` : ""}`}
         style={drop ? { ...labelStyle, top: drop } : labelStyle}
       >
         {/* Mermaid's image shape, drawn the way mermaid draws it: the
@@ -232,9 +240,31 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
             height={data.imgHeight ?? IMG_SIZE}
           />
         )}
+        {icon && (
+          <div
+            className="shape-icon"
+            style={{
+              width: icon.plate,
+              height: icon.plate,
+              ...(iconColour ? { color: iconColour } : {}),
+            }}
+          >
+            {icon.form && (
+              <svg
+                width={icon.plate}
+                height={icon.plate}
+                className="shape-svg"
+                style={customPaint(custom)}
+              >
+                <ShapeDrawing shape={plateShape(icon.form)} w={icon.plate} h={icon.plate} />
+              </svg>
+            )}
+            <IconView name={data.icon!} size={icon.icon} />
+          </div>
+        )}
         {rename.editing ? (
           rename.field
-        ) : data.img || !isWordless(data.shape) ? (
+        ) : icon && !data.label.trim() ? null : pictured || !isWordless(data.shape) ? (
           <span>
             <Label text={data.label} markdown={data.markdown} />
           </span>

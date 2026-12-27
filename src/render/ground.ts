@@ -8,6 +8,7 @@ import { absoluteBoxes } from "../boxes";
 import { readableOn } from "../model/importShared";
 import { styleProps } from "../model/nodeStyle";
 import type { AnyNode } from "../model/types";
+import { isIconNode } from "./iconNode";
 
 /** No paint at all: what stands there stands on the canvas itself. */
 export function unpainted(v: string | undefined): boolean {
@@ -53,6 +54,8 @@ export function onFilled(nodes: AnyNode[]): Set<string> {
   const filled = nodes.filter((n) => {
     const fill = styleProps((n.data as { styles?: string[] }).styles ?? []).fill;
     if (n.type === "group") return !!fill && !/^(none|transparent)$/.test(fill);
+    // A plate has nothing standing on it but its own icon.
+    if (n.type === "shape" && isIconNode(n.data)) return false;
     return !!fill && !/^(none|transparent)$/.test(fill) && !(n.data as { img?: string }).img;
   });
   const out = new Set<string>();

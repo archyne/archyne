@@ -47,8 +47,15 @@ import {
   priorityColour,
   wrapWords,
 } from "./kanban";
-import { IMG_SIZE, labelSize, requirementRows, type NodeLink } from "../model/types";
-import { readableLabel, styleProps } from "../model/nodeStyle";
+import {
+  IMG_SIZE,
+  labelSize,
+  requirementRows,
+  type NodeLink,
+  type Shape,
+  type ShapeNode,
+} from "../model/types";
+import { iconInk, readableLabel, styleProps } from "../model/nodeStyle";
 import {
   C4_TAGS,
   isGroup,
@@ -65,7 +72,8 @@ import {
   type ShapeNodeData,
 } from "../model/types";
 import { absoluteBoxes } from "../boxes";
-import { measureNode } from "../measureNode";
+import { givenSize, iconLayout, measureNode } from "../measureNode";
+import { isIconNode, plateShape } from "./iconNode";
 import { allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labels";
 import { allRoutes } from "../routes";
 import { roundedPolyline, type Point } from "../routing";
@@ -170,15 +178,16 @@ export interface RenderOptions {
  * not, which meant every `classDef` colour was dropped from an export. The
  * order here is `ShapeNode`'s, deliberately.
  */
-function drawnStyle(node: AnyNode, classDefs: ClassDefs) {
+function statedStyle(node: AnyNode, classDefs: ClassDefs) {
   const data = node.data as { classes?: string[]; styles?: string[] };
-  return readableLabel(
-    styleProps([
-      ...(data.classes ?? []).flatMap((c) => classDefs[c] ?? []),
-      ...(data.styles ?? []),
-    ]),
-  );
+  return styleProps([
+    ...(data.classes ?? []).flatMap((c) => classDefs[c] ?? []),
+    ...(data.styles ?? []),
+  ]);
 }
+
+const drawnStyle = (node: AnyNode, classDefs: ClassDefs) =>
+  readableLabel(statedStyle(node, classDefs));
 
 /**
  * A node's own colours, as an **inline style** rather than as attributes.
@@ -247,11 +256,19 @@ const SHAPE_CLASS = { fill: "sf", line: "sl", solid: "sf so", ghost: "sg" };
 /** One shape's primitives, as elements. */
 function shapeMarkup(node: AnyNode, w: number, h: number, classDefs: ClassDefs): string {
   if (node.type !== "shape") return "";
-  const custom = drawnStyle(node, classDefs);
+  return outlineMarkup(node.data.shape, w, h, drawnStyle(node, classDefs));
+}
+
+function outlineMarkup(
+  shape: Shape,
+  w: number,
+  h: number,
+  custom: ReturnType<typeof drawnStyle>,
+): string {
   const bodyPaint = paintAttrs(custom, "fill");
   const linePaint = paintAttrs(custom, "line");
 
-  return shapeGeometry(node.data.shape, w, h)
+  return shapeGeometry(shape, w, h)
     .map((p) => {
       // The body takes the node's own colours if it has any; detail drawn over
       // it keeps the theme's, so a custom fill cannot swallow a subroutine's
@@ -501,6 +518,43 @@ function shapeLabel(node: AnyNode, w: number, h: number, ink: Ink): string {
             ? "stand"
             : "centre",
     },
+  );
+}
+
+/** A node drawn as an icon: what it stands on, the icon, and the name outside. */
+function iconNodeMarkup(node: ShapeNode, w: number, ink: Ink): string {
+  const { data } = node;
+  const at = iconLayout(data, givenSize(node.style));
+  const custom = statedStyle(node, ink.classDefs);
+  const dark = ink.theme === "dark";
+  const open = !ink.filled.has(node.id);
+  const plate = at.form
+    ? `<g transform="translate(${n((w - at.plate) / 2)},${n(at.plateTop)})">` +
+      `${outlineMarkup(plateShape(at.form), at.plate, at.plate, custom)}</g>`
+    : "";
+  const markup = ink.icons[data.icon!];
+  const { color } = onCanvas(
+    { color: iconInk(custom, at.form !== null) },
+    dark,
+    open && !at.form,
+  );
+  const icon = markup
+    ? iconMarkup(markup, (w - at.icon) / 2, at.plateTop + (at.plate - at.icon) / 2, at.icon)
+    : "";
+  const { font, attrs } = labelFace(onCanvas(custom, dark, open), face(labelSize(data.styles)));
+  // Broken only where the label breaks it, as on the canvas: a line measured
+  // here a hair wider than its box is not a reason to wrap it.
+  const room = node.style?.width == null ? w * 2 : w;
+  return (
+    plate +
+    (color ? `<g color="${esc(color)}">${icon}</g>` : icon) +
+    textStack([{ text: data.label, font, align: "middle", attrs, label: true }], {
+      icons: ink.icons,
+      x: (w - room) / 2,
+      width: room,
+      top: at.wordsTop,
+      place: "hang",
+    })
   );
 }
 
@@ -840,6 +894,7 @@ function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
   const paint = paintAttrs(custom);
   switch (node.type) {
     case "shape":
+      if (isIconNode(node.data)) return iconNodeMarkup(node, w, ink);
       return shapeMarkup(node, w, h, classDefs) + shapeLabel(node, w, h, ink);
     case "uccase":
       return ucCaseBody(node.data.shape, w, h, paint) + shapeLabel(node, w, h, ink);

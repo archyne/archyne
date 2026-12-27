@@ -190,7 +190,12 @@ export async function labelIconPacks(
   code: string,
 ): Promise<{ name: string; icons: IconifyJSON }[]> {
   const packs = new Map<string, IconifyJSON>();
-  for (const [, prefix, name] of code.matchAll(/(fa[bklrs]?):fa-([\w-]+)/g)) {
+  const asked = [
+    ...code.matchAll(/(fa[bklrs]?):fa-([\w-]+)/g),
+    // And of a node that is one: `a@{ icon: "fa:user" }`.
+    ...code.matchAll(/\bicon:\s*["']?(fa[bklrs]?):([\w-]+)/g),
+  ];
+  for (const [, prefix, name] of asked) {
     const data = await icon(`${prefix}:${name}`);
     if (!data) continue;
     const pack = packs.get(prefix) ?? { prefix, icons: {} };
