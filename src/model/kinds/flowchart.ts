@@ -218,7 +218,11 @@ export function parseFlowchart(
     nodes.push(n);
   }
 
-  const defaultCurve = (rawEdges as { defaultInterpolate?: unknown }).defaultInterpolate;
+  const { defaultInterpolate: defaultCurve, defaultStyle } = rawEdges as {
+    defaultInterpolate?: unknown;
+    defaultStyle?: unknown;
+  };
+  const linkDefault = Array.isArray(defaultStyle) ? defaultStyle.map(String) : [];
   const edges: FlowEdge[] = rawEdges.map((e, i) => {
     const raw = String(e.type ?? "arrow_point");
     const both = raw.startsWith("double_");
@@ -242,6 +246,7 @@ export function parseFlowchart(
         arrow,
         ...(both ? { both: true } : {}),
         ...(link ? { link } : {}),
+        ...(linkDefault.length ? { linkDefault } : {}),
       },
     };
   });

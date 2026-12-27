@@ -25,6 +25,22 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- **The look of a link.** A flowchart's links have a colour, a text colour, a
+  width and an animation in the inspector, written as Mermaid's own `linkStyle`
+  and `e1@{ animation: slow }`. What a file already says of its links —
+  `linkStyle`, `linkStyle default`, a class on a named link — is drawn on the
+  canvas and in the exports, arrowheads included. Before, it was kept in the file
+  and not shown. The same goes for swimlanes and agentflows.
+
+### Fixed
+
+- A flowchart link that ends in a circle or a cross (`A --o B`, `A --x B`) is
+  drawn with one. The canvas and the exports drew an arrowhead.
+- A link pasted from a named one gets a name of its own, instead of one that two
+  links in the file then shared.
+
 ### Security
 
 - semver 7.8.6, which closes a moderate advisory (GHSA-rfgr-cjwv-66j6) in

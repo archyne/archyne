@@ -235,7 +235,10 @@ export class UnsupportedDiagramError extends Error {
     this.name = "UnsupportedDiagramError";
   }
 }
-import { edgeColors } from "../edgeTheme";
+import { edgeColors, resolvedTheme } from "../edgeTheme";
+import { onCanvas } from "../render/ground";
+import { markerId } from "../render/markers";
+import { FLOW_DASH, FLOW_SECONDS, headScale, linkPaint, linkWeight } from "./linkStyle";
 
 export interface ParsedDiagram {
   kind: DiagramKind;
@@ -368,7 +371,7 @@ async function parseDiagramLocked(
   const nodes = parsed.nodes.map((n) =>
     n.type === "group" ? n : { ...n, data: { ...n.data, direction } },
   ) as AnyNode[];
-  const edges = parsed.edges.map((e) => presentEdge(kind, e));
+  const edges = parsed.edges.map((e) => presentEdge(kind, e, parsed.classDefs));
   return {
     kind,
     direction,
@@ -576,7 +579,7 @@ const SEQ_MARKER: Record<string, string | undefined> = {
 };
 
 /** Compute label/style/markers for an edge from its semantic data. */
-export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
+export function presentEdge(kind: DiagramKind, e: FlowEdge, classDefs?: ClassDefs): FlowEdge {
   // The families in model/families.ts give their edges as they are drawn.
   if (isFamily(kind)) return e;
   const d: FlowEdgeData = e.data ?? { label: "" };
@@ -600,6 +603,7 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
     // `markerStart` — so starting from nothing is enough.
     markerStart: undefined,
     markerEnd: undefined,
+    labelStyle: undefined,
   };
 
   // A mindmap's links are the tree itself: no heads, no labels, drawn as
@@ -807,16 +811,42 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge): FlowEdge {
       style: { stroke: pal.stroke, strokeWidth: 1.5, strokeDasharray: "1 6", opacity: 0.5 },
     };
   }
+  const paint = linkPaint(d, classDefs);
+  const weight = paint.width ?? linkWeight(d);
+  const scale = headScale(weight);
+  const dash = paint.flow
+    ? FLOW_DASH
+    : (paint.dash ?? (d.stroke === "dotted" ? "6 4" : undefined));
   const flowMarker =
     d.arrow === "arrow_open"
       ? undefined
-      : { type: ARROW_CLOSED, width: 18, height: 18, color: pal.stroke };
+      : d.arrow === "arrow_circle" || d.arrow === "arrow_cross"
+        ? markerId(d.arrow === "arrow_circle" ? "flow-circle" : "seq-cross", {
+            colour: paint.stroke,
+            scale,
+          })
+        : {
+            type: ARROW_CLOSED,
+            width: 18 * scale,
+            height: 18 * scale,
+            color: paint.stroke ?? pal.stroke,
+          };
+  // A label's colour is chosen for the page it was written for, as a node's is.
+  const { color } = onCanvas({ color: paint.color }, resolvedTheme() === "dark", true);
   return {
     ...base,
+    ...(color ? { labelStyle: { color } } : {}),
     style: {
-      stroke: pal.stroke,
-      strokeWidth: d.stroke === "thick" ? 3 : 1.5,
-      ...(d.stroke === "dotted" ? { strokeDasharray: "6 4" } : {}),
+      stroke: paint.stroke ?? pal.stroke,
+      strokeWidth: weight,
+      ...(dash ? { strokeDasharray: dash } : {}),
+      ...(paint.opacity ? { opacity: paint.opacity } : {}),
+      ...(paint.flow
+        ? {
+            strokeLinecap: "round" as const,
+            animation: `link-flow ${FLOW_SECONDS[paint.flow]}s linear infinite`,
+          }
+        : {}),
     },
     markerEnd: flowMarker,
     ...(d.both ? { markerStart: flowMarker } : {}),

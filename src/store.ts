@@ -148,6 +148,7 @@ import {
   type WaypointMap,
 } from "./model/waypoints";
 import { isPlain, patchEdgeStyles, type EdgeStyle, type EdgeStyleMap } from "./model/edgeStyle";
+import { freeLinkId } from "./model/linkStyle";
 import {
   isPlainNode,
   patchNodeStyles,
@@ -1090,7 +1091,8 @@ export interface GraphState {
     patches: Array<[id: string, patch: Record<string, unknown>]>,
     opts?: { burst?: string },
   ) => void;
-  updateEdgeData: (id: string, patch: Partial<FlowEdgeData>) => void;
+  /** `burst` as for `updateNodesData`. */
+  updateEdgeData: (id: string, patch: Partial<FlowEdgeData>, opts?: { burst?: string }) => void;
   setDirection: (d: Direction) => void;
   setDiagramMeta: (patch: { title?: string; accTitle?: string; accDescr?: string }) => void;
   /**
@@ -1276,6 +1278,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
   let lastEditorEdit = 0;
   /** The last change sent as part of a gesture, and when — see `updateNodeData`. */
   let lastBurst: { key: string; at: number } | null = null;
+  /**
+   * Whether a change is in the same gesture as the one before it, and soon
+   * after: it then joins that one's step of undo — the same 900ms the code
+   * editor groups typing by.
+   */
+  const joinsBurst = (ids: string[], burst: string | undefined): boolean => {
+    const now = Date.now();
+    const key = burst ? `${ids.join(",")}:${burst}` : null;
+    const joins = key !== null && lastBurst?.key === key && now - lastBurst.at < 900;
+    lastBurst = key ? { key, at: now } : null;
+    return joins;
+  };
   const syncHistoryFlags = () => set({ canUndo: past.length > 0, canRedo: future.length > 0 });
 
   /**
@@ -2102,6 +2116,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         data.arch.lhsDir = (conn.sourceHandle as ArchDir) || "R";
         data.arch.rhsDir = (conn.targetHandle as ArchDir) || "L";
       }
+      // `linkStyle default` is on every link, this one too.
+      const linkDefault = get().edges[0]?.data?.linkDefault;
+      if (linkDefault) data.linkDefault = linkDefault;
       const edge = presentEdge(kind, {
         id: `e${get().edges.length}_${conn.source}_${conn.target}_${Date.now()}`,
         source: conn.source,
@@ -2161,7 +2178,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
         edges: annotateParallel(
           kind,
           edges.map((e) =>
-            e.id === edgeId ? presentEdge(kind, { ...e, source, target, ...handles, data }) : e,
+            e.id === edgeId
+              ? presentEdge(kind, { ...e, source, target, ...handles, data }, get().classDefs)
+              : e,
           ),
         ),
         ...(loop ? { warning: loop } : {}),
@@ -3149,13 +3168,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     updateNodesData: (patches, opts) => {
       if (patches.length === 0) return;
       const byId = new Map(patches);
-      // A change in the same gesture as the one before it, and soon after,
-      // joins that one's step of undo — the same 900ms the code editor
-      // groups typing by.
-      const now = Date.now();
-      const key = opts?.burst ? `${[...byId.keys()].join(",")}:${opts.burst}` : null;
-      const joins = key !== null && lastBurst?.key === key && now - lastBurst.at < 900;
-      lastBurst = key ? { key, at: now } : null;
+      const joins = joinsBurst([...byId.keys()], opts?.burst);
       let nodes = get().nodes.map((n) => {
         const patch = byId.get(n.id);
         return patch ? ({ ...n, data: { ...n.data, ...patch } } as AnyNode) : n;
@@ -3171,8 +3184,9 @@ export const useGraphStore = create<GraphState>((set, get) => {
       regenerate({ record: !joins });
     },
 
-    updateEdgeData: (id, patch) => {
-      const kind = get().kind;
+    updateEdgeData: (id, patch, opts) => {
+      const { kind, classDefs } = get();
+      const joins = joinsBurst([id], opts?.burst);
       const mapped = get().edges.map((e) => {
         if (e.id !== id || !e.data) return e;
         const data: FlowEdgeData = {
@@ -3187,11 +3201,11 @@ export const useGraphStore = create<GraphState>((set, get) => {
           next.sourceHandle = data.arch.lhsDir;
           next.targetHandle = data.arch.rhsDir;
         }
-        return presentEdge(kind, next);
+        return presentEdge(kind, next, classDefs);
       });
       // presentEdge resets the edge type — re-derive parallel fan-out.
       set({ edges: annotateParallel(kind, mapped) });
-      regenerate();
+      regenerate({ record: !joins });
     },
 
     setDiagramMeta: (patch) => {
@@ -3497,14 +3511,29 @@ export const useGraphStore = create<GraphState>((set, get) => {
           },
         } as AnyNode;
       });
-      const newEdges = clipboard.edges.map((e, i) =>
-        presentEdge(kind, {
-          ...structuredClone(e),
-          id: `e${Date.now()}_${i}`,
-          source: idMap.get(e.source)!,
-          target: idMap.get(e.target)!,
-        }),
-      );
+      const newEdges: FlowEdge[] = [];
+      clipboard.edges.forEach((e, i) => {
+        const copy = structuredClone(e);
+        // A link's name is its own: two of them would be one to Mermaid.
+        if (copy.data?.link?.id) {
+          copy.data.link.id = freeLinkId(
+            [...get().nodes, ...newNodes],
+            [...get().edges, ...newEdges],
+          );
+        }
+        newEdges.push(
+          presentEdge(
+            kind,
+            {
+              ...copy,
+              id: `e${Date.now()}_${i}`,
+              source: idMap.get(e.source)!,
+              target: idMap.get(e.target)!,
+            },
+            get().classDefs,
+          ),
+        );
+      });
       set({
         nodes: [...get().nodes.map((n) => ({ ...n, selected: false })), ...newNodes],
         edges: annotateParallel(kind, [...get().edges, ...newEdges]),
@@ -3917,7 +3946,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       set({
         edges: annotateParallel(
           get().kind,
-          get().edges.map((e) => presentEdge(get().kind, e)),
+          get().edges.map((e) => presentEdge(get().kind, e, get().classDefs)),
         ),
       });
     },

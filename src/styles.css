@@ -1328,9 +1328,25 @@ body.resizing-side {
   stroke: var(--text-dim);
 }
 
+/* A link the file sets moving (`e1@{ animation: fast }`): its dashes run
+   towards its head. Named by `presentEdge`, which knows how fast. */
+@keyframes link-flow {
+  from {
+    stroke-dashoffset: 900;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__edge-path {
+    animation: none !important;
+  }
+}
+
 /* !important so selection wins over the explicit inline stroke colors */
-.react-flow__edge.selected .react-flow__edge-path {
+.react-flow__edge.selected .react-flow__edge-path:not(.own-colour) {
   stroke: var(--accent) !important;
+}
+.react-flow__edge.selected .react-flow__edge-path.own-colour {
+  filter: drop-shadow(0 0 1px var(--accent)) drop-shadow(0 0 4px var(--accent));
 }
 
 .react-flow__edge-textbg {

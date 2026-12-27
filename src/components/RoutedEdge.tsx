@@ -69,6 +69,7 @@ export function RoutedEdge({
   selected,
   data,
   label,
+  labelStyle,
 }: EdgeProps<FlowEdge>) {
   const { screenToFlowPosition, getZoom } = useReactFlow();
   const addWaypoint = useGraphStore((s) => s.addWaypoint);
@@ -463,6 +464,9 @@ export function RoutedEdge({
         id={id}
         path={path}
         style={style}
+        // In a colour of its own, which selecting it must not hide: it is
+        // selected while the colour is being chosen.
+        className={style?.stroke && style.stroke !== pal.stroke ? "own-colour" : undefined}
         markerEnd={markerEnd}
         markerStart={markerStart}
         interactionWidth={14}
@@ -481,7 +485,7 @@ export function RoutedEdge({
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
               background: pal.labelBg,
-              color: selected ? undefined : pal.labelFill,
+              color: selected ? undefined : (labelStyle?.color ?? pal.labelFill),
             }}
             title={editable ? t("edge.moveLabel") : undefined}
             onPointerDown={(e) => {

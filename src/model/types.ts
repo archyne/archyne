@@ -1268,8 +1268,9 @@ export function isGroup(n: AnyNode): n is GroupNode {
 /* ---------- edge data ---------- */
 
 /**
- * What a flowchart's link says that the canvas does not draw yet, kept so
- * that writing the file does not take it out.
+ * What a flowchart's link says beyond its line and its head. Its looks are
+ * drawn (`linkStyle.ts`); the rest is kept, so that writing the file does not
+ * take it out.
  */
 export interface LinkInfo {
   /** `a e1@--> b`. */
@@ -1328,6 +1329,11 @@ export interface FlowEdgeData extends Record<string, unknown> {
   arrow?: ArrowType;
   /** Flowchart: what a link says beyond its line and its arrowhead. */
   link?: LinkInfo;
+  /**
+   * `linkStyle default …`, which is on every link: here to be drawn, and never
+   * written with the link, the line being the file's own.
+   */
+  linkDefault?: string[];
   /** Flowchart: arrowheads at both ends (<-->, x--x, o--o). */
   both?: boolean;
   er?: ErEdgeInfo;

@@ -20,6 +20,15 @@ import { ImportIcon } from "./ImportIcon";
 import { IconField } from "./IconPicker";
 import type { RouteStyle } from "../model/edgeStyle";
 import type { NodeLook } from "../model/nodeStyle";
+import {
+  freeLinkId,
+  linkPaint,
+  linkWeight,
+  withLinkFlow,
+  withLinkStyle,
+  type LinkFlow,
+} from "../model/linkStyle";
+import { edgeColors } from "../theme";
 import { useIconPrefs } from "../iconPrefs";
 import { labelToText, textToLabel } from "../model/label";
 import { FormattedLabelField } from "./FormattedLabelField";
@@ -53,6 +62,7 @@ import {
   type EntityAttr,
   type ErCard,
   type FlowEdge,
+  type FlowEdgeData,
   type ReqRelation,
   type SeqOp,
   type Shape,
@@ -998,6 +1008,92 @@ function NodeSize({ node }: { node: AnyNode }) {
   );
 }
 
+/**
+ * What a flowchart's `linkStyle` and `e1@{ animation: … }` say, as controls:
+ * the link's colour, its label's, its width, and whether it moves. Each shows
+ * what is drawn, wherever that was said, and changes only this link.
+ */
+function LinkStyleRow({ edge, data }: { edge: FlowEdge; data: FlowEdgeData }) {
+  const t = useT();
+  const updateEdgeData = useGraphStore((s) => s.updateEdgeData);
+  const classDefs = useGraphStore((s) => s.classDefs);
+  const swatches = useId();
+  const paint = linkPaint(data, classDefs);
+  const set = (key: string, value: string | null) =>
+    updateEdgeData(edge.id, { link: withLinkStyle(data.link, key, value) }, { burst: key });
+  const picker = (key: string, label: string, value: string | undefined, fallback: string) => (
+    <label>
+      {label}
+      <input
+        type="color"
+        list={swatches}
+        value={value && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback}
+        onChange={(e) => set(key, e.target.value)}
+      />
+    </label>
+  );
+  const pal = edgeColors();
+
+  return (
+    <>
+      <datalist id={swatches}>
+        {SWATCHES.map((c) => (
+          <option key={c} value={c} />
+        ))}
+      </datalist>
+      <div className="color-row">
+        {picker("stroke", t("insp.lineColour"), paint.stroke, pal.stroke)}
+        {picker("color", t("insp.text"), paint.color, pal.labelFill)}
+        <label className="type-size">
+          {t("insp.lineWidth")}
+          <input
+            type="number"
+            min={0.5}
+            max={20}
+            step={0.5}
+            value={paint.width ?? linkWeight(data)}
+            onChange={(e) => {
+              const px = Number(e.target.value);
+              if (!e.target.value || !(px > 0)) return;
+              // The width it has anyway is nothing to write down.
+              const own = withLinkStyle(data.link, "stroke-width", null);
+              const plain = linkPaint({ ...data, link: own }, classDefs).width;
+              set("stroke-width", px === (plain ?? linkWeight(data)) ? null : `${px}px`);
+            }}
+          />
+        </label>
+        {(data.link?.styles?.length ?? 0) > 0 && (
+          <button
+            className="mini"
+            onClick={() =>
+              updateEdgeData(edge.id, { link: { ...data.link, styles: undefined } })
+            }
+          >
+            {t("insp.reset")}
+          </button>
+        )}
+      </div>
+      <label>
+        {t("insp.animation")}
+        <select
+          value={paint.flow ?? "none"}
+          onChange={(e) => {
+            const flow = e.target.value === "none" ? undefined : (e.target.value as LinkFlow);
+            const { nodes, edges } = useGraphStore.getState();
+            updateEdgeData(edge.id, {
+              link: withLinkFlow(data.link, flow, freeLinkId(nodes, edges)),
+            });
+          }}
+        >
+          <option value="none">{t("insp.animationNone")}</option>
+          <option value="slow">{t("insp.animationSlow")}</option>
+          <option value="fast">{t("insp.animationFast")}</option>
+        </select>
+      </label>
+    </>
+  );
+}
+
 function EdgeFields({ edge }: { edge: FlowEdge }) {
   const t = useT();
   const updateEdgeData = useGraphStore((s) => s.updateEdgeData);
@@ -1088,6 +1184,8 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
               <option value="invisible">{t("insp.lineInvisible")}</option>
             </select>
           </label>
+          {/* Nothing to colour on a line that is not drawn. */}
+          {flowLike(kind) && d.stroke !== "invisible" && <LinkStyleRow edge={edge} data={d} />}
           <label>
             {t("insp.routing")}
             <select

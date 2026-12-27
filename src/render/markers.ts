@@ -110,6 +110,16 @@ export const MARKERS: MarkerSpec[] = [
     ink: [{ d: "M3,2 L11,10 M11,2 L3,10", fill: "none", stroke: true, width: 1.5 }],
   },
   {
+    // A flowchart's `--o`, filled as Mermaid fills it.
+    id: "flow-circle",
+    viewBox: "0 0 12 12",
+    refX: 10,
+    refY: 6,
+    width: 12,
+    height: 12,
+    ink: [{ d: "M2,6 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 Z", fill: "stroke" }],
+  },
+  {
     id: "er-one",
     viewBox: "0 0 12 12",
     refX: 10,
@@ -188,26 +198,75 @@ export const MARKERS: MarkerSpec[] = [
   },
 ];
 
-/** Every marker, as a `<defs>` body, painted for one theme. */
-export function markerDefs(stroke: string, hollowFill: string): string {
+const HEX = (text: string) =>
+  [...text].map((c) => c.charCodeAt(0).toString(16).padStart(4, "0")).join("");
+const UNHEX = (hex: string) =>
+  (hex.match(/.{4}/g) ?? []).map((h) => String.fromCharCode(parseInt(h, 16))).join("");
+
+/**
+ * The name of a marker in a colour or at a size of its own, for a line that
+ * has them: a marker takes neither from the line that ends in it. The name
+ * says both, so whoever writes the `<defs>` needs only the names in use.
+ */
+export function markerId(
+  id: string,
+  { colour, scale = 1 }: { colour?: string; scale?: number },
+): string {
+  if (!colour && scale === 1) return id;
+  return `${id}__${Math.round(scale * 1000)}_${HEX(colour ?? "")}`;
+}
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Every marker, as a `<defs>` body, painted for one theme; and after them the
+ * ones among `used` that `markerId` made.
+ */
+export function markerDefs(
+  stroke: string,
+  hollowFill: string,
+  used: Iterable<string> = [],
+): string {
+  const own = [...new Set(used)].flatMap((name) => {
+    const [, id, scale, colour] = /^(.+)__(\d+)_([0-9a-f]*)$/.exec(name) ?? [];
+    const m = MARKERS.find((spec) => spec.id === id);
+    if (!m) return [];
+    const by = Number(scale) / 1000;
+    return defs(
+      [{ ...m, id: name, width: size(m.width * by), height: size(m.height * by) }],
+      esc(UNHEX(colour)) || stroke,
+      hollowFill,
+    );
+  });
+  return defs(MARKERS, stroke, hollowFill) + own.join("");
+}
+
+const size = (n: number) => Math.round(n * 100) / 100;
+
+function defs(markers: MarkerSpec[], stroke: string, hollowFill: string): string {
   const paint = (fill: MarkerFill) =>
     fill === "stroke" ? stroke : fill === "hollow" ? hollowFill : "none";
 
-  return MARKERS.map((m) => {
-    const ink = m.ink
-      .map((i) => {
-        if ("circle" in i) {
-          const [cx, cy, r] = i.circle;
-          return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="${i.width}"/>`;
-        }
-        const strokeAttr = i.stroke ? ` stroke="${stroke}" stroke-width="${i.width ?? 1}"` : "";
-        return `<path d="${i.d}" fill="${paint(i.fill)}"${strokeAttr}/>`;
-      })
-      .join("");
-    return (
-      `<marker id="${m.id}" viewBox="${m.viewBox}" refX="${m.refX}" refY="${m.refY}" ` +
-      `markerWidth="${m.width}" markerHeight="${m.height}" orient="auto-start-reverse">` +
-      `${ink}</marker>`
-    );
-  }).join("");
+  return markers
+    .map((m) => {
+      const ink = m.ink
+        .map((i) => {
+          if ("circle" in i) {
+            const [cx, cy, r] = i.circle;
+            return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${stroke}" stroke-width="${i.width}"/>`;
+          }
+          const strokeAttr = i.stroke
+            ? ` stroke="${stroke}" stroke-width="${i.width ?? 1}"`
+            : "";
+          return `<path d="${i.d}" fill="${paint(i.fill)}"${strokeAttr}/>`;
+        })
+        .join("");
+      return (
+        `<marker id="${m.id}" viewBox="${m.viewBox}" refX="${m.refX}" refY="${m.refY}" ` +
+        `markerWidth="${m.width}" markerHeight="${m.height}" orient="auto-start-reverse">` +
+        `${ink}</marker>`
+      );
+    })
+    .join("");
 }
