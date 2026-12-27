@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { MindmapEdgeSlot, MindmapNodeSlot } from "./mindmap/lazy";
 import { TimelinePeriodSlot, TimelineSectionSlot, TimelineTitleSlot } from "./timeline/lazy";
 import { KanbanCardSlot, KanbanColumnSlot } from "./kanban/lazy";
@@ -9,7 +9,6 @@ import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
 import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
 import { FAMILY_EDGE_TYPES, FAMILY_NODE_TYPES } from "./families/catalogue";
 import { ContextMenu, type MenuState } from "./ContextMenu";
-import { CropDialog } from "./CropDialog";
 import {
   Background,
   ConnectionMode,
@@ -55,6 +54,8 @@ import { stacked } from "../stacking";
 import { MIN_ZOOM } from "../zoom";
 import { CONNECT_RADIUS } from "../reconnect";
 import { useCanvasTool, useCanvasToolKeys, usePanning } from "./useCanvasTool";
+
+const CropDialog = lazy(() => import("./CropDialog").then((m) => ({ default: m.CropDialog })));
 
 const nodeTypes: NodeTypes = {
   shape: ShapeNodeView,
@@ -490,7 +491,11 @@ export function CanvasView() {
       {menu && (
         <ContextMenu menu={menu} onClose={() => setMenu(null)} onCropImage={setCropping} />
       )}
-      {cropping && <CropDialog nodeId={cropping} onClose={() => setCropping(null)} />}
+      {cropping && (
+        <Suspense fallback={null}>
+          <CropDialog nodeId={cropping} onClose={() => setCropping(null)} />
+        </Suspense>
+      )}
 
       {/* Arranging runs the layout engine, which takes its time on a large
           drawing. Laid over the canvas and inert, so the drawing underneath

@@ -33,13 +33,26 @@ CSS class names and internal store shape are _not_ public API.
   `linkStyle`, `linkStyle default`, a class on a named link — is drawn on the
   canvas and in the exports, arrowheads included. Before, it was kept in the file
   and not shown. The same goes for swimlanes and agentflows.
+- **Thirty-nine more flowchart shapes.** The ones Mermaid has only by name,
+  `@{ shape: doc }`: documents, cloud, delay, manual input, stored data, folder,
+  person, text, braces, fork, start and stop and the rest. They are drawn on the
+  canvas and in the exports, chosen in the inspector, and added from **More
+  shapes** in the palette. Before, each was a plain box. Lucidchart and Visio
+  drawings that use them come in with them.
 
 ### Fixed
 
+- `@{ shape: database }`, `diam`, `hex` and the other names Mermaid has for the
+  shapes with brackets were drawn as plain boxes.
+- Choosing another shape for a node written `A:::hot@{ … }` no longer leaves a
+  line Mermaid cannot read.
 - A flowchart link that ends in a circle or a cross (`A --o B`, `A --x B`) is
   drawn with one. The canvas and the exports drew an arrowhead.
 - A link pasted from a named one gets a name of its own, instead of one that two
   links in the file then shared.
+- **Generate** with a local server: typing another address while the first was
+  still answering could bring back the first one's models, Ollama's as a rule,
+  under the new address.
 
 ### Security
 

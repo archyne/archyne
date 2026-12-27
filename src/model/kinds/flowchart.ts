@@ -10,13 +10,18 @@ import type {
   Shape,
   ShapeNode,
 } from "../types";
-import { IMG_SIZE, SHAPES, isGroup } from "../types";
+import { isWordless } from "../../render/namedShapes";
+import { isNamedOnly, shapeNamed } from "../shapeNames";
+import { IMG_SIZE, isGroup } from "../types";
 import { classLines, entriesOf, normalizeDirection, quote, unplaceholder } from "./shared";
 
 /** What of an `@{ … }` on a node has a field of its own in the model. */
 const DRAWN_META = new Set([
   ...["shape", "label", "labelType", "icon", "form", "img", "pos", "constraint"],
 ]);
+
+/** What markdown would read as more than letters. */
+const MARKED = /[*_`]/;
 
 /** The rest of it, to be written back as it was; see `ShapeNodeData.meta`. */
 function metaOf(v: Record<string, unknown>, picture: boolean): Record<string, unknown> | null {
@@ -66,15 +71,6 @@ function linkOf(
     ...(Object.keys(meta).length ? { meta } : {}),
   };
   return Object.keys(link).length ? link : null;
-}
-
-function normalizeShape(type: unknown): Shape {
-  // What an agent flow calls `(text)`: a name its own `@{ shape: … }` refuses.
-  if (type === "roundedRect") return "round";
-  if (typeof type === "string" && (SHAPES as readonly string[]).includes(type)) {
-    return type as Shape;
-  }
-  return "square";
 }
 
 /**
@@ -188,7 +184,7 @@ export function parseFlowchart(
     const styles = ((v.styles ?? []) as unknown[]).map(String);
     const picture = imageOf(v);
     const meta = metaOf(v, Boolean(picture.img || picture.icon));
-    const shape = normalizeShape(v.type);
+    const shape = shapeNamed(v.type);
     const role = roles?.get(id);
     const n: ShapeNode = {
       id,
@@ -196,13 +192,20 @@ export function parseFlowchart(
       position: { x: 0, y: 0 },
       data: {
         label: unplaceholder(String(v.text ?? id)),
-        ...(v.labelType === "markdown" ? { markdown: true } : {}),
+        // In braces every label is markdown to Mermaid, also a plain one.
+        ...(v.labelType === "markdown" &&
+        (MARKED.test(String(v.text)) || !(v.metadata as { label?: unknown } | undefined)?.label)
+          ? { markdown: true }
+          : {}),
         shape,
-        // A shape the canvas has no drawing for (`@{ shape: lin-doc }`):
-        // drawn as a box, written back as it was.
-        ...(typeof v.type === "string" && v.type && shape === "square" && v.type !== shape
+        // Under another name than the model's: an alias (`db`), or a shape
+        // the canvas has no drawing for and draws as a box.
+        ...(typeof v.type === "string" &&
+        v.type &&
+        (role ? isNamedOnly(shape) || shape === "square" : v.type !== "roundedRect") &&
+        (role ?? v.type) !== shape
           ? { extShape: role ?? v.type }
-          : role
+          : role && !isNamedOnly(shape)
             ? { role: { name: role, shape } }
             : {}),
         direction,
@@ -360,7 +363,26 @@ function bracket(shape: Shape, label: string, markdown = false): string {
       return `[/${l}/]`;
     case "lean_left":
       return `[\\${l}\\]`;
+    default:
+      return `[${l}]`;
   }
+}
+
+/** `@{ shape: … }`, for a shape with no brackets or one the file named so. */
+function namedDecl(id: string, data: ShapeNode["data"]): string | null {
+  const { shape, extShape, label, markdown, meta } = data;
+  const name =
+    extShape && shapeNamed(extShape) === shape ? extShape : isNamedOnly(shape) ? shape : null;
+  if (!name) return null;
+  const parts = [
+    `shape: ${name}`,
+    // A bar or a dot shows no words, and was given none if they are its id.
+    ...(isWordless(shape) && label === id ? [] : [`label: ${quote(label || " ")}`]),
+    // In braces a label is markdown unless it says otherwise.
+    ...(!markdown && MARKED.test(label) ? ["labelType: string"] : []),
+    ...metaParts(meta),
+  ];
+  return `@{ ${parts.join(", ")} }`;
 }
 
 function edgeOp(stroke: EdgeStroke, arrow: ArrowType, both?: boolean, length = 1): string {
@@ -406,10 +428,7 @@ export function serializeFlowchart(
   const emitNode = (n: AnyNode, indent: string) => {
     if (n.type !== "shape") return;
     const picture = pictureDecl(n.data);
-    const ext =
-      !picture && n.data.extShape && n.data.shape === "square"
-        ? `@{ ${[`shape: ${n.data.extShape}`, `label: "${n.data.label.replace(/"/g, "#quot;")}"`, ...metaParts(n.data.meta)].join(", ")} }`
-        : null;
+    const ext = picture ? null : namedDecl(n.id, n.data);
     if (n.data.connector) {
       lines.push(`${indent}connector ${n.id}[${boxLabel(n.data.label, n.data.markdown)}]`);
     } else {

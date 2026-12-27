@@ -310,9 +310,3 @@ export function ImportDialog({ opened }: { opened: OpenedFile }) {
     </Modal>
   );
 }
-
-/** Rendered once, wherever the other dialogs live. */
-export function PendingImport() {
-  const pending = usePendingImport((s) => s.pending);
-  return pending ? <ImportDialog opened={pending} /> : null;
-}

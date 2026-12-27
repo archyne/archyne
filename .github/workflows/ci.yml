@@ -280,6 +280,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Every named shape is drawn
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:shapes
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The router and the label placer have unit tests, and those check the
       # rules on cases written to exercise them. This checks the thing the
       # rules exist for, on every diagram the repo ships: that nothing a

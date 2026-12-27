@@ -52,7 +52,7 @@ import {
   SEQ_OPS,
   SEQ_OP_LABELS,
   SHAPES,
-  SHAPE_LABELS,
+  MORE_SHAPES,
   type AnyNode,
   type ArchDir,
   type ArrowType,
@@ -355,9 +355,14 @@ function NodeFields({ node }: { node: AnyNode }) {
               value={node.data.shape}
               onChange={(e) => updateNodeData(node.id, { shape: e.target.value as Shape })}
             >
-              {SHAPES.map((s) => (
+              {/* An agent flow takes few of them, and Mermaid draws a box for
+                  the rest: only the one the node already has. */}
+              {[
+                ...SHAPES,
+                ...MORE_SHAPES.filter((s) => kind !== "agentflow" || s === node.data.shape),
+              ].map((s) => (
                 <option key={s} value={s}>
-                  {SHAPE_LABELS[s]}
+                  {t(`shape.${s}`)}
                 </option>
               ))}
             </select>

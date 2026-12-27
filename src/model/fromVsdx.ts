@@ -88,14 +88,23 @@ function literalColour(value: string | null): string | null {
 const BY_MASTER: Array<[RegExp, Shape]> = [
   [/decision|diamond/, "diamond"],
   [/terminator|start\/end|start.end|rounded\s*rect|oval/, "stadium"],
+  [/internal\s*storage/, "win-pane"],
+  [/stored\s*data/, "bow-rect"],
+  [/direct\s*data/, "h-cyl"],
+  // After the two above, which it would take.
   [/\bdata\b|input.output|parallelogram/, "lean_right"],
-  [/database|stored\s*data|direct\s*data|disk|cylinder/, "cylinder"],
+  [/database|disk|cylinder/, "cylinder"],
+  [/multi\w*.document/, "docs"],
+  [/document/, "doc"],
+  [/paper\s*tape/, "flag"],
+  [/^delay/, "delay"],
+  [/^display/, "curv-trap"],
   [/predefined|subprocess|sub-?process/, "subroutine"],
   [/preparation|hexagon/, "hexagon"],
   [/on-?page\s*reference|connector\s*\(circle\)|circle|ellipse/, "circle"],
   [/off-?page\s*reference/, "odd"],
   [/manual\s*operation/, "inv_trapezoid"],
-  [/manual\s*input/, "lean_right"],
+  [/manual\s*input/, "sl-rect"],
 ];
 
 function mapShape(master: string): Shape {

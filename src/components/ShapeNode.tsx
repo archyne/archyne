@@ -11,6 +11,7 @@ import { laidOutFromOrder } from "../model/diagram";
 import { NodeResize } from "./NodeResize";
 import { IconView } from "./ArchView";
 import { SideHandles } from "./SideHandles";
+import { isOpen, isWordless, labelDrop } from "../render/namedShapes";
 import { pointsAttr, shapeGeometry } from "../render/shapes";
 import { COMPACT_SHAPE } from "../render/boxModel";
 import { onCanvas, onFilled } from "../render/ground";
@@ -52,16 +53,20 @@ function Picture({ src, width, height }: { src: string; width: number; height: n
   );
 }
 
-function shapeSvg(shape: Shape, w: number, h: number) {
+const SHAPE_CLASS = {
+  // `.shape-fill` is the body and takes a node's custom colours;
+  // `.shape-line` is detail drawn over it and is never filled.
+  fill: { className: "shape-fill", vectorEffect: "non-scaling-stroke" },
+  solid: { className: "shape-fill shape-solid", vectorEffect: "non-scaling-stroke" },
+  ghost: { className: "shape-ghost" },
+  line: { className: "shape-line", fill: "none" },
+} as const;
+
+export function ShapeDrawing({ shape, w, h }: { shape: Shape; w: number; h: number }) {
   return (
     <g>
       {shapeGeometry(shape, w, h).map((p, i) => {
-        // `.shape-fill` is the body and takes a node's custom colours;
-        // `.shape-line` is detail drawn over it and is never filled.
-        const common =
-          p.paint === "fill"
-            ? { className: "shape-fill", vectorEffect: "non-scaling-stroke" as const }
-            : { className: "shape-line", fill: "none" };
+        const common = SHAPE_CLASS[p.paint];
         switch (p.kind) {
           case "rect":
             return (
@@ -73,6 +78,7 @@ function shapeSvg(shape: Shape, w: number, h: number) {
                 height={p.height}
                 {...(p.rx !== undefined ? { rx: p.rx } : {})}
                 {...common}
+                {...(p.edgeless ? { className: "shape-fill edgeless" } : {})}
               />
             );
           case "ellipse":
@@ -103,7 +109,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   const style = useInternalNode(id)?.style;
   // A picture does not enlarge the box: it is fitted into whatever size the
   // node has, default or chosen. See `.shape-image` in the stylesheet.
-  const fallback = defaultSize(data.shape);
+  const fallback = defaultSize(data.shape, data.direction);
   const w = Number(style?.width ?? fallback.width);
   const h = Number(style?.height ?? fallback.height);
   const custom = readableLabel(
@@ -125,6 +131,9 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   const unboxed = (v?: string) => v === "none" || v === "transparent";
   const textOnly = !data.img && unboxed(custom.fill) && unboxed(custom.stroke);
   const fitted = bare && style?.width == null;
+  // A brace or a block of text: nothing behind the words either.
+  const open = !data.img && isOpen(data.shape) && (!custom.fill || unboxed(custom.fill));
+  const drop = data.img ? 0 : labelDrop(data.shape, w, h);
   // What the label is drawn with — and the rename field too, since it stands
   // in for the label and a field two sizes off the text it replaces is a
   // node that changes shape the moment you double-click it.
@@ -134,7 +143,9 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   // preview was never found standing on anything, so every caption there was
   // turned pale for the dark canvas and vanished on the pale box under it.
   const onPanel = onFilled(useGraphView().nodes).has(id);
-  const labelStyle = labelStyleOf(onCanvas(custom, dark, (textOnly || bare) && !onPanel));
+  const labelStyle = labelStyleOf(
+    onCanvas(custom, dark, (textOnly || bare || open) && !onPanel),
+  );
 
   // Renaming, shared with every other family. A flowchart label may hold a
   // second line, and mermaid spells one `<br>`.
@@ -163,7 +174,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   return (
     <div
       className={
-        `shape-node${selected ? " selected" : ""}${bare ? " bare" : ""}` +
+        `shape-node${selected ? " selected" : ""}${bare ? " bare" : ""}${open ? " open" : ""}` +
         (style?.width == null ? "" : " sized") +
         (compact ? " compact" : "") +
         (textOnly ? " text-only" : "")
@@ -192,7 +203,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
               : {}),
           }}
         >
-          {shapeSvg(data.shape, w, h)}
+          <ShapeDrawing shape={data.shape} w={w} h={h} />
         </svg>
       )}
       {/* A node with a picture keeps it while its name is being typed: the
@@ -207,7 +218,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
 
       <div
         className={`shape-label${data.img ? ` with-image pos-${data.imgPos ?? "b"}` : ""}`}
-        style={labelStyle}
+        style={drop ? { ...labelStyle, top: drop } : labelStyle}
       >
         {/* Mermaid's image shape, drawn the way mermaid draws it: the
               picture from its URL, the label above or below. Loaded from the
@@ -222,11 +233,11 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
         )}
         {rename.editing ? (
           rename.field
-        ) : (
+        ) : data.img || !isWordless(data.shape) ? (
           <span>
             <Label text={data.label} markdown={data.markdown} />
           </span>
-        )}
+        ) : null}
       </div>
       <SideHandles />
     </div>

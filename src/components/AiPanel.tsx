@@ -424,19 +424,22 @@ function ServerSettingsBlock({ disabled }: { disabled: boolean }) {
   const [result, setResult] = useState<Reachability | "checking">("checking");
   const t = useT();
 
+  // Only the last question asked is answered: a server that takes its time,
+  // asked as the block opened, put its models under an address typed since.
+  const asked = useRef(0);
+  const ask = async (settings: ServerSettings) => {
+    const turn = ++asked.current;
+    const answer = await probeLocal(settings);
+    if (turn === asked.current) setResult(answer);
+  };
+
   const check = async (baseUrl: string) => {
     setResult("checking");
-    setResult(await probeLocal({ ...useAiEngine.getState().server, baseUrl }));
+    await ask({ ...useAiEngine.getState().server, baseUrl });
   };
 
   useEffect(() => {
-    let live = true;
-    void probeLocal(useAiEngine.getState().server).then((r) => {
-      if (live) setResult(r);
-    });
-    return () => {
-      live = false;
-    };
+    void ask(useAiEngine.getState().server);
   }, []);
 
   const commitAddress = (baseUrl: string) => {

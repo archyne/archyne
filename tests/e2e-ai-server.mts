@@ -109,6 +109,22 @@ const code = () =>
       ).__graphTest.store.getState().code,
   );
 
+let answerLate = () => {};
+const late = new Promise<void>((resolve) => (answerLate = resolve));
+// The address the settings start with, answering late: what it says must not
+// land under the address typed in the meantime. Answered here, so that a real
+// Ollama on this machine has no say in the test.
+await page.route("http://localhost:11434/**", async (route) => {
+  await late;
+  await route
+    .fulfill({
+      status: 200,
+      headers: { "access-control-allow-origin": "*" },
+      json: { data: [{ id: "late-model" }] },
+    })
+    .catch(() => {});
+});
+
 await page.goto(BASE);
 await ready();
 await page.getByRole("button", { name: "More" }).click();
@@ -145,6 +161,9 @@ check(
 allowCors = true;
 await page.getByRole("button", { name: "Check connection" }).click();
 await page.waitForSelector('.ai-server-status[data-state="ok"]', { timeout: 15_000 });
+// Only now does the first address answer.
+answerLate();
+await page.waitForTimeout(700);
 const options = await page
   .getByRole("combobox", { name: "Model" })
   .locator("option")

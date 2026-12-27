@@ -5,7 +5,15 @@ import { formFamily, useGraphStore } from "../store";
 import { ACTOR_PATH } from "./ActorGlyph";
 import { ImportIcon } from "./ImportIcon";
 import { useIconPrefs } from "../iconPrefs";
-import { REQ_TYPES, SHAPES, type NodeSeed, type Shape } from "../model/types";
+import {
+  MORE_SHAPES,
+  REQ_TYPES,
+  SHAPES,
+  defaultSize,
+  type NodeSeed,
+  type Shape,
+} from "../model/types";
+import { ShapeDrawing } from "./ShapeNode";
 import { BUILTIN_ICON_NAMES, ICON_COLLECTIONS, iconsByPrefix, searchIcons } from "../icons";
 import { useAddNodeAtCenter } from "../placement";
 import { COMMON_ICONS } from "../iconSuggestions";
@@ -98,36 +106,20 @@ const GROUP_ITEM: Item = {
   preview: GROUP_PREVIEW,
 };
 
-const SHAPE_PREVIEW: Record<Shape, string> = {
-  square: "M2,2 h44 v20 h-44 Z",
-  round: "M8,2 h32 a6,6 0 0 1 6,6 v8 a6,6 0 0 1 -6,6 h-32 a6,6 0 0 1 -6,-6 v-8 a6,6 0 0 1 6,-6",
-  stadium: "M12,2 h24 a10,10 0 0 1 0,20 h-24 a10,10 0 0 1 0,-20",
-  subroutine: "M2,2 h44 v20 h-44 Z M7,2 v20 M41,2 v20",
-  cylinder: "M2,6 a22,4 0 0 1 44,0 v12 a22,4 0 0 1 -44,0 Z M2,6 a22,4 0 0 0 44,0",
-  circle: "M24,2 a10,10 0 1 1 0,20 a10,10 0 1 1 0,-20",
-  doublecircle:
-    "M24,2 a10,10 0 1 1 0,20 a10,10 0 1 1 0,-20 M24,5 a7,7 0 1 1 0,14 a7,7 0 1 1 0,-14",
-  diamond: "M24,1 L46,12 L24,23 L2,12 Z",
-  hexagon: "M10,2 h28 l8,10 l-8,10 h-28 l-8,-10 Z",
-  odd: "M2,12 L10,2 h36 v20 h-36 Z",
-  trapezoid: "M10,2 h28 l8,20 h-44 Z",
-  inv_trapezoid: "M2,2 h44 l-8,20 h-28 Z",
-  lean_right: "M9,2 h37 l-7,20 h-37 Z",
-  lean_left: "M2,2 h37 l7,20 h-37 Z",
-};
-
 interface Item {
   /** Catalogue key, resolved at render so the palette follows the locale. */
   labelKey: MessageKey;
   seed: NodeSeed;
-  preview: string;
+  /** A path in a 48 × 24 box; a flowchart shape is drawn as the canvas does. */
+  preview?: string;
 }
 
 const STATE_ITEMS: Item[] = [
   {
     labelKey: "item.state",
     seed: { type: "state", stateType: "normal" },
-    preview: SHAPE_PREVIEW.round,
+    preview:
+      "M8,2 h32 a6,6 0 0 1 6,6 v8 a6,6 0 0 1 -6,6 h-32 a6,6 0 0 1 -6,-6 v-8 a6,6 0 0 1 6,-6",
   },
   {
     labelKey: "item.start",
@@ -372,27 +364,22 @@ const AGENT_ITEMS: Item[] = [
   {
     labelKey: "af.task",
     seed: { type: "shape", shape: "round" },
-    preview: SHAPE_PREVIEW.round,
   },
   {
     labelKey: "af.tool",
     seed: { type: "shape", shape: "subroutine" },
-    preview: SHAPE_PREVIEW.subroutine,
   },
   {
     labelKey: "af.decision",
     seed: { type: "shape", shape: "diamond" },
-    preview: SHAPE_PREVIEW.diamond,
   },
   {
     labelKey: "af.input",
     seed: { type: "shape", shape: "lean_right" },
-    preview: SHAPE_PREVIEW.lean_right,
   },
   {
     labelKey: "af.action",
     seed: { type: "shape", shape: "hexagon" },
-    preview: SHAPE_PREVIEW.hexagon,
   },
 ];
 
@@ -458,6 +445,21 @@ const SEQ_ITEMS: Item[] = [
   },
 ];
 
+const shapeItem = (shape: Shape): Item => ({
+  labelKey: `shape.${shape}`,
+  seed: { type: "shape", shape },
+});
+
+/** A shape as the canvas draws it, at the size it is added with. */
+function ShapePreview({ shape }: { shape: Shape }) {
+  const { width: w, height: h } = defaultSize(shape);
+  return (
+    <svg width={48} height={24} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <ShapeDrawing shape={shape} w={w} h={h} />
+    </svg>
+  );
+}
+
 function PaletteItem({ item }: { item: Item }) {
   const addAtCenter = useAddNodeAtCenter();
   const t = useT();
@@ -476,9 +478,13 @@ function PaletteItem({ item }: { item: Item }) {
         e.dataTransfer.effectAllowed = "move";
       }}
     >
-      <svg width={48} height={24} viewBox="0 0 48 24" aria-hidden="true">
-        <path d={item.preview} className="palette-shape" />
-      </svg>
+      {item.seed.type === "shape" ? (
+        <ShapePreview shape={item.seed.shape} />
+      ) : (
+        <svg width={48} height={24} viewBox="0 0 48 24" aria-hidden="true">
+          <path d={item.preview} className="palette-shape" />
+        </svg>
+      )}
       <span>{label}</span>
     </button>
   );
@@ -850,11 +856,7 @@ export function Palette() {
     kind === "agentflow"
       ? AGENT_ITEMS
       : flowLike(kind)
-        ? SHAPES.map((shape) => ({
-            labelKey: `shape.${shape}` as MessageKey,
-            seed: { type: "shape", shape },
-            preview: SHAPE_PREVIEW[shape],
-          }))
+        ? SHAPES.map(shapeItem)
         : kind === "state"
           ? STATE_ITEMS
           : kind === "er"
@@ -947,6 +949,16 @@ export function Palette() {
           <PaletteItem key={item.labelKey} item={item} />
         ))}
       </div>
+      {flowLike(kind) && kind !== "agentflow" && (
+        <details className="palette-more">
+          <summary>{t("palette.moreShapes")}</summary>
+          <div className="palette-grid">
+            {MORE_SHAPES.map((shape) => (
+              <PaletteItem key={shape} item={shapeItem(shape)} />
+            ))}
+          </div>
+        </details>
+      )}
       {flowLike(kind) && (
         <div className="palette-divided">
           <VendorIcons />
