@@ -222,6 +222,7 @@ export const messages: Messages = {
   "menu.ungroup": "グループ解除",
   "menu.deleteGroup": "グループを削除",
   "menu.duplicate": "複製",
+  "menu.cut": "切り取り",
   "menu.copy": "コピー",
   "menu.copyAsImage": "画像としてコピー",
   "menu.copyAsText": "テキストとしてコピー",
@@ -1252,6 +1253,11 @@ export const messages: Messages = {
     "リンクをコピーしましたが、{kb} KB あります。チャットアプリやメールクライアントによってはこの長さのリンクが切れます。全体を送るには .mmd ファイルを保存してください。",
   "toast.offlineReady": "Archyne はオフラインでも使えるようになりました",
   "toast.pasteFailed": "画像を貼り付けられませんでした",
+  "toast.pasteOtherKind": "別の種類の図からコピーされたため、ここには貼り付けられません",
+  "toast.pasteUnavailable":
+    "この種類の図には貼り付けできません。コードの行をコピーしてください",
+  "toast.cutUnavailable":
+    "切り取りませんでした。この種類の図には貼り付けて戻せません。削除するには Delete を押してください",
   "toast.pictureNeedsFlowchart": "画像はフローチャートにのみ配置できます",
   "crop.title": "画像をトリミング",
   "crop.left": "左",

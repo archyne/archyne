@@ -32,7 +32,7 @@ import { CommandPalette } from "./components/CommandPalette";
 import { useT } from "./i18n";
 import { singleKeyShortcutsEnabled } from "./prefs";
 import { watchDisk } from "./diskWatch";
-import { copyNow } from "./clipboard";
+import { copyNow, cutNow } from "./clipboard";
 
 // After the page is drawn: it is about what is picked, and nothing is yet.
 const Inspector = lazy(() =>
@@ -233,6 +233,10 @@ export default function App() {
         if (window.getSelection()?.toString()) return;
         e.preventDefault();
         copyNow();
+      } else if (key === "x") {
+        if (window.getSelection()?.toString()) return;
+        e.preventDefault();
+        cutNow();
       } else if (key === "d") {
         e.preventDefault();
         s.copySelection();

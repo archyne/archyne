@@ -68,11 +68,25 @@ CSS class names and internal store shape are _not_ public API.
   exported SVG and in what `archyne-render` draws; an address that would run a
   script is left out, as in Mermaid. Before, the line was kept in the file and
   nothing else came of it.
+- **Cut.** Ctrl+X, and **Cut** in the menu of the right button, take the selection
+  away and keep it to paste. In a diagram that could not take it back, a pie or a
+  Gantt chart, nothing is cut and a message says so.
+- **Copying takes what is inside.** A group is copied with its nodes, a mindmap's
+  idea with its branch, a kanban column with its cards, a sequence's participants
+  with their notes. Before, a group was left out and a column came back empty. The
+  classes come along to a diagram that has not got them, and a branch is pasted
+  under the idea that is selected.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
 ### Fixed
 
+- A node copied from inside a group was pasted far from where it stood, and
+  pasting twice put the second copy over the first.
+- Nodes pasted into another kind of diagram were written nowhere, and left their
+  positions in its file. The paste is now refused, with the reason.
+- Deleting a sequence's participant brings it back no more, by way of a note
+  that was still over it.
 - A link in the preview and in the viewer can be clicked. It opens in a new tab,
   and never in place of the editor or of the embedded diagram.
 - A file with statements on the header's own line, `graph TD; a --> b`, could

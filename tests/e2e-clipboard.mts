@@ -397,6 +397,50 @@ try {
     check("pasted back, it arrives as a picture", last.startsWith("data:image/png"));
   }
 
+  console.log("\ncut");
+  {
+    const load = (code: string) =>
+      page.evaluate(
+        (code) => (window as unknown as Api).__graphTest.store.getState().applyCode(code),
+        code,
+      );
+    const ids = () =>
+      page.evaluate(() =>
+        (window as unknown as Api).__graphTest.store
+          .getState()
+          .nodes.map((n) => n.id)
+          .sort()
+          .join(),
+      );
+    await load(
+      "flowchart LR\n  subgraph g[Vault]\n    a[Gold] --> b[Silver]\n  end\n  b --> c[Copper]\n",
+    );
+    await page.locator('.react-flow__node[data-id="g"] .group-title').click();
+    await page.keyboard.press("Control+X");
+    check(
+      `Ctrl+X takes the group with what it holds (left ${await ids()})`,
+      (await ids()) === "c",
+    );
+    check("and leaves it on the clipboard, picture and all", await copied(page, "Vault"));
+    await page.keyboard.press("Control+V");
+    await page.locator('.react-flow__node[data-id="a"]').waitFor();
+    check(`Ctrl+V brings it back (${await ids()})`, (await ids()) === "a,b,c,g");
+
+    await page.locator('.react-flow__node[data-id="c"]').click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Cut", exact: true }).click();
+    check(`so does the menu's Cut (left ${await ids()})`, (await ids()) === "a,b,g");
+
+    await load('pie\n  "Cats" : 3\n  "Dogs" : 2\n');
+    const all = await ids();
+    await page.locator(".react-flow__pane").click({ position: { x: 20, y: 20 } });
+    await page.keyboard.press("Control+V");
+    await page.locator(".toast", { hasText: "another kind of diagram" }).waitFor();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.press("Control+X");
+    await page.locator(".toast", { hasText: "Nothing was cut" }).waitFor();
+    check("what could not be pasted back is not cut", (await ids()) === all);
+  }
+
   console.log(`\nsaved ${PREFIX}-*.png`);
   if (failures) throw new Error(`${failures} check(s) failed`);
 } finally {

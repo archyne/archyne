@@ -18,6 +18,7 @@ const GROUPS: Array<{ title: MessageKey; rows: Array<[string, MessageKey]> }> = 
     rows: [
       ["Ctrl+Z", "toolbar.undo"],
       ["Ctrl+Y", "toolbar.redo"],
+      ["Ctrl+X", "menu.cut"],
       ["Ctrl+C", "menu.copy"],
       ["Ctrl+V", "menu.paste"],
       ["Ctrl+D", "menu.duplicate"],

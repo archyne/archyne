@@ -225,6 +225,7 @@ export const messages: Messages = {
   "menu.ungroup": "فك التجميع",
   "menu.deleteGroup": "حذف المجموعة",
   "menu.duplicate": "تكرار",
+  "menu.cut": "قص",
   "menu.copy": "نسخ",
   "menu.copyAsImage": "نسخ كصورة",
   "menu.copyAsText": "نسخ كنص",
@@ -1240,6 +1241,11 @@ export const messages: Messages = {
     "تم نسخ الرابط، لكن طوله {kb} كيلوبايت: بعض تطبيقات الدردشة وبرامج البريد تقطع الروابط بهذا الطول. احفظ ملف ‎.mmd لإرساله كاملًا.",
   "toast.offlineReady": "يعمل Archyne الآن دون اتصال بالإنترنت",
   "toast.pasteFailed": "تعذر لصق الصورة",
+  "toast.pasteOtherKind": "نُسخ هذا من نوع آخر من المخططات، لذا لا يمكن لصقه هنا",
+  "toast.pasteUnavailable":
+    "لا يمكن لصق شيء في هذا النوع من المخططات. انسخ أسطره من الشيفرة بدلاً من ذلك",
+  "toast.cutUnavailable":
+    "لم يُقص شيء: لا يمكن إعادة لصقه في هذا النوع من المخططات. اضغط Delete للحذف",
   "toast.pictureNeedsFlowchart": "لا يمكن وضع صورة إلا في مخطط انسيابي",
   "crop.title": "اقتصاص الصورة",
   "crop.left": "اليسار",

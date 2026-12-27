@@ -6,7 +6,8 @@ import { nearestSegment, type Point } from "../routing";
 import type { AnyNode, FlowEdge } from "../model/types";
 import { isGroup, type DiagramKind, type NodeSeed } from "../model/types";
 import { useT } from "../i18n";
-import { copyNow, pasteFromMenu } from "../clipboard";
+import { copyNow, cutNow, pasteFromMenu } from "../clipboard";
+import { canPlace } from "../model/parts";
 import { canCopyImage } from "../export";
 
 export interface MenuState {
@@ -134,6 +135,7 @@ export function ContextMenu({
 
   // Copy leaves a picture and the Mermaid both, and each application takes
   // the one it prefers; these force one, for when that is not the one wanted.
+  const cutItem = canPlace(s.kind) ? [{ label: t("menu.cut"), action: run(cutNow) }] : [];
   const copyItems = [
     { label: t("menu.copy"), action: run(() => copyNow()) },
     ...(canCopyImage()
@@ -147,6 +149,7 @@ export function ContextMenu({
       items.push(
         { label: t("menu.rename"), action: run(() => focusInspectorLabel()) },
         { label: t("menu.ungroup"), action: run(() => s.ungroupSelection()) },
+        ...cutItem,
         ...copyItems,
         {
           label: t("menu.deleteGroup"),
@@ -158,6 +161,7 @@ export function ContextMenu({
       items.push(
         { label: t("menu.rename"), action: run(() => focusInspectorLabel()) },
         { label: t("menu.duplicate"), action: run(() => s.duplicateNode(node.id)) },
+        ...cutItem,
         ...copyItems,
       );
       if (node.type === "shape" && node.data.img && onCropImage) {
@@ -184,6 +188,7 @@ export function ContextMenu({
       });
     }
     items.push(
+      ...cutItem,
       ...copyItems,
       {
         label: t("menu.duplicate"),

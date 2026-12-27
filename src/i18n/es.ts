@@ -223,6 +223,7 @@ export const messages: Messages = {
   "menu.ungroup": "Desagrupar",
   "menu.deleteGroup": "Eliminar grupo",
   "menu.duplicate": "Duplicar",
+  "menu.cut": "Cortar",
   "menu.copy": "Copiar",
   "menu.copyAsImage": "Copiar como imagen",
   "menu.copyAsText": "Copiar como texto",
@@ -1262,6 +1263,11 @@ export const messages: Messages = {
     "Enlace copiado, pero ocupa {kb} KB: algunas apps de chat y clientes de correo cortan enlaces de ese tamaño. Guarda el archivo .mmd para enviarlo completo.",
   "toast.offlineReady": "Archyne ya funciona sin conexión",
   "toast.pasteFailed": "No se pudo pegar la imagen",
+  "toast.pasteOtherKind": "Se copió de otro tipo de diagrama, así que no se puede pegar aquí",
+  "toast.pasteUnavailable":
+    "En este tipo de diagrama no se puede pegar nada. Copia las líneas en el código",
+  "toast.cutUnavailable":
+    "No se cortó nada: en este tipo de diagrama no se podría volver a pegar. Pulsa Supr para eliminar",
   "toast.pictureNeedsFlowchart": "Una imagen solo cabe en un diagrama de flujo",
   "crop.title": "Recortar imagen",
   "crop.left": "Izquierda",

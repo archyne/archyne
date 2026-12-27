@@ -757,7 +757,7 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
 
 The palette, inspector, and "New…" menu adapt to the active diagram kind.
 Plus: **undo/redo** (Ctrl+Z/Y — the code being the source of truth makes
-history a stack of snapshots), **copy/paste** (Ctrl+C/V, id-remapped, edges
+history a stack of snapshots), **cut/copy/paste** (Ctrl+X/C/V, id-remapped, edges
 included — a copy is also a picture for a slide and Mermaid for an editor,
 and a picture pasted onto a flowchart becomes an image node), **resizing** with drag handles or typed width and height,
 snap-to-grid, **alignment guides** while dragging, double-click any node or

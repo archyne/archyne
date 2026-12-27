@@ -225,6 +225,7 @@ export const messages: Messages = {
   "menu.ungroup": "Gruppierung aufheben",
   "menu.deleteGroup": "Gruppe löschen",
   "menu.duplicate": "Duplizieren",
+  "menu.cut": "Ausschneiden",
   "menu.copy": "Kopieren",
   "menu.copyAsImage": "Als Bild kopieren",
   "menu.copyAsText": "Als Text kopieren",
@@ -1279,6 +1280,12 @@ export const messages: Messages = {
     "Link kopiert, aber er ist {kb} KB lang: Manche Chat-Apps und Mailprogramme kürzen so lange Links. Speichere die .mmd-Datei, um es vollständig zu senden.",
   "toast.offlineReady": "Archyne funktioniert jetzt auch offline",
   "toast.pasteFailed": "Bild konnte nicht eingefügt werden",
+  "toast.pasteOtherKind":
+    "Das wurde aus einer anderen Diagrammart kopiert und kann hier nicht eingefügt werden",
+  "toast.pasteUnavailable":
+    "In diese Diagrammart kann nichts eingefügt werden. Kopiere stattdessen die Zeilen im Code",
+  "toast.cutUnavailable":
+    "Nichts wurde ausgeschnitten: In dieser Diagrammart ließe es sich nicht wieder einfügen. Mit Entf löschen",
   "toast.pictureNeedsFlowchart": "Ein Bild passt nur in ein Flussdiagramm",
   "crop.title": "Bild zuschneiden",
   "crop.left": "Links",
