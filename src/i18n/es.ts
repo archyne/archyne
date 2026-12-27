@@ -1167,6 +1167,24 @@ export const messages: Messages = {
   "mm.shape.hexagon": "Hexágono",
   "palette.mindmapHint":
     "Haz clic en una forma para añadir una idea bajo la seleccionada. Tab añade un hijo, Intro un hermano, Alt+↑/↓ lo mueve; arrastra de una idea a otra para mover una rama.",
+  "labelIcon.insert": "Insertar icono…",
+  "labelIcon.title": "Insertar un icono",
+  "labelIcon.search": "Buscar en Font Awesome, p. ej. user, database",
+  "labelIcon.nothing":
+    "Ningún icono con ese nombre. Los nombres están en inglés: “user”, “lock”, “cloud”.",
+  "labelIcon.offline":
+    "No se han podido cargar los iconos. Inténtalo de nuevo cuando tengas conexión.",
+  "fault.icon": "No hay ningún icono llamado {at}.",
+  "fault.command": "No hay ningún comando llamado {at}.",
+  "fault.open": "Una { no se cierra nunca.",
+  "fault.close": "Una } no cierra nada.",
+  "fault.missing": "Falta algo después de {at}.",
+  "fault.double": "Hay dos {at} en el mismo símbolo: pon uno entre llaves.",
+  "fault.pair": "\\left y \\right, igual que \\begin y \\end, solo funcionan en pareja.",
+  "fault.other": "Esta fórmula no se puede leer: {message}.",
+  "fault.like": "¿Querías decir {like}?",
+  "fault.use": "Usar {name}",
+  "fault.line": "Línea {line}, {formula}: {reason}",
   "insp.formatted": "Texto con formato (Ctrl+B, Ctrl+I)",
   "insp.formattedHint":
     "Una markdown string de Mermaid: **negrita** y _cursiva_ se dibujan en vez de imprimirse, y los saltos de línea se conservan.",

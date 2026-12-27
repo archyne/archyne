@@ -15,7 +15,7 @@
  *   node scripts/smoke.mjs
  */
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile, readdir } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -54,7 +54,15 @@ try {
   // version the rest of the suite runs against.
   await run(
     "npm",
-    ["install", "--no-audit", "--no-fund", tarball, resolve(root, "node_modules/mermaid")],
+    [
+      "install",
+      "--no-audit",
+      "--no-fund",
+      tarball,
+      resolve(root, "node_modules/mermaid"),
+      // A pack the consumer chose, as the README tells them to.
+      resolve(root, "node_modules/@iconify-json/logos"),
+    ],
     { cwd: work, shell: true },
   );
 
@@ -105,9 +113,21 @@ try {
       "globalThis.DOMParser = dom.window.DOMParser;",
       "globalThis.Node = dom.window.Node;",
       "",
-      'const { render } = await import("archyne-render/mermaid");',
+      'const { render, registerIconPacks } = await import("archyne-render/mermaid");',
       'const out = await render(\'flowchart TD\\n  a["One"] --> b["Two"]\\n\');',
+      "const rich = await render('flowchart TD\\n  a[\"fa:fa-user $$x^2$$\"]\\n');",
+      'const cloud = "architecture-beta\\n  service s(logos:aws-s3)[S3]\\n";',
+      "const bare = await render(cloud);",
+      'const loader = () => import("@iconify-json/logos").then((m) => m.icons);',
+      'registerIconPacks([{ name: "logos", loader }]);',
+      "const logo = await render(cloud);",
+      'await import("archyne-render/azure");',
+      'const azure = await render(cloud.replace("logos:aws-s3", "azure:virtual-networks"));',
       "console.log(JSON.stringify({",
+      "  rich: rich.problems.length === 0 && !/fa:fa|[$][$]/.test(rich.svg),",
+      '  told: bare.problems[0]?.message.includes("registerIconPacks"),',
+      "  logo: logo.problems.length === 0 && logo.svg.length > bare.svg.length,",
+      "  azure: azure.problems.length === 0,",
       '  hasBoth: out.svg.includes("One") && out.svg.includes("Two"),',
       "  sized: out.width > 0 && out.height > 0,",
       '  noForeignObject: !out.svg.includes("foreignObject"),',
@@ -128,6 +148,15 @@ try {
   const parsed = JSON.parse(mermaidOut.trim().split("\n").pop());
   check("its /mermaid entry parses and lays out a document", parsed.hasBoth, mermaidOut);
   check("reporting the size it drew at", parsed.sized, mermaidOut);
+  check("with the icons and the formulas of its labels", parsed.rich, mermaidOut);
+  check("saying that a vendor's logo wants its pack", parsed.told, mermaidOut);
+  check("and drawing it once that is registered", parsed.logo, mermaidOut);
+  check("with Azure's icons an import away", parsed.azure, mermaidOut);
+
+  // What installing it brings, which is the consumer's disk and their CI's time.
+  const { packages } = JSON.parse(await readFile(join(work, "package-lock.json"), "utf8"));
+  const packs = Object.keys(packages).filter((p) => /@iconify-json\/(?!fa6-|logos$)/.test(p));
+  check("and no icon pack nobody asked for", packs.length === 0, packs.join(", "));
 
   // Types are half of what an `exports` map promises.
   const files = await readdir(join(work, "node_modules/archyne-render/dist/types/render"));

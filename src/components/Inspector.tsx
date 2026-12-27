@@ -17,7 +17,7 @@ import {
 import { fitToContent } from "../contentSize";
 import { useT, type MessageKey } from "../i18n";
 import { ImportIcon } from "./ImportIcon";
-import { IconField } from "./IconPicker";
+import { IconField } from "./IconField";
 import type { RouteStyle } from "../model/edgeStyle";
 import type { NodeLook } from "../model/nodeStyle";
 import {
@@ -32,6 +32,8 @@ import { edgeColors } from "../theme";
 import { useIconPrefs } from "../iconPrefs";
 import { labelToText, textToLabel } from "../model/label";
 import { FormattedLabelField } from "./FormattedLabelField";
+import { InsertIcon, LabelProblems } from "./LabelTools";
+import { useInsertIcon } from "./useInsertIcon";
 import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
 import { KanbanFields } from "./kanban/KanbanFields";
@@ -308,6 +310,39 @@ function StyleRow({
   );
 }
 
+/** A group's title: one line, and in a flowchart it can hold icons. */
+function TitleField({
+  label,
+  icons,
+  onChange,
+}: {
+  label: string;
+  icons: boolean;
+  onChange: (label: string) => void;
+}) {
+  const t = useT();
+  const icon = useInsertIcon(label, onChange);
+  return (
+    <>
+      <label>
+        {t("insp.label")}
+        <input
+          id="inspector-label"
+          value={label}
+          onSelect={icon.onSelect}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+      {icons && (
+        <>
+          <LabelProblems label={label} onFix={onChange} />
+          <InsertIcon onPick={icon.insert} />
+        </>
+      )}
+    </>
+  );
+}
+
 function NodeFields({ node }: { node: AnyNode }) {
   const t = useT();
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
@@ -393,6 +428,10 @@ function NodeFields({ node }: { node: AnyNode }) {
               onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
             />
           </label>
+          <LabelProblems
+            label={node.data.label}
+            onFix={(label) => updateNodeData(node.id, { label })}
+          />
           <StyleRow nodes={[node]} />
           <NodeSize node={node} />
         </>
@@ -788,14 +827,14 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "group":
       return (
         <>
-          <label>
-            {t("insp.label")}
-            <input
-              id="inspector-label"
-              value={String(node.data.label)}
-              onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
-            />
-          </label>
+          <TitleField
+            // The caret of one group is not the caret of the next.
+            key={node.id}
+            label={String(node.data.label)}
+            // Only where Mermaid reads a title's icons.
+            icons={flowLike(kind)}
+            onChange={(label) => updateNodeData(node.id, { label })}
+          />
           {/* A container may carry an icon exactly as a service does — it is
               in mermaid's syntax already — and the field was simply missing
               here, so the only way to set one was to type it in the source. */}
@@ -1145,6 +1184,13 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
             onChange={(e) => updateEdgeData(edge.id, { label: e.target.value })}
           />
         </label>
+      )}
+      {!d.req && !flowLike(kind) && (
+        <LabelProblems
+          label={d.label ?? ""}
+          math={kind === "sequence"}
+          onFix={(label) => updateEdgeData(edge.id, { label })}
+        />
       )}
       {d.seq && (
         <>

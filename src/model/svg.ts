@@ -134,7 +134,9 @@ function safeValue(value: string): boolean {
 export function sanitiseSvg(source: string): string | null {
   let doc: Document;
   try {
-    doc = new DOMParser().parseFromString(source, "image/svg+xml");
+    // Node has none of its own, and who gives it a `window` may stop there.
+    const Parser = globalThis.DOMParser ?? window.DOMParser;
+    doc = new Parser().parseFromString(source, "image/svg+xml");
   } catch {
     return null;
   }

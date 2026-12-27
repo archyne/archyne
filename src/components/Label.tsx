@@ -1,19 +1,28 @@
 import { Fragment, memo, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { labelRuns, textRuns, type Run } from "../model/markdownLabel";
-import { MATH_EM, mathBox, mathVersion, onMath, setMathReader } from "../render/mathBox";
+import { readMath } from "../math/read";
+import { MATH_EM, mathBox, mathFaultOf, mathVersion, onMath } from "../render/mathBox";
+import { formulaFault, iconFault } from "../labelFaults";
+import { useT } from "../i18n";
 
-const readMath = (formulas: string[]) =>
-  import("../math").then(({ loadMath }) => loadMath(formulas));
-setMathReader(readMath);
-
-/** A Font Awesome icon among a label's words. `memo` for `IconView`'s reason. */
+/**
+ * A Font Awesome icon among a label's words, or a mark in its place when there
+ * is none by that name: the picture has nothing there, and here is where it can
+ * be put right. `memo` for `IconView`'s reason.
+ */
 const LabelIcon = memo(function LabelIcon({ name }: { name: string }) {
+  const t = useT();
   const [html, setHtml] = useState("");
+  const [wrong, setWrong] = useState(false);
   useEffect(() => {
     let alive = true;
     void import("../labelIcons")
-      .then(({ labelIconHtml }) => labelIconHtml(name))
-      .then((svg) => alive && setHtml(svg))
+      .then(async ({ labelIconHtml, isNoIcon }) => {
+        const svg = await labelIconHtml(name);
+        if (!alive) return;
+        setHtml(svg);
+        setWrong(isNoIcon(name));
+      })
       // Offline and never seen before: the words are there without it.
       .catch(() => {});
     return () => {
@@ -21,18 +30,36 @@ const LabelIcon = memo(function LabelIcon({ name }: { name: string }) {
     };
   }, [name]);
   const markup = useMemo(() => ({ __html: html }), [html]);
+  if (wrong) {
+    const said = iconFault(name, [], t);
+    return (
+      <span className="label-icon label-wrong" role="img" aria-label={said} title={said} />
+    );
+  }
   return <span className="label-icon" aria-hidden="true" dangerouslySetInnerHTML={markup} />;
 });
 
-/** A formula: its TeX until it has been read, and for good if it cannot be. */
+/**
+ * A formula: its TeX until it has been read, and for good if it cannot be —
+ * marked then, and with the reason under the pointer.
+ */
 const Formula = memo(function Formula({ tex }: { tex: string }) {
+  const t = useT();
   useSyncExternalStore(onMath, mathVersion);
   useEffect(() => {
     void readMath([tex]).catch(() => {});
   }, [tex]);
   const box = mathBox(tex);
   const markup = useMemo(() => ({ __html: box?.markup ?? "" }), [box]);
-  if (!box) return `$$${tex}$$`;
+  if (!box) {
+    const fault = mathFaultOf(tex);
+    if (!fault) return `$$${tex}$$`;
+    return (
+      <span className="label-wrong" title={formulaFault(fault, t)}>
+        {`$$${tex}$$`}
+      </span>
+    );
+  }
   const height = box.ascent + box.descent;
   return (
     <svg

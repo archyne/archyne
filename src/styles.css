@@ -933,6 +933,39 @@ body.resizing-side {
   overflow: visible;
   fill: currentColor;
 }
+/* What cannot be drawn, marked where it is and taking no more room for it. The
+   canvas only: a picture is for somebody who cannot put it right. */
+.label-wrong {
+  color: var(--danger);
+  text-decoration: underline wavy;
+  text-underline-offset: 0.2em;
+}
+.label-icon.label-wrong {
+  border: 1px dashed;
+  border-radius: 2px;
+  text-align: center;
+  line-height: 0.9;
+  text-decoration: none;
+}
+.label-icon.label-wrong::before {
+  content: "?";
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.label-problems p {
+  margin: 0;
+  padding: 6px 12px 0;
+  font-size: 12px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+.label-problems button {
+  margin-inline-start: 6px;
+}
+.label-icon-choice svg {
+  width: 22px;
+  height: 22px;
+}
 :is(.shape-label, .group-title, .state-node, .table-title, .mm-text, .edge-label) {
   & sub,
   & sup {
@@ -3564,6 +3597,7 @@ body.resizing-side {
 .preview-error {
   color: var(--error);
   font-size: 12px;
+  white-space: pre-line;
 }
 
 /* The preview, out of the side panel and across the window. */

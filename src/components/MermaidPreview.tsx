@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { renderWithMermaid } from "../model/mermaidRender";
+import { explainRenderError } from "../labelFaults";
 import { t } from "../i18n";
 
 /**
@@ -39,9 +40,9 @@ export function MermaidPreview({ code, className = "" }: { code: string; classNa
       .then(({ svg }) => {
         if (seq === seqRef.current && ref.current) ref.current.innerHTML = svg;
       })
-      .catch((err: unknown) => {
+      .catch(async (err: unknown) => {
+        const message = await explainRenderError(err, code);
         if (seq !== seqRef.current || !ref.current) return;
-        const message = err instanceof Error ? err.message : String(err);
         ref.current.textContent = "";
         const div = document.createElement("div");
         div.className = "preview-error";

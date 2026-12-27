@@ -1177,6 +1177,23 @@ export const messages: Messages = {
   "mm.shape.hexagon": "Esagono",
   "palette.mindmapHint":
     "Clicca una forma per aggiungere un'idea sotto quella selezionata. Tab aggiunge un figlio, Invio un fratello, Alt+↑/↓ lo sposta; trascina da un'idea a un'altra per spostare un ramo.",
+  "labelIcon.insert": "Inserisci icona…",
+  "labelIcon.title": "Inserisci un'icona",
+  "labelIcon.search": "Cerca in Font Awesome, es. user, database",
+  "labelIcon.nothing":
+    "Nessuna icona con quel nome. I nomi sono in inglese: “user”, “lock”, “cloud”.",
+  "labelIcon.offline": "Non è stato possibile caricare le icone. Riprova quando sei online.",
+  "fault.icon": "Non esiste un'icona di nome {at}.",
+  "fault.command": "Non esiste un comando di nome {at}.",
+  "fault.open": "Una { non viene mai chiusa.",
+  "fault.close": "Una } non chiude nulla.",
+  "fault.missing": "Manca qualcosa dopo {at}.",
+  "fault.double": "Ci sono due {at} sullo stesso simbolo: racchiudine uno tra graffe.",
+  "fault.pair": "\\left e \\right, come \\begin ed \\end, funzionano solo in coppia.",
+  "fault.other": "Questa formula non si può leggere: {message}.",
+  "fault.like": "Intendevi {like}?",
+  "fault.use": "Usa {name}",
+  "fault.line": "Riga {line}, {formula}: {reason}",
   "insp.formatted": "Testo formattato (Ctrl+B, Ctrl+I)",
   "insp.formattedHint":
     "Una markdown string di Mermaid: **grassetto** e _corsivo_ vengono disegnati invece che stampati, e gli a capo restano righe.",

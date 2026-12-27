@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { labelToText, textToLabel } from "../model/label";
 import { emphasisKey, toggleEmphasis } from "../model/emphasis";
 import { useT } from "../i18n";
+import { InsertIcon, LabelProblems } from "./LabelTools";
+import { useInsertIcon } from "./useInsertIcon";
 
 /**
  * The inspector's label field for a flowchart node or connection, which can
@@ -27,6 +29,8 @@ export function FormattedLabelField({
   const field = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   const text = multiline ? labelToText(label, markdown) : label;
   const toLabel = (value: string) => (multiline ? textToLabel(value, markdown) : value);
+
+  const icon = useInsertIcon(text, (next) => onChange({ label: toLabel(next) }));
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     const emphasis = emphasisKey(e);
@@ -64,6 +68,7 @@ export function FormattedLabelField({
             className="label-field"
             rows={text.split("\n").length}
             value={text}
+            onSelect={icon.onSelect}
             onKeyDown={onKeyDown}
             onChange={(e) => onChange({ label: toLabel(e.target.value) })}
             // Trimming waits for the blur: the field is controlled, and a trim
@@ -78,11 +83,18 @@ export function FormattedLabelField({
             ref={field}
             id="inspector-label"
             value={text}
+            onSelect={icon.onSelect}
             onKeyDown={onKeyDown}
             onChange={(e) => onChange({ label: e.target.value })}
           />
         )}
       </label>
+      <LabelProblems
+        label={label}
+        markdown={markdown}
+        onFix={(fixed) => onChange({ label: fixed })}
+      />
+      <InsertIcon onPick={icon.insert} />
       <label className="check" title={t("insp.formattedHint")}>
         <input
           type="checkbox"

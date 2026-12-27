@@ -1158,6 +1158,24 @@ export const messages: Messages = {
   "mm.shape.hexagon": "六角形",
   "palette.mindmapHint":
     "形をクリックすると、選択中のアイデアの下に追加されます。Tab で子、Enter で兄弟を追加し、Alt+↑/↓ で並べ替えます。アイデアから別のアイデアへドラッグすると枝ごと移動します。",
+  "labelIcon.insert": "アイコンを挿入…",
+  "labelIcon.title": "アイコンを挿入",
+  "labelIcon.search": "Font Awesome を検索（例: user、database）",
+  "labelIcon.nothing":
+    "その名前のアイコンはありません。名前は英語です: 「user」「lock」「cloud」。",
+  "labelIcon.offline":
+    "アイコンを読み込めませんでした。オンラインのときにもう一度お試しください。",
+  "fault.icon": "{at} という名前のアイコンはありません。",
+  "fault.command": "{at} という名前のコマンドはありません。",
+  "fault.open": "閉じられていない { があります。",
+  "fault.close": "対応する { のない } があります。",
+  "fault.missing": "{at} の後に何かが足りません。",
+  "fault.double": "同じ記号に {at} が 2 つあります。どちらかを波かっこで囲んでください。",
+  "fault.pair": "\\left と \\right、\\begin と \\end は必ず対で使います。",
+  "fault.other": "この数式は読み取れません: {message}。",
+  "fault.like": "{like} のことですか？",
+  "fault.use": "{name} を使う",
+  "fault.line": "{line} 行目、{formula}: {reason}",
   "insp.formatted": "書式付きテキスト（Ctrl+B、Ctrl+I）",
   "insp.formattedHint":
     "Mermaid の markdown 文字列です。**太字** と _斜体_ が記号のままではなく書式として描かれ、改行も保たれます。",

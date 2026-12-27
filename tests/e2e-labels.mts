@@ -60,6 +60,10 @@ check(
   await node("f").innerText(),
 );
 check(
+  "and marked, with what is wrong under the pointer",
+  /never closed/.test((await node("f").locator(".label-wrong").getAttribute("title")) ?? ""),
+);
+check(
   "no image from a label is in the page",
   (await page.locator(".react-flow__node img").count()) === 0 &&
     !(await page.evaluate(() => (window as unknown as Win).__hit)),
@@ -156,6 +160,34 @@ const preview = decodeURIComponent(
   ),
 );
 check("Mermaid's drawing has the icons too", preview.includes("label-icon"), preview.length);
+
+/** Putting an icon in with the button, and a mistake right with another. */
+await page.goto(codeUrl('flowchart LR\n  a["Me"] --> b["fa:fa-usr $$\\fraz{a}{b}$$"]\n'));
+await node("a").click();
+await page.getByRole("button", { name: "Insert icon…" }).click();
+const picker = page.getByRole("dialog");
+await picker.getByRole("textbox").fill("github");
+await picker.getByRole("button", { name: "fab:fa-github", exact: true }).click();
+await node("a").locator(".label-icon svg").waitFor();
+const code = () =>
+  page.evaluate(() => (window as unknown as Win).__graphTest.store.getState().code);
+check("the button writes the icon", (await code()).includes("fab:fa-github Me"), await code());
+check("both mistakes are marked", (await node("b").locator(".label-wrong").count()) === 2);
+const size = () => node("b").evaluate((el) => (el as HTMLElement).offsetWidth);
+await page.getByRole("tab", { name: "Preview" }).click();
+await page.locator(".preview-error").waitFor();
+const refused = await page.locator(".preview-error").innerText();
+check("the preview says which line and why", /Line 2.*\\frac/.test(refused), refused);
+await node("b").click();
+await page.getByRole("button", { name: "Use fa:fa-user", exact: true }).click();
+await page.getByRole("button", { name: "Use \\frac", exact: true }).click();
+await node("b").locator("svg.label-math").waitFor();
+check(
+  "and the inspector puts both right",
+  (await node("b").locator(".label-wrong").count()) === 0,
+);
+await page.locator(".preview svg").first().waitFor();
+check("so that the preview draws it", (await size()) > 0);
 
 await page.goto(
   codeUrl("sequenceDiagram\n  A->>B: $$x^2$$ and <b>q</b>\n  Note over A: $$y$$\n"),

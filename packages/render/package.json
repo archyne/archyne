@@ -16,11 +16,16 @@
     "./element": {
       "types": "./dist/types/render/element.d.ts",
       "import": "./dist/element.js"
+    },
+    "./azure": {
+      "types": "./dist/types/render/azure.d.ts",
+      "import": "./dist/azure.js"
     }
   },
   "files": [
     "dist",
     "LICENSE",
+    "NOTICE",
     "README.md"
   ],
   "engines": {
@@ -61,7 +66,13 @@
     }
   },
   "dependencies": {
-    "elkjs": "^0.12.0"
+    "@iconify-json/fa6-brands": "^1.2.6",
+    "@iconify-json/fa6-regular": "^1.2.4",
+    "@iconify-json/fa6-solid": "^1.2.4",
+    "@iconify/types": "^2.0.0",
+    "@iconify/utils": "^3.1.4",
+    "elkjs": "^0.12.0",
+    "katex": "^0.18.10"
   },
   "author": {
     "name": "dariodd",

@@ -24,15 +24,37 @@ export interface MathBox {
   descent: number;
 }
 
+/**
+ * Why a formula has no drawing: what is wrong with it, for a message to say.
+ *
+ * `command`: there is none by the name `at`, and `like` is what it may have
+ * been. `open` and `close`: a brace without its other. `missing`: nothing comes
+ * after `at`. `double`: two `at` on one letter. `pair`: a `\left` or a `\begin`
+ * alone. `other`: what KaTeX says of it, in `message`, in English.
+ */
+export interface MathFault {
+  kind: "command" | "open" | "close" | "missing" | "double" | "pair" | "other";
+  at: string;
+  like: string[];
+  message: string;
+}
+
 /** How many formulas are kept: a document's many times over. */
 const LIMIT = 500;
-const drawn = new Map<string, MathBox | null>();
+const drawn = new Map<string, MathBox | MathFault>();
 const listeners = new Set<() => void>();
 let version = 0;
 
 /** The drawing of a formula, or nothing while it has none. */
 export function mathBox(tex: string): MathBox | undefined {
-  return drawn.get(tex) ?? undefined;
+  const box = drawn.get(tex);
+  return box && "markup" in box ? box : undefined;
+}
+
+/** What is wrong with a formula, once it has been read and could not be. */
+export function mathFaultOf(tex: string): MathFault | undefined {
+  const box = drawn.get(tex);
+  return box && "kind" in box ? box : undefined;
 }
 
 /** Whether this formula has been read, drawn or not: one with a mistake has no drawing. */
@@ -40,7 +62,7 @@ export function mathKnown(tex: string): boolean {
   return drawn.has(tex);
 }
 
-export function setMathBoxes(boxes: Iterable<readonly [string, MathBox | null]>): void {
+export function setMathBoxes(boxes: Iterable<readonly [string, MathBox | MathFault]>): void {
   if (drawn.size > LIMIT) drawn.clear();
   for (const [tex, box] of boxes) drawn.set(tex, box);
   version++;

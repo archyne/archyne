@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { labelIconHtml, labelIconPacks } from "./labelIcons";
+import {
+  iconsLike,
+  isNoIcon,
+  labelIconHtml,
+  labelIconPacks,
+  searchLabelIcons,
+} from "./labelIcons";
 import { parseDiagram } from "./model/diagram";
 import { renderSvgWithIcons } from "./render/withIcons";
 
@@ -26,6 +32,33 @@ describe("a Font Awesome icon in a label", () => {
       ["fa", ["home"]],
       ["fab", ["github"]],
     ]);
+  });
+});
+
+describe("choosing an icon for a label", () => {
+  const refs = async (query: string) => (await searchLabelIcons(query)).map((i) => i.ref);
+
+  it("offers the common ones first, every one of them drawn", async () => {
+    const common = await searchLabelIcons("");
+    expect(common.length).toBeGreaterThan(60);
+    expect(common[0].ref).toBe("fa:user");
+    for (const { ref, html } of common) expect(html, ref).toMatch(/^<svg /);
+  });
+
+  it("finds by any word, by an old name, and in every set", async () => {
+    expect((await refs("user"))[0]).toBe("fa:user");
+    expect(await refs("user")).toContain("far:user");
+    expect(await refs("tie user")).toContain("fa:user-tie");
+    expect(await refs("home")).toContain("fa:house");
+    expect((await refs("github"))[0]).toBe("fab:github");
+    expect(await refs("zzzz")).toEqual([]);
+  });
+
+  it("knows a name there is not, and what it is near", async () => {
+    await Promise.all([labelIconHtml("fa:usr"), labelIconHtml("fa:user")]);
+    expect([isNoIcon("fa:usr"), isNoIcon("fa:user")]).toEqual([true, false]);
+    expect((await iconsLike("fa:usr"))[0]).toBe("fa:user");
+    expect((await iconsLike("fa:githb"))[0]).toBe("fab:github");
   });
 });
 

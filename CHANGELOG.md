@@ -47,6 +47,20 @@ CSS class names and internal store shape are _not_ public API.
   so a formula is there in a PNG, a PDF and Inkscape too. Before, the canvas and
   the exports showed the tags. The icons are in the preview as well, where
   Mermaid left a gap. A sequence diagram's messages and notes take formulas.
+- **A button for a label's icons.** **Insert icon…**, under the label of a node,
+  a link, a subgraph or an idea, searches Font Awesome and puts the icon where
+  the caret is.
+- **What is wrong in a label is said.** A formula with a mistake and an icon by a
+  name there is none of are marked on the canvas, with the reason under the
+  pointer and, in the inspector, the likely fix a click away. The preview says
+  which line stops it and why, in the interface's language.
+- **`archyne-render` draws what the editor draws.** `render()` and
+  `<archyne-diagram>` have the Font Awesome icons and the formulas of a label, the
+  built-in icons and those a diagram carries, with nothing to set up. The
+  vendors' logos are in the packs you choose, added with `registerIconPacks` as
+  in Mermaid, and Azure's in `import "archyne-render/azure"`. `render()` also
+  resolves to `problems`, what it could not draw, and `draw()` does the same
+  for a graph already laid out.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
 ### Fixed

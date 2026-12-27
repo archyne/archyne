@@ -285,6 +285,8 @@ try {
       "    Element :a1, 2026-12-01, 5d",
       "</archyne-diagram>",
       '<archyne-diagram id="remote" src="https://diagrams.test/checkout.mmd" theme="dark"></archyne-diagram>',
+      '<archyne-diagram id="rich">flowchart LR',
+      '  me["fa:fa-user Me"] --> area["$$x^2$$"]</archyne-diagram>',
       '<archyne-diagram id="broken">flowchart TD',
       "  a --> {{{</archyne-diagram>",
       "<script>window.__errors = []; document.addEventListener('archyne-error', (e) => window.__errors.push(e.target.id));</script>",
@@ -294,7 +296,7 @@ try {
   await elementPage.addScriptTag({ content: elementBundle, type: "module" });
   await elementPage.waitForFunction(
     () =>
-      ["inline", "gantt", "remote"].every(
+      ["inline", "gantt", "remote", "rich"].every(
         (id) => !!document.getElementById(id)?.shadowRoot?.querySelector("svg"),
       ) && (window as unknown as { __errors: string[] }).__errors.length > 0,
     undefined,
@@ -314,6 +316,7 @@ try {
       label: inline.getAttribute("aria-label"),
       ganttText: shadow[1].querySelector("svg")!.textContent ?? "",
       remoteText: shadow[2].querySelector("svg")!.textContent ?? "",
+      rich: document.getElementById("rich")!.shadowRoot!.querySelector("svg")!.outerHTML,
       errors: (window as unknown as { __errors: string[] }).__errors,
       brokenShows: shadow[3].querySelector(".error")?.textContent ?? "",
     };
@@ -337,6 +340,16 @@ try {
     "a family Archyne does not draw is drawn by Mermaid",
     seen.ganttText.includes("Element"),
     seen.ganttText.slice(0, 80),
+  );
+  check(
+    "a label's icon and formula are drawn, with nothing set up",
+    /<svg[^>]*viewBox[^>]*>.*<svg/s.test(seen.rich) && !/fa:fa|\$\$/.test(seen.rich),
+    seen.rich.slice(0, 300),
+  );
+  check(
+    "and no vendor's logos are in the page's one file for it",
+    !elementBundle.includes("aws-s3"),
+    "found aws-s3",
   );
   check(
     "src fetches the source from another origin",

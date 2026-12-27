@@ -7,12 +7,17 @@
  * nobody), and ELK, which does the layout and is lazily imported so a caller
  * whose documents all carry their own positions never loads it.
  *
- * What it does *not* bring is icons. `renderSvgWithIcons` resolves them through
- * the bundled Iconify collections, and the first build of this package shipped
- * 1.8 MB of icon data because of it — for a renderer whose main entry is ten
- * kilobytes. Icons are injected instead: `iconNames` says which a diagram asks
- * for, and `RenderOptions.icons` takes the markup. The editor resolves its own.
+ * What a label holds is drawn as the editor draws it: Font Awesome's icons and
+ * KaTeX's formulas, each brought in by the first diagram that has one. The
+ * vendors' logos are left to who wants them, and to the sets they want:
+ * `registerIconPacks` takes them as Mermaid's does, and `problems` says so when
+ * a diagram names one there is no pack for.
+ *
+ * `draw` is the same for a graph already laid out, and `iconNames` with
+ * `RenderOptions.icons` is for who would rather supply the icons.
  */
 export { render, type RenderResult, type RenderCodeOptions } from "./fromCode";
+export { draw, type RenderProblem } from "./draw";
+export { registerIconPacks, type IconPack } from "../iconRegistry";
 export { iconNames } from "./iconNames";
 export { UnsupportedFamilyError, canRender, type RenderOptions } from "./renderSvg";
