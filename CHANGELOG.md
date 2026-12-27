@@ -50,6 +50,9 @@ CSS class names and internal store shape are _not_ public API.
   drawn with one. The canvas and the exports drew an arrowhead.
 - A link pasted from a named one gets a name of its own, instead of one that two
   links in the file then shared.
+- **Generate** with a local server: typing another address while the first was
+  still answering could bring back the first one's models, Ollama's as a rule,
+  under the new address.
 
 ### Security
 
