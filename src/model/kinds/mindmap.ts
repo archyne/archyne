@@ -22,6 +22,8 @@
  *     as markdown strings is read off the source, whose node lines come in
  *     the same depth-first order as the parsed tree.
  */
+import { labelRuns } from "../markdownLabel";
+import { lineSize } from "../../render/runText";
 import type { AnyNode, FlowEdge, MindmapNode, MindmapShape } from "../types";
 import { unplaceholder } from "./shared";
 import { textMetrics } from "../../textMetrics";
@@ -211,8 +213,8 @@ export function measureMindmap(node: MindmapNode): { w: number; h: number } {
   const metrics = textMetrics();
   let w = 0;
   let h = 0;
-  for (const line of node.data.label.split(/\n|<br\s*\/?>/i)) {
-    const size = metrics.measure(line.replace(/\*\*|__|[*_]/g, ""), font);
+  for (const line of labelRuns(node.data.label, node.data.markdown)) {
+    const size = lineSize(line, font, metrics);
     w = Math.max(w, size.width);
     h += size.height;
   }

@@ -34,11 +34,11 @@ const dist = resolve(pkg, "dist");
  * `mermaid` because it is a peer — anybody rendering Mermaid has it, and two
  * copies of a 2 MB package in one tree is a cost with no benefit. `elkjs`
  * because it is 1.4 MB that a document carrying its own positions never loads.
- * The Iconify collections because they are only reachable through
- * `renderSvgWithIcons`, and a consumer who draws flowcharts should not download
- * five icon packs to do it.
+ * `katex` because Mermaid has it too, and one copy serves both. The Iconify
+ * collections because they are data: each is imported by the first diagram that
+ * names an icon of it.
  */
-const EXTERNAL = ["mermaid", "elkjs", "elkjs/*", "@iconify/utils", "@iconify-json/*"];
+const EXTERNAL = ["mermaid", "elkjs", "elkjs/*", "katex", "@iconify/utils", "@iconify-json/*"];
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
@@ -49,6 +49,8 @@ const result = await build({
     mermaid: resolve(root, "src/render/mermaid.ts"),
     // `<archyne-diagram>`: the custom element, defined on import.
     element: resolve(root, "src/render/element.ts"),
+    // Microsoft's icons, for who asks for them.
+    azure: resolve(root, "src/render/azure.ts"),
   },
   outdir: dist,
   bundle: true,
@@ -68,6 +70,8 @@ const result = await build({
 await run("npx", ["tsc", "-p", resolve(pkg, "tsconfig.json")], { cwd: pkg, shell: true });
 
 await copyFile(resolve(root, "LICENSE"), resolve(pkg, "LICENSE"));
+// Whose the icons are: Microsoft's Azure set is in the build itself.
+await copyFile(resolve(root, "NOTICE"), resolve(pkg, "NOTICE"));
 
 /**
  * What must not be in the tarball, checked rather than hoped for.
@@ -84,8 +88,7 @@ const FORBIDDEN = [
   "@xyflow",
   "zustand",
   "codemirror",
-  "@iconify-json",
-  "icons-azure.generated",
+  "node_modules/@iconify-json",
   "icon-names.generated",
 ];
 
@@ -97,6 +100,28 @@ if (smuggled.length > 0) {
       "Read the import chain from the entry, or run `npx esbuild --analyze`.",
   );
   process.exit(1);
+}
+
+/**
+ * What each entry can reach, lazily or not. The vendors' collections are for the
+ * consumer to install and register, so nothing here imports one, and Azure's is
+ * for `azure` alone: a page built into one file carries whatever is reachable.
+ */
+const outputs = result.metafile.outputs;
+for (const [file, { entryPoint }] of Object.entries(outputs)) {
+  if (!entryPoint || !/render\/(index|mermaid|element|azure)\.ts$/.test(entryPoint)) continue;
+  const barred = entryPoint.endsWith("azure.ts")
+    ? /@iconify-json\/(?!fa6-)/
+    : /icons-azure|@iconify-json\/(?!fa6-)/;
+  const seen = new Set([file]);
+  for (const at of seen) {
+    for (const { path } of outputs[at]?.imports ?? []) seen.add(path);
+    const inside = [at, ...Object.keys(outputs[at]?.inputs ?? {})].find((f) => barred.test(f));
+    if (inside) {
+      console.error(`\n${entryPoint} reaches ${inside}, which it must not carry.`);
+      process.exit(1);
+    }
+  }
 }
 
 const sizes = Object.entries(result.metafile.outputs)

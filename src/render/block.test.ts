@@ -4,7 +4,7 @@ import { canRender } from "./renderSvg";
 
 const DOC = `block-beta
   columns 3
-  web["Web app"] api["API <b>"]:2
+  web["Web app"] api["API &lt;b&gt;"]:2
   block:data["Data"]:3
     db[("Postgres")] cache["Redis"]
   end

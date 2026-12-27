@@ -11,34 +11,16 @@
  *
  * This is deliberately not `dangerouslySetInnerHTML`: diagram text is
  * untrusted — it arrives from files, from imports, and from agents over MCP —
- * so the string is split into lines and the handful of named entities are
- * decoded, and everything else stays literal text. There is no path here that
- * can put markup from a diagram into the document.
+ * so the string is split into lines and the named characters are decoded, and
+ * everything else stays literal text. The labels Mermaid draws as HTML go
+ * through `labelRuns` in `markdownLabel.ts`, which reads their markup into
+ * styles and keeps to the same rule: there is no path that can put markup from
+ * a diagram into the document.
  */
-const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&apos;": "'",
-  "&nbsp;": " ",
-  // Mermaid's own escape for a quote inside a quoted label.
-  "#quot;": '"',
-};
+import { decodeEntities } from "./entities";
 
-/** Decode the entities Mermaid produces, and nothing else. */
-export function decodeLabel(text: string): string {
-  return (
-    text
-      .replace(/&(?:amp|lt|gt|quot|#39|apos|nbsp);|#quot;/g, (m) => ENTITIES[m] ?? m)
-      // Mermaid's own spelling of a character by number, `#34;`.
-      .replace(/#(\d{1,6});/g, (m, n: string) => {
-        const code = Number(n);
-        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
-      })
-  );
-}
+/** Decode the characters a label says by name or number, and nothing else. */
+export const decodeLabel = decodeEntities;
 
 /** Split on every spelling of a Mermaid line break. */
 export function labelLines(text: string): string[] {

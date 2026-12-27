@@ -478,6 +478,9 @@ can draw — the newest betas — opens read-only, rendered rather than refused.
 - **Flowcharts** — all 14 vertex shapes and 39 of those said by name
   (`@{ shape: doc }`), all edge stroke/arrow types,
   **bold and italic labels** (Ctrl+B, Ctrl+I — Mermaid's markdown strings),
+  the HTML, Font Awesome icons (`fa:fa-user`, or **Insert icon…** in the
+  inspector) and `$$formulas$$` a label holds, with a mistake in either marked
+  and explained,
   subgraphs as groups (create/dissolve from the toolbar), and full
   `classDef`/`style` round-trip with color pickers in the inspector. Links have
   their colour, width and animation there too (`linkStyle`, `e1@{ animation }`).
@@ -820,8 +823,8 @@ approves it, and the privacy policy.
 [MIT](LICENSE) — for Archyne's own code. Third-party dependency licenses are
 listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md); all are compatible
 with MIT distribution (elkjs is EPL-2.0, consumed unmodified as a library;
-the Iconify collections are CC0/MIT/Apache-2.0, with depicted logos remaining
-their owners' trademarks). The full breakdown is also available in-app, under
+the Iconify collections are CC0/MIT/Apache-2.0, and Font Awesome's free icons
+CC-BY-4.0, with depicted logos remaining their owners' trademarks). The full breakdown is also available in-app, under
 **About Archyne** in the ⋯ menu.
 
 **One bundled thing is not MIT.** The 636 Azure architecture icons in

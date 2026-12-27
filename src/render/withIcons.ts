@@ -7,21 +7,20 @@
  * a renderer that is `async` because of one family puts an `await` in front of
  * every caller and stops being a pure function of its inputs.
  *
- * But most callers do just want a picture. This is that convenience, kept in
- * its own module so the pure emitter does not import the icon machinery and the
- * bundle of somebody who never draws an architecture diagram does not carry it.
+ * But most callers do just want a picture. `draw.ts` is that convenience, and
+ * this is `draw.ts` with the application's vendor collections, which the
+ * published renderer leaves to who asks for them.
  */
-import { getIconHtml } from "../icons";
+import "../iconPacks";
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
-import { renderSvg, type RenderOptions } from "./renderSvg";
-import { iconNames } from "./iconNames";
+import { draw } from "./draw";
+import type { RenderOptions } from "./renderSvg";
 
 /**
- * Resolve every icon the diagram names, then draw it.
+ * Resolve every icon the diagram names and every formula in it, then draw it.
  *
  * An icon that cannot be resolved is left out rather than failing the render:
- * `getIconHtml` already falls back to a built-in for an unknown name, and a
- * diagram missing one logo is still a diagram.
+ * a diagram missing one logo is still a diagram.
  */
 export async function renderSvgWithIcons(
   nodes: AnyNode[],
@@ -29,19 +28,5 @@ export async function renderSvgWithIcons(
   kind: DiagramKind,
   options: RenderOptions = {},
 ): Promise<string> {
-  const names = iconNames(nodes);
-  const resolved = await Promise.all(
-    names.map(async (name) => {
-      try {
-        return [name, await getIconHtml(name)] as const;
-      } catch {
-        return [name, ""] as const;
-      }
-    }),
-  );
-  const icons = { ...options.icons };
-  for (const [name, markup] of resolved) if (markup) icons[name] = markup;
-  return renderSvg(nodes, edges, kind, { ...options, icons });
+  return (await draw(nodes, edges, kind, options)).svg;
 }
-
-export { iconNames };

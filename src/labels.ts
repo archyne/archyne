@@ -34,13 +34,15 @@
  * A label the user has dragged is never moved. It is where it was put, and it
  * takes part only as something for the others to avoid.
  */
-import { hasBold, plainLines } from "./model/markdownLabel";
+import { labelRuns, type Run } from "./model/markdownLabel";
+import { mathVersion } from "./render/mathBox";
+import { lineSize } from "./render/runText";
 import type { Rect } from "./avoid";
 import { absoluteBoxes } from "./boxes";
 import { isGroup, type AnyNode, type DiagramKind, type FlowEdge } from "./model/types";
 import { allRoutes } from "./routes";
 import { drawnPoints, type Point } from "./routing";
-import { NODE_FONT, textMetrics } from "./textMetrics";
+import { NODE_FONT } from "./textMetrics";
 
 /** The type size a label is drawn at, in both the canvas and the emitter. */
 export const LABEL_FONT = { family: NODE_FONT.family, size: 11 };
@@ -234,13 +236,15 @@ export function labelTextOf(edge: FlowEdge): string {
  * third of the height it is drawn at.
  */
 export function plateSize(text: string, markdown = false): { w: number; h: number } {
+  return plateOf(labelRuns(text, markdown));
+}
+
+/** The plate for a label's lines, already read. */
+export function plateOf(lines: Run[][]): { w: number; h: number } {
   let width = 0;
   let height = 0;
-  // A markdown label is measured without its asterisks, and as bold when any
-  // of it is: wider than it needs by a hair beats a plate the words spill out of.
-  const font = hasBold(text, markdown) ? { ...LABEL_FONT, weight: 600 } : LABEL_FONT;
-  for (const line of plainLines(text, markdown)) {
-    const size = textMetrics().measure(line, font);
+  for (const line of lines) {
+    const size = lineSize(line, LABEL_FONT);
     width = Math.max(width, size.width);
     height += size.height;
   }
@@ -662,7 +666,7 @@ export function placeLabels(
     let placed: { at: Point; box: Rect } | null = null;
     let cost: Cost | null = null;
     for (const at of choices(route, size)) {
-      const box = plateBox(text, at, markdown);
+      const box = { ...size, x: at.x - size.w / 2, y: at.y - size.h / 2 };
       const now = costOf(box, obstacles, taken, mine, lines);
       if (perfect(now)) {
         placed = { at, box };
@@ -685,6 +689,8 @@ let cached: {
   nodes: AnyNode[];
   edges: FlowEdge[];
   kind: DiagramKind;
+  /** A formula's label takes its size when the formula has been read. */
+  math: number;
   labels: Map<string, Placed>;
 } | null = null;
 
@@ -705,13 +711,20 @@ export function allLabels(
   edges: FlowEdge[],
   kind: DiagramKind,
 ): Map<string, Placed> {
-  if (cached && cached.nodes === nodes && cached.edges === edges && cached.kind === kind) {
+  const math = mathVersion();
+  if (
+    cached &&
+    cached.nodes === nodes &&
+    cached.edges === edges &&
+    cached.kind === kind &&
+    cached.math === math
+  ) {
     return cached.labels;
   }
   const solid = nodes.filter((n) => !isGroup(n));
   const boxes = absoluteBoxes(nodes);
   const obstacles = solid.map((n) => boxes.get(n.id)).filter((b): b is Rect => !!b);
   const labels = placeLabels(edges, allRoutes(nodes, edges, kind), obstacles);
-  cached = { nodes, edges, kind, labels };
+  cached = { nodes, edges, kind, math, labels };
   return labels;
 }

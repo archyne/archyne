@@ -36,6 +36,8 @@ export interface FontSpec {
   size: number;
   /** CSS weight; 400 when unsaid. */
   weight?: number | string;
+  /** Upright when unsaid. */
+  style?: "italic";
 }
 
 /** One line of text, as it would be drawn. */
@@ -97,7 +99,7 @@ const NORMAL_ASCENT = 1.04;
 
 /** The `ctx.font` string, which doubles as a cache key. */
 function fontKey(font: FontSpec): string {
-  return `${font.weight ?? 400} ${font.size}px ${font.family}`;
+  return `${font.style ? `${font.style} ` : ""}${font.weight ?? 400} ${font.size}px ${font.family}`;
 }
 
 /* ---------- the approximation ---------- */

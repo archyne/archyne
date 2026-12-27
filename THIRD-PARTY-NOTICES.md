@@ -61,6 +61,9 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
 | @huggingface/transformers@4.3.2 | Apache-2.0 | https://github.com/huggingface/transformers.js |
 | @iconify-json/carbon@1.2.30 | Apache-2.0 |  |
 | @iconify-json/devicon@1.2.95 | MIT |  |
+| @iconify-json/fa6-brands@1.2.6 | CC-BY-4.0 |  |
+| @iconify-json/fa6-regular@1.2.4 | CC-BY-4.0 |  |
+| @iconify-json/fa6-solid@1.2.4 | CC-BY-4.0 |  |
 | @iconify-json/logos@1.2.21 | CC0-1.0 |  |
 | @iconify-json/simple-icons@1.2.107 | CC0-1.0 |  |
 | @iconify-json/tabler@1.2.54 | MIT |  |
@@ -376,6 +379,13 @@ Archyne is MIT-licensed. It bundles or depends on the following packages
   **tabler**: MIT; **carbon**: Apache-2.0) are openly licensed. The vendor
   logos they depict remain trademarks of their respective owners and are
   shown nominatively.
+- **Font Awesome Free** 6 (**fa6-solid**, **fa6-regular**, **fa6-brands**) is by
+  Fonticons, Inc., <https://fontawesome.com>, and its icons are under
+  [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Archyne draws them
+  where a diagram asks for one in a label (`fa:fa-user`), scaled to the text and
+  in its colour, and otherwise as they are. `src/fa-names.generated.json`, the
+  names those icons had in versions 4 and 5, is taken from the same project's
+  metadata.
 - **Azure architecture icons** are bundled (`src/icons-azure.generated.json`)
   and are **not** covered by Archyne's MIT licence. They are Microsoft's, used
   under the terms published with them, which permit use in architectural

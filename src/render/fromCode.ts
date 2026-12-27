@@ -40,13 +40,20 @@ import {
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
-import { renderSvg, type RenderOptions } from "./renderSvg";
+import { CUSTOM, readIconLibrary } from "../model/iconLibrary";
+import { draw, type RenderProblem } from "./draw";
+import type { RenderOptions } from "./renderSvg";
 import type { AnyNode, DiagramKind, FlowEdge, MindmapNode } from "../model/types";
 
 export interface RenderResult {
   svg: string;
   width: number;
   height: number;
+  /**
+   * What the diagram asks for and the picture does not have: an icon by a name
+   * there is none of, a formula with a mistake in it. Empty, nearly always.
+   */
+  problems: RenderProblem[];
 }
 
 /**
@@ -86,14 +93,20 @@ export async function render(
   // The parse knows the `classDef` table; without passing it on, every
   // `class a,b hot` in the document is silently ignored and the picture comes
   // back in the default palette.
-  const svg = renderSvg(graph.nodes, graph.edges, graph.kind, {
+  // The icons the document brought with it. Handed over rather than set as the
+  // ones in use: two documents may be drawn at once.
+  const carried = Object.entries(readIconLibrary(code) ?? {}).map(
+    ([name, svg]) => [`${CUSTOM}:${name}`, svg] as const,
+  );
+  const { svg, problems } = await draw(graph.nodes, graph.edges, graph.kind, {
     classDefs: graph.classDefs,
     // A sequence diagram's rows are its layout; without the stream it has
     // participants and nothing else.
     seqItems: graph.seqItems,
     ...options,
+    icons: { ...Object.fromEntries(carried), ...options.icons },
   });
-  return { svg, ...sizeOf(svg) };
+  return { svg, ...sizeOf(svg), problems };
 }
 
 /** A document parsed, placed and laid out: everything `renderSvg` needs. */

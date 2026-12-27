@@ -1183,6 +1183,24 @@ export const messages: Messages = {
   "mm.shape.hexagon": "Sechseck",
   "palette.mindmapHint":
     "Klicke eine Form, um unter der ausgewählten Idee eine neue anzulegen. Tab fügt ein Kind hinzu, Enter ein Geschwister, Alt+↑/↓ verschiebt es; zieh von einer Idee zu einer anderen, um einen Ast zu versetzen.",
+  "labelIcon.insert": "Symbol einfügen…",
+  "labelIcon.title": "Symbol einfügen",
+  "labelIcon.search": "In Font Awesome suchen, z. B. user, database",
+  "labelIcon.nothing":
+    "Kein Symbol mit diesem Namen. Die Namen sind englisch: „user“, „lock“, „cloud“.",
+  "labelIcon.offline":
+    "Die Symbole konnten nicht geladen werden. Versuche es erneut, wenn du online bist.",
+  "fault.icon": "Es gibt kein Symbol namens {at}.",
+  "fault.command": "Es gibt keinen Befehl namens {at}.",
+  "fault.open": "Eine { wird nie geschlossen.",
+  "fault.close": "Eine } schließt nichts.",
+  "fault.missing": "Nach {at} fehlt etwas.",
+  "fault.double": "Zwei {at} am selben Zeichen: Setze eines davon in geschweifte Klammern.",
+  "fault.pair": "\\left und \\right sowie \\begin und \\end gibt es nur paarweise.",
+  "fault.other": "Diese Formel ist nicht lesbar: {message}.",
+  "fault.like": "Meintest du {like}?",
+  "fault.use": "{name} verwenden",
+  "fault.line": "Zeile {line}, {formula}: {reason}",
   "insp.formatted": "Formatierter Text (Strg+B, Strg+I)",
   "insp.formattedHint":
     "Ein Mermaid-Markdown-String: **fett** und _kursiv_ werden gezeichnet statt ausgegeben, Zeilenumbrüche bleiben Zeilen.",

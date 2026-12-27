@@ -71,6 +71,12 @@ export function renderWithMermaid(id: string, code: string): Promise<{ svg: stri
     // Re-registered per render: it is a map assignment, and the icons a
     // document carries change as they are imported.
     m.registerIconPacks([{ name: CUSTOM, icons: carriedIconPack() }]);
+    // Likewise the icons in its labels, which Mermaid otherwise leaves to a
+    // stylesheet that is not here.
+    if (/\bfa[bklrs]?:fa-/.test(code)) {
+      const { labelIconPacks } = await import("../labelIcons");
+      m.registerIconPacks(await labelIconPacks(code));
+    }
     return m.render(id, normaliseIconRefs(code));
   });
 }

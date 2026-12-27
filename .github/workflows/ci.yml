@@ -286,6 +286,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: A label's icons, formulas and HTML are drawn
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:labels
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The router and the label placer have unit tests, and those check the
       # rules on cases written to exercise them. This checks the thing the
       # rules exist for, on every diagram the repo ships: that nothing a

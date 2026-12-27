@@ -13,7 +13,7 @@
 
 /** Fetched when first used, not at install. */
 export const ON_FIRST_USE =
-  /\.wasm$|(^|\/)(logos|devicon|simple-icons|tabler|carbon|icons-azure\.generated|transformers\.web|ort[.-])[^/]*$/;
+  /\.wasm$|(^|\/)(logos|devicon|simple-icons|tabler|carbon|fa6-|icons-azure\.generated|transformers\.web|ort[.-])[^/]*$/;
 
 /**
  * The most the install may fetch. A change that drags a large dependency

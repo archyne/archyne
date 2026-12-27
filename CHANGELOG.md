@@ -39,6 +39,29 @@ CSS class names and internal store shape are _not_ public API.
   canvas and in the exports, chosen in the inspector, and added from **More
   shapes** in the palette. Before, each was a plain box. Lucidchart and Visio
   drawings that use them come in with them.
+- **What a label can hold.** The HTML Mermaid reads in a label is drawn as it
+  asks: bold, italic, underlined and struck words, `<sub>` and `<sup>`, code,
+  a colour, a highlight, a list. So are Font Awesome icons (`fa:fa-user`,
+  `fab:fa-github`, by the names of versions 4 to 6) and formulas between two
+  `$$`. On the canvas and in every export, as shapes and text and not as HTML,
+  so a formula is there in a PNG, a PDF and Inkscape too. Before, the canvas and
+  the exports showed the tags. The icons are in the preview as well, where
+  Mermaid left a gap. A sequence diagram's messages and notes take formulas.
+- **A button for a label's icons.** **Insert icon…**, under the label of a node,
+  a link, a subgraph or an idea, searches Font Awesome and puts the icon where
+  the caret is.
+- **What is wrong in a label is said.** A formula with a mistake and an icon by a
+  name there is none of are marked on the canvas, with the reason under the
+  pointer and, in the inspector, the likely fix a click away. The preview says
+  which line stops it and why, in the interface's language.
+- **`archyne-render` draws what the editor draws.** `render()` and
+  `<archyne-diagram>` have the Font Awesome icons and the formulas of a label, the
+  built-in icons and those a diagram carries, with nothing to set up. The
+  vendors' logos are in the packs you choose, added with `registerIconPacks` as
+  in Mermaid, and Azure's in `import "archyne-render/azure"`. `render()` also
+  resolves to `problems`, what it could not draw, and `draw()` does the same
+  for a graph already laid out.
+- Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
 ### Fixed
 
@@ -48,6 +71,8 @@ CSS class names and internal store shape are _not_ public API.
   line Mermaid cannot read.
 - A flowchart link that ends in a circle or a cross (`A --o B`, `A --x B`) is
   drawn with one. The canvas and the exports drew an arrowhead.
+- A mindmap's idea, a class and a state are as big as the label they show, and
+  not as the tags it is written with.
 - A link pasted from a named one gets a name of its own, instead of one that two
   links in the file then shared.
 - **Generate** with a local server: typing another address while the first was

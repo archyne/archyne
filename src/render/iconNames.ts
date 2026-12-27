@@ -11,11 +11,36 @@
  * icon is found, which is precisely why a consumer can use it to find out what
  * to resolve and hand the markup back through `RenderOptions.icons`.
  */
-import type { AnyNode } from "../model/types";
+import { hasMarkup } from "../model/labelMarkup";
+import { labelRuns, textRuns } from "../model/markdownLabel";
+import type { AnyNode, FlowEdge, SeqItem } from "../model/types";
 
-/** The icon names a set of nodes actually asks for, deduplicated. */
-export function iconNames(nodes: AnyNode[]): string[] {
-  const names = new Set<string>();
+/** What the labels of a diagram hold that has to be drawn: icons, and formulas. */
+export function labelDrawings(
+  nodes: AnyNode[],
+  edges: FlowEdge[] = [],
+  items: SeqItem[] = [],
+): { icons: string[]; math: string[] } {
+  const icons = new Set<string>();
+  const math = new Set<string>();
+  const read = (text: unknown) => {
+    if (typeof text !== "string" || !hasMarkup(text)) return;
+    // As a label and as a sequence diagram's text: only what a formula holds
+    // can differ, and one that is asked for and not drawn costs nothing.
+    for (const run of [...labelRuns(text), ...textRuns(text, true)].flat()) {
+      if (run.icon) icons.add(run.icon);
+      if (run.math) math.add(run.math);
+    }
+  };
+  for (const node of nodes) read((node.data as { label?: unknown }).label);
+  for (const edge of edges) read(edge.data?.label || edge.label);
+  for (const item of items) if (item.kind === "note") read(item.text);
+  return { icons: [...icons], math: [...math] };
+}
+
+/** The icon names a diagram actually asks for, deduplicated. */
+export function iconNames(nodes: AnyNode[], edges: FlowEdge[] = []): string[] {
+  const names = new Set<string>(labelDrawings(nodes, edges).icons);
   for (const node of nodes) {
     if (node.type === "service" && node.data.icon) names.add(node.data.icon);
     if (node.type === "group" && node.data.icon) names.add(node.data.icon);

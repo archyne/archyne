@@ -1173,6 +1173,23 @@ export const en = {
   "mm.shape.hexagon": "Hexagon",
   "palette.mindmapHint":
     "Click a shape to add an idea under the selected one. Tab adds a child, Enter a sibling, Alt+↑/↓ moves it; drag from one idea to another to move a branch.",
+  "labelIcon.insert": "Insert icon…",
+  "labelIcon.title": "Insert an icon",
+  "labelIcon.search": "Search Font Awesome, e.g. user, database",
+  "labelIcon.nothing":
+    "No icon by that name. The names are in English: “user”, “lock”, “cloud”.",
+  "labelIcon.offline": "The icons could not be loaded. Try again when you are online.",
+  "fault.icon": "There is no icon called {at}.",
+  "fault.command": "There is no command called {at}.",
+  "fault.open": "A { is never closed.",
+  "fault.close": "A } closes nothing.",
+  "fault.missing": "Something is missing after {at}.",
+  "fault.double": "There are two {at} on the same symbol: put braces around one of them.",
+  "fault.pair": "\\left and \\right, and \\begin and \\end, only work in pairs.",
+  "fault.other": "This formula cannot be read: {message}.",
+  "fault.like": "Did you mean {like}?",
+  "fault.use": "Use {name}",
+  "fault.line": "Line {line}, {formula}: {reason}",
   "insp.formatted": "Formatted text (Ctrl+B, Ctrl+I)",
   "insp.formattedHint":
     "A Mermaid markdown string: **bold** and _italic_ are drawn rather than printed, and line breaks are kept as lines.",

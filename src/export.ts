@@ -2,6 +2,7 @@ import type { AnyNode } from "./model/types";
 import type { ClassDefs, DiagramKind, FlowEdge, SeqItem } from "./model/types";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
+import { explainRenderError } from "./labelFaults";
 // The renderer, loaded at the first export rather than with the page: it
 // carries a drawing for every family, and most sessions export nothing.
 const renderSvgWithIcons: typeof import("./render/withIcons").renderSvgWithIcons = async (
@@ -143,7 +144,11 @@ function svgToPng(
 
 async function renderMermaid(opts: ExportOptions, code: string): Promise<string> {
   const src = `%%{init: {"theme": "${opts.theme}"}}%%\n${stripPositions(code)}`;
-  const raw = (await renderWithMermaid(`export-${Date.now()}`, src)).svg;
+  const { svg: raw } = await renderWithMermaid(`export-${Date.now()}`, src).catch(
+    async (err: unknown) => {
+      throw new Error(await explainRenderError(err, code), { cause: err });
+    },
+  );
   const { svg, width, height } = prepareSvg(wellFormedSvg(raw), BG[opts.background]);
   if (opts.format === "svg") {
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

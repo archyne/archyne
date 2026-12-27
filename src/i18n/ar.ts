@@ -1149,6 +1149,23 @@ export const messages: Messages = {
   "mm.shape.hexagon": "سداسي",
   "palette.mindmapHint":
     "انقر شكلًا لإضافة فكرة تحت الفكرة المحددة. Tab يضيف فرعًا، وEnter يضيف فكرة شقيقة، وAlt+↑/↓ يغيّر ترتيبها؛ اسحب من فكرة إلى أخرى لنقل فرع كامل.",
+  "labelIcon.insert": "إدراج أيقونة…",
+  "labelIcon.title": "إدراج أيقونة",
+  "labelIcon.search": "ابحث في Font Awesome، مثل user أو database",
+  "labelIcon.nothing":
+    "لا توجد أيقونة بهذا الاسم. الأسماء بالإنجليزية: “user”، “lock”، “cloud”.",
+  "labelIcon.offline": "تعذّر تحميل الأيقونات. حاول مجددًا عند الاتصال بالإنترنت.",
+  "fault.icon": "لا توجد أيقونة باسم {at}.",
+  "fault.command": "لا يوجد أمر باسم {at}.",
+  "fault.open": "هناك { لم تُغلق.",
+  "fault.close": "هناك } لا تُغلق شيئًا.",
+  "fault.missing": "ينقص شيء بعد {at}.",
+  "fault.double": "هناك {at} مرتين على الرمز نفسه: ضع إحداهما بين قوسين معقوفين.",
+  "fault.pair": "لا يعمل \\left و\\right، ولا \\begin و\\end، إلا أزواجًا.",
+  "fault.other": "تعذّرت قراءة هذه الصيغة: {message}.",
+  "fault.like": "هل تقصد {like}؟",
+  "fault.use": "استخدم {name}",
+  "fault.line": "السطر {line}، {formula}: {reason}",
   "insp.formatted": "نص منسّق (Ctrl+B، Ctrl+I)",
   "insp.formattedHint":
     "سلسلة markdown في Mermaid: يُرسم **الغامق** و_المائل_ بدل طباعة الرموز، وتبقى فواصل الأسطر أسطرًا.",
