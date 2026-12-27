@@ -265,6 +265,14 @@ A sequence diagram needs its statement stream as well as its nodes and edges —
 its rows _are_ its layout. `render()` supplies it from the parse; a caller of
 `renderSvg` passes `seqItems`.
 
+## Links
+
+A node with a `click a href "https://…" "tip" _blank` is an `<a>` in the SVG, with
+the tip as its `<title>`. `javascript:`, `data:` and `vbscript:` addresses are left
+out, as Mermaid leaves them. A `click` that calls a function does nothing. Shown
+with `<img>`, an SVG has no links that can be followed: put the markup in the
+page, or use `<archyne-diagram>`.
+
 ## Icons and formulas
 
 `render()` and `<archyne-diagram>` draw them with nothing to set up: the Font

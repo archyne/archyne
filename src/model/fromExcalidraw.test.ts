@@ -229,3 +229,11 @@ describe("what comes out is a Mermaid document", () => {
     expect(graph.edges[1].data?.stroke).toBe("dotted");
   });
 });
+
+it("keeps the address a shape opens", async () => {
+  const { code } = excalidrawToMermaid(
+    scene([shape("a", "rectangle", { link: "https://a.example" }), shape("b", "rectangle")]),
+  );
+  const { nodes } = await parseDiagram(code);
+  expect(nodes.map((n) => n.data.link)).toEqual([{ href: "https://a.example" }, undefined]);
+});

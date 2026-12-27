@@ -370,9 +370,12 @@ async function parseDiagramLocked(
     throw new UnsupportedDiagramError(type);
   }
 
-  const nodes = parsed.nodes.map((n) =>
+  let nodes = parsed.nodes.map((n) =>
     n.type === "group" ? n : { ...n, data: { ...n.data, direction } },
   ) as AnyNode[];
+  if (/\b(click|link)\s/i.test(code)) {
+    nodes = (await import("./clicks")).withClicks(code, kind, nodes);
+  }
   const edges = parsed.edges.map((e) => presentEdge(kind, e, parsed.classDefs));
   return {
     kind,

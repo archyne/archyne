@@ -47,7 +47,7 @@ import {
   priorityColour,
   wrapWords,
 } from "./kanban";
-import { IMG_SIZE, labelSize, requirementRows } from "../model/types";
+import { IMG_SIZE, labelSize, requirementRows, type NodeLink } from "../model/types";
 import { readableLabel, styleProps } from "../model/nodeStyle";
 import {
   C4_TAGS,
@@ -102,6 +102,7 @@ import {
 import { ACTOR_PATH } from "./actorPath";
 import { onCanvas, onFilled, unpainted } from "./ground";
 import { iconMarkup } from "./iconMarkup";
+import { linked } from "./nodeLink";
 import { markerDefs, markerId } from "./markers";
 import { isRich, lineSize, placeRuns, runMarkup, wrapRuns } from "./runText";
 import { FLOW_DASH, FLOW_SECONDS, headScale, linkPaint, linkWeight } from "../model/linkStyle";
@@ -1732,7 +1733,8 @@ export function renderSvg(
       .map((node) => {
         const b = boxes.get(node.id);
         if (!b) return "";
-        return `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, ink)}</g>`;
+        const drawn = `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">${nodeInner(node, b.w, b.h, ink)}</g>`;
+        return linked(drawn, node.data.link as NodeLink | undefined);
       })
       .join("");
   const groupLayer = drawNodes(nodes.filter((node) => isGroup(node)));

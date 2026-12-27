@@ -103,9 +103,11 @@ function createWindow(openFile) {
     },
   });
 
-  // External links open in the default browser, not in the app.
+  // External links open in the default browser, not in the app. A page or a
+  // mail only: a diagram from somebody else holds links too, and `file:` or an
+  // installed program's own scheme would start something on this computer.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url);
+    if (/^(https?|mailto):/i.test(url)) void shell.openExternal(url);
     return { action: "deny" };
   });
 

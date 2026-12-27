@@ -61,10 +61,22 @@ CSS class names and internal store shape are _not_ public API.
   in Mermaid, and Azure's in `import "archyne-render/azure"`. `render()` also
   resolves to `problems`, what it could not draw, and `draw()` does the same
   for a graph already laid out.
+- **What a node opens.** The address, the tooltip and the tab of a node's link are
+  in the inspector, for flowcharts, swimlanes, agent flows, classes and states,
+  and written as Mermaid's own `click a href "https://…" "tip" _blank`. A node
+  that has one is marked on the canvas, and the mark opens it. The link is in the
+  exported SVG and in what `archyne-render` draws; an address that would run a
+  script is left out, as in Mermaid. Before, the line was kept in the file and
+  nothing else came of it.
+- Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
 
 ### Fixed
 
+- A link in the preview and in the viewer can be clicked. It opens in a new tab,
+  and never in place of the editor or of the embedded diagram.
+- A file with statements on the header's own line, `graph TD; a --> b`, could
+  have them written a second time by an edit on the canvas.
 - `@{ shape: database }`, `diam`, `hex` and the other names Mermaid has for the
   shapes with brackets were drawn as plain boxes.
 - Choosing another shape for a node written `A:::hot@{ … }` no longer leaves a
@@ -81,6 +93,9 @@ CSS class names and internal store shape are _not_ public API.
 
 ### Security
 
+- The desktop app opens only web and mail addresses in other programs. A link
+  in somebody else's diagram could ask it for a file on the computer or for an
+  installed program.
 - semver 7.8.6, which closes a moderate advisory (GHSA-rfgr-cjwv-66j6) in
   packages that Generate's local models bring along. The tools that build the
   installers and the VS Code extension are updated too: tar 8, minimatch 11

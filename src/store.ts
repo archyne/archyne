@@ -45,15 +45,19 @@ import type { LocalStatus } from "./ai/transformers";
  * first file read, since until then there are none to carry. The parse that
  * loads it always comes before the first edit (see `applyCode`).
  */
-let keeper: (typeof import("./model/keepSource") & typeof import("./model/editSource")) | null =
-  null;
+let keeper:
+  | (typeof import("./model/keepSource") &
+      typeof import("./model/editSource") &
+      typeof import("./model/clicks"))
+  | null = null;
 async function loadKeeper(): Promise<void> {
   if (keeper) return;
-  const [keep, edit] = await Promise.all([
+  const [keep, edit, clicks] = await Promise.all([
     import("./model/keepSource"),
     import("./model/editSource"),
+    import("./model/clicks"),
   ]);
-  keeper = { ...keep, ...edit };
+  keeper = { ...keep, ...edit, ...clicks };
 }
 
 /**
@@ -1567,6 +1571,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       const headed = keepPreamble(code, plainText(nodes, edges, positions));
       kept = keeper?.keepSource(code, headed, kind, { comments: !part }) ?? headed;
     }
+    kept = keeper?.writeClicks(kept, kind, nodes) ?? kept;
     return patchIconLibrary(
       patchNodeStyles(
         patchEdgeStyles(

@@ -31,7 +31,9 @@ export function PanZoom({ children, label }: { children: ReactNode; label: strin
   const content = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 });
   /** Where the pointer took hold, and the view it took hold of. */
-  const drag = useRef<{ x: number; y: number; view: View } | null>(null);
+  const drag = useRef<{ x: number; y: number; view: View; held: boolean } | null>(null);
+  /** Whether the last press moved the picture: its release is not a click. */
+  const moved = useRef(false);
 
   /**
    * Give an SVG the size its own `viewBox` describes.
@@ -105,18 +107,27 @@ export function PanZoom({ children, label }: { children: ReactNode; label: strin
         zoomAt(e.clientX - box.left, e.clientY - box.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
       }}
       onPointerDown={(e) => {
+        moved.current = false;
         if (e.button !== 0) return;
         // The controls sit inside the pane, so a press on one bubbles to
         // here. Capturing the pointer for a pan then redirected the release
         // to this element and the button never saw a click at all — the
         // wheel and the drag worked while the three buttons did nothing.
         if ((e.target as HTMLElement).closest(".panzoom-controls")) return;
-        drag.current = { x: e.clientX, y: e.clientY, view };
-        e.currentTarget.setPointerCapture(e.pointerId);
+        // A press on a link is a click on it until it moves.
+        const held = !(e.target as Element).closest("a");
+        drag.current = { x: e.clientX, y: e.clientY, view, held };
+        if (held) e.currentTarget.setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
         const from = drag.current;
         if (!from) return;
+        if (!from.held) {
+          if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 4) return;
+          from.held = true;
+          moved.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
         setView({
           k: from.view.k,
           x: from.view.x + (e.clientX - from.x),
@@ -124,9 +135,17 @@ export function PanZoom({ children, label }: { children: ReactNode; label: strin
         });
       }}
       onPointerUp={(e) => {
+        if (drag.current?.held) e.currentTarget.releasePointerCapture(e.pointerId);
         drag.current = null;
-        e.currentTarget.releasePointerCapture(e.pointerId);
       }}
+      onClickCapture={(e) => {
+        if (!moved.current) return;
+        moved.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      // The browser's own drag of a link would take the picture's place.
+      onDragStart={(e) => e.preventDefault()}
       onPointerCancel={() => (drag.current = null)}
     >
       {/* Focusable and labelled: the gestures above are pointer-only, so the

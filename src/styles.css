@@ -854,6 +854,30 @@ body.resizing-side {
   justify-content: center;
 }
 
+/* On the corner of a node that opens something, and what opens it. */
+.node-link {
+  position: absolute;
+  z-index: 1;
+  /* Beside the corner, whose own handle a node is made larger by. */
+  top: -9px;
+  inset-inline-end: -26px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--node-stroke);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.node-link[href]:hover {
+  border-color: var(--selected);
+}
+
 .shape-svg {
   position: absolute;
   inset: 0;
@@ -952,6 +976,7 @@ body.resizing-side {
   font-size: 0.8em;
   font-weight: 700;
 }
+.label-problem,
 .label-problems p {
   margin: 0;
   padding: 6px 12px 0;
@@ -5162,6 +5187,10 @@ body.resizing-side {
   transform-origin: 0 0;
   /* Shrink-to-fit, so the natural size can be measured for the fit. */
   width: max-content;
+}
+
+.panzoom-content svg a {
+  cursor: pointer;
 }
 
 .panzoom-content svg {

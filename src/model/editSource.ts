@@ -46,6 +46,10 @@ export function editSource(
   // The header as it was, but for a direction chosen since.
   const head =
     b.head === n.head ? o.head : (split(keepPreamble(previous, next), family)?.head ?? n.head);
+  // Nothing changed: the header may hold statements too, `graph TD; a --> b`.
+  if (head === o.head && b.lines.join("\n") === n.lines.join("\n")) {
+    return previous.replace(/\r\n?/g, "\n");
+  }
   if (b.lines.join("\n") === n.lines.join("\n")) return `${head}\n${o.lines.join("\n")}`;
   // `graph TD; a --> b`: statements on the header's own line.
   if (family.semicolons && /;\s*\S/.test(o.head)) return null;

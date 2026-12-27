@@ -137,6 +137,15 @@ export const IMG_SIZE = 60;
  */
 export const LABEL_SIZE = 12;
 
+/** What a node opens when it is clicked: see model/clicks.ts. */
+export interface NodeLink {
+  href: string;
+  /** Said while the pointer is over the node. */
+  tip?: string;
+  /** Where it opens; unsaid, a flowchart's in the same tab, a class's in a new one. */
+  target?: "_self" | "_blank" | "_parent" | "_top";
+}
+
 export interface ShapeNodeData extends Record<string, unknown> {
   label: string;
   /**
@@ -166,6 +175,7 @@ export interface ShapeNodeData extends Record<string, unknown> {
   /** The size mermaid draws the picture at, in pixels. Default IMG_SIZE. */
   imgWidth?: number;
   imgHeight?: number;
+  link?: NodeLink;
   /**
    * Mermaid's `constraint: "on"`, which fixes the aspect ratio.
    *
@@ -225,6 +235,7 @@ export interface StateNodeData extends Record<string, unknown> {
   classes?: string[];
   /** `a : one` then `a : two`: the lines after the first. */
   more?: string[];
+  link?: NodeLink;
   stateType: StateType;
   direction: Direction;
 }
@@ -265,6 +276,7 @@ export interface ClassNodeData extends Record<string, unknown> {
   methods: string[];
   /** <<interface>>, <<abstract>>, … */
   annotations: string[];
+  link?: NodeLink;
   /**
    * The interface at the end of a lollipop (`bar ()-- A`). It is named only
    * there: the file declares no class of that name.

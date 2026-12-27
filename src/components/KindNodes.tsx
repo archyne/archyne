@@ -5,6 +5,7 @@ import { requirementRows } from "../model/types";
 import { NodeResize } from "./NodeResize";
 import { useSized } from "./useSized";
 
+import { NodeLinkMark } from "./NodeLinkMark";
 import { SideHandles } from "./SideHandles";
 import { useGraphView } from "./useGraphView";
 import { useRename } from "./useRename";
@@ -65,6 +66,7 @@ function NormalState({
       onDoubleClick={rename.begin}
     >
       {rename.editing ? rename.field : <Label text={data.label} />}
+      <NodeLinkMark link={data.link} />
       <SideHandles />
     </SizedBox>
   );
@@ -170,6 +172,7 @@ export function ClassNodeView({ id, data, selected }: NodeProps<ClassNode>) {
           ))}
         </div>
       )}
+      <NodeLinkMark link={data.link} />
       {data.methods.length > 0 && (
         <div className="table-rows">
           {data.methods.map((m, i) => (
