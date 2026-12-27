@@ -97,6 +97,8 @@ CSS class names and internal store shape are _not_ public API.
 - `npx archyne` installs Archyne and nothing else: 75 MB instead of 800. The
   libraries it uses were in it already, and npm fetched them all a second time.
   What it carries is listed in the package's `sbom.json`.
+- The desktop app takes 420 MB on Windows once installed, and took 1130, for the
+  same reason. The installers are smaller on every system.
 
 ### Fixed
 

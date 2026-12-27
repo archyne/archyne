@@ -9,6 +9,11 @@ files:
   # vite.host.config.ts).
   - dist-host/**
   - build/icon.png
+  # The rest of `dependencies` is in dist/ already, bundled: electron-builder
+  # adds every one of them again, 800 MB of them, unless told not to. fflate is
+  # the one package that desktop/ itself requires.
+  - "!node_modules/**"
+  - node_modules/fflate/**
 
 # Ad-hoc signs the macOS bundle before electron-builder's own signing step,
 # so that a build without a certificate still produces a signature that
