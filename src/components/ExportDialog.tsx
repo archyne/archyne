@@ -116,7 +116,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 // A slide and a draw.io page are white, until they are asked not to be.
                 set({
                   format,
-                  ...(isOffice(format) && !office ? { background: "light" } : {}),
+                  ...(isOffice(format) && !office && opts.background === "dark"
+                    ? { background: "light" }
+                    : {}),
                 });
               }}
             >
@@ -150,7 +152,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             >
               <option value="dark">{t("export.bgDark")}</option>
               <option value="light">{t("export.bgLight")}</option>
-              {!office && <option value="transparent">{t("export.bgTransparent")}</option>}
+              <option value="transparent">{t("export.bgTransparent")}</option>
             </select>
           </label>
           {!office && opts.source === "mermaid" && (
@@ -201,7 +203,17 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         </div>
         {/* The preview is regenerated as options change, so announce the
               outcome rather than leaving it to sighted users only. */}
-        <div className="export-preview" aria-live="polite" aria-busy={busy}>
+        <div
+          className="export-preview"
+          aria-live="polite"
+          aria-busy={busy}
+          // Drawn to be read on a white page, so shown on one seen through.
+          style={
+            office
+              ? ({ "--checker-a": "#ffffff", "--checker-b": "#e9e9ee" } as React.CSSProperties)
+              : undefined
+          }
+        >
           {error ? (
             <div className="preview-error">{error}</div>
           ) : preview ? (

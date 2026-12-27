@@ -37,13 +37,15 @@ async function drawn(
   const dark = background === "dark";
   const svg = await renderSvgWithIcons(nodes, graph.edges, graph.kind, {
     theme: dark ? "dark" : "light",
-    // White is a page's own colour, and left to it.
     background: dark,
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
     ...(icons ? { icons } : {}),
   });
-  return pageOf(name, await inlinePictures(svg), nodes, graph.edges);
+  const page = pageOf(name, await inlinePictures(svg), nodes, graph.edges);
+  // Said, and not left to the page it lands on: "transparent" is for that.
+  if (background === "light") page.scene.background = { hex: "ffffff", alpha: 1 };
+  return page;
 }
 
 /** The diagram on the canvas, where its nodes are. */
@@ -69,7 +71,7 @@ export async function exportOfficeAll(
     try {
       const { nodes, ...graph } = await prepare(code);
       const whole = { ...graph, seqItems: graph.seqItems ?? [] };
-      pages.push(await drawn(name, nodes, whole, "light", carriedIcons(code)));
+      pages.push(await drawn(name, nodes, whole, "transparent", carriedIcons(code)));
     } catch {
       left.push(name);
     }

@@ -16,6 +16,11 @@ export interface ExportOptions {
   source: "canvas" | "mermaid";
   format: "png" | "svg" | "pdf" | "pptx" | "drawio";
   background: "dark" | "light" | "transparent";
+  /**
+   * The colours of a light page whatever the ground is: a slide or a draw.io
+   * page without one of its own is white nearly always.
+   */
+  onPaper?: boolean;
   /** PNG pixel density; for PDF, how much detail goes on the page. */
   scale: 1 | 2 | 3;
   /** Margin around the diagram (canvas source only). */
@@ -220,7 +225,9 @@ function decodePng(dataUrl: string): Promise<PdfImage> {
  * shown as the PNG of the drawing it is made from.
  */
 export function previewOptions(opts: ExportOptions): ExportOptions {
-  if (isOffice(opts.format)) return { ...opts, format: "png", source: "canvas" };
+  if (isOffice(opts.format)) {
+    return { ...opts, format: "png", source: "canvas", onPaper: opts.background !== "dark" };
+  }
   return opts.format === "pdf" ? { ...opts, format: "png" } : opts;
 }
 
@@ -266,7 +273,7 @@ export async function buildExport(
   // icon-resolving wrapper, because an architecture diagram without its logos
   // is a worse one.
   const drawn = await renderSvgWithIcons(nodes, graph.edges, graph.kind, {
-    theme: opts.background === "light" ? "light" : "dark",
+    theme: opts.background === "light" || opts.onPaper ? "light" : "dark",
     padding: opts.padding,
     // A raster is given its ground below: "light" is a page's white there,
     // not the canvas's off-white.

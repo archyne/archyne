@@ -74,6 +74,7 @@ try {
     "a connector tied at both ends",
     count(slide, /<p:cxnSp>/g) === 1 && count(slide, /<a:(st|end)Cxn /g) === 2,
   );
+  check("a white slide", /<p:bg>.*?val="ffffff"/i.test(slide));
   const media = Object.keys(deck).filter((f) => f.startsWith("ppt/media/"));
   check(
     "each icon as a drawing, and as pixels",
@@ -98,6 +99,35 @@ try {
     /source="web" target="db"/.test(drawio) && drawio.includes('parent="cloud"'),
   );
   check("draw.io: the icons", count(drawio, /image=data:image\/svg\+xml,/g) === 3);
+
+  check("draw.io: a white page", drawio.includes('background="#ffffff"'));
+
+  console.log("Transparent");
+  const clear = async (format: string, button: string) => {
+    await page.getByRole("button", { name: "Export…" }).first().click();
+    await dialog.getByLabel("Background").selectOption("transparent");
+    await dialog.getByLabel("Format").selectOption(format);
+    check(
+      "chosen before the format, it stays",
+      (await dialog.getByLabel("Background").inputValue()) === "transparent",
+    );
+    await page.waitForTimeout(500);
+    await dialog.locator(".export-preview[aria-busy=false] img").waitFor();
+    return saved(page, `diagram.${format}`, () =>
+      dialog.getByRole("button", { name: button }).click(),
+    );
+  };
+  const open = strFromU8(
+    unzipSync(await clear("pptx", "Export PPTX"))["ppt/slides/slide1.xml"],
+  );
+  check("a slide with no ground of its own", !open.includes("<p:bg>"));
+  check(
+    "in the colours of a white page",
+    open.includes("<a:t>Database</a:t>") &&
+      !/f[0-9a-f]f[0-9a-f]f[0-9a-f]"\/><\/a:solidFill><a:latin/i.test(open),
+  );
+  const page2 = (await clear("drawio", "Export DRAWIO")).toString("utf8");
+  check("draw.io: a page with none", !/<mxGraphModel[^>]* background=/.test(page2));
 
   console.log("Export all");
   await page.getByRole("button", { name: "New diagram" }).first().click();

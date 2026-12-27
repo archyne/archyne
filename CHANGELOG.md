@@ -96,7 +96,7 @@ CSS class names and internal store shape are _not_ public API.
 - **Export to PowerPoint and draw.io**, as shapes and connectors to go on editing,
   not as a picture. A node is one shape with its words in it, and a connector
   follows the shapes it is tied to. Every diagram family is exported, icons
-  included. **Export all diagrams** writes a slide, or a page, to each tab; and an
+  included, on a white, a dark or a transparent ground. **Export all diagrams** writes a slide, or a page, to each tab; and an
   agent gets the same files from `draw_diagram`, with `save_as`.
 - Shapes imported from draw.io, Graphviz and Excalidraw keep their link.
 - Characters said by name in a label, `#infin;` or `&rarr;`, are drawn.
