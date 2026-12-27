@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.3.0] — 2026-12-27
+
 ### Added
 
 - **The look of a link.** A flowchart's links have a colour, a text colour, a
