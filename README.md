@@ -788,7 +788,8 @@ edge to rename it, drag-and-drop, direction switch, ELK auto-layout,
 `.mmd` open/save, **PNG/SVG/PDF export** of the canvas, or an
 **editable PowerPoint or draw.io file** — to a file, or
 straight to the clipboard to paste into a document — **printing** on one page
-(Ctrl+P), copy code, localStorage
+(Ctrl+P), a **full-screen presentation** of the open tabs that can bring in a
+flowchart step by step (Ctrl+Alt+Enter), copy code, localStorage
 autosave, live Mermaid preview tab.
 
 The source panel behaves like an editor: **drag its edge** to give the code

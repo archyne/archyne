@@ -18,6 +18,7 @@ import { useI18n, useT, type MessageKey, type Translate } from "../i18n";
 import { formatActiveEditor } from "./editorCommands";
 import { hostOwnsFile, isEmbedded } from "../host";
 import { printNow } from "../printNow";
+import { present } from "../present/state";
 import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { saveVersion } from "../history/actions";
 import { openHistory } from "../history/open";
@@ -120,6 +121,13 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       label: t("toolbar.saveAs"),
       hint: "Ctrl+Shift+S",
       run: reportingSave(() => files().saveAs()),
+    },
+    {
+      id: "present",
+      group: "palette.groupCommands",
+      label: t("toolbar.present"),
+      hint: "Ctrl+Alt+Enter",
+      run: wrap(present),
     },
     ...(isEmbedded()
       ? []

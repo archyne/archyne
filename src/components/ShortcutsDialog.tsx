@@ -12,6 +12,7 @@ const GROUPS: Array<{ title: MessageKey; rows: Array<[string, MessageKey]> }> = 
       ["Ctrl+Shift+S", "toolbar.saveAs"],
       ["Ctrl+E", "toolbar.export"],
       ["Ctrl+P", "toolbar.print"],
+      ["Ctrl+Alt+Enter", "toolbar.present"],
     ],
   },
   {

@@ -19,12 +19,13 @@ import { toMermaidZip } from "./model/fromMermaidZip";
 export type BundleFormat = "zip" | "markdown" | "pptx" | "drawio";
 
 /** Every document, in tab order, with what it holds now. */
-export function workspaceDiagrams(): Array<{ name: string; code: string }> {
+export function workspaceDiagrams(): Array<{ id: string; name: string; code: string }> {
   const owner = codeOwner();
   const live = useGraphStore.getState().code;
   return useWorkspace
     .getState()
     .docs.map((doc) => ({
+      id: doc.id,
       name: doc.name,
       // The one on screen from the store: its last keystrokes may not have
       // reached storage yet.

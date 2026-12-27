@@ -101,6 +101,17 @@ export function withLinkFlow(
   return tidy({ ...link, id: link?.id ?? id, meta: { ...rest, animation: flow } });
 }
 
+/** The link given a place in a presentation, `e1@{ step: 2 }`, or none. */
+export function withLinkStep(
+  link: LinkInfo | undefined,
+  step: number | undefined,
+  id: string,
+): LinkInfo | undefined {
+  const { step: _was, ...rest } = link?.meta ?? {};
+  if (step === undefined) return tidy({ ...link, meta: rest });
+  return tidy({ ...link, id: link?.id ?? id, meta: { ...rest, step } });
+}
+
 /** Without the lists that have come to nothing, and none at all when all have. */
 function tidy(link: LinkInfo): LinkInfo | undefined {
   const { styles, meta, ...rest } = link;
