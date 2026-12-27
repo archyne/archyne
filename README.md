@@ -763,7 +763,8 @@ and a picture pasted onto a flowchart becomes an image node), **resizing** with 
 snap-to-grid, **alignment guides** while dragging, double-click any node or
 edge to rename it, drag-and-drop, direction switch, ELK auto-layout,
 `.mmd` open/save, **PNG/SVG/PDF export** of the canvas — to a file, or
-straight to the clipboard to paste into a document — copy code, localStorage
+straight to the clipboard to paste into a document — **printing** on one page
+(Ctrl+P), copy code, localStorage
 autosave, live Mermaid preview tab.
 
 The source panel behaves like an editor: **drag its edge** to give the code

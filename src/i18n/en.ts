@@ -90,6 +90,7 @@ export const en = {
   "import.sourceAlt": "The Mermaid this converts to",
   "toolbar.save": "Save .mmd",
   "toolbar.export": "Export…",
+  "toolbar.print": "Print…",
   "toolbar.copyCode": "Copy code",
   "toolbar.history": "Version history…",
   "toolbar.shareLink": "Copy share link",
@@ -1271,6 +1272,7 @@ export const en = {
     "Link copied, but it is {kb} KB long: some chat apps and mail clients cut links that size. Save the .mmd file to send it whole.",
   "toast.offlineReady": "Archyne now works offline",
   "toast.pasteFailed": "Could not paste the picture",
+  "toast.printFailed": "Could not print the diagram",
   "toast.pasteOtherKind":
     "This was copied from another kind of diagram, so it cannot be pasted here",
   "toast.pasteUnavailable":

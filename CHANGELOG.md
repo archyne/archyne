@@ -78,6 +78,9 @@ CSS class names and internal store shape are _not_ public API.
   Auto-layout arranges the others round it. In the same menu, and in the inspector.
   Both are kept in the `%% graph:nodes` comment, so the diagram's text is the same
   for every other tool.
+- **Print.** Ctrl+P, and **Print…** in the toolbar's menu and the command palette,
+  print the diagram by itself on one page, turned the way the drawing is wider, in
+  the light colours. Before, the browser printed the window, panels and all.
 - **Copying takes what is inside.** A group is copied with its nodes, a mindmap's
   idea with its branch, a kanban column with its cards, a sequence's participants
   with their notes. Before, a group was left out and a column came back empty. The

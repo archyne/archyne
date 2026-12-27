@@ -17,6 +17,7 @@ import { toast, toastError } from "../toast";
 import { useI18n, useT, type MessageKey, type Translate } from "../i18n";
 import { formatActiveEditor } from "./editorCommands";
 import { hostOwnsFile, isEmbedded } from "../host";
+import { printNow } from "../printNow";
 import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { saveVersion } from "../history/actions";
 import { openHistory } from "../history/open";
@@ -120,6 +121,17 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
       hint: "Ctrl+Shift+S",
       run: reportingSave(() => files().saveAs()),
     },
+    ...(isEmbedded()
+      ? []
+      : [
+          {
+            id: "print",
+            group: "palette.groupCommands" as const,
+            label: t("toolbar.print"),
+            hint: "Ctrl+P",
+            run: wrap(printNow),
+          },
+        ]),
     {
       id: "undo",
       group: "palette.groupCommands",

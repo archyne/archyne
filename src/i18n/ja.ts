@@ -84,6 +84,7 @@ export const messages: Messages = {
   "import.sourceAlt": "変換後の Mermaid ソース",
   "toolbar.save": ".mmd を保存",
   "toolbar.export": "エクスポート…",
+  "toolbar.print": "印刷…",
   "toolbar.copyCode": "コードをコピー",
   "toolbar.history": "バージョン履歴…",
   "toolbar.shareLink": "共有リンクをコピー",
@@ -1258,6 +1259,7 @@ export const messages: Messages = {
     "リンクをコピーしましたが、{kb} KB あります。チャットアプリやメールクライアントによってはこの長さのリンクが切れます。全体を送るには .mmd ファイルを保存してください。",
   "toast.offlineReady": "Archyne はオフラインでも使えるようになりました",
   "toast.pasteFailed": "画像を貼り付けられませんでした",
+  "toast.printFailed": "図を印刷できませんでした",
   "toast.pasteOtherKind": "別の種類の図からコピーされたため、ここには貼り付けられません",
   "toast.pasteUnavailable":
     "この種類の図には貼り付けできません。コードの行をコピーしてください",

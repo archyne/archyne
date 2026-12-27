@@ -87,6 +87,7 @@ export const messages: Messages = {
   "import.sourceAlt": "شيفرة Mermaid الناتجة",
   "toolbar.save": "حفظ ‎.mmd",
   "toolbar.export": "تصدير…",
+  "toolbar.print": "طباعة…",
   "toolbar.copyCode": "نسخ الشيفرة",
   "toolbar.history": "سجل الإصدارات…",
   "toolbar.shareLink": "نسخ رابط المشاركة",
@@ -1246,6 +1247,7 @@ export const messages: Messages = {
     "تم نسخ الرابط، لكن طوله {kb} كيلوبايت: بعض تطبيقات الدردشة وبرامج البريد تقطع الروابط بهذا الطول. احفظ ملف ‎.mmd لإرساله كاملًا.",
   "toast.offlineReady": "يعمل Archyne الآن دون اتصال بالإنترنت",
   "toast.pasteFailed": "تعذر لصق الصورة",
+  "toast.printFailed": "تعذّرت طباعة المخطط",
   "toast.pasteOtherKind": "نُسخ هذا من نوع آخر من المخططات، لذا لا يمكن لصقه هنا",
   "toast.pasteUnavailable":
     "لا يمكن لصق شيء في هذا النوع من المخططات. انسخ أسطره من الشيفرة بدلاً من ذلك",

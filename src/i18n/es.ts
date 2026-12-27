@@ -85,6 +85,7 @@ export const messages: Messages = {
   "import.sourceAlt": "El código Mermaid resultante",
   "toolbar.save": "Guardar .mmd",
   "toolbar.export": "Exportar…",
+  "toolbar.print": "Imprimir…",
   "toolbar.copyCode": "Copiar código",
   "toolbar.history": "Historial de versiones…",
   "toolbar.shareLink": "Copiar enlace para compartir",
@@ -1268,6 +1269,7 @@ export const messages: Messages = {
     "Enlace copiado, pero ocupa {kb} KB: algunas apps de chat y clientes de correo cortan enlaces de ese tamaño. Guarda el archivo .mmd para enviarlo completo.",
   "toast.offlineReady": "Archyne ya funciona sin conexión",
   "toast.pasteFailed": "No se pudo pegar la imagen",
+  "toast.printFailed": "No se pudo imprimir el diagrama",
   "toast.pasteOtherKind": "Se copió de otro tipo de diagrama, así que no se puede pegar aquí",
   "toast.pasteUnavailable":
     "En este tipo de diagrama no se puede pegar nada. Copia las líneas en el código",

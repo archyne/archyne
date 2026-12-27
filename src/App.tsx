@@ -33,6 +33,7 @@ import { useT } from "./i18n";
 import { singleKeyShortcutsEnabled } from "./prefs";
 import { watchDisk } from "./diskWatch";
 import { copyNow, cutNow } from "./clipboard";
+import { printNow } from "./printNow";
 
 // After the page is drawn: it is about what is picked, and nothing is yet.
 const Inspector = lazy(() =>
@@ -191,6 +192,14 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // From a field as well: a page is printed wherever the caret is. In a host
+      // the key is the host's, and VS Code opens a file with it.
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
+        if (isEmbedded()) return;
+        e.preventDefault();
+        printNow();
+        return;
+      }
       const el = e.target as HTMLElement;
       if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
       const s = useGraphStore.getState();

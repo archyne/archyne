@@ -5722,3 +5722,24 @@ body.resizing-side {
 .icon-cell .remove:hover {
   color: var(--danger, #d64545);
 }
+
+/* The browser's own Print, which does not go through print.ts: what is on the
+   canvas, without the panels round it. */
+@media print {
+  .toolbar,
+  .palette,
+  .side,
+  .side-resizer,
+  .doc-tabs,
+  .react-flow__panel {
+    display: none !important;
+  }
+
+  .main {
+    display: block !important;
+  }
+
+  .canvas-column {
+    height: 100%;
+  }
+}
