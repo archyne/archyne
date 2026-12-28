@@ -72,6 +72,7 @@ import {
   type ShapeNodeData,
 } from "../model/types";
 import { absoluteBoxes } from "../boxes";
+import { fontStack } from "../model/fonts";
 import type { Heading } from "../model/heading";
 import { commentWidth, givenSize, iconLayout, measureNode } from "../measureNode";
 import { isIconNode, plateShape } from "./iconNode";
@@ -79,6 +80,7 @@ import { allEndLabels, allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labe
 import { allRoutes } from "../routes";
 import { roundedPolyline, type Point } from "../routing";
 import {
+  inFace,
   NODE_FONT,
   measureBlock,
   textMetrics,
@@ -97,6 +99,7 @@ import {
   C4_HEAD,
   ER_TYPE_MIN,
   FONTS,
+  memberFont,
   HEADING_GAP,
   headingFont,
   TABLE_ROWS,
@@ -161,6 +164,11 @@ export interface RenderOptions {
    * passes it on. A string is drawn as a title nobody has touched.
    */
   heading?: string | Heading;
+  /**
+   * What the diagram is written in, as CSS writes a `font-family`.
+   * `diagramFont` reads the file's own, and `render()` passes it on.
+   */
+  fontFamily?: string;
   /**
    * Icon markup by name, for the families that draw one.
    *
@@ -918,6 +926,10 @@ function c4Markup(node: AnyNode, w: number, h: number): string {
  * rather than a condition threaded through the caller.
  */
 function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
+  return written(statedStyle(node, ink.classDefs).fontFamily, () => innards(node, w, h, ink));
+}
+
+function innards(node: AnyNode, w: number, h: number, ink: Ink): string {
   const { icons, classDefs } = ink;
   if (isGroup(node)) return groupMarkup(node, w, h, ink);
   // Every box-shaped family takes the colours the diagram gives it, from a
@@ -1000,7 +1012,7 @@ function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
         .map((g) =>
           g.map((m) => ({
             text: m,
-            font: FONTS.mono,
+            font: memberFont(),
             align: "start" as const,
             attrs: custom.color ? ` style="${esc(`fill:${custom.color}`)}"` : "",
           })),
@@ -1715,11 +1727,33 @@ function kanbanMarkup(
  * document carries, or from `autoLayout` — and sizes from `absoluteBoxes`,
  * which is the same resolution the canvas uses and ends at `measureNode`.
  */
+/** The editor's own face, in either of the ways the drawings below write it. */
+const OWN_FACE = /font-family="(?:&quot;Segoe UI&quot;|Segoe UI), system-ui, sans-serif"/g;
+
+/** `draw`, in another face: its words measured in that one, and named so. */
+const written = (family: string | undefined, draw: () => string): string =>
+  family
+    ? inFace(family, draw).replace(OWN_FACE, () => `font-family="${esc(family)}"`)
+    : draw();
+
 export function renderSvg(
   given: AnyNode[],
   links: FlowEdge[],
   kind: DiagramKind,
   options: RenderOptions = {},
+): string {
+  const family = fontStack(options.fontFamily);
+  return inFace(undefined, () =>
+    written(family, () => drawing(given, links, kind, options, family ?? NODE_FONT.family)),
+  );
+}
+
+function drawing(
+  given: AnyNode[],
+  links: FlowEdge[],
+  kind: DiagramKind,
+  options: RenderOptions,
+  family: string,
 ): string {
   if (!SUPPORTED.has(kind)) throw new UnsupportedFamilyError(kind);
   const nodes = inOrder(given);
@@ -1931,7 +1965,7 @@ export function renderSvg(
           `@media (prefers-reduced-motion:reduce){.e{animation:none}}`,
         ]
       : []),
-    `.el{fill:${c.edgeLabel};font-family:${NODE_FONT.family};font-size:11px}`,
+    `.el{fill:${c.edgeLabel};font-family:${family};font-size:11px}`,
     `.el-bg{fill:${c.edgeLabelBg}}`,
     // Sequence: the lifelines, the frames a block draws, and a note's plate.
     `.lifeline{stroke:${c.border};stroke-width:1.5;stroke-dasharray:4 4}`,

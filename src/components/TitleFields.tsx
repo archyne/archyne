@@ -1,16 +1,11 @@
 import { useId, useState } from "react";
-import { useT, type MessageKey } from "../i18n";
+import { useT } from "../i18n";
 import { headingFor } from "../model/heading";
-import { TITLE_FONTS, TITLE_SIZE, type TitleFont } from "../model/titleStyle";
+import { TITLE_SIZE } from "../model/titleStyle";
 import { useGraphStore } from "../store";
 import { edgeColors } from "../theme";
+import { FontField } from "./FontField";
 import { SWATCHES } from "./swatches";
-
-const FONT_NAMES: Record<TitleFont, MessageKey> = {
-  sans: "insp.fontSans",
-  serif: "insp.fontSerif",
-  mono: "insp.fontMono",
-};
 
 const useTitle = () => {
   const kind = useGraphStore((s) => s.kind);
@@ -93,19 +88,11 @@ export function TitleFields() {
           </button>
         )}
       </div>
-      <label>
-        {t("insp.font")}
-        <select
-          value={title.font ?? "sans"}
-          onChange={(e) => setStyle({ font: e.target.value as TitleFont })}
-        >
-          {TITLE_FONTS.map((f) => (
-            <option key={f} value={f}>
-              {t(FONT_NAMES[f])}
-            </option>
-          ))}
-        </select>
-      </label>
+      <FontField
+        value={title.font}
+        plain={t("insp.fontDiagram")}
+        onChange={(font) => setStyle({ font: font ?? undefined })}
+      />
       <label className="check">
         <input
           type="checkbox"

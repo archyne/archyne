@@ -34,16 +34,27 @@ CSS class names and internal store shape are _not_ public API.
   has no word for any of this, so it is kept in a `%% graph:title` comment, and
   the title is drawn as usual everywhere else. A chart that draws its title among
   its own shapes, such as a pie or a Gantt chart, keeps it as it is. (#207)
+- **Fonts.** The inspector has a font for the whole diagram, for the nodes picked
+  and for the title: fourteen that most computers have, or any other by its name.
+  The diagram's is Mermaid's own `fontFamily` and a node's is `font-family` in its
+  `style`, so Mermaid draws them too, and files that already say either are now
+  drawn in it on the canvas and in every export, their boxes made for it. An SVG,
+  PowerPoint or draw.io file names the font and does not hold it: whoever opens
+  it needs it installed. (#207)
 - A diagram without a title can be given one: **Add a title**, on a right click on
   the empty canvas and among the commands (Ctrl+K), or the field in the inspector
   with nothing picked. Before, only a C4 diagram and a timeline had the field.
-- `archyne-render`: `heading` takes the title's look as well as its text.
+- `archyne-render`: `heading` takes the title's look as well as its text, and
+  `fontFamily` what the diagram is written in. `render` reads both from the file.
 
 ### Fixed
 
 - The whole page no longer scrolls when a side panel is longer than the window:
   the shapes with **More shapes** open, or the table of a long journey, packet or
   radar chart. Only the panel does.
+- A class given a **Size** in the inspector and no colour was saved to a file that
+  did not open again: Mermaid's class diagrams refuse `font-size` as the first
+  thing in a `style`. Something they take now goes before it.
 
 ## [2.4.0] — 2026-12-28
 

@@ -1,6 +1,6 @@
 import type { AnyNode, FlowEdge, RrRuleData } from "../model/types";
 import type { PaletteName } from "./boxModel";
-import { RR, RR_FONT, rrColours } from "./railroad";
+import { RR, rrColours, rrFont } from "./railroad";
 import { esc, n } from "./svgText";
 
 /**
@@ -15,7 +15,7 @@ export function railroadMarkup(
   theme: PaletteName,
 ): string {
   const c = rrColours(theme);
-  const font = `font-size="${RR.font}" font-family="${esc(RR_FONT)}"`;
+  const font = `font-size="${RR.font}" font-family="${esc(rrFont())}"`;
   const out: string[] = [];
   for (const node of nodes) {
     const b = boxes.get(node.id);

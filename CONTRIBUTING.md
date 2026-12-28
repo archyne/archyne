@@ -75,6 +75,7 @@ Run one against a dev server (`npm run dev` in another terminal):
 | `test:e2e:legibility`   | nothing a reader needs is hidden under anything else |
 | `test:e2e:slide`        | dragging a connection moves it and nothing else      |
 | `test:e2e:title`        | the title's look and place, and in what is exported  |
+| `test:e2e:fonts`        | every family in another font, chosen and drawn       |
 
 Two environment variables (`tests/env.mts`) steer them:
 

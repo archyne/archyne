@@ -88,13 +88,13 @@ check("so does the canvas", (await title.getAttribute("aria-pressed")) === "fals
 await title.click();
 await panel.locator('input[type="color"]').fill("#5b6ee1");
 await panel.locator('input[type="number"]').fill("28");
-await panel.getByLabel("Font").selectOption("serif");
+await panel.getByLabel("Font").selectOption("Georgia");
 await panel.getByLabel("Bold").uncheck();
 await panel.getByLabel("Italic").check();
 check(
   "the file has what was asked",
   JSON.stringify(await look()) ===
-    '{"color":"#5b6ee1","size":28,"bold":false,"italic":true,"font":"serif"}',
+    '{"color":"#5b6ee1","size":28,"bold":false,"italic":true,"font":"Georgia"}',
   await look(),
 );
 const drawn = await title.evaluate((el) => {

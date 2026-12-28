@@ -21,7 +21,8 @@ import { useT, type MessageKey } from "../i18n";
 import { ImportIcon } from "./ImportIcon";
 import { IconField } from "./IconField";
 import type { RouteStyle } from "../model/edgeStyle";
-import type { NodeLook } from "../model/nodeStyle";
+import { fontName } from "../model/fonts";
+import { styleProps, type NodeLook } from "../model/nodeStyle";
 import {
   freeLinkId,
   linkPaint,
@@ -40,6 +41,8 @@ import { isLocked } from "../model/order";
 import { InsertIcon, LabelProblems } from "./LabelTools";
 import { useInsertIcon } from "./useInsertIcon";
 import { COLOUR_PRESETS, SWATCHES } from "./swatches";
+import { DiagramFont } from "./DiagramFont";
+import { FontField } from "./FontField";
 import { TitleFields, TitleText } from "./TitleFields";
 import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
@@ -218,6 +221,10 @@ function StyleRow({
   const lettered = nodes.filter((n) => n.type !== "group");
   const sizes = lettered.map((n) => labelSize(n.data.styles));
   const size = sizes.every((v) => v === sizes[0]) ? sizes[0] : undefined;
+  const faces = lettered.map((n) => {
+    const stack = styleProps(n.data.styles ?? []).fontFamily;
+    return stack && fontName(stack);
+  });
 
   return (
     <>
@@ -292,6 +299,28 @@ function StyleRow({
           </button>
         )}
       </div>
+      {sized && lettered.length > 0 && (
+        <FontField
+          value={faces[0]}
+          mixed={faces.some((f) => f !== faces[0])}
+          plain={t("insp.fontDiagram")}
+          // Mermaid takes the spaces out of an entity's or a requirement's: a
+          // name on the list is known without them, and another would be lost.
+          others={!lettered.some((n) => n.type === "entity" || n.type === "requirement")}
+          onChange={(name) =>
+            updateNodesData(
+              lettered.map((n) => [
+                n.id,
+                {
+                  styles: name
+                    ? withStyle(n.data.styles, "font-family", name)
+                    : withoutStyles(n.data.styles, ["font-family"]),
+                },
+              ]),
+            )
+          }
+        />
+      )}
     </>
   );
 }
@@ -1696,7 +1725,31 @@ function nodeName(node: AnyNode): string {
   return node.id;
 }
 
+/** The families with a panel of their own for nothing picked, not `DiagramMeta`. */
+const OWN_PANEL = /^(ishikawa|eventmodeling|sankey|gitgraph|block)$/;
+
 export function Inspector() {
+  const fontApart = useGraphStore(
+    (s) =>
+      !s.unsupported &&
+      !s.titleSelected &&
+      (OWN_PANEL.test(s.kind) || !!FAMILY_META[s.kind] || !!FAMILY_FORM[s.kind]) &&
+      !s.nodes.some((n) => n.selected) &&
+      !s.edges.some((e) => e.selected),
+  );
+  return (
+    <>
+      <Panel />
+      {fontApart && (
+        <section className="inspector inspector-font">
+          <DiagramFont />
+        </section>
+      )}
+    </>
+  );
+}
+
+function Panel() {
   const t = useT();
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
@@ -1923,6 +1976,7 @@ function DiagramMeta() {
       ) : (
         <TitleText />
       )}
+      <DiagramFont />
       <label>
         {t("inspector.accTitle")}
         <input

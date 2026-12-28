@@ -3,7 +3,7 @@ import { SAID, SAID_RE, saidTitle } from "./heading";
 import type { DiagramKind } from "./types";
 
 /** `text` as a YAML value: bare where nothing in it could be read as anything else. */
-const yaml = (text: string) =>
+export const yaml = (text: string) =>
   /^\p{L}[\p{L}\p{N} .,()&/+-]*$/u.test(text) &&
   !/^(true|false|null|yes|no|on|off)$/i.test(text)
     ? text

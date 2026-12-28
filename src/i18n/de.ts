@@ -374,9 +374,14 @@ export const messages: Messages = {
   "heading.move":
     "Ziehen, um den Titel zu verschieben; Doppelklick setzt ihn wieder in die Mitte",
   "insp.font": "Schriftart",
-  "insp.fontSans": "Serifenlos",
-  "insp.fontSerif": "Mit Serifen",
-  "insp.fontMono": "Feste Breite",
+  "insp.fontDiagram": "Wie das Diagramm",
+  "insp.fontPlain": "Die von Archyne",
+  "insp.fontOther": "Eine andere…",
+  "insp.fontName": "Name der Schriftart",
+  "insp.fontNote":
+    "PNG und PDF enthalten sie immer. SVG, PowerPoint und draw.io zeigen sie dort, wo sie installiert ist.",
+  "insp.fontMissing":
+    "{name} ist auf diesem Computer nicht installiert: Stattdessen wird eine andere angezeigt.",
   "insp.bold": "Fett",
   "insp.italic": "Kursiv",
   "insp.titleMiddle": "Zurück in die Mitte",

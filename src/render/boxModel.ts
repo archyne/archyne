@@ -15,10 +15,11 @@
  * `scripts/build-box-model.mjs` regenerates the values below from the
  * stylesheet, and CI runs it with `--check`. Edit the CSS, not this file.
  */
+import { fontStack } from "../model/fonts";
 import { TITLE_SIZE, type TitleStyle } from "../model/titleStyle";
 import { LABEL_SIZE } from "../model/types";
 import { BOX_MODEL } from "./boxModel.generated";
-import type { FontSpec } from "../textMetrics";
+import { currentFace, type FontSpec } from "../textMetrics";
 
 /** The stroke a bordered node is drawn with, as the stylesheet sets it. */
 export const BORDER_WIDTH = BOX_MODEL.borderWidth;
@@ -127,14 +128,8 @@ export const HEADING_GAP = 16;
 
 /** The letters a diagram's title is drawn in, unless its file says otherwise. */
 export function headingFont(style: TitleStyle = {}): FontSpec {
-  const family =
-    style.font === "mono"
-      ? BOX_MODEL.tableRowMono.fontFamily
-      : style.font === "serif"
-        ? 'Georgia, "Times New Roman", serif'
-        : FONT_FAMILY;
   return {
-    family,
+    family: fontStack(style.font) ?? FONT_FAMILY,
     size: style.size ?? TITLE_SIZE.default,
     weight: style.bold === false ? 400 : 600,
     ...(style.italic ? { style: "italic" } : {}),
@@ -183,6 +178,12 @@ export const FONTS = {
   /** `.shape-label`, whose size a node's own style can override. */
   label: face(LABEL_SIZE),
 } satisfies Record<string, FontSpec>;
+
+/** A class's members: `FONTS.mono`, or the font the diagram or the class names. */
+export const memberFont = (): FontSpec => ({
+  ...FONTS.mono,
+  family: currentFace() ?? FONTS.mono.family,
+});
 
 /**
  * The two palettes, as literal colours.

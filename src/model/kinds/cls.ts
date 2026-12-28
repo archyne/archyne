@@ -54,6 +54,24 @@ function className(id: string): string {
   return /^[\p{L}\p{N}_-]+$/u.test(id) ? id : `\`${id}\``;
 }
 
+/**
+ * Mermaid's class grammar takes `font-size:20px` after a comma and not first,
+ * for its hyphen: something without one goes before it, and where there is
+ * nothing, a declaration that changes nothing.
+ */
+const NOTHING = "opacity:1";
+const hyphened = (style: string) => /^[^:]*-/.test(style);
+function styleable(styles: string[]): string[] {
+  if (styles.length === 0 || !hyphened(styles[0])) return styles;
+  const plain = styles.find((s) => !hyphened(s));
+  return [plain ?? NOTHING, ...styles.filter((s) => s !== plain)];
+}
+/** …which is not the node's own, read back. */
+const ownStyles = <T extends { styles?: string[] }>(data: T): T =>
+  data.styles?.[0] === NOTHING && data.styles[1] && hyphened(data.styles[1])
+    ? { ...data, styles: data.styles.slice(1) }
+    : data;
+
 export function parseClass(db: Record<string, (...a: unknown[]) => unknown>): {
   nodes: AnyNode[];
   edges: FlowEdge[];
@@ -105,7 +123,7 @@ export function parseClass(db: Record<string, (...a: unknown[]) => unknown>): {
         members,
         methods,
         annotations: ((v.annotations ?? []) as unknown[]).map(String),
-        ...classesAndStyles(v, classDefs, defaults),
+        ...ownStyles(classesAndStyles(v, classDefs, defaults)),
         ...(generic ? { generic } : {}),
         direction: "TB",
       },
@@ -235,8 +253,12 @@ export function serializeClass(
   // the classes that have it by then.
   lines.push(
     ...classLines(classes, (ids, name) => `  cssClass "${ids.join(",")}" ${name}`),
-    ...classDefLines(classDefs),
-    ...styleLines(classes),
+    ...classDefLines(
+      Object.fromEntries(Object.entries(classDefs).map(([k, v]) => [k, styleable(v)])),
+    ),
+    ...styleLines(
+      classes.map(({ id, data }) => ({ id, data: { styles: styleable(data.styles ?? []) } })),
+    ),
   );
 
   if (edges.length > 0) lines.push("");

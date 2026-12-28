@@ -357,12 +357,18 @@ inserted verbatim: sanitise anything you did not author.
 | `background` | `false` leaves the ground transparent               |
 | `icons`      | Resolved icon markup, by name                       |
 | `heading`    | The title over it: the file's own, or `""` for none |
+| `fontFamily` | What it is written in, as CSS writes one            |
 
 `heading` also takes the title with a look of its own, every field but `text`
 optional: `{ text, color: "#5b6ee1", size: 24, bold: false, italic: true, font:
-"serif", at: { x: 0, y: -12 } }`. `font` is `"sans"`, `"serif"` or `"mono"`, and
+"Georgia", at: { x: 0, y: -12 } }`. `font` is the name of a font, and
 `at` is how far it stands from its place over the middle. A file made in Archyne
 says the same in its `%% graph:title` line, which `render` reads.
+
+`fontFamily` is for `renderSvg` and `draw`: `render` lays a file out in the font
+its config names, so say it there. An SVG holds a font's name and not the font: it is drawn as meant
+where that font is installed, and in the nearest generic one elsewhere. Without
+a browser the boxes are measured by estimate for any font but the default.
 
 ## Licence
 

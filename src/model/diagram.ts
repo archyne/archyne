@@ -18,6 +18,8 @@ import type {
   FlowEdgeData,
   SeqItem,
 } from "./types";
+import { diagramFont } from "./fonts";
+import { inFace } from "../textMetrics";
 import { getMermaid, readMermaid, withMermaid, type MermaidRead } from "./fromMermaid";
 import { normalizeDirection } from "./kinds/shared";
 import { parseFlowchart, serializeFlowchart } from "./kinds/flowchart";
@@ -296,6 +298,8 @@ async function parseDiagramLocked(
   const direction = normalizeDirection(db.getDirection?.());
   const accTitle = String(db.getAccTitle?.() ?? "");
   const accDescr = String(db.getAccDescription?.() ?? "");
+  // Several families are laid out as they are read, to the width of their words.
+  const face = diagramFont(code);
 
   let kind: DiagramKind;
   let parsed: {
@@ -333,31 +337,40 @@ async function parseDiagramLocked(
     parsed = parseRequirement(db);
   } else if (type === "mindmap") {
     kind = "mindmap";
-    parsed = (await loadMindmap()).parseMindmap(db, code);
+    const own = await loadMindmap();
+    parsed = inFace(face, () => own.parseMindmap(db, code));
   } else if (type === "timeline") {
     kind = "timeline";
-    parsed = (await loadTimeline()).parseTimeline(db);
+    const own = await loadTimeline();
+    parsed = inFace(face, () => own.parseTimeline(db));
   } else if (type === "kanban") {
     kind = "kanban";
-    parsed = (await loadKanban()).parseKanban(db, code);
+    const own = await loadKanban();
+    parsed = inFace(face, () => own.parseKanban(db, code));
   } else if (type === "sankey") {
     kind = "sankey";
-    parsed = (await loadSankey()).parseSankey(code);
+    const own = await loadSankey();
+    parsed = inFace(face, () => own.parseSankey(code));
   } else if (type === "gitGraph") {
     kind = "gitgraph";
-    parsed = (await loadGitGraph()).parseGitGraph(code);
+    const own = await loadGitGraph();
+    parsed = inFace(face, () => own.parseGitGraph(code));
   } else if (type === "block") {
     kind = "block";
-    parsed = (await loadBlock()).parseBlock(code);
+    const own = await loadBlock();
+    parsed = inFace(face, () => own.parseBlock(code));
   } else if (type === "ishikawa") {
     kind = "ishikawa";
-    parsed = (await loadIshikawa()).parseIshikawa(code);
+    const own = await loadIshikawa();
+    parsed = inFace(face, () => own.parseIshikawa(code));
   } else if (Object.hasOwn(FAMILY_OF_TYPE, type)) {
     kind = FAMILY_OF_TYPE[type];
-    parsed = (await loadFamily(kind)).parse(code, db);
+    const own = await loadFamily(kind);
+    parsed = inFace(face, () => own.parse(code, db));
   } else if (type === "eventmodeling") {
     kind = "eventmodeling";
-    parsed = (await loadEventModeling()).parseEventModeling(code);
+    const own = await loadEventModeling();
+    parsed = inFace(face, () => own.parseEventModeling(code));
   } else if (type === "agentflow") {
     // The flowchart grammar under another header, its groups `flow … end`.
     kind = "agentflow";
@@ -368,7 +381,8 @@ async function parseDiagramLocked(
     parsed = parseFlowchart(db);
   } else if (type === "usecase") {
     kind = "usecase";
-    parsed = (await loadUsecase()).parseUsecase(db as never, code);
+    const own = await loadUsecase();
+    parsed = inFace(face, () => own.parseUsecase(db as never, code));
   } else {
     throw new UnsupportedDiagramError(type);
   }

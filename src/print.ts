@@ -1,5 +1,6 @@
 import { buildExport, DEFAULT_EXPORT_OPTIONS, inlinePictures, svgDataUrl } from "./export";
 import { renderSvgWithIcons } from "./render/withIcons";
+import { diagramFont } from "./model/fonts";
 import { headingFor } from "./model/heading";
 import { useGraphStore } from "./store";
 import { toast, toastError } from "./toast";
@@ -42,6 +43,7 @@ export async function printDiagram(): Promise<void> {
             classDefs: s.classDefs,
             seqItems: s.seqItems,
             heading: headingFor(s.kind, s.code),
+            fontFamily: diagramFont(s.code),
           }),
         ),
       );

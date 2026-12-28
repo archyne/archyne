@@ -1,0 +1,12 @@
+.font-note {
+  padding: 4px 12px 0;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+/* The one thing every family can be asked, under the panel each has. */
+.inspector-font {
+  flex: none;
+  padding-bottom: 10px;
+  border-top: 1px solid var(--border);
+}

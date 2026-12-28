@@ -110,7 +110,11 @@ function Over({ title }: { title: Title }) {
         title={t("heading.move")}
         style={{
           transform: `translate(-50%, -100%) translate(${middle.x + at.x}px, ${middle.y + at.y}px)`,
-          font: `${font.style ?? "normal"} ${font.weight} ${font.size}px ${font.family}`,
+          fontSize: font.size,
+          fontWeight: font.weight,
+          fontStyle: font.style,
+          // The diagram's own, unless it has one to itself.
+          fontFamily: title.font && font.family,
           color: title.color,
         }}
         onKeyDown={onKeyDown}

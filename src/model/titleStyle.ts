@@ -13,10 +13,7 @@
  * title writes nothing at all.
  */
 
-/** Faces every machine has, or has a near likeness of: a picture carries no font with it. */
-export type TitleFont = "sans" | "serif" | "mono";
-
-export const TITLE_FONTS: TitleFont[] = ["sans", "serif", "mono"];
+import { fontName, fontStack } from "./fonts";
 
 /** Every field is optional and defaults out. */
 export interface TitleStyle {
@@ -27,7 +24,8 @@ export interface TitleStyle {
   /** Omitted when bold, which a title is unless told otherwise. */
   bold?: boolean;
   italic?: boolean;
-  font?: TitleFont;
+  /** The name of a font; the diagram's own when unsaid. */
+  font?: string;
   /** How far it has been moved from its place over the middle. */
   at?: { x: number; y: number };
 }
@@ -49,7 +47,8 @@ function said(raw: Record<string, unknown>): TitleStyle {
   }
   if (bold === false) out.bold = false;
   if (italic === true) out.italic = true;
-  if (font === "serif" || font === "mono") out.font = font;
+  const stack = fontStack(font);
+  if (stack) out.font = fontName(stack);
   if (typeof at === "object" && at !== null) {
     const [x, y] = Array.isArray(at)
       ? (at as unknown[])

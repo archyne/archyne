@@ -67,6 +67,7 @@ import {
   COMMENT_MAX,
   ER_TYPE_MIN,
   FONTS,
+  memberFont,
   NOTE_LINE_HEIGHT,
   SERVICE_LABEL_MAX,
   TABLE_ROWS,
@@ -77,7 +78,9 @@ import { labelRuns, type Run } from "./model/markdownLabel";
 import { lineSize, wrapRuns } from "./render/runText";
 import { iconLook, isIconNode, type IconLook } from "./render/iconNode";
 import { actorSize, caseSize } from "./render/usecase";
+import { styleProps } from "./model/nodeStyle";
 import {
+  inFace,
   measureBlock,
   textMetrics,
   wrapText,
@@ -168,11 +171,27 @@ export interface IconLayout extends IconLook {
   wordsTop: number;
 }
 
+/** `fn`, in the font the node's own `style` names, if it does. */
+function inOwnFace<T>({ styles }: { styles?: string[] }, fn: () => T): T {
+  const own = styles?.some((s) => s.includes("font-family"))
+    ? styleProps(styles).fontFamily
+    : undefined;
+  return own ? inFace(own, fn) : fn();
+}
+
 /** A node drawn as an icon, at its own size or in the one it has been given. */
 export function iconLayout(
   data: ShapeNodeData,
   given?: { width: number; height: number },
   metrics: TextMetrics = textMetrics(),
+): IconLayout {
+  return inOwnFace(data, () => iconPlaces(data, given, metrics));
+}
+
+function iconPlaces(
+  data: ShapeNodeData,
+  given: { width: number; height: number } | undefined,
+  metrics: TextMetrics,
 ): IconLayout {
   const named = data.label.trim() !== "";
   const name = measureLabel(data.label, face(labelSize(data.styles)), metrics);
@@ -349,7 +368,7 @@ function measureClass(
   let rows = 0;
   for (const group of groups) {
     rows += TABLE_ROWS.padY;
-    const font = group === plainRows ? FONTS.table : FONTS.mono;
+    const font = group === plainRows ? FONTS.table : memberFont();
     for (const text of group) {
       // Both numbers from the backend, height included. Assuming a line box of
       // 1.33× here cost 7px over four rows: `line-height: normal` resolves
@@ -479,6 +498,14 @@ function measureC4(
 export function measureNode(
   n: AnyNode,
   metrics: TextMetrics = textMetrics(),
+  width?: number,
+): { width: number; height: number } {
+  return inOwnFace(n.data as { styles?: string[] }, () => measured(n, metrics, width));
+}
+
+function measured(
+  n: AnyNode,
+  metrics: TextMetrics,
   width?: number,
 ): { width: number; height: number } {
   switch (n.type) {

@@ -164,6 +164,8 @@ import {
   type Waypoint,
   type WaypointMap,
 } from "./model/waypoints";
+import { diagramFont } from "./model/fonts";
+import { setFace } from "./textMetrics";
 import {
   carryOverTitleStyle,
   patchTitleStyle,
@@ -1137,6 +1139,8 @@ export interface GraphState {
   setDirection: (d: Direction) => void;
   /** Write the title over the drawing, or take it off with "". */
   setTitle: (text: string) => Promise<void>;
+  /** Write the font the whole diagram is in, or take it out with null. */
+  setFont: (name: string | null) => Promise<void>;
   /**
    * How the title is drawn and where; null puts all of it back. `burst` as for
    * `updateNodesData`: a colour being picked is one step of undo.
@@ -1802,6 +1806,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
       try {
         const [parsed] = await Promise.all([parseDiagram(code), loadKeeper()]);
         if (overtaken()) return;
+        // From here on what is measured is this document, in its own font.
+        setFace(diagramFont(code));
         // A mindmap is laid out from its tree, always (see kinds/mindmap.ts).
         // So is a timeline, from its order (see kinds/timeline.ts).
         const mindmap = parsed.kind === "mindmap" ? mindmapModule() : null;
@@ -3286,6 +3292,13 @@ export const useGraphStore = create<GraphState>((set, get) => {
       let next = withTitle(kind, code, text);
       // The look goes with the title it was for.
       if (!text.trim()) next = patchTitleStyle(next, null);
+      if (next !== code) await get().applyCode(next, { record: true, editing: true });
+    },
+
+    setFont: async (name) => {
+      const { withFont } = await import("./model/writeFont");
+      const { code } = get();
+      const next = withFont(code, name);
       if (next !== code) await get().applyCode(next, { record: true, editing: true });
     },
 

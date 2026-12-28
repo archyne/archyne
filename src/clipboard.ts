@@ -16,6 +16,7 @@
  * A paste onto the canvas brings in a picture from anywhere as an image
  * node, and the app's own copy back as the nodes it was.
  */
+import { diagramFont } from "./model/fonts";
 import { useGraphStore } from "./store";
 import { canCopyImage, dataUrlToBlob, picturePng, readDataUrl } from "./export";
 import { isLocked } from "./model/order";
@@ -68,7 +69,13 @@ export function copyToSystem(as: CopyAs = "both"): Promise<void> {
   const picture = picturePng(
     part.nodes,
     // A sequence diagram is copied whole, so its rows are the document's.
-    { edges: part.edges, kind: s.kind, classDefs: s.classDefs, seqItems: s.seqItems },
+    {
+      edges: part.edges,
+      kind: s.kind,
+      classDefs: s.classDefs,
+      seqItems: s.seqItems,
+      fontFamily: diagramFont(s.code),
+    },
     // The light palette whatever the app's theme: the picture has no ground
     // of its own and lands on a white slide or page, where the dark theme's
     // pale words — a caption, a group's name, anything outside a box — could

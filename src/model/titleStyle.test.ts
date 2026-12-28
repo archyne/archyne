@@ -17,13 +17,13 @@ describe("reading how the title is drawn", () => {
   it("reads every field, and says nothing where the file does not", () => {
     expect(readTitleStyle(FLOW)).toBeNull();
     const json =
-      '{"color":"#5b6ee1","size":24,"bold":false,"italic":true,"font":"serif","at":[40,-12]}';
+      '{"color":"#5b6ee1","size":24,"bold":false,"italic":true,"font":"Georgia","at":[40,-12]}';
     expect(readTitleStyle(line(json))).toEqual({
       color: "#5b6ee1",
       size: 24,
       bold: false,
       italic: true,
-      font: "serif",
+      font: "Georgia",
       at: { x: 40, y: -12 },
     });
   });
@@ -33,8 +33,8 @@ describe("reading how the title is drawn", () => {
       '{"color":"red;}</style><script>"}',
       '{"size":"24"}',
       '{"size":16}',
-      '{"bold":true,"italic":false,"font":"sans"}',
-      '{"font":"Comic Sans"}',
+      '{"bold":true,"italic":false}',
+      '{"font":"a;b"}',
       '{"at":[12]}',
       '{"at":[null,4]}',
       '{"at":[0,0]}',
@@ -119,7 +119,7 @@ describe("the title in a picture", () => {
   const titleOf = (svg: string) => /<tspan[^>]*>Front<\/tspan>/.exec(svg)![0];
 
   it("is drawn as the file says", async () => {
-    const json = '{"color":"#5b6ee1","size":32,"bold":false,"italic":true,"font":"serif"}';
+    const json = '{"color":"#5b6ee1","size":32,"bold":false,"italic":true,"font":"Georgia"}';
     const { svg, height } = await render(line(json));
     const drawn = titleOf(svg);
     for (const said of [

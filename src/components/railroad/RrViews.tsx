@@ -4,6 +4,8 @@ import { useThemeStore } from "../../theme";
 import { RR, RR_FONT, rrColours } from "../../render/railroad";
 import "./railroad.css";
 
+const FACE = { fontFamily: `var(--diagram-font, ${RR_FONT})` };
+
 /**
  * A railroad diagram on the canvas: each rule a node — its name, start
  * and end markers and its track, the geometry `render/railroad.ts` gives,
@@ -44,7 +46,7 @@ export function RrRuleView({ data, selected, width, height }: NodeProps<RrRuleNo
               dominantBaseline="central"
               fill={c.ink}
               fontSize={RR.font}
-              fontFamily={RR_FONT}
+              style={FACE}
             >
               {b.text}
             </text>
@@ -60,7 +62,7 @@ export function RrRuleView({ data, selected, width, height }: NodeProps<RrRuleNo
           fill={c.name}
           fontSize={RR.font}
           fontWeight={700}
-          fontFamily={RR_FONT}
+          style={FACE}
         >
           {d.name.text}
         </text>

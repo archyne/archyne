@@ -14,6 +14,7 @@
  * Visio and draw.io more often show the icon alone, standing on the canvas
  * with its name beneath, and there is no mermaid syntax for the difference.
  */
+import { fontStack } from "./fonts";
 import { readableOn } from "./importShared";
 
 /**
@@ -152,6 +153,8 @@ export interface DrawnStyle {
   fontSize?: string;
   fontWeight?: string;
   fontStyle?: string;
+  /** A whole stack, its names quoted: see `fonts.ts`. */
+  fontFamily?: string;
   /** Where the words sit across their box: `left`, `center` or `right`. */
   textAlign?: string;
   /** And up and down it: `top`, `middle` or `bottom`. */
@@ -169,6 +172,7 @@ const DRAWN: Record<string, keyof DrawnStyle> = {
   "font-size": "fontSize",
   "font-weight": "fontWeight",
   "font-style": "fontStyle",
+  "font-family": "fontFamily",
   "text-align": "textAlign",
   "vertical-align": "verticalAlign",
   "white-space": "whiteSpace",
@@ -182,6 +186,8 @@ export function styleProps(decls: string[]): DrawnStyle {
     const key = DRAWN[d.slice(0, idx).trim()];
     if (key) out[key] = d.slice(idx + 1).trim();
   }
+  // Written into markup and stylesheets, so only what is a list of names.
+  if (out.fontFamily) out.fontFamily = fontStack(out.fontFamily);
   return out;
 }
 
@@ -218,6 +224,7 @@ export function labelStyleOf(s: DrawnStyle): React.CSSProperties {
     ...(s.fontSize ? { fontSize: s.fontSize } : {}),
     ...(s.fontWeight ? { fontWeight: s.fontWeight } : {}),
     ...(s.fontStyle ? { fontStyle: s.fontStyle } : {}),
+    ...(s.fontFamily ? { fontFamily: s.fontFamily } : {}),
     ...(s.whiteSpace === "nowrap" ? { whiteSpace: "nowrap" as const } : {}),
     ...(s.textAlign === "left" || s.textAlign === "right" || s.textAlign === "center"
       ? { textAlign: s.textAlign }

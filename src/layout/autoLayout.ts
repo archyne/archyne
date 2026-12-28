@@ -4,6 +4,7 @@ import type { AnyNode, DiagramKind, Direction, FlowEdge } from "../model/types";
 import { isGroup } from "../model/types";
 import { labelTextOf, plateSize } from "../labels";
 import { measureNode } from "../measureNode";
+import { currentFace, inFace } from "../textMetrics";
 import { laneLayout } from "./laneLayout";
 import type { PositionMap } from "../model/positions";
 import { betterScore, layoutScore, placedNodes, type Score } from "./choose";
@@ -528,6 +529,8 @@ async function chooseLayout(
   direction: Direction,
   kind: DiagramKind,
 ): Promise<{ positions: PositionMap; winner: LayoutStyle; routes: Routes }> {
+  // Asked for again after each wait, when another diagram may be the one at hand.
+  const face = currentFace();
   let winner: {
     score: Score;
     positions: PositionMap;
@@ -537,7 +540,7 @@ async function chooseLayout(
   for (const style of LAYOUT_STYLES) {
     let laid: { positions: PositionMap; routes: Routes };
     try {
-      laid = await autoLayout(nodes, edges, direction, style, kind);
+      laid = await inFace(face, () => autoLayout(nodes, edges, direction, style, kind));
     } catch (err) {
       console.warn(`auto arrangement skipped ${style}:`, err);
       continue;
@@ -551,7 +554,9 @@ async function chooseLayout(
     // those — they belong to the layout being replaced — and judged with them
     // every line set off for a corner where its node used to be.
     const drawn = withRoutes(edges, laid.routes);
-    const score = layoutScore(placedNodes(nodes, laid.positions), drawn, kind);
+    const score = inFace(face, () =>
+      layoutScore(placedNodes(nodes, laid.positions), drawn, kind),
+    );
     if (!winner || betterScore(score, winner.score)) winner = { score, style, ...laid };
   }
   if (!winner) throw new Error("no arrangement produced a layout");

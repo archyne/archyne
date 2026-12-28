@@ -1,5 +1,6 @@
 import type { AnyNode } from "./model/types";
 import type { ClassDefs, DiagramKind, FlowEdge, SeqItem } from "./model/types";
+import { diagramFont } from "./model/fonts";
 import { headingFor, type Heading } from "./model/heading";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
@@ -83,6 +84,8 @@ export interface ExportGraph {
   seqItems: SeqItem[];
   /** The title over the drawing: `buildExport` reads it from the code. */
   heading?: string | Heading;
+  /** And the font the whole is in, from there too. */
+  fontFamily?: string;
 }
 
 /** The longest side of a raster export, in px before the pixel density. */
@@ -261,7 +264,11 @@ export async function buildExport(
     if (nodes.length === 0) return "";
     const { exportOffice } = await import("./office/export");
     const name = activeDoc()?.name ?? "Diagram";
-    const titled = { ...graph, heading: headingFor(graph.kind, code) };
+    const titled = {
+      ...graph,
+      heading: headingFor(graph.kind, code),
+      fontFamily: diagramFont(code),
+    };
     return readDataUrl(await exportOffice(opts.format, name, nodes, titled, opts.background));
   }
   if (opts.source === "mermaid") return renderMermaid(opts, code);
@@ -280,6 +287,7 @@ export async function buildExport(
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
     heading: headingFor(graph.kind, code),
+    fontFamily: diagramFont(code),
   });
   if (opts.format === "svg") return svgDataUrl(drawn);
 
@@ -437,7 +445,7 @@ export async function inlinePictures(svg: string): Promise<string> {
  */
 export async function picturePng(
   nodes: AnyNode[],
-  { edges, kind, classDefs, seqItems }: ExportGraph,
+  { edges, kind, classDefs, seqItems, fontFamily }: ExportGraph,
   theme: "dark" | "light",
 ): Promise<{ dataUrl: string; width: number; height: number }> {
   const raw = await inlinePictures(
@@ -447,6 +455,7 @@ export async function picturePng(
       background: false,
       classDefs,
       seqItems,
+      fontFamily,
     }),
   );
   const { svg, width, height } = prepareSvg(raw, BG.transparent);

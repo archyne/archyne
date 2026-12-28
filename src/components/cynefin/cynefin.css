@@ -7,7 +7,7 @@
 .cfc-picture {
   display: block;
   overflow: visible;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--diagram-font, "Segoe UI", system-ui, sans-serif);
 }
 
 .cfc-item {

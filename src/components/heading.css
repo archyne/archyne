@@ -1,3 +1,15 @@
+/* What a diagram names its font in, where it does; its panels keep the app's. */
+.react-flow__viewport {
+  font-family: var(--diagram-font, inherit);
+}
+
+/* A class's members are in a code face until the diagram, or the class, names
+   one: `memberFont` in render/boxModel.ts measures them so. */
+[style*="--diagram-font"] .table-row.mono,
+.table-node[style*="font-family"] .table-row.mono {
+  font-family: inherit;
+}
+
 .diagram-heading {
   position: absolute;
   color: var(--text);

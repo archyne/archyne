@@ -25,6 +25,7 @@
  * the decision to stay browser-only for now (2026-08-12) costs nothing later,
  * because the drawing layer above never encodes the assumption.
  */
+import { fontWidth } from "./model/fonts";
 import { LABEL_SIZE } from "./model/types";
 import { WIDTH_TABLES } from "./widthTable.generated";
 
@@ -80,6 +81,35 @@ export const NODE_FONT: FontSpec = {
   family: '"Segoe UI", system-ui, sans-serif',
   size: LABEL_SIZE,
 };
+
+/**
+ * What the diagram at hand is written in where that is not `NODE_FONT`'s
+ * family, which everything here asks for: the file names a font, or a node of
+ * it does. Held here, where every measurement passes, or each of thirty
+ * families would have to be told.
+ */
+let face: string | undefined;
+
+export const currentFace = (): string | undefined => face;
+
+/** The font of the document in the editor; `inFace` is for any other. */
+export function setFace(family: string | undefined): void {
+  face = family;
+}
+
+/**
+ * Measure in another font for the length of `fn`. Never across an `await`:
+ * two diagrams may be drawn by turns, and each has its own.
+ */
+export function inFace<T>(family: string | undefined, fn: () => T): T {
+  const before = face;
+  face = family;
+  try {
+    return fn();
+  } finally {
+    face = before;
+  }
+}
 
 /**
  * `line-height` is `normal` on `.shape-label`, which is not a number — it is
@@ -158,7 +188,7 @@ function approximateWidth(text: string, font: FontSpec): number {
   const table = WIDTH_TABLES[faceKey(font)];
   let ratio = 0;
   for (const ch of text) ratio += table?.[ch] ?? classWidth(ch);
-  return ratio * font.size;
+  return ratio * font.size * fontWidth(font.family);
 }
 
 const approximateMetrics: TextMetrics = {
@@ -246,7 +276,9 @@ export function cached(inner: TextMetrics): TextMetrics {
   const store = new Map<string, TextSize>();
   return {
     exact: inner.exact,
-    measure(text, font) {
+    measure(text, asked) {
+      const font =
+        face && asked.family === NODE_FONT.family ? { ...asked, family: face } : asked;
       // Separated by a character that can occur in neither half, so that a
       // family ending in a digit cannot collide with a label beginning with
       // one. Written as an escape rather than typed: a raw NUL in the source
