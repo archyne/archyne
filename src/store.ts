@@ -164,6 +164,14 @@ import {
   type Waypoint,
   type WaypointMap,
 } from "./model/waypoints";
+import { diagramFont } from "./model/fonts";
+import { setFace } from "./textMetrics";
+import {
+  carryOverTitleStyle,
+  patchTitleStyle,
+  readTitleStyle,
+  type TitleStyle,
+} from "./model/titleStyle";
 import { isPlain, patchEdgeStyles, type EdgeStyle, type EdgeStyleMap } from "./model/edgeStyle";
 import { aroundLocked, isLocked, placesAt } from "./model/order";
 import {
@@ -1129,6 +1137,18 @@ export interface GraphState {
   /** `burst` as for `updateNodesData`. */
   updateEdgeData: (id: string, patch: Partial<FlowEdgeData>, opts?: { burst?: string }) => void;
   setDirection: (d: Direction) => void;
+  /** Write the title over the drawing, or take it off with "". */
+  setTitle: (text: string) => Promise<void>;
+  /** Write the font the whole diagram is in, or take it out with null. */
+  setFont: (name: string | null) => Promise<void>;
+  /**
+   * How the title is drawn and where; null puts all of it back. `burst` as for
+   * `updateNodesData`: a colour being picked is one step of undo.
+   */
+  setTitleStyle: (patch: TitleStyle | null, opts?: { burst?: string }) => void;
+  /** Whether the title over the drawing is what is picked. */
+  titleSelected: boolean;
+  selectTitle: (on: boolean) => void;
   setDiagramMeta: (patch: { title?: string; accTitle?: string; accDescr?: string }) => void;
   /**
    * Rearrange the whole diagram.
@@ -1603,6 +1623,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       kept = keeper?.keepSource(code, headed, kind, { comments: !part }) ?? headed;
     }
     kept = keeper?.writeClicks(kept, kind, nodes) ?? kept;
+    if (!part) kept = carryOverTitleStyle(code, kept);
     return patchIconLibrary(
       patchNodeStyles(
         patchEdgeStyles(
@@ -1718,6 +1739,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     booted: false,
     arranging: false,
     reconnecting: false,
+    titleSelected: false,
     fitSeq: 0,
     lastArranged: null,
     c4Flavor: "C4Context",
@@ -1784,6 +1806,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
       try {
         const [parsed] = await Promise.all([parseDiagram(code), loadKeeper()]);
         if (overtaken()) return;
+        // From here on what is measured is this document, in its own font.
+        setFace(diagramFont(code));
         // A mindmap is laid out from its tree, always (see kinds/mindmap.ts).
         // So is a timeline, from its order (see kinds/timeline.ts).
         const mindmap = parsed.kind === "mindmap" ? mindmapModule() : null;
@@ -3262,6 +3286,47 @@ export const useGraphStore = create<GraphState>((set, get) => {
       regenerate({ record: !joins });
     },
 
+    setTitle: async (text) => {
+      const { withTitle } = await import("./model/writeTitle");
+      const { kind, code } = get();
+      let next = withTitle(kind, code, text);
+      // The look goes with the title it was for.
+      if (!text.trim()) next = patchTitleStyle(next, null);
+      if (next !== code) await get().applyCode(next, { record: true, editing: true });
+    },
+
+    setFont: async (name) => {
+      const { withFont } = await import("./model/writeFont");
+      const { code } = get();
+      const next = withFont(code, name);
+      if (next !== code) await get().applyCode(next, { record: true, editing: true });
+    },
+
+    setTitleStyle: (patch, opts) => {
+      const { code } = get();
+      const joins = joinsBurst(["%title"], opts?.burst);
+      const next = patchTitleStyle(code, patch && { ...readTitleStyle(code), ...patch });
+      if (next === code) return;
+      if (!joins) record(code);
+      if (drawn?.code === code) drawn.code = next;
+      set({ code: next });
+      persist(next);
+    },
+
+    selectTitle: (on) => {
+      if (on === get().titleSelected) return;
+      // One thing at a time: what else was picked no longer is.
+      set({
+        titleSelected: on,
+        ...(on
+          ? {
+              nodes: get().nodes.map((n) => (n.selected ? { ...n, selected: false } : n)),
+              edges: get().edges.map((e) => (e.selected ? { ...e, selected: false } : e)),
+            }
+          : {}),
+      });
+    },
+
     setDiagramMeta: (patch) => {
       set(patch);
       regenerate();
@@ -3451,6 +3516,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // What was on the canvas a moment ago, kept on the turn so this one
         // exchange can be taken back later without disturbing the others.
         const before = get().code;
+        code = carryOverTitleStyle(before, code);
         // Kept in the history as well as on the turn: the turn's way back is
         // gone once the conversation is cleared, the history's is not.
         if (loadedDoc) await checkpoint(loadedDoc, before, "beforeGenerate").catch(() => null);

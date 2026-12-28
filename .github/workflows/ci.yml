@@ -348,6 +348,22 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      # The title over the drawing: its look and its place, on the canvas and
+      # in what is exported.
+      - name: The title is moved and changed by hand
+        if: matrix.shard == 'drag'
+        run: npm run test:e2e:title
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      # Another font for the diagram, a node or the title: every family, its
+      # boxes made for wider words and nothing left in the font it had.
+      - name: A diagram in another font
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:fonts
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Side panel and editor
         if: matrix.shard == 'rest'
         run: npm run test:e2e:panel

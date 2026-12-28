@@ -59,6 +59,7 @@ export async function compareVersions(
     classDefs: { ...a.classDefs, ...b.classDefs },
     seqItems: b.seqItems,
     heading: b.heading,
+    fontFamily: b.fontFamily,
   });
 
   const marks = new Map<string, Change>();

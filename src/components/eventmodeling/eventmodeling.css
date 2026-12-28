@@ -28,7 +28,7 @@
 
 .em-lane-label {
   fill: var(--text);
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--diagram-font, "Segoe UI", system-ui, sans-serif);
 }
 
 .em-frame {

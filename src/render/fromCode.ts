@@ -37,7 +37,9 @@ import {
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
-import { headingOf } from "../model/heading";
+import { diagramFont } from "../model/fonts";
+import { headingFor } from "../model/heading";
+import { inFace } from "../textMetrics";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
@@ -100,6 +102,7 @@ export async function render(
     // participants and nothing else.
     seqItems: graph.seqItems,
     heading: graph.heading,
+    fontFamily: graph.fontFamily,
     ...options,
     icons: { ...carriedIcons(code), ...options.icons },
   });
@@ -126,6 +129,7 @@ export interface PreparedGraph {
   classDefs: RenderOptions["classDefs"];
   seqItems: RenderOptions["seqItems"];
   heading: RenderOptions["heading"];
+  fontFamily?: string;
 }
 
 /**
@@ -138,6 +142,9 @@ export interface PreparedGraph {
  */
 export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
+  const fontFamily = diagramFont(code);
+  // Laid out to the width of its words, in the font it says.
+  const on = <T>(fn: () => T) => inFace(fontFamily, fn);
 
   const stored = laidOutFromOrder(parsed.kind) ? null : readPositions(code);
   let nodes = placeNodes(parsed.nodes, stored ?? {}, parsed.kind);
@@ -146,7 +153,7 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     const mindmap = await loadMindmap();
     nodes = placeNodes(
       parsed.nodes,
-      mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+      on(() => mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges)),
       parsed.kind,
     );
   }
@@ -160,47 +167,75 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     const timeline = await loadTimeline();
     nodes = placeNodes(
       parsed.nodes,
-      timeline.layoutTimeline(parsed.nodes, parsed.direction),
+      on(() => timeline.layoutTimeline(parsed.nodes, parsed.direction)),
       parsed.kind,
     );
   }
   if (parsed.kind === "kanban") {
     // A board is laid out from its order (kinds/kanban.ts).
     const kanban = await loadKanban();
-    nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => kanban.layoutKanban(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (parsed.kind === "sankey") {
     // Laid out from its flows (kinds/sankey.ts).
     const sankey = await loadSankey();
-    nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => sankey.layoutSankey(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (parsed.kind === "gitgraph") {
     // Laid out from its steps (kinds/gitgraph.ts).
     const git = await loadGitGraph();
-    nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => git.layoutGitGraph(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (parsed.kind === "ishikawa") {
     // Laid out from its tree (kinds/ishikawa.ts).
     const ishikawa = await loadIshikawa();
-    nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => ishikawa.layoutIshikawa(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (isFamily(parsed.kind)) {
     // Placed by their own modules (model/families.ts).
-    nodes = placeNodes(parsed.nodes, placedBy(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => placedBy(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (parsed.kind === "eventmodeling") {
     // Laid out from its order (kinds/eventmodeling.ts).
     const em = await loadEventModeling();
-    nodes = placeNodes(parsed.nodes, em.layoutEventModeling(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => em.layoutEventModeling(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (parsed.kind === "block") {
     // Laid out from its grid (kinds/block.ts).
     const block = await loadBlock();
-    nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
+    nodes = placeNodes(
+      parsed.nodes,
+      on(() => block.layoutBlock(parsed.nodes)),
+      parsed.kind,
+    );
   }
   if (!stored && parsed.kind !== "sequence" && !laidOutFromOrder(parsed.kind)) {
     const laid = (
-      await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+      await on(() => autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind))
     ).positions;
     nodes = placeNodes(parsed.nodes, laid, parsed.kind);
   }
@@ -214,6 +249,7 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     edges: annotateParallel(parsed.kind, looked.edges),
     classDefs: parsed.classDefs,
     seqItems: parsed.items,
-    heading: headingOf(parsed.kind, code) ?? undefined,
+    heading: headingFor(parsed.kind, code),
+    ...(fontFamily ? { fontFamily } : {}),
   };
 }

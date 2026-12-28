@@ -72,12 +72,15 @@ import {
   type ShapeNodeData,
 } from "../model/types";
 import { absoluteBoxes } from "../boxes";
+import { fontStack } from "../model/fonts";
+import type { Heading } from "../model/heading";
 import { commentWidth, givenSize, iconLayout, measureNode } from "../measureNode";
 import { isIconNode, plateShape } from "./iconNode";
 import { allEndLabels, allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labels";
 import { allRoutes } from "../routes";
 import { roundedPolyline, type Point } from "../routing";
 import {
+  inFace,
   NODE_FONT,
   measureBlock,
   textMetrics,
@@ -96,7 +99,9 @@ import {
   C4_HEAD,
   ER_TYPE_MIN,
   FONTS,
-  HEADING,
+  memberFont,
+  HEADING_GAP,
+  headingFont,
   TABLE_ROWS,
   GROUP_ICON,
   GROUP_TITLE,
@@ -155,9 +160,15 @@ export interface RenderOptions {
   seqItems?: SeqItem[];
   /**
    * The diagram's title, drawn over it. Not for a family that draws its own;
-   * `headingOf` tells, and `render()` passes it on.
+   * `headingFor` tells, with the look the file gives it, and `render()`
+   * passes it on. A string is drawn as a title nobody has touched.
    */
-  heading?: string;
+  heading?: string | Heading;
+  /**
+   * What the diagram is written in, as CSS writes a `font-family`.
+   * `diagramFont` reads the file's own, and `render()` passes it on.
+   */
+  fontFamily?: string;
   /**
    * Icon markup by name, for the families that draw one.
    *
@@ -915,6 +926,10 @@ function c4Markup(node: AnyNode, w: number, h: number): string {
  * rather than a condition threaded through the caller.
  */
 function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
+  return written(statedStyle(node, ink.classDefs).fontFamily, () => innards(node, w, h, ink));
+}
+
+function innards(node: AnyNode, w: number, h: number, ink: Ink): string {
   const { icons, classDefs } = ink;
   if (isGroup(node)) return groupMarkup(node, w, h, ink);
   // Every box-shaped family takes the colours the diagram gives it, from a
@@ -997,7 +1012,7 @@ function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
         .map((g) =>
           g.map((m) => ({
             text: m,
-            font: FONTS.mono,
+            font: memberFont(),
             align: "start" as const,
             attrs: custom.color ? ` style="${esc(`fill:${custom.color}`)}"` : "",
           })),
@@ -1712,11 +1727,33 @@ function kanbanMarkup(
  * document carries, or from `autoLayout` — and sizes from `absoluteBoxes`,
  * which is the same resolution the canvas uses and ends at `measureNode`.
  */
+/** The editor's own face, in either of the ways the drawings below write it. */
+const OWN_FACE = /font-family="(?:&quot;Segoe UI&quot;|Segoe UI), system-ui, sans-serif"/g;
+
+/** `draw`, in another face: its words measured in that one, and named so. */
+const written = (family: string | undefined, draw: () => string): string =>
+  family
+    ? inFace(family, draw).replace(OWN_FACE, () => `font-family="${esc(family)}"`)
+    : draw();
+
 export function renderSvg(
   given: AnyNode[],
   links: FlowEdge[],
   kind: DiagramKind,
   options: RenderOptions = {},
+): string {
+  const family = fontStack(options.fontFamily);
+  return inFace(undefined, () =>
+    written(family, () => drawing(given, links, kind, options, family ?? NODE_FONT.family)),
+  );
+}
+
+function drawing(
+  given: AnyNode[],
+  links: FlowEdge[],
+  kind: DiagramKind,
+  options: RenderOptions,
+  family: string,
 ): string {
   if (!SUPPORTED.has(kind)) throw new UnsupportedFamilyError(kind);
   const nodes = inOrder(given);
@@ -1840,16 +1877,24 @@ export function renderSvg(
 
   // Over everything else, and in the middle of it.
   let heading = "";
-  if (options.heading) {
-    const { width: w, height: h } = textMetrics().measure(options.heading, HEADING.font);
-    const x = (x1 + x2 - w) / 2;
-    const top = y1 - HEADING.gap - h;
-    heading = textStack(
-      [{ text: options.heading, font: HEADING.font, align: "middle", label: false }],
-      { x, width: w, top },
-    );
+  const title =
+    typeof options.heading === "string" ? { text: options.heading } : options.heading;
+  if (title?.text) {
+    const { text, color, at }: Heading = title;
+    const font = headingFont(title);
+    const { width: w, height: h } = textMetrics().measure(text, font);
+    const x = (x1 + x2 - w) / 2 + (at?.x ?? 0);
+    const top = y1 - HEADING_GAP - h + (at?.y ?? 0);
+    const attrs =
+      (font.style ? ` font-style="${font.style}"` : "") +
+      (color ? ` style="fill:${esc(color)}"` : "");
+    heading = textStack([{ text, font, align: "middle", label: false, attrs }], {
+      x,
+      width: w,
+      top,
+    });
     grow(x, top);
-    grow(x + w, top);
+    grow(x + w, top + h);
   }
 
   const width = Math.ceil(x2 - x1 + pad * 2);
@@ -1920,7 +1965,7 @@ export function renderSvg(
           `@media (prefers-reduced-motion:reduce){.e{animation:none}}`,
         ]
       : []),
-    `.el{fill:${c.edgeLabel};font-family:${NODE_FONT.family};font-size:11px}`,
+    `.el{fill:${c.edgeLabel};font-family:${family};font-size:11px}`,
     `.el-bg{fill:${c.edgeLabelBg}}`,
     // Sequence: the lifelines, the frames a block draws, and a note's plate.
     `.lifeline{stroke:${c.border};stroke-width:1.5;stroke-dasharray:4 4}`,

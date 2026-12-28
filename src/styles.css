@@ -761,6 +761,9 @@ body.resizing-side {
    left column and shoved the canvas sideways mid-edit — the columns have to
    hold still across a change that is about the diagram, not the window. */
 .palette {
+  /* What is hidden in it, the icon importer's file field, is placed on it and
+     scrolls with it. Placed on the page, it made the page as long as the list. */
+  position: relative;
   width: 170px;
   background: var(--panel);
   border-right: 1px solid var(--border);
@@ -3686,6 +3689,8 @@ body.resizing-side {
 
 /* ---------- inspector ---------- */
 .inspector {
+  /* As the palette: what is hidden in it scrolls with it. */
+  position: relative;
   padding-bottom: 12px;
   max-height: 40%;
   overflow-y: auto;

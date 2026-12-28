@@ -10,7 +10,7 @@
 .jyc-face {
   display: block;
   overflow: visible;
-  font-family: "Segoe UI", system-ui, sans-serif;
+  font-family: var(--diagram-font, "Segoe UI", system-ui, sans-serif);
 }
 
 .jyc-title,

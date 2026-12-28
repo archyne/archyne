@@ -8,7 +8,7 @@ import { UcActorSlot, UcCaseSlot } from "./usecase/lazy";
 import { IkBonesSlot, IkNodeSlot } from "./ishikawa/lazy";
 import { EmFrameSlot, EmLanesSlot, EmRelationSlot } from "./eventmodeling/lazy";
 import { FAMILY_EDGE_TYPES, FAMILY_NODE_TYPES } from "./families/catalogue";
-import { ContextMenu, type MenuState } from "./ContextMenu";
+import type { MenuState } from "./ContextMenu";
 import {
   Background,
   ConnectionMode,
@@ -48,6 +48,7 @@ import { GRID } from "../guides";
 import { MermaidPreview } from "./MermaidPreview";
 import { useT } from "../i18n";
 import type { EdgeTypes } from "@xyflow/react";
+import { diagramFont } from "../model/fonts";
 import { isGroup } from "../model/types";
 import { pasteFrom } from "../clipboard";
 import { addSeed } from "../iconPicture";
@@ -57,6 +58,9 @@ import { MIN_ZOOM } from "../zoom";
 import { CONNECT_RADIUS } from "../reconnect";
 import { useCanvasTool, useCanvasToolKeys, usePanning } from "./useCanvasTool";
 
+const ContextMenu = lazy(() =>
+  import("./ContextMenu").then((m) => ({ default: m.ContextMenu })),
+);
 const CropDialog = lazy(() => import("./CropDialog").then((m) => ({ default: m.CropDialog })));
 
 const nodeTypes: NodeTypes = {
@@ -251,6 +255,7 @@ export function CanvasView() {
   const coarse = useCoarsePointer();
   useCanvasToolKeys();
   const panning = usePanning();
+  const face = useGraphStore((s) => diagramFont(s.code));
   const tool = useCanvasTool((s) => s.tool);
   const setTool = useCanvasTool((s) => s.setTool);
   /** The end of a connection being moved shows every connection point too. */
@@ -342,6 +347,7 @@ export function CanvasView() {
 
   return (
     <main
+      style={face ? ({ "--diagram-font": face } as React.CSSProperties) : undefined}
       className={`canvas-wrap${connecting || reconnecting ? " connecting" : ""}${panning ? " panning" : ""}`}
       /* A diagram's own accessible title names the region when the author
          gave one — "Payment flow — diagram canvas" rather than the same
@@ -507,7 +513,9 @@ export function CanvasView() {
         <MiniMap pannable zoomable style={MINIMAP_SIZE} />
       </ReactFlow>
       {menu && (
-        <ContextMenu menu={menu} onClose={() => setMenu(null)} onCropImage={setCropping} />
+        <Suspense fallback={null}>
+          <ContextMenu menu={menu} onClose={() => setMenu(null)} onCropImage={setCropping} />
+        </Suspense>
       )}
       {cropping && (
         <Suspense fallback={null}>

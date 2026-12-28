@@ -108,9 +108,6 @@ function outlined(outline: PathItem[], box: Box): Look {
 
 /* ---------- words ---------- */
 
-const SANS = "Segoe UI";
-const MONO = "Consolas";
-
 /**
  * Letters in several strengths, on what they are written on. draw.io has one
  * opacity for all the words of a shape, so theirs goes into the colour.
@@ -136,7 +133,7 @@ function lettering(run: TextRun): Look {
   const kind =
     (run.bold ? 1 : 0) + (run.italic ? 2 : 0) + (run.underline ? 4 : 0) + (run.strike ? 8 : 0);
   return {
-    fontFamily: run.mono ? MONO : SANS,
+    fontFamily: run.face,
     fontSize: run.size,
     fontColor: `#${run.colour.hex}`,
     ...faint(run.colour, "textOpacity"),
@@ -150,7 +147,7 @@ function html(lines: TextRun[][]): string {
   const run = (r: TextRun): string => {
     const css = [
       ...(Math.abs(r.size - base.size) > 0.1 && !r.rise ? [`font-size: ${num(r.size)}px`] : []),
-      ...(r.mono !== base.mono ? [`font-family: ${r.mono ? MONO : SANS}`] : []),
+      ...(r.face !== base.face ? [`font-family: ${r.face}`] : []),
       ...(r.colour.hex !== base.colour.hex ? [`color: #${r.colour.hex}`] : []),
       ...(base.bold && !r.bold ? ["font-weight: normal"] : []),
       ...(base.italic && !r.italic ? ["font-style: normal"] : []),

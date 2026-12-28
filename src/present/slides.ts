@@ -40,13 +40,15 @@ export type Drawing =
 
 export async function drawSlide(code: string, theme: "light" | "dark"): Promise<Drawing> {
   try {
-    const { nodes, edges, kind, classDefs, seqItems, heading } = await prepare(code);
+    const { nodes, edges, kind, classDefs, seqItems, heading, fontFamily } =
+      await prepare(code);
     if (!canRender(kind)) return { svg: null };
     const svg = await renderSvgWithIcons(nodes, edges, kind, {
       theme,
       classDefs,
       seqItems,
       heading,
+      fontFamily,
       background: false,
       icons: carriedIcons(code),
     });

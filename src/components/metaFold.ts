@@ -13,7 +13,7 @@ import { t } from "../i18n";
 /**
  * The metadata Archyne writes into the file, folded away by default.
  *
- * `%% graph:positions`, `waypoints`, `styles` and `icons` are how a diagram
+ * `%% graph:positions`, `waypoints`, `title` and `icons` are how a diagram
  * keeps its arrangement in a file that has to stay valid Mermaid — they are
  * written by the app, are never edited by hand, and are long: one line of
  * `graph:icons` can carry a whole imported SVG. Left open they push the

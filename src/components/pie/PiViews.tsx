@@ -1,6 +1,6 @@
 import type { NodeProps } from "@xyflow/react";
 import type { PiPictureNode, PiSliceNode } from "../../model/types";
-import { PI, PI_FONT, piColour } from "../../render/pie";
+import { PI, piColour } from "../../render/pie";
 import "./pieCanvas.css";
 
 /**
@@ -58,7 +58,6 @@ export function PiSliceView({ data, selected, width, height }: NodeProps<PiSlice
         dominantBaseline="central"
         className="pic-share"
         fontSize={17}
-        fontFamily={PI_FONT}
       >
         {data.share}
       </text>

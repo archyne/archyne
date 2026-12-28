@@ -20,6 +20,7 @@
 import type { AnyNode, Direction, FlowEdge } from "../model/types";
 import { isGroup } from "../model/types";
 import { measureNode } from "../measureNode";
+import { currentFace, inFace } from "../textMetrics";
 import type { PositionMap } from "../model/positions";
 
 export const LANE = {
@@ -62,6 +63,7 @@ export async function laneLayout(
   if (!found) return flat(nodes, edges, direction);
   const { lanes, laneOf } = found;
   const steps = nodes.filter((n) => !isGroup(n));
+  const face = currentFace();
   // The flow, lanes ignored.
   const ranked = await flat(
     steps.map((n) => ({ ...n, parentId: undefined }) as AnyNode),
@@ -72,7 +74,7 @@ export async function laneLayout(
   const size = new Map(
     steps.map((n) => {
       const stated = n.measured?.width ?? n.width;
-      const m = measureNode(n, undefined, stated);
+      const m = inFace(face, () => measureNode(n, undefined, stated));
       return [n.id, { w: stated ?? m.width, h: n.measured?.height ?? n.height ?? m.height }];
     }),
   );

@@ -8,7 +8,7 @@
  * branching and joining with arcs, an optional part with a bypass over it,
  * a repetition with its loop under it — and an end marker.
  */
-import type { TextMetrics } from "../textMetrics";
+import { currentFace, type TextMetrics } from "../textMetrics";
 
 export const RR = {
   pad: 10,
@@ -20,6 +20,9 @@ export const RR = {
 } as const;
 
 export const RR_FONT = '"Cascadia Code", Consolas, monospace';
+
+/** The diagram's own font where it names one, as Mermaid has it, or `RR_FONT`. */
+export const rrFont = (): string => currentFace() ?? RR_FONT;
 
 export type RrExpr =
   | { type: "terminal"; value: string }
@@ -83,7 +86,8 @@ const M = (x: number, y: number) => `M ${r(x)} ${r(y)}`;
 
 /** Every part of a rule's track, laid out as Mermaid's RailroadRenderer lays it out. */
 export function railroadRule(name: string, def: RrExpr, metrics: TextMetrics): RrDrawing {
-  const measure = (s: string) => metrics.measure(s || " ", { family: RR_FONT, size: RR.font });
+  const family = rrFont();
+  const measure = (s: string) => metrics.measure(s || " ", { family, size: RR.font });
   const box = (kind: RrBox["kind"], text: string): Laid => {
     const m = measure(text);
     const w = m.width + RR.pad * 2;

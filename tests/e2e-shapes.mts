@@ -87,6 +87,12 @@ check(
 );
 await more.locator("summary").focus();
 await page.keyboard.press("Enter");
+check(
+  "the list scrolls in its panel, and the page does not",
+  await page.evaluate(
+    () => document.scrollingElement!.scrollHeight <= document.documentElement.clientHeight,
+  ),
+);
 const cloud = more.locator(".palette-item", { hasText: "Cloud" });
 await cloud.click();
 await page.waitForFunction(() =>

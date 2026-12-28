@@ -479,11 +479,13 @@ the other version.
   mermaid accepts renders on the canvas. Parse errors are shown without destroying
   the last good canvas state.
 - **Layout** lives in trailing comments the rest of the world ignores — node
-  positions and sizes in one, the corners of hand-routed edges in another:
+  positions and sizes in one, the corners of hand-routed edges in another, the
+  title's look and place in a third:
 
   ```
   %% graph:positions {"start":{"x":0,"y":0},"db":{"x":40,"y":300,"w":220,"h":90}}
   %% graph:waypoints {"start>check":[[120,80]]}
+  %% graph:title {"color":"#5b6ee1","size":24,"at":[0,-12]}
   ```
 
   So the file stays a 100% valid Mermaid diagram (GitHub, Notion, LLMs, mermaid-cli
@@ -497,6 +499,10 @@ the other version.
 Thirty-two Mermaid diagram families, all with visual editing and two-way
 sync. Anything else Mermaid
 can draw — the newest betas — opens read-only, rendered rather than refused.
+
+Any of them can be **in another font**, chosen in the inspector: the whole diagram
+(Mermaid's `fontFamily`), some nodes (`font-family` in their `style`) or the title.
+The canvas and every export are drawn in it, the boxes made for its width.
 
 - **Flowcharts** — all 14 vertex shapes and 39 of those said by name
   (`@{ shape: doc }`), all edge stroke/arrow types,

@@ -200,7 +200,7 @@ function run(r: TextRun, scale: number): string {
     `${r.rise ? ` baseline="${Math.round(Math.sign(r.rise) * (r.rise > 0 ? 30000 : 25000))}"` : ""}`;
   // A raised letter is made small by being raised.
   const size = r.rise ? r.size / 0.7 : r.size;
-  const face = r.mono ? "Consolas" : "Segoe UI";
+  const face = esc(r.face);
   const points = Math.max(100, Math.round(size * scale * 75));
   return (
     `<a:r><a:rPr lang="en-US" sz="${points}"${flags} dirty="0">${solid(r.colour)}` +

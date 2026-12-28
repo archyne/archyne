@@ -11,6 +11,7 @@
  * what the renderer marks: `data-id` on a node and on a connection, `data-for`
  * on the name of one. The rest of the drawing keeps its place and its paint.
  */
+import { fontName, fontStack } from "../model/fonts";
 import { textMetrics } from "../textMetrics";
 import { colourOf, type Colour } from "./colour";
 import {
@@ -57,7 +58,8 @@ export interface PathItem {
 export interface TextRun {
   text: string;
   size: number;
-  mono: boolean;
+  /** The one font it names: neither program takes a list. */
+  face: string;
   bold: boolean;
   italic: boolean;
   underline: boolean;
@@ -291,8 +293,25 @@ interface Piece {
   runs: TextRun[];
 }
 
+const PLAIN = "Segoe UI";
+
+/** What each family stands for where a font has to be named. */
+const LIKE: Record<string, string> = {
+  serif: "Georgia",
+  monospace: "Consolas",
+  cursive: "Comic Sans MS",
+  "sans-serif": PLAIN,
+  "system-ui": PLAIN,
+  // The editor's own, which few machines have.
+  "Cascadia Code": "Consolas",
+};
+const faceOf = (family: string | undefined): string => {
+  const name = fontName(fontStack(family) ?? PLAIN);
+  return LIKE[name] ?? name;
+};
+
 export const fontOf = (r: TextRun) => ({
-  family: r.mono ? "Consolas, monospace" : '"Segoe UI", system-ui, sans-serif',
+  family: fontStack(r.face)!,
   size: r.size,
   weight: r.bold ? 600 : 400,
 });
@@ -331,7 +350,7 @@ function textOf(
         pieces[pieces.length - 1].runs.push({
           text,
           size: px(style["font-size"], 16),
-          mono: /mono|consolas|courier/i.test(style["font-family"] ?? ""),
+          face: faceOf(style["font-family"]),
           bold: weight === "bold" || px(weight) >= 600,
           italic: /italic|oblique/.test(style["font-style"] ?? ""),
           underline: lines.includes("underline"),

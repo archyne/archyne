@@ -44,7 +44,9 @@ import {
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
+import { diagramFont } from "../model/fonts";
 import { readPositions } from "../model/positions";
+import { inFace } from "../textMetrics";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../store";
 import { StaticGraphProvider } from "./GraphSource";
@@ -116,7 +118,15 @@ const FIT = { padding: "3%" as const, duration: 0 };
  * arrived off-centre and half out of frame. `onNodesInitialized` fires once
  * the real sizes are known, and that is the fit that counts.
  */
-function Flow({ nodes, edges }: { nodes: AnyNode[]; edges: FlowEdge[] }) {
+function Flow({
+  nodes,
+  edges,
+  face,
+}: {
+  nodes: AnyNode[];
+  edges: FlowEdge[];
+  face: string | undefined;
+}) {
   const { fitView } = useReactFlow();
   const measured = useNodesInitialized();
   // Stacked as the canvas stacks them, or a box lying across two lanes is
@@ -135,6 +145,7 @@ function Flow({ nodes, edges }: { nodes: AnyNode[]; edges: FlowEdge[] }) {
 
   return (
     <ReactFlow
+      style={face ? ({ "--diagram-font": face } as React.CSSProperties) : undefined}
       nodes={layered.nodes}
       edges={layered.edges}
       nodeTypes={nodeTypes}
@@ -185,6 +196,7 @@ export function CanvasPreview({ code }: { code: string }) {
     void (async () => {
       try {
         const parsed = await parseDiagram(code);
+        const on = <T,>(fn: () => T) => inFace(diagramFont(code), fn);
         // A sequence diagram is not laid out from geometry: its rows come
         // from the order of the messages, which lives in the store's
         // `seqItems` and not in the document. Drawing it here would put every
@@ -208,7 +220,7 @@ export function CanvasPreview({ code }: { code: string }) {
           const mindmap = await loadMindmap();
           nodes = placeNodes(
             parsed.nodes,
-            mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges),
+            on(() => mindmap.layoutMindmap(parsed.nodes as MindmapNode[], parsed.edges)),
             parsed.kind,
           );
         } else if (parsed.kind === "timeline") {
@@ -216,32 +228,62 @@ export function CanvasPreview({ code }: { code: string }) {
           const timeline = await loadTimeline();
           nodes = placeNodes(
             parsed.nodes,
-            timeline.layoutTimeline(parsed.nodes, parsed.direction),
+            on(() => timeline.layoutTimeline(parsed.nodes, parsed.direction)),
             parsed.kind,
           );
         } else if (parsed.kind === "kanban") {
           const kanban = await loadKanban();
-          nodes = placeNodes(parsed.nodes, kanban.layoutKanban(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => kanban.layoutKanban(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (parsed.kind === "sankey") {
           const sankey = await loadSankey();
-          nodes = placeNodes(parsed.nodes, sankey.layoutSankey(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => sankey.layoutSankey(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (parsed.kind === "gitgraph") {
           const git = await loadGitGraph();
-          nodes = placeNodes(parsed.nodes, git.layoutGitGraph(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => git.layoutGitGraph(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (parsed.kind === "ishikawa") {
           const ishikawa = await loadIshikawa();
-          nodes = placeNodes(parsed.nodes, ishikawa.layoutIshikawa(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => ishikawa.layoutIshikawa(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (isFamily(parsed.kind)) {
-          nodes = placeNodes(parsed.nodes, placedBy(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => placedBy(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (parsed.kind === "eventmodeling") {
           const em = await loadEventModeling();
-          nodes = placeNodes(parsed.nodes, em.layoutEventModeling(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => em.layoutEventModeling(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (parsed.kind === "block") {
           const block = await loadBlock();
-          nodes = placeNodes(parsed.nodes, block.layoutBlock(parsed.nodes), parsed.kind);
+          nodes = placeNodes(
+            parsed.nodes,
+            on(() => block.layoutBlock(parsed.nodes)),
+            parsed.kind,
+          );
         } else if (!stored) {
           const laid = (
-            await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
+            await on(() =>
+              autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind),
+            )
           ).positions;
           nodes = placeNodes(parsed.nodes, laid, parsed.kind);
         }
@@ -276,7 +318,7 @@ export function CanvasPreview({ code }: { code: string }) {
             canvas — an edge with no marker is an edge with no arrow. Told
             which graph too, for the heads its links colour. */}
         <MarkerDefs />
-        <Flow nodes={graph.nodes} edges={graph.edges} />
+        <Flow nodes={graph.nodes} edges={graph.edges} face={diagramFont(code)} />
       </StaticGraphProvider>
     </ReactFlowProvider>
   );

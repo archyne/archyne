@@ -8,6 +8,7 @@ import {
   type AlignEdge,
 } from "../store";
 import { laidOutFromOrder, placedByHand } from "../model/diagram";
+import { isUntitled } from "../model/heading";
 import { isLocked } from "../model/order";
 import { useFileStore } from "../files";
 import { createDoc, documentList, openFileHere, switchTo } from "../documents";
@@ -197,6 +198,15 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
     hint: "Shift+Alt+F",
     run: wrap(() => void formatActiveEditor()),
   });
+
+  if (nodes.length > 0 && isUntitled(graph().kind, graph().code)) {
+    commands.push({
+      id: "addTitle",
+      group: "palette.groupCommands",
+      label: t("menu.addTitle"),
+      run: wrap(() => void import("../addTitle").then((m) => m.addTitle())),
+    });
+  }
 
   // Layout only means anything when there is a graph behind the canvas, and
   // one whose places are not its order's.

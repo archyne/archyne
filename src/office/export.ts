@@ -41,6 +41,7 @@ async function drawn(
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
     heading: graph.heading,
+    fontFamily: graph.fontFamily,
     ...(icons ? { icons } : {}),
   });
   const page = pageOf(name, await inlinePictures(svg), nodes, graph.edges);

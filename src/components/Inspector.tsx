@@ -21,7 +21,8 @@ import { useT, type MessageKey } from "../i18n";
 import { ImportIcon } from "./ImportIcon";
 import { IconField } from "./IconField";
 import type { RouteStyle } from "../model/edgeStyle";
-import type { NodeLook } from "../model/nodeStyle";
+import { fontName } from "../model/fonts";
+import { styleProps, type NodeLook } from "../model/nodeStyle";
 import {
   freeLinkId,
   linkPaint,
@@ -39,6 +40,10 @@ import { placedByHand } from "../model/diagram";
 import { isLocked } from "../model/order";
 import { InsertIcon, LabelProblems } from "./LabelTools";
 import { useInsertIcon } from "./useInsertIcon";
+import { COLOUR_PRESETS, SWATCHES } from "./swatches";
+import { DiagramFont } from "./DiagramFont";
+import { FontField } from "./FontField";
+import { TitleFields, TitleText } from "./TitleFields";
 import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
 import { KanbanFields } from "./kanban/KanbanFields";
@@ -132,27 +137,6 @@ function styleValue(styles: string[] | undefined, key: string, fallback: string)
   return v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
 }
 
-/**
- * Fill and border together, a click each: draw.io's own palette, which the
- * diagrams imported from it already speak, and one dark pair for the dark
- * theme. The text colour is whichever reads on the fill.
- */
-const COLOUR_PRESETS: Array<{ fill: string; stroke: string }> = [
-  { fill: "#dae8fc", stroke: "#6c8ebf" },
-  { fill: "#d5e8d4", stroke: "#82b366" },
-  { fill: "#ffe6cc", stroke: "#d79b00" },
-  { fill: "#fff2cc", stroke: "#d6b656" },
-  { fill: "#f8cecc", stroke: "#b85450" },
-  { fill: "#e1d5e7", stroke: "#9673a6" },
-  { fill: "#f5f5f5", stroke: "#666666" },
-  { fill: "#2d3748", stroke: "#718096" },
-];
-
-/** Offered inside each picker as well, where the browser shows suggestions. */
-const SWATCHES = [
-  ...new Set([...COLOUR_PRESETS.flatMap((p) => [p.fill, p.stroke]), "#ffffff", "#000000"]),
-];
-
 /** A node mermaid's `style <id> …` statement reaches. */
 type Styled = AnyNode & { data: { styles?: string[] } };
 
@@ -237,6 +221,10 @@ function StyleRow({
   const lettered = nodes.filter((n) => n.type !== "group");
   const sizes = lettered.map((n) => labelSize(n.data.styles));
   const size = sizes.every((v) => v === sizes[0]) ? sizes[0] : undefined;
+  const faces = lettered.map((n) => {
+    const stack = styleProps(n.data.styles ?? []).fontFamily;
+    return stack && fontName(stack);
+  });
 
   return (
     <>
@@ -311,6 +299,28 @@ function StyleRow({
           </button>
         )}
       </div>
+      {sized && lettered.length > 0 && (
+        <FontField
+          value={faces[0]}
+          mixed={faces.some((f) => f !== faces[0])}
+          plain={t("insp.fontDiagram")}
+          // Mermaid takes the spaces out of an entity's or a requirement's: a
+          // name on the list is known without them, and another would be lost.
+          others={!lettered.some((n) => n.type === "entity" || n.type === "requirement")}
+          onChange={(name) =>
+            updateNodesData(
+              lettered.map((n) => [
+                n.id,
+                {
+                  styles: name
+                    ? withStyle(n.data.styles, "font-family", name)
+                    : withoutStyles(n.data.styles, ["font-family"]),
+                },
+              ]),
+            )
+          }
+        />
+      )}
     </>
   );
 }
@@ -1715,12 +1725,37 @@ function nodeName(node: AnyNode): string {
   return node.id;
 }
 
+/** The families with a panel of their own for nothing picked, not `DiagramMeta`. */
+const OWN_PANEL = /^(ishikawa|eventmodeling|sankey|gitgraph|block)$/;
+
 export function Inspector() {
+  const fontApart = useGraphStore(
+    (s) =>
+      !s.unsupported &&
+      !s.titleSelected &&
+      (OWN_PANEL.test(s.kind) || !!FAMILY_META[s.kind] || !!FAMILY_FORM[s.kind]) &&
+      !s.nodes.some((n) => n.selected) &&
+      !s.edges.some((e) => e.selected),
+  );
+  return (
+    <>
+      <Panel />
+      {fontApart && (
+        <section className="inspector inspector-font">
+          <DiagramFont />
+        </section>
+      )}
+    </>
+  );
+}
+
+function Panel() {
   const t = useT();
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
   const unsupported = useGraphStore((s) => s.unsupported);
   const kind = useGraphStore((s) => s.kind);
+  const titleSelected = useGraphStore((s) => s.titleSelected);
 
   const node = nodes.find((n) => n.selected);
   const edge = edges.find((e) => e.selected);
@@ -1749,6 +1784,15 @@ export function Inspector() {
           {t("insp.selection", { count: String(selectedCount) })}
         </div>
         <SelectionFields nodes={nodes} />
+      </section>
+    );
+  }
+
+  if (titleSelected && !node && !edge) {
+    return (
+      <section className="inspector">
+        <div className="panel-title">{t("insp.title")}</div>
+        <TitleFields />
       </section>
     );
   }
@@ -1916,16 +1960,23 @@ function DiagramMeta() {
   return (
     <section className="inspector">
       <div className="panel-title">{t("insp.diagramTitle")}</div>
-      {(kind === "c4" || kind === "timeline") && (
+      {kind === "c4" || kind === "timeline" ? (
         <label>
           {t("insp.title")}
           <input
+            id="inspector-title"
             defaultValue={title}
             key={`t-${title}`}
             onBlur={(e) => setDiagramMeta({ title: e.target.value.trim() })}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
           />
         </label>
+      ) : (
+        <TitleText />
       )}
+      <DiagramFont />
       <label>
         {t("inspector.accTitle")}
         <input
