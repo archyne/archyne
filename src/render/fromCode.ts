@@ -37,7 +37,7 @@ import {
   loadTimeline,
   parseDiagram,
 } from "../model/diagram";
-import { headingOf } from "../model/heading";
+import { headingFor } from "../model/heading";
 import { readPositions } from "../model/positions";
 import { autoLayout } from "../layout/autoLayout";
 import { annotateParallel, placeNodes, withStoredLooks } from "../graph";
@@ -214,6 +214,6 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     edges: annotateParallel(parsed.kind, looked.edges),
     classDefs: parsed.classDefs,
     seqItems: parsed.items,
-    heading: headingOf(parsed.kind, code) ?? undefined,
+    heading: headingFor(parsed.kind, code),
   };
 }

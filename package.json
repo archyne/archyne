@@ -150,6 +150,7 @@
     "test:e2e:vscode-ai": "tsx tests/e2e-vscode-ai.mts",
     "test:e2e:obsidian": "tsx tests/e2e-obsidian.mts",
     "test:e2e:slide": "tsx tests/e2e-slide.mts",
+    "test:e2e:title": "tsx tests/e2e-title.mts",
     "test:e2e:metrics": "tsx tests/e2e-metrics.mts",
     "start": "node bin/archyne.mjs",
     "prepublishOnly": "npm run build",

@@ -1,18 +1,22 @@
+import { readTitleStyle, type TitleStyle } from "./titleStyle";
 import type { DiagramKind } from "./types";
+
+/** A YAML string, out of its quotes. */
+function unquoted(text: string): string {
+  if (/^'.*'$/.test(text)) return text.slice(1, -1).replace(/''/g, "'");
+  if (/^".*"$/.test(text)) return text.slice(1, -1).replace(/\\(["\\])/g, "$1");
+  return text;
+}
 
 /** The `title:` in a diagram's front matter, if it has one. */
 export function diagramTitle(code: string): string | null {
   const front = /^\s*---\r?\n([\s\S]*?)\r?\n---/.exec(code)?.[1] ?? "";
-  const title = /^title:\s*(.+)$/m
-    .exec(front)?.[1]
-    .trim()
-    .replace(/^(["'])(.*)\1$/, "$2")
-    .trim();
-  return title || null;
+  const title = /^title:[ \t]*(.+)$/m.exec(front)?.[1].trim() ?? "";
+  return unquoted(title).trim() || null;
 }
 
 /** The families whose title is a statement of theirs, and no part of their drawing. */
-const SAID = new Set<DiagramKind>(["sequence", "c4", "treeview", "eventmodeling"]);
+export const SAID = new Set<DiagramKind>(["sequence", "c4", "treeview", "eventmodeling"]);
 
 /** The families that draw the title they are given among their own shapes. */
 const DRAWN = new Set<DiagramKind>([
@@ -31,11 +35,12 @@ const DRAWN = new Set<DiagramKind>([
   "xychart",
 ]);
 
+// Not `title ->> Bob: hi`, a message from somebody of that name.
+export const SAID_RE = /^([ \t]*title(?:[ \t]*:|[ \t])[ \t]*)(?![-<:])(\S.*)$/m;
+
 /** The `title` a diagram says in a statement of its own, not in its front matter. */
 export function saidTitle(code: string): string | null {
-  // Not `title ->> Bob: hi`, a message from somebody of that name.
-  const own = /^[ \t]*title(?:[ \t]*:|[ \t])[ \t]*(?![-<:])(\S.*)$/m
-    .exec(code.replace(/^\s*---\r?\n[\s\S]*?\r?\n---/, ""))?.[1]
+  const own = SAID_RE.exec(code.replace(/^\s*---\r?\n[\s\S]*?\r?\n---/, ""))?.[2]
     .trim()
     .replace(/^"(.*)"$/, "$1");
   return own || null;
@@ -52,4 +57,14 @@ export function headingOf(kind: DiagramKind, code: string): string | null {
     if (own) return DRAWN.has(kind) ? null : own;
   }
   return diagramTitle(code);
+}
+
+/** The title over the drawing, with how it is drawn where the file says so. */
+export interface Heading extends TitleStyle {
+  text: string;
+}
+
+export function headingFor(kind: DiagramKind, code: string): Heading | undefined {
+  const text = headingOf(kind, code);
+  return text ? { text, ...readTitleStyle(code) } : undefined;
 }

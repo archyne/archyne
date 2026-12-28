@@ -25,6 +25,19 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- **The title, moved and dressed.** Click the title over a drawing to pick it:
+  the inspector has its text, colour, size and font, bold and italic. Drag it
+  anywhere, or use the arrow keys; a double click puts it back over the middle.
+  Every export has it as the canvas does, PowerPoint and draw.io included. Mermaid
+  has no word for any of this, so it is kept in a `%% graph:title` comment, and
+  the title is drawn as usual everywhere else. A chart that draws its title among
+  its own shapes, such as a pie or a Gantt chart, keeps it as it is. (#207)
+- A diagram without a title can be given one in the inspector, with nothing
+  picked. Before, only a C4 diagram and a timeline could.
+- `archyne-render`: `heading` takes the title's look as well as its text.
+
 ## [2.4.0] — 2026-12-28
 
 ### Changed

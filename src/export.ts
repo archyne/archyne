@@ -1,6 +1,6 @@
 import type { AnyNode } from "./model/types";
 import type { ClassDefs, DiagramKind, FlowEdge, SeqItem } from "./model/types";
-import { headingOf } from "./model/heading";
+import { headingFor, type Heading } from "./model/heading";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
 // The renderer, loaded at the first export rather than with the page: it
@@ -82,7 +82,7 @@ export interface ExportGraph {
    */
   seqItems: SeqItem[];
   /** The title over the drawing: `buildExport` reads it from the code. */
-  heading?: string;
+  heading?: string | Heading;
 }
 
 /** The longest side of a raster export, in px before the pixel density. */
@@ -261,7 +261,7 @@ export async function buildExport(
     if (nodes.length === 0) return "";
     const { exportOffice } = await import("./office/export");
     const name = activeDoc()?.name ?? "Diagram";
-    const titled = { ...graph, heading: headingOf(graph.kind, code) ?? undefined };
+    const titled = { ...graph, heading: headingFor(graph.kind, code) };
     return readDataUrl(await exportOffice(opts.format, name, nodes, titled, opts.background));
   }
   if (opts.source === "mermaid") return renderMermaid(opts, code);
@@ -279,7 +279,7 @@ export async function buildExport(
     background: opts.format === "svg" && opts.background !== "transparent",
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
-    heading: headingOf(graph.kind, code) ?? undefined,
+    heading: headingFor(graph.kind, code),
   });
   if (opts.format === "svg") return svgDataUrl(drawn);
 

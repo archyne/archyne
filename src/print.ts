@@ -1,6 +1,6 @@
 import { buildExport, DEFAULT_EXPORT_OPTIONS, inlinePictures, svgDataUrl } from "./export";
 import { renderSvgWithIcons } from "./render/withIcons";
-import { headingOf } from "./model/heading";
+import { headingFor } from "./model/heading";
 import { useGraphStore } from "./store";
 import { toast, toastError } from "./toast";
 import "./print.css";
@@ -41,7 +41,7 @@ export async function printDiagram(): Promise<void> {
             background: false,
             classDefs: s.classDefs,
             seqItems: s.seqItems,
-            heading: headingOf(s.kind, s.code) ?? undefined,
+            heading: headingFor(s.kind, s.code),
           }),
         ),
       );

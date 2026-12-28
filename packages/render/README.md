@@ -358,6 +358,12 @@ inserted verbatim: sanitise anything you did not author.
 | `icons`      | Resolved icon markup, by name                       |
 | `heading`    | The title over it: the file's own, or `""` for none |
 
+`heading` also takes the title with a look of its own, every field but `text`
+optional: `{ text, color: "#5b6ee1", size: 24, bold: false, italic: true, font:
+"serif", at: { x: 0, y: -12 } }`. `font` is `"sans"`, `"serif"` or `"mono"`, and
+`at` is how far it stands from its place over the middle. A file made in Archyne
+says the same in its `%% graph:title` line, which `render` reads.
+
 ## Licence
 
 MIT, the same as Archyne. The icons are not: Font Awesome Free's are CC BY 4.0,

@@ -2,5 +2,25 @@
   position: absolute;
   color: var(--text);
   white-space: nowrap;
-  pointer-events: none;
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
+  user-select: none;
+  border-radius: 4px;
+  /* Drawn round the words, not beside them: the box keeps the exports' size. */
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+}
+
+.diagram-heading:hover {
+  outline-color: var(--border);
+}
+
+.diagram-heading:active {
+  cursor: grabbing;
+}
+
+.diagram-heading.selected,
+.diagram-heading:focus-visible {
+  outline: 2px solid var(--accent);
 }

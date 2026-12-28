@@ -12,6 +12,7 @@ import { carryOverEdgeStyles } from "../src/model/edgeStyle.ts";
 import { CUSTOM, patchIconLibrary, readIconLibrary } from "../src/model/iconLibrary.ts";
 import { carryOverNodeStyles } from "../src/model/nodeStyle.ts";
 import { isLocked } from "../src/model/order.ts";
+import { carryOverTitleStyle } from "../src/model/titleStyle.ts";
 import { carryOverPositions, readPositions, stripPositions } from "../src/model/positions.ts";
 import { carryOverWaypoints, waypointKeys } from "../src/model/waypoints.ts";
 import { useGraphStore } from "../src/store.ts";
@@ -28,6 +29,7 @@ export function carriedOver(previous: string, code: string, parsed: ParsedDiagra
   next = carryOverWaypoints(previous, next, keys);
   next = carryOverEdgeStyles(previous, next, keys);
   next = carryOverNodeStyles(previous, next, ids);
+  next = carryOverTitleStyle(previous, next);
   if (readIconLibrary(next)) return next;
   const icons = Object.entries(readIconLibrary(previous) ?? {});
   const used = icons.filter(([name]) => code.includes(`${CUSTOM}:${name}`));

@@ -58,6 +58,7 @@ export interface TextRun {
   text: string;
   size: number;
   mono: boolean;
+  serif?: boolean;
   bold: boolean;
   italic: boolean;
   underline: boolean;
@@ -291,8 +292,15 @@ interface Piece {
   runs: TextRun[];
 }
 
+/** The one face each of the renderer's stacks is written down as. */
+export const faceOf = (r: TextRun) => (r.mono ? "Consolas" : r.serif ? "Georgia" : "Segoe UI");
+
 export const fontOf = (r: TextRun) => ({
-  family: r.mono ? "Consolas, monospace" : '"Segoe UI", system-ui, sans-serif',
+  family: r.mono
+    ? "Consolas, monospace"
+    : r.serif
+      ? "Georgia, serif"
+      : '"Segoe UI", system-ui, sans-serif',
   size: r.size,
   weight: r.bold ? 600 : 400,
 });
@@ -332,6 +340,7 @@ function textOf(
           text,
           size: px(style["font-size"], 16),
           mono: /mono|consolas|courier/i.test(style["font-family"] ?? ""),
+          serif: /georgia/i.test(style["font-family"] ?? ""),
           bold: weight === "bold" || px(weight) >= 600,
           italic: /italic|oblique/.test(style["font-style"] ?? ""),
           underline: lines.includes("underline"),

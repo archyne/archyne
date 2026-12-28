@@ -15,6 +15,7 @@
  * `scripts/build-box-model.mjs` regenerates the values below from the
  * stylesheet, and CI runs it with `--check`. Edit the CSS, not this file.
  */
+import { TITLE_SIZE, type TitleStyle } from "../model/titleStyle";
 import { LABEL_SIZE } from "../model/types";
 import { BOX_MODEL } from "./boxModel.generated";
 import type { FontSpec } from "../textMetrics";
@@ -121,8 +122,24 @@ export const TABLE_ROWS = {
 /** Where an ER attribute's comment wraps: a sentence is not a reason for a wide box. */
 export const COMMENT_MAX = 200;
 
-/** The diagram's title, and how far over the drawing it stands. */
-export const HEADING = { font: face(16, 600), gap: 16 };
+/** How far over the drawing its title stands. */
+export const HEADING_GAP = 16;
+
+/** The letters a diagram's title is drawn in, unless its file says otherwise. */
+export function headingFont(style: TitleStyle = {}): FontSpec {
+  const family =
+    style.font === "mono"
+      ? BOX_MODEL.tableRowMono.fontFamily
+      : style.font === "serif"
+        ? 'Georgia, "Times New Roman", serif'
+        : FONT_FAMILY;
+  return {
+    family,
+    size: style.size ?? TITLE_SIZE.default,
+    weight: style.bold === false ? 400 : 600,
+    ...(style.italic ? { style: "italic" } : {}),
+  };
+}
 
 /** `.table-row .dim`: the column an ER attribute's type sits in. */
 export const ER_TYPE_MIN = BOX_MODEL.erTypeColumn.minWidth;

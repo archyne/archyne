@@ -39,6 +39,8 @@ import { placedByHand } from "../model/diagram";
 import { isLocked } from "../model/order";
 import { InsertIcon, LabelProblems } from "./LabelTools";
 import { useInsertIcon } from "./useInsertIcon";
+import { COLOUR_PRESETS, SWATCHES } from "./swatches";
+import { TitleFields, TitleText } from "./TitleFields";
 import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
 import { KanbanFields } from "./kanban/KanbanFields";
@@ -131,27 +133,6 @@ function styleValue(styles: string[] | undefined, key: string, fallback: string)
   const v = d?.slice(d.indexOf(":") + 1).trim();
   return v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback;
 }
-
-/**
- * Fill and border together, a click each: draw.io's own palette, which the
- * diagrams imported from it already speak, and one dark pair for the dark
- * theme. The text colour is whichever reads on the fill.
- */
-const COLOUR_PRESETS: Array<{ fill: string; stroke: string }> = [
-  { fill: "#dae8fc", stroke: "#6c8ebf" },
-  { fill: "#d5e8d4", stroke: "#82b366" },
-  { fill: "#ffe6cc", stroke: "#d79b00" },
-  { fill: "#fff2cc", stroke: "#d6b656" },
-  { fill: "#f8cecc", stroke: "#b85450" },
-  { fill: "#e1d5e7", stroke: "#9673a6" },
-  { fill: "#f5f5f5", stroke: "#666666" },
-  { fill: "#2d3748", stroke: "#718096" },
-];
-
-/** Offered inside each picker as well, where the browser shows suggestions. */
-const SWATCHES = [
-  ...new Set([...COLOUR_PRESETS.flatMap((p) => [p.fill, p.stroke]), "#ffffff", "#000000"]),
-];
 
 /** A node mermaid's `style <id> …` statement reaches. */
 type Styled = AnyNode & { data: { styles?: string[] } };
@@ -1721,6 +1702,7 @@ export function Inspector() {
   const edges = useGraphStore((s) => s.edges);
   const unsupported = useGraphStore((s) => s.unsupported);
   const kind = useGraphStore((s) => s.kind);
+  const titleSelected = useGraphStore((s) => s.titleSelected);
 
   const node = nodes.find((n) => n.selected);
   const edge = edges.find((e) => e.selected);
@@ -1749,6 +1731,15 @@ export function Inspector() {
           {t("insp.selection", { count: String(selectedCount) })}
         </div>
         <SelectionFields nodes={nodes} />
+      </section>
+    );
+  }
+
+  if (titleSelected && !node && !edge) {
+    return (
+      <section className="inspector">
+        <div className="panel-title">{t("insp.title")}</div>
+        <TitleFields />
       </section>
     );
   }
@@ -1916,7 +1907,7 @@ function DiagramMeta() {
   return (
     <section className="inspector">
       <div className="panel-title">{t("insp.diagramTitle")}</div>
-      {(kind === "c4" || kind === "timeline") && (
+      {kind === "c4" || kind === "timeline" ? (
         <label>
           {t("insp.title")}
           <input
@@ -1925,6 +1916,8 @@ function DiagramMeta() {
             onBlur={(e) => setDiagramMeta({ title: e.target.value.trim() })}
           />
         </label>
+      ) : (
+        <TitleText />
       )}
       <label>
         {t("inspector.accTitle")}

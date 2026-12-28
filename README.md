@@ -479,11 +479,13 @@ the other version.
   mermaid accepts renders on the canvas. Parse errors are shown without destroying
   the last good canvas state.
 - **Layout** lives in trailing comments the rest of the world ignores — node
-  positions and sizes in one, the corners of hand-routed edges in another:
+  positions and sizes in one, the corners of hand-routed edges in another, the
+  title's look and place in a third:
 
   ```
   %% graph:positions {"start":{"x":0,"y":0},"db":{"x":40,"y":300,"w":220,"h":90}}
   %% graph:waypoints {"start>check":[[120,80]]}
+  %% graph:title {"color":"#5b6ee1","size":24,"at":[0,-12]}
   ```
 
   So the file stays a 100% valid Mermaid diagram (GitHub, Notion, LLMs, mermaid-cli
