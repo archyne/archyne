@@ -14,6 +14,7 @@ import {
 } from "./ishikawa";
 import type { AnyNode } from "../types";
 import { IK } from "../../render/ishikawa";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `ishikawa-beta
   Late deliveries
@@ -31,11 +32,11 @@ type Shape = [string, ...Shape[]];
 /** The tree as Mermaid builds it. */
 async function mermaids(code: string): Promise<Shape | null> {
   await expect(mermaid.parse(code)).resolves.toBeTruthy();
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
-  type N = { text: string; children?: N[] };
-  const root = (d.db as unknown as { getRoot(): N | undefined }).getRoot();
-  const strip = (n: N): Shape => [n.text, ...(n.children ?? []).map(strip)];
-  return root ? strip(root) : null;
+  const d = await readMermaid(mermaid, code);
+  type N = { text: string; causes: N[] };
+  const m = d.model as unknown as { effect?: { text: string }; causes: N[] };
+  const strip = (n: N): Shape => [n.text, ...n.causes.map(strip)];
+  return m.effect ? strip({ text: m.effect.text, causes: m.causes }) : null;
 }
 const ours = (code: string): Shape | null => {
   const strip = (n: IkNode): Shape => [n.text, ...n.children.map(strip)];

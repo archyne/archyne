@@ -3,6 +3,7 @@ import mermaid from "mermaid";
 import { add, canonicalIds, dropped, move, parse, serialize, withValue } from "./radar";
 import type { AnyNode, RdPictureData, RdPointData } from "../types";
 import { RD_C, RD_DOT, RD_R } from "../../render/radar";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `radar-beta
   title Grades
@@ -15,7 +16,7 @@ const DOC = `radar-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const at = (nodes: AnyNode[], id: string) => nodes.find((n) => n.id === id)!;

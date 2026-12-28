@@ -10,6 +10,7 @@ import {
 } from "./sankey";
 import type { AnyNode, FlowEdge, SankeyNodeNode } from "../types";
 import { SK } from "../../render/sankey";
+import { readMermaid } from "../fromMermaid";
 
 const ENERGY = `---
 config:
@@ -36,15 +37,11 @@ describe("reading", () => {
   it("reads the nodes and flows Mermaid reads", async () => {
     const { nodes, edges } = read(ENERGY);
     await expect(mermaid.parse(ENERGY)).resolves.toBeTruthy();
-    const d = await mermaid.mermaidAPI.getDiagramFromText(ENERGY);
-    const graph = (
-      d.db as unknown as {
-        getGraph(): {
-          nodes: Array<{ id: string }>;
-          links: Array<{ source: string; target: string; value: number }>;
-        };
-      }
-    ).getGraph();
+    const d = await readMermaid(mermaid, ENERGY);
+    const graph = d.model as unknown as {
+      nodes: Array<{ id: string }>;
+      links: Array<{ source: string; target: string; value: number }>;
+    };
     expect(nodes.map((n) => n.data.label).sort()).toEqual(graph.nodes.map((n) => n.id).sort());
     const label = (id: string) => String(nodes.find((n) => n.id === id)!.data.label);
     expect(

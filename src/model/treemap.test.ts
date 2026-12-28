@@ -28,6 +28,7 @@ import {
   type TreeNode,
   type TreemapLine,
 } from "./treemap";
+import { readMermaid } from "./fromMermaid";
 
 const BUDGET = `treemap-beta
 title Monthly budget
@@ -47,8 +48,7 @@ type Shape = { name: string; value?: number; cls?: string; kids?: Shape[] };
 
 /** The tree as Mermaid builds it from `code`. */
 async function mermaids(code: string): Promise<Shape[]> {
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
-  const root = (d.db as unknown as { getRoot(): { children: unknown[] } }).getRoot();
+  const d = await readMermaid(mermaid, code);
   type N = { name: string; value?: number; classSelector?: string; children?: N[] };
   const strip = (n: N): Shape => ({
     name: n.name,
@@ -56,7 +56,7 @@ async function mermaids(code: string): Promise<Shape[]> {
     ...(n.classSelector ? { cls: n.classSelector } : {}),
     ...(n.children?.length ? { kids: n.children.map(strip) } : {}),
   });
-  return (root.children as N[]).map(strip);
+  return (d.model as unknown as { roots: N[] }).roots.map(strip);
 }
 
 /** The tree as read here. */

@@ -3,6 +3,7 @@ import mermaid from "mermaid";
 import { add, canonicalIds, dropped, move, parse, serialize, withScore } from "./journey";
 import type { AnyNode, JyPictureData, JyTaskData } from "../types";
 import { JY, jyFaceY } from "../../render/journey";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `journey
   title My working day
@@ -16,7 +17,7 @@ const DOC = `journey
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const at = (nodes: AnyNode[], id: string) => nodes.find((n) => n.id === id)!;

@@ -134,11 +134,9 @@ describe("shapes and labels", () => {
       'Pay_service_more["Pay<br/>service & more"]',
     );
     // The ampersand is the interesting half: it must not take the parser with
-    // it. Mermaid reads a label holding markup as HTML, so it comes back
-    // escaped and with its own spelling of the break — and stays that way
-    // rather than gaining an escape on every save.
+    // it, nor gain an escape on every save.
     const graph = await parseDiagram(code);
-    expect(graph.nodes[0].data.label).toBe("Pay<br>service &amp; more");
+    expect(graph.nodes[0].data.label).toBe("Pay<br/>service & more");
   });
 
   it("takes the label off an <object> wrapper", () => {

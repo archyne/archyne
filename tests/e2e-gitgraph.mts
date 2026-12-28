@@ -155,7 +155,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1100 } });
   check(
     "with Mermaid's own reason in the code panel",
     await page
-      .getByText("Trying to create an existing branch")
+      .getByText(/The branch .* already exists/)
       .first()
       .waitFor({ timeout: 10000 })
       .then(() => true)

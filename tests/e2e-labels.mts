@@ -150,7 +150,7 @@ check("and becomes a PNG", ink.width > 400 && ink.dark > 500, ink);
 
 /**
  * The preview: Mermaid's own drawing, with the icons it has no drawing of.
- * Without the last node — a formula said wrong is one it refuses a diagram for.
+ * Without the last node, whose formula it leaves as it is written.
  */
 await page.goto(codeUrl(CODE.replace(/.*wrong.*\n/, "")));
 await node("b").locator("svg.label-math").waitFor();
@@ -159,7 +159,11 @@ const preview = decodeURIComponent(
     (window as unknown as Win).__graphTest.exportWith({ format: "svg", source: "mermaid" }),
   ),
 );
-check("Mermaid's drawing has the icons too", preview.includes("label-icon"), preview.length);
+check(
+  "Mermaid's drawing has the icons and the formulas too",
+  preview.includes("<path") && !/fab?:fa-|\$\$/.test(preview),
+  /fab?:fa-|\$\$/.exec(preview)?.[0] ?? preview.length,
+);
 
 /** Putting an icon in with the button, and a mistake right with another. */
 await page.goto(codeUrl('flowchart LR\n  a["Me"] --> b["fa:fa-usr $$\\fraz{a}{b}$$"]\n'));

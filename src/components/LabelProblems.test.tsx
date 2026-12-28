@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { explainRenderError } from "../labelFaults";
+import { explainWarnings } from "../labelFaults";
 import { FormattedLabelField } from "./FormattedLabelField";
 import { Label } from "./Label";
 
@@ -41,13 +41,18 @@ describe("a mistake in a label", () => {
 
   it("is explained by the preview, with its line", async () => {
     const code = 'flowchart LR\n a["$$\\fraz$$"]\n';
-    expect(await explainRenderError(new Error("KaTeX parse error: …"), code)).toBe(
+    expect(await explainWarnings([{ code: "MATH_ERROR", message: "" }], code)).toBe(
       "Line 2, $$\\fraz$$: There is no command called \\fraz. Did you mean \\frac?",
     );
-    // Any other error is Mermaid's to say.
-    expect(await explainRenderError(new Error("Parse error on line 2"), code)).toBe(
-      "Parse error on line 2",
-    );
+    // A link refused, a setting ignored: not about the picture's formulas.
+    expect(await explainWarnings([{ code: "URL_REFUSED", message: "no" }], code)).toBe("");
+    // One Mermaid cannot read and KaTeX can is Mermaid's to say.
+    expect(
+      await explainWarnings(
+        [{ code: "MATH_ERROR", message: "not here" }],
+        "flowchart LR\n a\n",
+      ),
+    ).toBe("not here");
   });
 });
 

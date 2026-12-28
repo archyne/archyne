@@ -22,6 +22,15 @@ import { decodeEntities } from "./entities";
 /** Decode the characters a label says by name or number, and nothing else. */
 export const decodeLabel = decodeEntities;
 
+/**
+ * A label with every `\n` it writes as the `<br>` it means: from Mermaid 13 a
+ * line break in any label of any family. Not in a formula, which has `\nabla`.
+ */
+export const withBreaks = (label: string): string =>
+  label.includes("\\n")
+    ? label.replace(/(\$\$[\s\S]+?\$\$)|\\n/g, (_, math?: string) => math ?? "<br>")
+    : label;
+
 /** Split on every spelling of a Mermaid line break. */
 export function labelLines(text: string): string[] {
   return decodeLabel(text).split(/<br\s*\/?>/i);
@@ -49,8 +58,10 @@ export function labelLines(text: string): string[] {
  */
 export function labelToText(label: string, markdown = false): string {
   // A markdown string holds its line breaks as newlines already.
-  if (markdown) return label.replace(/<br\s*\/?>/gi, "\n");
-  return label.split(/<br\s*\/?>/i).join("\n");
+  if (markdown) return withBreaks(label).replace(/<br\s*\/?>/gi, "\n");
+  return withBreaks(label)
+    .split(/<br\s*\/?>/i)
+    .join("\n");
 }
 
 /**

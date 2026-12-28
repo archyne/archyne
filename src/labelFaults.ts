@@ -18,17 +18,27 @@ export function iconFault(ref: string, near: string[] = [], t: Translate = say):
   return t("fault.icon", { at: iconAsWritten(ref) }) + like(near.map(iconAsWritten), t);
 }
 
+/** What Mermaid says of a diagram it drew all the same. */
+export interface RenderWarning {
+  code: string;
+  message: string;
+}
+
 /**
- * Mermaid's error, or something better to say. It refuses a whole diagram for
- * one formula, and names neither the formula nor where it is.
+ * What a reader should know of a picture Mermaid drew: the formulas it could
+ * not read, which it leaves in the words they were written in. With what is
+ * wrong with each and where it is, where that can be told.
  */
-export async function explainRenderError(error: unknown, code: string): Promise<string> {
-  const message = error instanceof Error ? error.message : String(error);
-  if (!message.includes("KaTeX")) return message;
+export async function explainWarnings(
+  warnings: readonly RenderWarning[],
+  code: string,
+): Promise<string> {
+  const said = warnings.filter((w) => w.code === "MATH_ERROR");
+  if (said.length === 0) return "";
   const faults = await import("./math")
     .then(({ mathFaultsIn }) => mathFaultsIn(code))
     .catch(() => []);
-  if (faults.length === 0) return message;
+  if (faults.length === 0) return said.map((w) => w.message).join("\n");
   return faults
     .map(({ line, tex, fault }) =>
       say("fault.line", { line, formula: `$$${tex}$$`, reason: formulaFault(fault) }),

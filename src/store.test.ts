@@ -30,7 +30,7 @@ describe("unsupported diagram families", () => {
     await load(refused);
     const s = useGraphStore.getState();
     expect(s.unsupported).toBe("gitGraph");
-    expect(s.parseError).toMatch(/merge branch 'main' into itself/);
+    expect(s.parseError).toMatch(/`main` here.* merged into itself/);
     expect(s.code).toBe(refused);
     // And a file Mermaid refuses that is no such family is still a parse error.
     await load("flowchart LR\n  a -->\n");

@@ -23,6 +23,13 @@ const DRAWN_META = new Set([
 /** What markdown would read as more than letters. */
 const MARKED = /[*_`]/;
 
+/**
+ * How a label in braces is meant, where it matters. Markdown to Mermaid 11 and
+ * 12 unless it says otherwise, and the letters it is to 13 unless it does.
+ */
+const labelType = (label: string, markdown?: boolean): string[] =>
+  MARKED.test(label) ? [`labelType: ${markdown ? "markdown" : "string"}`] : [];
+
 /** The rest of it, to be written back as it was; see `ShapeNodeData.meta`. */
 function metaOf(v: Record<string, unknown>, picture: boolean): Record<string, unknown> | null {
   const left = Object.entries((v.metadata ?? {}) as Record<string, unknown>).filter(
@@ -191,7 +198,7 @@ export function parseFlowchart(
       position: { x: 0, y: 0 },
       data: {
         label: unplaceholder(String(v.text ?? id)),
-        // In braces every label is markdown to Mermaid, also a plain one.
+        // In braces every label is markdown to Mermaid 12, also a plain one.
         ...(v.labelType === "markdown" &&
         (MARKED.test(String(v.text)) || !(v.metadata as { label?: unknown } | undefined)?.label)
           ? { markdown: true }
@@ -272,6 +279,7 @@ function pictureDecl(data: ShapeNode["data"]): string | null {
   const parts = [
     data.img ? `img: ${quote(data.img)}` : `icon: ${quote(data.icon ?? "")}`,
     `label: ${quote(data.label)}`,
+    ...labelType(data.label, data.markdown),
   ];
   if (data.iconForm) parts.push(`form: "${data.iconForm}"`);
   if (data.imgPos) parts.push(`pos: "${data.imgPos}"`);
@@ -376,8 +384,7 @@ function namedDecl(id: string, data: ShapeNode["data"]): string | null {
     `shape: ${name}`,
     // A bar or a dot shows no words, and was given none if they are its id.
     ...(isWordless(shape) && label === id ? [] : [`label: ${quote(label || " ")}`]),
-    // In braces a label is markdown unless it says otherwise.
-    ...(!markdown && MARKED.test(label) ? ["labelType: string"] : []),
+    ...labelType(label, markdown),
     ...metaParts(meta),
   ];
   return `@{ ${parts.join(", ")} }`;

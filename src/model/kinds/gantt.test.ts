@@ -12,6 +12,7 @@ import {
   withDates,
 } from "./gantt";
 import type { AnyNode, GnChartData, GnTaskData } from "../types";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `gantt
   title Kitchen
@@ -28,7 +29,7 @@ const DOC = `gantt
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const task = (nodes: AnyNode[], label: string) =>

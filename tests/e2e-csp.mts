@@ -17,12 +17,10 @@
  *   2. **the Content Security Policy** in `index.html`. Checked with CSP
  *      enforced, by trying to run an inline script.
  *
- * The load-bearing assertion is the `click … href` one. mermaid runs DOMPurify
- * over labels at *every* security level, so a label-only test passes just as
- * happily under "loose" and proves nothing. `utils.formatUrl` is the code path
- * that actually branches on the level: it only calls `sanitizeUrl` when the
- * level is not "loose". Flipping `fromMermaid.ts` to "loose" must make this
- * suite fail — if it doesn't, the suite is decoration.
+ * The load-bearing assertion is the `click … href` one: a link is the one
+ * thing in a diagram that is meant to be live. Up to Mermaid 12 the level
+ * decided whether a `javascript:` one was, so "loose" failed here; Mermaid 13
+ * refuses it at every level, and this is what says so if that changes.
  *
  * Every assertion is paired with a positive control, so nothing can pass
  * because the diagram failed to render at all.
@@ -34,9 +32,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { BASE, CHANNEL, codeUrl } from "./env.mts";
 
 /**
- * The real strict-vs-loose discriminator. `click … href` targets go through
- * `utils.formatUrl`, which sanitizes only outside "loose" mode. The second
- * link is the positive control: it must survive, or the first check would
+ * A link that would run, and one that would not. The second is the positive control: it must survive, or the first check would
  * pass on a diagram that rendered no anchors at all.
  */
 const HOSTILE_LINKS = `flowchart TD
@@ -47,8 +43,7 @@ const HOSTILE_LINKS = `flowchart TD
 
 /**
  * Labels carrying an event handler, an inline <script> and a javascript: URL.
- * mermaid sanitizes these regardless of security level, so this pins DOMPurify
- * staying wired up at all — it is not evidence for `strict`.
+ * Mermaid 13 shows them as the letters they are, whatever the security level.
  */
 const HOSTILE_LABELS = `flowchart TD
   a["<img src=x onerror='window.__pwned = 1'>"] --> b["<script>window.__pwned = 2</script>"]
@@ -127,7 +122,7 @@ try {
     );
     check(
       !hrefs.some((h) => /^\s*javascript:/i.test(h)),
-      "javascript: click target rewritten by sanitizeUrl",
+      "a javascript: click target is no link",
       `hrefs = ${JSON.stringify(hrefs)}`,
     );
 
@@ -149,8 +144,8 @@ try {
     await context.close();
   }
 
-  // ---- Layer 1b: labels stay inert. True at every security level — this
-  // pins that mermaid's DOMPurify pass is wired up at all, nothing more.
+  // ---- Layer 1b: labels stay inert. True at every security level: Mermaid 13
+  // writes a tag it does not know as the letters it is made of.
   {
     const context = await browser.newContext({ bypassCSP: true });
     const page = await context.newPage();
@@ -173,9 +168,19 @@ try {
     check(dialogs.length === 0, "no dialog raised from diagram labels", dialogs.join(" | "));
 
     const html = (await page.locator("#panel-preview").innerHTML()) ?? "";
-    check(!/onerror\s*=/i.test(html), "onerror handler stripped from rendered SVG");
-    check(!/<script/i.test(html), "<script> stripped from rendered SVG");
-    check(!/javascript:/i.test(html), "javascript: URL stripped from rendered SVG");
+    const live = await page
+      .locator("#panel-preview")
+      .evaluate((host) =>
+        [...host.querySelectorAll("*")].flatMap((el) => [
+          ...(/^(script|iframe|object|embed|foreignObject)$/i.test(el.tagName)
+            ? [el.tagName]
+            : []),
+          ...[...el.attributes]
+            .filter((a) => /^on/i.test(a.name) || /^\s*javascript:/i.test(a.value))
+            .map((a) => a.name),
+        ]),
+      );
+    check(live.length === 0, "nothing in the rendered SVG can run", live.join(", "));
     check(html.includes("harmless"), "positive control — the hostile diagram still rendered");
 
     await context.close();
@@ -185,7 +190,7 @@ try {
   //
   // Sanitizing is only free if it costs nothing on real diagrams, so this
   // pins the two things a label sanitizer could plausibly break: the vendor
-  // icons (inlined by mermaid as nested <svg>, not <img>) and `<br/>`, the
+  // icons (inlined by mermaid as shapes, not <img>) and `<br/>`, the
   // one HTML tag Mermaid authors genuinely rely on.
   {
     const context = await browser.newContext({ bypassCSP: true });
@@ -196,17 +201,19 @@ try {
       html.includes("Web") && html.includes("Database"),
       "benign labels survive sanitizing",
     );
-    // One root <svg> plus one per icon (cloud, internet, database).
-    const svgCount = (html.match(/<svg/gi) ?? []).length;
-    check(svgCount >= 4, "architecture icons still render", `nested <svg> count = ${svgCount}`);
+    // The blue tile of each: the cloud, the internet and the database.
+    const icons = await page
+      .locator("#panel-preview svg")
+      .evaluate((svg) => svg.querySelectorAll('rect[fill="#087ebf"]').length);
+    check(icons >= 3, "architecture icons still render", `icon tiles = ${icons}`);
 
     await openPreview(page, BREAKS);
-    const label = page.locator("#panel-preview .nodeLabel").first();
-    const labelHtml = await label.innerHTML();
-    check(/<br\s*\/?>/i.test(labelHtml), "<br/> survives sanitizing", labelHtml);
-    // Two rendered lines, not one — proves the <br> is laid out, not just present.
-    const height = (await label.boundingBox())?.height ?? 0;
-    check(height > 36, "<br/> still breaks the line", `label height = ${height}px`);
+    const label = page.locator("#panel-preview .node text").first();
+    const said = (await label.textContent()) ?? "";
+    check(!said.includes("<br"), "<br/> is not shown as letters", said);
+    // Two rendered lines, not one.
+    const height = await label.evaluate((el) => (el as SVGTextElement).getBBox().height);
+    check(height > 24, "<br/> still breaks the line", `label height = ${height}`);
     await context.close();
   }
 

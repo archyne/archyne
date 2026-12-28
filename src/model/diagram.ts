@@ -18,7 +18,7 @@ import type {
   FlowEdgeData,
   SeqItem,
 } from "./types";
-import { getMermaid, withMermaid } from "./fromMermaid";
+import { getMermaid, readMermaid, withMermaid, type MermaidRead } from "./fromMermaid";
 import { normalizeDirection } from "./kinds/shared";
 import { parseFlowchart, serializeFlowchart } from "./kinds/flowchart";
 import { parseState, serializeState } from "./kinds/state";
@@ -275,9 +275,9 @@ async function parseDiagramLocked(
   mermaid: Awaited<ReturnType<typeof getMermaid>>,
   code: string,
 ): Promise<ParsedDiagram> {
-  let diagram: Awaited<ReturnType<typeof mermaid.mermaidAPI.getDiagramFromText>>;
+  let diagram: MermaidRead;
   try {
-    diagram = await mermaid.mermaidAPI.getDiagramFromText(code);
+    diagram = await readMermaid(mermaid, code);
   } catch (err) {
     // Mermaid builds some families' content while it parses, and throws for
     // what it cannot build — a git graph's merge of a branch into itself —
@@ -292,8 +292,7 @@ async function parseDiagramLocked(
     }
     throw err;
   }
-  const type: string = (diagram as { type?: string }).type ?? "";
-  const db = (diagram as unknown as { db: Record<string, (...a: unknown[]) => unknown> }).db;
+  const { type = "", db } = diagram;
   const direction = normalizeDirection(db.getDirection?.());
   const accTitle = String(db.getAccTitle?.() ?? "");
   const accDescr = String(db.getAccDescription?.() ?? "");

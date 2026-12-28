@@ -14,6 +14,7 @@ import {
 } from "./cynefin";
 import type { AnyNode, CfPictureData } from "../types";
 import { cfLayout } from "../../render/cynefin";
+import { readMermaid } from "../fromMermaid";
 
 const DOC = `cynefin-beta
   title Work
@@ -33,7 +34,7 @@ const DOC = `cynefin-beta
 
 async function read(code: string) {
   await mermaid.parse(code);
-  const d = await mermaid.mermaidAPI.getDiagramFromText(code);
+  const d = await readMermaid(mermaid, code);
   return parse(code, d.db);
 }
 const item = (nodes: AnyNode[], label: string) => nodes.find((n) => n.data.label === label)!;

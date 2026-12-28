@@ -11,9 +11,12 @@
  * The editor still needs this: the preview tab, the read-only view for families
  * the canvas cannot edit, and the "mermaid" export source all draw here.
  */
+import type { RenderWarning } from "../labelFaults";
 import { carriedIconPack, normaliseIconRefs } from "../iconRefs";
+import type { Mermaid } from "mermaid";
 import { CUSTOM } from "./iconLibrary";
 import { withMermaid } from "./fromMermaid";
+import { withIcons, withMarks } from "./mermaidIcons";
 
 /**
  * The bundled vendor collections, registered with Mermaid the first time it is
@@ -37,46 +40,78 @@ function vendorPacks() {
       // well as in the canvas renderer so the preview draws the same
       // diagram the canvas does.
       name: "azure",
-      loader: () => import("../icons-azure.generated.json").then((mod) => mod.default),
+      loader: () =>
+        import("../icons-azure.generated.json").then((mod) => withMarks(mod.default)),
     },
     {
       name: "logos",
-      loader: () => import("@iconify-json/logos").then((mod) => mod.icons),
+      loader: () => import("@iconify-json/logos").then((mod) => withMarks(mod.icons)),
     },
     {
       name: "simple-icons",
-      loader: () => import("@iconify-json/simple-icons").then((mod) => mod.icons),
+      loader: () => import("@iconify-json/simple-icons").then((mod) => withMarks(mod.icons)),
     },
     {
       name: "devicon",
-      loader: () => import("@iconify-json/devicon").then((mod) => mod.icons),
+      loader: () => import("@iconify-json/devicon").then((mod) => withMarks(mod.icons)),
     },
     {
       name: "carbon",
-      loader: () => import("@iconify-json/carbon").then((mod) => mod.icons),
+      loader: () => import("@iconify-json/carbon").then((mod) => withMarks(mod.icons)),
     },
     {
       name: "tabler",
-      loader: () => import("@iconify-json/tabler").then((mod) => mod.icons),
+      loader: () => import("@iconify-json/tabler").then((mod) => withMarks(mod.icons)),
     },
   ];
 }
 
-export function renderWithMermaid(id: string, code: string): Promise<{ svg: string }> {
+/**
+ * What Mermaid 13 keeps outside itself: drawing an icon, a formula, a diagram
+ * that looks drawn by hand. Without them it draws the rest and leaves the
+ * words. Each is loaded for the first diagram that has any of it.
+ */
+const PLUGINS = [
+  { for: /./, load: () => import("@mermaid-js/plugin-icons") },
+  { for: /\$\$/, load: () => import("@mermaid-js/plugin-math") },
+  { for: /handDrawn/, load: () => import("@mermaid-js/plugin-hand-drawn") },
+];
+const plugged = new Set<(typeof PLUGINS)[number]>();
+
+async function plugIn(m: Mermaid, code: string): Promise<void> {
+  for (const plugin of PLUGINS) {
+    if (plugged.has(plugin) || !plugin.for.test(code)) continue;
+    await m.registerPlugins([(await plugin.load()).default]);
+    plugged.add(plugin);
+  }
+}
+
+/**
+ * Colours are written out, not left to the page's CSS variables: the drawing
+ * is also a file and a picture, where there is no page.
+ */
+const DRAWN = { config: { output: { cssVariables: false } } };
+
+export function renderWithMermaid(
+  id: string,
+  code: string,
+): Promise<{ svg: string; warnings: readonly RenderWarning[] }> {
   return withMermaid(async (m) => {
+    await plugIn(m, code);
     if (!vendorRegistered) {
       m.registerIconPacks(vendorPacks());
       vendorRegistered = true;
     }
     // Re-registered per render: it is a map assignment, and the icons a
     // document carries change as they are imported.
-    m.registerIconPacks([{ name: CUSTOM, icons: carriedIconPack() }]);
+    m.registerIconPacks([{ name: CUSTOM, icons: withMarks(carriedIconPack()) }]);
     // Likewise the icons in its labels, which Mermaid otherwise leaves to a
     // stylesheet that is not here.
     if (/\bfa[bklrs]?:[\w-]/.test(code)) {
       const { labelIconPacks } = await import("../labelIcons");
       m.registerIconPacks(await labelIconPacks(code));
     }
-    return m.render(id, normaliseIconRefs(code));
+    const { svg, warnings } = await m.render(id, normaliseIconRefs(code), DRAWN);
+    return { svg: withIcons(svg), warnings };
   });
 }
