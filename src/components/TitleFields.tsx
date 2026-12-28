@@ -27,6 +27,7 @@ export function TitleText() {
     <label>
       {t("insp.title")}
       <input
+        id="inspector-title"
         key={text}
         defaultValue={text}
         onBlur={(e) => {

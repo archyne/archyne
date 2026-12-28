@@ -248,6 +248,7 @@ export const messages: Messages = {
   "menu.deleteSelection": "حذف التحديد",
   "menu.editLabel": "تحرير التسمية",
   "menu.addNodeHere": "إضافة عقدة هنا",
+  "menu.addTitle": "إضافة عنوان",
   "menu.addCornerHere": "أضف زاوية هنا",
   "menu.removeCorner": "احذف هذه الزاوية",
   "menu.straighten": "اجعل الخط مستقيماً",

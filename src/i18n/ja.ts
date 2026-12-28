@@ -245,6 +245,7 @@ export const messages: Messages = {
   "menu.deleteSelection": "選択範囲を削除",
   "menu.editLabel": "ラベルを編集",
   "menu.addNodeHere": "ここにノードを追加",
+  "menu.addTitle": "タイトルを追加",
   "menu.addCornerHere": "ここに折れ点を追加",
   "menu.removeCorner": "この折れ点を削除",
   "menu.straighten": "線をまっすぐにする",

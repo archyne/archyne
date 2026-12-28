@@ -59,6 +59,10 @@ export function headingOf(kind: DiagramKind, code: string): string | null {
   return diagramTitle(code);
 }
 
+/** Whether it has no title at all, its own included, and can be given one. */
+export const isUntitled = (kind: DiagramKind, code: string) =>
+  !headingOf(kind, code) && !(DRAWN.has(kind) && saidTitle(code));
+
 /** The title over the drawing, with how it is drawn where the file says so. */
 export interface Heading extends TitleStyle {
   text: string;

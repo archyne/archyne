@@ -212,6 +212,58 @@ check("and the file is as it began", !(await code()).includes("---\n"), await co
 await page.keyboard.press("Control+z");
 check("and undo brings it back", await until(async () => (await title.count()) === 1));
 
+/* ---------- given one from the canvas, in every sort of family ---------- */
+
+for (const [name, source, wanted] of [
+  ["a flowchart", BODY, /^---\ntitle: Mine\n---\nflowchart/],
+  ["a mindmap", "mindmap\n  root\n    a\n", /^---\ntitle: Mine\n---\nmindmap/],
+  ["a pie", 'pie\n  "a" : 3\n  "b" : 4\n', /^---\ntitle: Mine\n---\npie/],
+  ["C4", 'C4Context\n  Person(a, "A")\n', /^C4Context\n\s*title Mine\n/],
+  ["a timeline", "timeline\n  2024 : a\n", /^timeline\n\s*title Mine\n/],
+] as const) {
+  await page.goto(codeUrl(source));
+  await page.locator(".react-flow__node").first().waitFor();
+  await page
+    .locator(".react-flow__pane")
+    .click({ button: "right", position: { x: 40, y: 40 } });
+  await page.getByText("Add a title", { exact: true }).click();
+  const ready = await until(() =>
+    page.evaluate(() => {
+      const field = document.activeElement as HTMLInputElement;
+      return field.id === "inspector-title" && field.selectionEnd === 5;
+    }),
+  );
+  check(`${name}: the caret is in the new title`, ready);
+  await page.keyboard.type("Mine");
+  await page.keyboard.press("Enter");
+  check(
+    `${name}: what is typed is the title`,
+    await until(async () => wanted.test(await code())),
+    await code(),
+  );
+  await page
+    .locator(".react-flow__pane")
+    .click({ button: "right", position: { x: 40, y: 40 } });
+  await page.getByText("Auto-layout", { exact: true }).last().waitFor();
+  check(
+    `${name}: and it is not asked for again`,
+    (await page.getByText("Add a title").count()) === 0,
+  );
+  await page.keyboard.press("Escape");
+}
+
+await page.goto(codeUrl(BODY));
+await page.locator('.react-flow__node[data-id="c"]').waitFor();
+await page.keyboard.press("Control+k");
+await page.keyboard.type("add a title");
+await page.keyboard.press("Enter");
+check(
+  "the commands have it too, and it is picked",
+  await until(
+    async () => (await title.getAttribute("aria-pressed", { timeout: 5000 })) === "true",
+  ),
+);
+
 /* ---------- a sequence says its own ---------- */
 
 await page.goto(codeUrl("sequenceDiagram\n  title: Own\n  A->>B: hi\n"));

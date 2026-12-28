@@ -251,6 +251,7 @@ export const en = {
   "menu.deleteSelection": "Delete selection",
   "menu.editLabel": "Edit label",
   "menu.addNodeHere": "Add node here",
+  "menu.addTitle": "Add a title",
   "menu.addCornerHere": "Add a corner here",
   "menu.removeCorner": "Remove this corner",
   "menu.straighten": "Straighten the line",

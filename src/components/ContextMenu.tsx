@@ -8,6 +8,7 @@ import { isGroup, type DiagramKind, type NodeSeed } from "../model/types";
 import { useT } from "../i18n";
 import { copyNow, cutNow, pasteFromMenu } from "../clipboard";
 import { placedByHand } from "../model/diagram";
+import { isUntitled } from "../model/heading";
 import { isLocked } from "../model/order";
 import { canPlace } from "../model/parts";
 import { canCopyImage } from "../export";
@@ -284,6 +285,14 @@ export function ContextMenu({
         action: run(() => void pasteFromMenu(screenToFlowPosition({ x: menu.x, y: menu.y }))),
       },
       ...copyItems,
+      ...(s.nodes.length > 0 && isUntitled(s.kind, s.code)
+        ? [
+            {
+              label: t("menu.addTitle"),
+              action: run(() => void import("../addTitle").then((m) => m.addTitle())),
+            },
+          ]
+        : []),
       { label: t("menu.autoLayout"), action: run(() => void s.runAutoLayout()) },
     );
   }

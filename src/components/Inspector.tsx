@@ -1911,9 +1911,13 @@ function DiagramMeta() {
         <label>
           {t("insp.title")}
           <input
+            id="inspector-title"
             defaultValue={title}
             key={`t-${title}`}
             onBlur={(e) => setDiagramMeta({ title: e.target.value.trim() })}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
           />
         </label>
       ) : (

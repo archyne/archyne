@@ -247,6 +247,7 @@ export const messages: Messages = {
   "menu.deleteSelection": "Elimina la selezione",
   "menu.editLabel": "Modifica l'etichetta",
   "menu.addNodeHere": "Aggiungi un nodo qui",
+  "menu.addTitle": "Aggiungi un titolo",
   "menu.addCornerHere": "Aggiungi un angolo qui",
   "menu.removeCorner": "Rimuovi questo angolo",
   "menu.straighten": "Raddrizza il collegamento",

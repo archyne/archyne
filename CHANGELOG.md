@@ -34,8 +34,9 @@ CSS class names and internal store shape are _not_ public API.
   has no word for any of this, so it is kept in a `%% graph:title` comment, and
   the title is drawn as usual everywhere else. A chart that draws its title among
   its own shapes, such as a pie or a Gantt chart, keeps it as it is. (#207)
-- A diagram without a title can be given one in the inspector, with nothing
-  picked. Before, only a C4 diagram and a timeline could.
+- A diagram without a title can be given one: **Add a title**, on a right click on
+  the empty canvas and among the commands (Ctrl+K), or the field in the inspector
+  with nothing picked. Before, only a C4 diagram and a timeline had the field.
 - `archyne-render`: `heading` takes the title's look as well as its text.
 
 ### Fixed

@@ -243,6 +243,7 @@ export const messages: Messages = {
   "menu.deleteSelection": "删除所选内容",
   "menu.editLabel": "编辑标签",
   "menu.addNodeHere": "在此添加节点",
+  "menu.addTitle": "添加标题",
   "menu.addCornerHere": "在此添加折点",
   "menu.removeCorner": "删除此折点",
   "menu.straighten": "拉直连线",
