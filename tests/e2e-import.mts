@@ -107,11 +107,18 @@ async function open(
     // Fit means *fill*: Mermaid writes `width="100%"` with a pixel max-width,
     // which collapses inside a shrink-to-fit box, and the picture arrived a
     // fraction of its size in the middle of an empty pane.
-    const filled = await page.evaluate(() => {
-      const host = document.querySelector(".panzoom")!.getBoundingClientRect();
-      const drawn = document.querySelector(".panzoom-content")!.getBoundingClientRect();
-      return Math.max(drawn.width / host.width, drawn.height / host.height);
-    });
+    const share = () =>
+      page.evaluate(() => {
+        const host = document.querySelector(".panzoom")!.getBoundingClientRect();
+        const drawn = document.querySelector(".panzoom-content")!.getBoundingClientRect();
+        return Math.max(drawn.width / host.width, drawn.height / host.height);
+      });
+    // It is fitted a frame or two after it is there, at 0.38 until then.
+    let filled = await share();
+    for (let i = 0; i < 40 && filled <= 0.8; i++) {
+      await page.waitForTimeout(50);
+      filled = await share();
+    }
     check(
       `${file}: the rendering fills the pane it is fitted to (${filled.toFixed(2)})`,
       filled > 0.8,
