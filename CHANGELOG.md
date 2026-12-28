@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.5.0] — 2026-12-28
+
 ### Added
 
 - **The title, moved and dressed.** Click the title over a drawing to pick it:
