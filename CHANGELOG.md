@@ -38,6 +38,12 @@ CSS class names and internal store shape are _not_ public API.
   picked. Before, only a C4 diagram and a timeline could.
 - `archyne-render`: `heading` takes the title's look as well as its text.
 
+### Fixed
+
+- The whole page no longer scrolls when a side panel is longer than the window:
+  the shapes with **More shapes** open, or the table of a long journey, packet or
+  radar chart. Only the panel does.
+
 ## [2.4.0] — 2026-12-28
 
 ### Changed
