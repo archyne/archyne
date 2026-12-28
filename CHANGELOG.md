@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.4.0] — 2026-12-28
+
 ### Changed
 
 - **Mermaid 13.** The preview, and an export drawn by Mermaid, have its new look:
