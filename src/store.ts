@@ -206,12 +206,7 @@ import { setCarriedIcons } from "./icons";
 import { useIconPack } from "./iconPack";
 import { removeSeqItemAt } from "./model/kinds/sequence";
 import { SEQ_SPACING, SEQ_TOP } from "./seqLayout";
-import {
-  autoLayout,
-  withRoutes,
-  type Arrangement,
-  type LayoutStyle,
-} from "./layout/autoLayout";
+import type { Arrangement, LayoutStyle } from "./layout/autoLayout";
 import { useIconPrefs } from "./iconPrefs";
 import {
   adoptSharedAtBoot,
@@ -1874,6 +1869,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
           positions = block.layoutBlock(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
+          const { autoLayout } = await import("./layout/autoLayout");
+          if (overtaken()) return;
           positions = (
             await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
           ).positions;
@@ -3391,6 +3388,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
           set({ lastArranged: null });
           return;
         }
+        const { autoLayout, withRoutes } = await import("./layout/autoLayout");
+        if (loadedDoc !== doc) return;
         const drawn = await autoLayout(nodes, edges, direction, style, kind);
         if (loadedDoc !== doc) return;
         // The old corners go. A corner is layout — the store patches it back

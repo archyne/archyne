@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { approximateTextMetrics, resetTextMetrics } from "./textMetrics";
-import { midpointOf, placeLabels, plateBox, plateSize } from "./labels";
+import { absoluteBoxes } from "./boxes";
+import { captionsOf, midpointOf, placeLabels, plateBox, plateSize } from "./labels";
 import type { Rect } from "./avoid";
-import type { FlowEdge } from "./model/types";
+import type { AnyNode, FlowEdge } from "./model/types";
 import type { Point } from "./routing";
 
 // jsdom has no canvas to measure with, and the exact width does not matter
@@ -237,6 +238,42 @@ describe("a label and the connections it does not name", () => {
     // Nothing else in the drawing: the label takes the middle as usual.
     const out = placeLabels([edge("e1", "ok")], new Map([["e1", [p(0, 0), p(400, 0)]]]), []);
     expect(out.get("e1")!.at).toEqual({ x: 200, y: 0 });
+  });
+});
+
+describe("a label and the name of a container", () => {
+  const drawing = (styles?: string[]): [AnyNode[], FlowEdge[]] => [
+    [
+      {
+        ...{ id: "g", type: "group", position: { x: 0, y: 0 }, width: 300, height: 200 },
+        data: { label: "Database Server", subgraphId: "g", ...(styles ? { styles } : {}) },
+      },
+    ] as AnyNode[],
+    [edge("e", "Passes on to")],
+  ];
+  const caption = (styles?: string[]) => {
+    const [nodes] = drawing(styles);
+    return captionsOf(nodes, absoluteBoxes(nodes))[0];
+  };
+
+  it("does not stand on it, though the container is open ground", () => {
+    const words = caption();
+    const middle = words.y + words.h / 2;
+    const route = [p(words.x + 20, middle - 60), p(words.x + 20, middle + 60)];
+    const [, edges] = drawing();
+    const on = placeLabels(edges, new Map([["e", route]]), []).get("e")!;
+    expect(hits(on.box, words)).toBe(true);
+    const off = placeLabels(edges, new Map([["e", route]]), [], [words]).get("e")!;
+    expect(hits(off.box, words)).toBe(false);
+  });
+
+  it("knows where it is written", () => {
+    const plain = caption();
+    expect(plain).toMatchObject({ x: 10, y: 6 });
+    expect(plain.w).toBeLessThan(120);
+    const centred = caption(["text-align:center"]);
+    expect(centred.x + centred.w / 2).toBeCloseTo(150);
+    expect(caption(["font-size:22px"]).h).toBeCloseTo(plain.h * 2);
   });
 });
 

@@ -56,7 +56,10 @@ CSS class names and internal store shape are _not_ public API.
   was before the change, under the name of the new format.
 - A label stays by its connection. Between two boxes too close for it, it went to the
   nearest clear space, which could be next to another box. Auto-layout now makes the
-  room, and with none to be had the label keeps beside its own line.
+  room, and with none to be had the label keeps beside its own line. Nor does it
+  cover the name of a group any more.
+- Fitting the drawing in the window leaves room for its title, which could be cut off
+  at the top.
 - The steps of a C4 dynamic diagram have their numbers on the canvas and in its
   exports, as in Mermaid.
 - In the import preview, another page of a file is read as what it is, no longer as

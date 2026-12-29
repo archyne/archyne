@@ -42,6 +42,7 @@ import { absoluteBoxes } from "./boxes";
 import { placeEnds, type EndLabel } from "./endLabels";
 import { isGroup, type AnyNode, type DiagramKind, type FlowEdge } from "./model/types";
 import { allRoutes } from "./routes";
+import { GROUP_ICON, GROUP_TITLE } from "./render/boxModel";
 import { drawnPoints, type Point } from "./routing";
 import { NODE_FONT } from "./textMetrics";
 
@@ -626,6 +627,7 @@ class Ground {
 function costOf(
   box: Rect,
   obstacles: Rect[],
+  words: Rect[],
   taken: Rect[],
   mine: Drawn,
   ground: Ground,
@@ -649,7 +651,7 @@ function costOf(
   }
   if (best && onHead === best.onHead && onStranger > best.onStranger) return null;
   const tied = !!best && onHead === best.onHead && onStranger === best.onStranger;
-  const onNode = seen(covered(box, obstacles, RIM));
+  const onNode = seen(covered(box, obstacles, RIM) + covered(box, words, 0));
   if (tied && onNode > best.onNode) return null;
   const onLabel = seen(covered(box, taken, -BREATHING_ROOM));
   if (tied && onNode === best.onNode && onLabel > best.onLabel) return null;
@@ -696,6 +698,8 @@ export function placeLabels(
   edges: FlowEdge[],
   routes: Map<string, Point[]>,
   obstacles: Rect[],
+  /** Words that stand by themselves, with no margin of a box to reach into. */
+  words: Rect[] = [],
 ): Map<string, Placed> {
   // Every connection as drawn, worked out once: what a label has to keep off
   // is not only the line it names but all of them, and their ends most of all.
@@ -749,7 +753,7 @@ export function placeLabels(
       let perfectly = false;
       for (const at of choices(route, size)) {
         const box = { ...size, x: at.x - size.w / 2, y: at.y - size.h / 2 };
-        const now = costOf(box, obstacles, taken, mine, ground, cost);
+        const now = costOf(box, obstacles, words, taken, mine, ground, cost);
         if (!now) continue;
         if (perfect(now)) {
           perfectly = true;
@@ -802,9 +806,9 @@ let cached: {
  * asks once per drawing, and both have to be given the same answer or a
  * picture would not export as it appears.
  *
- * Groups are not obstacles. Everything on the canvas is inside one, so
- * avoiding them would leave nowhere for a label to go; what a label must stay
- * off is the boxes that carry text of their own.
+ * Groups are not obstacles, only their names are. Everything on the canvas is
+ * inside one, so avoiding them would leave nowhere for a label to go; what a
+ * label must stay off is the boxes that carry text of their own.
  */
 export function allLabels(
   nodes: AnyNode[],
@@ -821,6 +825,33 @@ export function allEndLabels(
   kind: DiagramKind,
 ): Map<string, EndLabel[]> {
   return settled(nodes, edges, kind).ends;
+}
+
+/**
+ * What the containers are called, where it is written: along the top, inside.
+ * The rest of a container is open ground, but a label standing on its name
+ * leaves a box nobody can tell from the next.
+ */
+export function captionsOf(nodes: AnyNode[], boxes: Map<string, Rect>): Rect[] {
+  return nodes.flatMap((n) => {
+    const box = boxes.get(n.id);
+    if (!isGroup(n) || !box || !n.data.label) return [];
+    const said = (key: string) =>
+      n.data.styles
+        ?.findLast((s) => s.startsWith(key))
+        ?.slice(key.length + 1)
+        .trim();
+    // The type of a label, unless the diagram sets it larger.
+    const scale = (parseFloat(said("font-size") ?? "") || LABEL_FONT.size) / LABEL_FONT.size;
+    const plate = plateSize(n.data.label, n.data.markdown);
+    const icon = n.data.icon ? GROUP_ICON.size + GROUP_ICON.gap : 0;
+    const room = box.w - GROUP_TITLE.padX;
+    const w = Math.min(room, (plate.w - LABEL_PAD.x * 2) * scale + icon);
+    const h = (plate.h - LABEL_PAD.y * 2) * scale;
+    const align = said("text-align");
+    const over = align === "center" ? (room - w) / 2 : align === "right" ? room - w : 0;
+    return [{ x: box.x + GROUP_TITLE.padX / 2 + over, y: box.y + GROUP_TITLE.padY / 2, w, h }];
+  });
 }
 
 function settled(
@@ -842,9 +873,10 @@ function settled(
   const boxes = absoluteBoxes(nodes);
   const obstacles = solid.map((n) => boxes.get(n.id)).filter((b): b is Rect => !!b);
   const routes = allRoutes(nodes, edges, kind);
-  const ends = placeEnds(edges, routes, obstacles, drawnLines(routes));
-  const words = [...ends.values()].flat().map((e) => e.box);
-  const labels = placeLabels(edges, routes, [...obstacles, ...words]);
+  const captions = captionsOf(nodes, boxes);
+  const ends = placeEnds(edges, routes, [...obstacles, ...captions], drawnLines(routes));
+  const words = [...captions, ...[...ends.values()].flat().map((e) => e.box)];
+  const labels = placeLabels(edges, routes, obstacles, words);
   cached = { nodes, edges, kind, math, labels, ends };
   return cached;
 }
