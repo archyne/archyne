@@ -42,6 +42,11 @@ CSS class names and internal store shape are _not_ public API.
   message; or it is all there with its links running. The SVG stands still for
   readers who asked for less motion.
 
+### Fixed
+
+- Export pressed right after a change of format or colours saved the picture as it
+  was before the change, under the name of the new format.
+
 ### Changed
 
 - What reads the files of other programs is no longer part of the first load.

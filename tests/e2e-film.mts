@@ -227,6 +227,17 @@ try {
     [gif.frames[0].ground, video.ground],
   );
 
+  console.log("Pressed before the preview has caught up");
+  await page.getByRole("button", { name: "Export…" }).first().click();
+  await dialog.locator(".export-preview[aria-busy=false] img").waitFor();
+  await dialog.getByLabel("Format").selectOption("svg-motion");
+  const early = (await save("early.svg", "SVG")).toString("utf8");
+  check(
+    "saves what was chosen, not what is shown",
+    early.includes("@keyframes film-1"),
+    early.slice(0, 60),
+  );
+
   console.log("Closing while it is made");
   await choose("mp4", { "Each step": "3000" });
   let late = false;

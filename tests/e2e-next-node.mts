@@ -5,6 +5,7 @@
  * Run:  npx tsx tests/e2e-next-node.mts   (needs the app served — see env.mts)
  */
 import { chromium, type Page } from "playwright";
+import { GRID } from "../src/guides.ts";
 import { CHANNEL, codeUrl } from "./env.mts";
 
 let failed = false;
@@ -92,11 +93,19 @@ async function flowchart(): Promise<void> {
   check("joined to the node it was pulled from", new RegExp(`a --> ${id}`).test(code), code);
   check("the line that was there is as it was", code.includes("a{Choice} --> b[Two]"), code);
   const b = await box(page, id);
-  check(
-    "where the line was let go",
-    Math.abs(b.x + b.width / 2 - at.x) < 15 && Math.abs(b.y + b.height / 2 - at.y) < 15,
-    { b, at },
+  // To the grid, which is as many pixels as the view is zoomed; its name made it a little wider.
+  const zoom = await page
+    .locator(".react-flow__viewport")
+    .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+  const off = [b.x + b.width / 2 - at.x, b.y + b.height / 2 - at.y].map((v) =>
+    Math.abs(v / zoom),
   );
+  check("where the line was let go", off[0] <= GRID && off[1] <= GRID / 2 + 1, {
+    b,
+    at,
+    zoom,
+    off,
+  });
   await page.locator(".react-flow__pane").click({ position: { x: 30, y: 30 } });
   await page.keyboard.press("Control+z");
   await until(page, /New node/);

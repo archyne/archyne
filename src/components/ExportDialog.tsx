@@ -26,6 +26,8 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const code = useGraphStore((s) => s.code);
   const [opts, setOpts] = useState<ExportOptions>(DEFAULT_EXPORT_OPTIONS);
   const [preview, setPreview] = useState("");
+  /** What the preview was drawn with: for a moment after a change, not what is chosen. */
+  const [drawn, setDrawn] = useState<ExportOptions | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -55,6 +57,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         .then((url) => {
           if (!alive) return;
           setPreview(url);
+          setDrawn(opts);
           setBusy(false);
         })
         .catch((err: unknown) => {
@@ -84,12 +87,14 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       onClose();
     };
     if (made !== null) return;
-    if (opts.format !== "pdf" && !office && !filmed) return deliver(preview);
+    const shown = drawn === opts;
+    if (shown && opts.format !== "pdf" && !office && !filmed) return deliver(preview);
+    making.current?.abort();
     setBusy(true);
     if (filmed) setMade(0);
     const { signal } = (making.current = new AbortController());
     const file =
-      office || filmed
+      office || filmed || !shown
         ? buildExport(
             opts,
             nodes,
@@ -110,7 +115,12 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
 
   const doCopy = () => {
     if (!preview) return;
-    copyExport(preview)
+    const graph = { edges, kind, classDefs, seqItems };
+    (drawn === opts
+      ? Promise.resolve(preview)
+      : buildExport(previewOptions(opts), nodes, code, graph)
+    )
+      .then(copyExport)
       .then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
