@@ -2,6 +2,7 @@ import type { NodeProps } from "@xyflow/react";
 import type { PiPictureNode, PiSliceNode } from "../../model/types";
 import { useCanvasTheme } from "../useDrawing";
 import { PI, piColour, piRim } from "../../render/pie";
+import { onSlice } from "../../render/paint";
 import { ByHand } from "../ByHand";
 import "./pieCanvas.css";
 
@@ -35,7 +36,7 @@ export function PiPictureView({ id, data, width, height }: NodeProps<PiPictureNo
               y={l.y}
               width={PI.legendBox}
               height={PI.legendBox}
-              fill={piColour(k, theme)}
+              fill={piColour(k, theme, l.own)}
             />
             <text
               x={l.x + PI.legendBox + PI.legendGap}
@@ -65,8 +66,8 @@ export function PiSliceView({ id, data, selected, width, height }: NodeProps<PiS
       <ByHand id={id}>
         <path
           d={data.path}
-          fill={piColour(data.colour, theme)}
-          style={{ "--rim": piRim(data.colour, theme) } as React.CSSProperties}
+          fill={piColour(data.colour, theme, data.own)}
+          style={{ "--rim": piRim(data.colour, theme, data.own) } as React.CSSProperties}
           className="pic-wedge"
         />
         <text
@@ -76,6 +77,7 @@ export function PiSliceView({ id, data, selected, width, height }: NodeProps<PiS
           dominantBaseline="central"
           className="pic-share"
           fontSize={17}
+          style={data.own ? { fill: onSlice(theme, data.own) } : undefined}
         >
           {data.share}
         </text>

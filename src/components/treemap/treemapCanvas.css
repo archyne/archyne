@@ -35,7 +35,7 @@
   justify-content: space-between;
   gap: 6px;
   padding: 0 10px 0 6px;
-  background: color-mix(in srgb, var(--tm) 60%, transparent);
+  background: color-mix(in srgb, var(--tm) var(--tm-wash), transparent);
 }
 
 .tmc-section .tmc-name {
@@ -59,7 +59,7 @@
   justify-content: center;
   overflow: hidden;
   border: 3px solid var(--tm);
-  background: color-mix(in srgb, var(--tm) 30%, transparent);
+  background: color-mix(in srgb, var(--tm) var(--tm-wash), transparent);
 }
 
 .tmc-leaf .tmc-name,

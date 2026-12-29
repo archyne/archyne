@@ -19,6 +19,11 @@ import {
   writePie,
   type PieLine,
 } from "../../model/pie";
+import { PLACES } from "../../model/partColours";
+import type { PiSliceNode } from "../../model/types";
+import { piColour } from "../../render/pie";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./pie.css";
 
 /**
@@ -36,6 +41,15 @@ export function PieEditor() {
   const locale = useI18n((s) => s.locale);
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  // By place, not by line: a first colour moves the lines before the chart is
+  // read again, and the picker must not go meanwhile.
+  const nodes = useGraphStore((s) => s.nodes);
+  const wedge = (k: number) =>
+    nodes.find(
+      (n): n is PiSliceNode => n.type === "pislice" && n.data.colour === k && n.data.editable,
+    );
   const lines = useMemo(() => readPie(code), [code]);
   const [pasting, setPasting] = useState(false);
   const [pasted, setPasted] = useState("");
@@ -74,8 +88,17 @@ export function PieEditor() {
           const value = sliceValue(slice.value) ?? 0;
           const share = total > 0 ? value / total : 0;
           const name = slice.label || t("pie.slice");
+          const drawn = k < PLACES ? wedge(k) : undefined;
           return (
-            <li key={`${index}-${slice.raw}`} className="pie-slice">
+            <li key={`${k}-${slice.raw}`} className="pie-slice">
+              {drawn && (
+                <RowColour
+                  name={name}
+                  own={drawn.data.own}
+                  drawn={piColour(k, paint)}
+                  onPick={(own, gesture) => updateNodeData(drawn.id, { own }, gesture)}
+                />
+              )}
               <input
                 className="pie-label"
                 aria-label={t("pie.slice")}

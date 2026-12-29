@@ -43,7 +43,7 @@ export function SankeyNodeView({ id, data, selected }: NodeProps<SankeyNodeNode>
       // Not draggable (its place is its flows'), so `nopan` keeps the
       // canvas's zoom from taking the double-click that renames.
       className={`skc-node nopan${selected ? " selected" : ""}${data.looped ? " looped" : ""}`}
-      style={{ "--sk": nodeColour(data.colour, theme) } as React.CSSProperties}
+      style={{ "--sk": nodeColour(data, theme) } as React.CSSProperties}
       title={data.looped ? t("sk.looped") : undefined}
       onDoubleClick={rename.begin}
     >
@@ -81,11 +81,7 @@ export function SankeyFlow({ id, source, target, data, selected }: EdgeProps<Flo
   const a = from.internals.positionAbsolute;
   const b = to.internals.positionAbsolute;
   const d = bandPath(a.x + SK.nodeW, a.y + (sk.sy ?? 0), b.x, b.y + (sk.ty ?? 0), sk.w ?? 1);
-  const colours = bandColours(
-    (from.data as SankeyNodeData).colour,
-    (to.data as SankeyNodeData).colour,
-    theme,
-  );
+  const colours = bandColours(from.data as SankeyNodeData, to.data as SankeyNodeData, theme);
   const gradient = `skc-band-${id}`;
   // A band of nothing is still something to click.
   const thin = (sk.w ?? 0) < 4;

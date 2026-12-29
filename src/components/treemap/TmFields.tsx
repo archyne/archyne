@@ -2,6 +2,9 @@ import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
 import { add, inside, move, withValue } from "../../model/kinds/treemap";
 import type { TmBoxNode } from "../../model/types";
+import { tmColour } from "../../render/treemap";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 
 /**
  * A section or leaf in the inspector: its name, a leaf's value, and what
@@ -14,6 +17,7 @@ export function TmBoxFields({ node }: { node: TmBoxNode }) {
   const docApply = useGraphStore((s) => s.docApply);
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const onNodesChange = useGraphStore((s) => s.onNodesChange);
+  const paint = useCanvasTheme();
   const d = node.data;
   const back = move(code, node, -1);
   const on = move(code, node, 1);
@@ -49,6 +53,12 @@ export function TmBoxFields({ node }: { node: TmBoxNode }) {
           />
         </label>
       )}
+      <PartColour
+        own={d.own}
+        // A leaf in no section has none until it is given one.
+        drawn={d.colour < 0 ? "#888888" : tmColour(d.colour, paint)}
+        onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+      />
       <div className="mm-actions">
         <button type="button" className="mini" onClick={() => apply(inside(code, node))}>
           {t("tm.addInside")}

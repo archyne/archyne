@@ -6,6 +6,26 @@ import type {
   TimelineSectionNode,
   TimelineTitleNode,
 } from "../../model/types";
+import { PLACES } from "../../model/partColours";
+import { sectionColours } from "../../render/timeline";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
+
+/** A section's colour, or a period's in a timeline with no sections. */
+function Colour({ node }: { node: TimelinePeriodNode | TimelineSectionNode }) {
+  const theme = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const { sectionIndex, own } = node.data;
+  // Mermaid has colours for so many, and starts over.
+  if (sectionIndex < 0 || sectionIndex >= PLACES) return null;
+  return (
+    <PartColour
+      own={own}
+      drawn={sectionColours(sectionIndex, theme).line}
+      onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+    />
+  );
+}
 
 /**
  * The inspector for a timeline: a period's name, its events one per line and
@@ -32,17 +52,20 @@ export function TimelineFields({
   if (node.type !== "tlperiod") {
     if (node.type === "tltitle") return null;
     return (
-      <label>
-        {t("tl.section")}
-        <input
-          key={`s-${node.id}-${node.data.label}`}
-          defaultValue={node.data.label}
-          onBlur={(e) => {
-            const label = e.target.value.trim();
-            if (label && label !== node.data.label) updateNodeData(node.id, { label });
-          }}
-        />
-      </label>
+      <>
+        <label>
+          {t("tl.section")}
+          <input
+            key={`s-${node.id}-${node.data.label}`}
+            defaultValue={node.data.label}
+            onBlur={(e) => {
+              const label = e.target.value.trim();
+              if (label && label !== node.data.label) updateNodeData(node.id, { label });
+            }}
+          />
+        </label>
+        <Colour node={node} />
+      </>
     );
   }
 
@@ -99,6 +122,7 @@ export function TimelineFields({
           ))}
         </select>
       </label>
+      {!d.section && <Colour node={node} />}
       <div className="mm-actions">
         <button
           type="button"

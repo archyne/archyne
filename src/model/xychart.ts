@@ -21,6 +21,10 @@
  * turned curly.
  */
 
+import { xyColour } from "../render/xychart";
+import { drawingOf } from "./drawingTheme";
+import { safeColour, type Stood } from "./partColours";
+import { setting, withSettingAt } from "./settings";
 import { tableCells } from "./tableCells";
 
 export type SeriesKind = "bar" | "line";
@@ -30,7 +34,7 @@ export interface XyOther {
   raw: string;
 }
 
-export interface XySeries {
+export interface XySeries extends Stood {
   kind: "series";
   type: SeriesKind;
   name: string;
@@ -44,7 +48,8 @@ export type XyLine = XyOther | XySeries;
 const SERIES = /^(\s*)(bar|line)\b\s*(?:"([^"]*)")?\s*\[(.*)\]\s*$/;
 
 export function readXy(code: string): XyLine[] {
-  return code
+  let place = 0;
+  const lines = code
     .replace(/\r\n?/g, "\n")
     .replace(/\n$/, "")
     .split("\n")
@@ -58,12 +63,51 @@ export function readXy(code: string): XyLine[] {
         name: m[3] ?? "",
         values: splitList(m[4]),
         raw,
+        place: place++,
       };
     });
+  return lines.map((l) => (l.kind === "series" ? { ...l, among: place } : l));
 }
 
+/** The file again. The series left have kept their colours. */
 export function writeXy(lines: XyLine[]): string {
-  return lines.map((l) => l.raw).join("\n") + "\n";
+  const code = lines.map((l) => l.raw).join("\n") + "\n";
+  const parts = series(lines).map((s) => s.series);
+  const among = parts.find((p) => p.among)?.among;
+  if (among === undefined || parts.every((p, k) => p.place === k || p.place === undefined)) {
+    if (among === undefined || parts.length >= among) return code;
+  }
+  const had = coloursOf(code, among);
+  return withColours(
+    code,
+    parts.map((p) => (p.place === undefined ? undefined : had[p.place])),
+  );
+}
+
+/* ---------- its series' colours ---------- */
+
+const PALETTE = ["themeVariables", "xyChart", "plotColorPalette"];
+
+const palette = (code: string) =>
+  code.includes("plotColorPalette")
+    ? (setting(code, PALETTE) ?? "").split(",").map((c) => safeColour(c.trim()))
+    : [];
+
+/** The colour the `k`th series has when it was given none. */
+const usual = (code: string, k: number) => xyColour(k, drawingOf(code)?.theme ?? "light");
+
+/** The colour each of `count` series was given, where it was one of its own. */
+export function coloursOf(code: string, count: number): Array<string | undefined> {
+  const said = palette(code);
+  return Array.from({ length: count }, (_, k) =>
+    said[k] === usual(code, k) ? undefined : said[k],
+  );
+}
+
+/** Mermaid has them in one list, so a series with none of its own is written too. */
+export function withColours(code: string, own: Array<string | undefined>): string {
+  const list = own.some(Boolean) ? own.map((c, k) => c ?? usual(code, k)).join(", ") : null;
+  return withSettingAt(code, PALETTE, list);
 }
 
 /** The items of a `[…]` list, quotes taken off; commas inside quotes kept. */

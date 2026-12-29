@@ -1,8 +1,26 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
-import { move, withValue } from "../../model/kinds/radar";
+import { move, rdCurveId, withValue } from "../../model/kinds/radar";
+import { PLACES } from "../../model/partColours";
 import { curves, readRadar, withCurve, writeRadar } from "../../model/radar";
 import type { RdCurveNode, RdPointNode } from "../../model/types";
+import { rdColour } from "../../render/radar";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
+
+/** The colour of a curve, from the curve or from a point on it. */
+function CurveColour({ curve, own }: { curve: number; own?: string }) {
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const paint = useCanvasTheme();
+  if (curve >= PLACES) return null;
+  return (
+    <PartColour
+      own={own}
+      drawn={rdColour(curve, paint)}
+      onPick={(own, gesture) => updateNodeData(rdCurveId(curve), { own }, gesture)}
+    />
+  );
+}
 
 /** A curve's point in the inspector: its value, its axis and curve named, the axis moved or deleted. */
 export function RdPointFields({ node }: { node: RdPointNode }) {
@@ -64,6 +82,7 @@ export function RdPointFields({ node }: { node: RdPointNode }) {
           }}
         />
       </label>
+      <CurveColour curve={d.curve} own={d.own} />
       <div className="mm-actions">
         <button
           type="button"
@@ -113,6 +132,7 @@ export function RdCurveFields({ node }: { node: RdCurveNode }) {
           }}
         />
       </label>
+      <CurveColour curve={d.curve} own={d.own} />
       <p className="fam-hint">{t("rdc.curveHint")}</p>
       <div className="mm-actions">
         <button

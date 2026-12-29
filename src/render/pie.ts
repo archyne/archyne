@@ -44,12 +44,13 @@ const HUES = [
 ];
 
 /** What parts a slice from the next: the ground, or in a theme its own border. */
-export const piRim = (k: number, paint: Paint): string => {
-  const own = themeOf(paint);
-  return own ? (own.rim ?? nth(k, own.plots)) : paletteOf(paint).bg;
+export const piRim = (k: number, paint: Paint, own?: string): string => {
+  const theme = themeOf(paint);
+  return theme ? (theme.rim ?? own ?? nth(k, theme.plots)) : paletteOf(paint).bg;
 };
 
-export const piColour = (k: number, paint: Paint) => nth(k, themeOf(paint)?.slices ?? HUES);
+export const piColour = (k: number, paint: Paint, own?: string) =>
+  own ?? nth(k, themeOf(paint)?.slices ?? HUES);
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 

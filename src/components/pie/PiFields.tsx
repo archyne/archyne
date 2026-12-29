@@ -2,7 +2,11 @@ import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
 import { move, withValue } from "../../model/kinds/pie";
 import { readPie } from "../../model/pie";
+import { PLACES } from "../../model/partColours";
 import type { PiSliceNode } from "../../model/types";
+import { piColour } from "../../render/pie";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 
 /** A slice in the inspector: its label, its value as written, moved round the pie, deleted. */
 export function PiSliceFields({ node }: { node: PiSliceNode }) {
@@ -11,6 +15,7 @@ export function PiSliceFields({ node }: { node: PiSliceNode }) {
   const docApply = useGraphStore((s) => s.docApply);
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const onNodesChange = useGraphStore((s) => s.onNodesChange);
+  const paint = useCanvasTheme();
   const d = node.data;
   if (!d.editable) return <p className="fam-hint">{t("piec.readOnly")}</p>;
   const line = readPie(code)[d.line];
@@ -45,6 +50,14 @@ export function PiSliceFields({ node }: { node: PiSliceNode }) {
           }}
         />
       </label>
+      {/* Mermaid has colours for so many slices, and starts over. */}
+      {d.colour < PLACES && (
+        <PartColour
+          own={d.own}
+          drawn={piColour(d.colour, paint)}
+          onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+        />
+      )}
       <p className="fam-hint">{t("piec.share", { share: d.share || "<1%" })}</p>
       <div className="mm-actions">
         <button

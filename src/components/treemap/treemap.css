@@ -43,7 +43,7 @@
 
 .tm-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px 64px;
+  grid-template-columns: auto minmax(0, 1fr) 60px 60px;
   gap: 4px;
   align-items: center;
   padding-block: 1px;

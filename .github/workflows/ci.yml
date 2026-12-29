@@ -412,6 +412,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: A colour of its own for a part of a chart
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:part-colours
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Bold and italic labels, drawn and kept
         if: matrix.shard == 'rest'
         run: npm run test:e2e:rich-labels

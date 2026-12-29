@@ -36,8 +36,8 @@ export const TL_FONTS = {
 } as const;
 
 /** A section's colours — the same eight Mermaid cycles, as the mindmap's branches. */
-export function sectionColours(index: number, theme: Paint) {
-  return branchColours(index, theme);
+export function sectionColours(index: number, theme: Paint, own?: string) {
+  return branchColours(index, theme, own);
 }
 
 export function horizontal(direction: Direction | undefined): boolean {

@@ -30,6 +30,7 @@ import {
   type JourneyLine,
   type JourneyTask,
 } from "../journey";
+import { colourAt, fillAt, FILLS, withColourAt } from "../partColours";
 import {
   JY,
   jyExtent,
@@ -96,11 +97,15 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
   ];
   const sectionLines = lines.flatMap((l, i) => (l.kind === "section" ? [i] : []));
   let from = 0;
-  let fill = -1;
+  // Tasks before any section share the first one's colour, as in Mermaid.
+  let fill = 0;
+  let next = 0;
+  let own: string | undefined;
   const faces: AnyNode[] = [];
   tasks.forEach((task, i) => {
     if (i === 0 || task.section !== tasks[i - 1].section) {
-      fill++;
+      fill = task.section ? next++ : 0;
+      own = colourAt(code, fillAt, fill, FILLS);
       let count = 0;
       while (tasks[i + count]?.section === task.section) count++;
       // The section line this band is: the next one written with its name.
@@ -126,6 +131,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
           label: task.section,
           line,
           fill,
+          own,
           lines: jyWrap(task.section, w - 10),
           editable: line >= 0,
           doc,
@@ -147,6 +153,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         label: task.task,
         line,
         fill,
+        own,
         score,
         people: task.people.map((name) => ({ name, colour: actors.indexOf(name) })),
         lines: jyWrap(task.task, JY.width - 10),
@@ -204,8 +211,17 @@ function written(nodes: AnyNode[]): { code: string; drop: number[] } {
     // A section goes with its tasks.
     for (const t of groups.find((g) => g.section === line)?.tasks ?? []) drop.add(t);
   }
+  let code = writeJourney(lines.filter((_, i) => !drop.has(i)));
+  // A colour picked, on its own: nothing has moved.
+  for (const n of drop.size ? [] : nodes) {
+    if (n.type !== "jytask" && n.type !== "jysection") continue;
+    const { fill, own } = n.data as JyTaskData | JySectionData;
+    if (fill < FILLS && own !== colourAt(doc.code, fillAt, fill, FILLS)) {
+      code = withColourAt(code, fillAt, fill, own ?? null);
+    }
+  }
   return {
-    code: writeJourney(lines.filter((_, i) => !drop.has(i))),
+    code,
     drop: [...drop].sort((a, b) => a - b),
   };
 }
@@ -218,16 +234,18 @@ export function canonicalIds(nodes: AnyNode[]): Map<string, string> {
   const doc = nodes.map((n) => n.data.doc as JyDoc | undefined).find(Boolean);
   const ids = new Map<string, string>();
   if (!doc) return ids;
-  const { drop } = written(nodes);
-  let gone = 0;
-  readJourney(doc.code).forEach((_, i) => {
-    if (drop.includes(i)) {
-      gone++;
-      return;
-    }
-    ids.set(jyId(i), jyId(i - gone));
-    ids.set(jyFaceId(i), jyFaceId(i - gone));
-  });
+  const { code, drop } = written(nodes);
+  // By their place among the tasks and sections: the colours written over
+  // them move their lines.
+  const own = (from: string) =>
+    readJourney(from).flatMap((l, i) => (l.kind === "other" ? [] : [i]));
+  const now = own(code);
+  own(doc.code)
+    .filter((i) => !drop.includes(i))
+    .forEach((i, k) => {
+      ids.set(jyId(i), jyId(now[k]));
+      ids.set(jyFaceId(i), jyFaceId(now[k]));
+    });
   return ids;
 }
 

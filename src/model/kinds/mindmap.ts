@@ -23,6 +23,7 @@
  *     the same depth-first order as the parsed tree.
  */
 import { labelRuns } from "../markdownLabel";
+import { branchAt, BRANCHES, colourAt, laidColours } from "../partColours";
 import { lineSize } from "../../render/runText";
 import type { AnyNode, FlowEdge, MindmapNode, MindmapShape } from "../types";
 import { unplaceholder } from "./shared";
@@ -91,6 +92,7 @@ export function parseMindmap(
   if (!root) return { nodes, edges };
   const markdown = markdownFlags(code);
   let order = 0;
+  const own = (root.children ?? []).map((_, k) => colourAt(code, branchAt, k, BRANCHES));
 
   const visit = (
     raw: RawNode,
@@ -115,6 +117,8 @@ export function parseMindmap(
         shape,
         depth,
         branch,
+        ...(branch >= 0 ? { own: own[branch] } : {}),
+        ...(depth === 1 ? { among: own.length } : {}),
         ...(markdown[order] ? { markdown: true } : {}),
         ...(raw.icon ? { icon: String(raw.icon) } : {}),
         ...(classes.length ? { classes } : {}),
@@ -172,21 +176,8 @@ function declaration(node: MindmapNode): string {
  * the order of the node list, so a node added last is the last child.
  */
 export function serializeMindmap(nodes: AnyNode[], edges: FlowEdge[]): string {
-  const minds = nodes.filter((n): n is MindmapNode => n.type === "mindmap");
-  const parentOf = new Map<string, string>();
-  for (const e of edges) if (!parentOf.has(e.target)) parentOf.set(e.target, e.source);
-  const ids = new Set(minds.map((n) => n.id));
-  const roots = minds.filter((n) => !parentOf.has(n.id) || !ids.has(parentOf.get(n.id)!));
-  const root = roots[0];
+  const { root, children } = treeOf(nodes, edges);
   if (!root) return "mindmap\n";
-  for (const stray of roots.slice(1)) parentOf.set(stray.id, root.id);
-
-  const children = new Map<string, MindmapNode[]>();
-  for (const n of minds) {
-    const p = parentOf.get(n.id);
-    if (p && n.id !== root.id) children.set(p, [...(children.get(p) ?? []), n]);
-  }
-
   const lines = ["mindmap"];
   const seen = new Set<string>();
   const write = (node: MindmapNode, depth: number) => {
@@ -200,6 +191,43 @@ export function serializeMindmap(nodes: AnyNode[], edges: FlowEdge[]): string {
   };
   write(root, 0);
   return lines.join("\n") + "\n";
+}
+
+/** The file with the colours given to its branches, each where it stands now. */
+export function withColours(
+  code: string,
+  nodes: AnyNode[],
+  _before: string,
+  edges: FlowEdge[],
+): string {
+  const { root, children } = treeOf(nodes, edges);
+  const first = (root && children.get(root.id)) ?? [];
+  const among = nodes.map((n) => (n as MindmapNode).data.among).find(Boolean) ?? 0;
+  return laidColours(
+    code,
+    branchAt,
+    // An idea from deeper in the tree starts a branch, with no colour of its own yet.
+    first.map((n) => (n.data.depth === 1 ? n.data.own : undefined)),
+    among,
+    BRANCHES,
+  );
+}
+
+function treeOf(nodes: AnyNode[], edges: FlowEdge[]) {
+  const minds = nodes.filter((n): n is MindmapNode => n.type === "mindmap");
+  const parentOf = new Map<string, string>();
+  for (const e of edges) if (!parentOf.has(e.target)) parentOf.set(e.target, e.source);
+  const ids = new Set(minds.map((n) => n.id));
+  const roots = minds.filter((n) => !parentOf.has(n.id) || !ids.has(parentOf.get(n.id)!));
+  const root: MindmapNode | undefined = roots[0];
+  for (const stray of roots.slice(1)) parentOf.set(stray.id, root.id);
+
+  const children = new Map<string, MindmapNode[]>();
+  for (const n of minds) {
+    const p = parentOf.get(n.id);
+    if (p && n.id !== root.id) children.set(p, [...(children.get(p) ?? []), n]);
+  }
+  return { root, children };
 }
 
 /* ---------- layout ---------- */

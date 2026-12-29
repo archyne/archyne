@@ -30,7 +30,7 @@ export function XyPictureView({ id, data, width, height }: NodeProps<XyPictureNo
             d={p.d}
             strokeWidth={p.width}
             className={p.plot === null ? "xyc-axis" : undefined}
-            stroke={p.plot === null ? undefined : xyColour(p.plot, theme)}
+            stroke={p.plot === null ? undefined : xyColour(p.plot, theme, data.own?.[p.plot])}
             fill="none"
           />
         ))}
@@ -41,7 +41,7 @@ export function XyPictureView({ id, data, width, height }: NodeProps<XyPictureNo
             y={r.y}
             width={r.w}
             height={r.h}
-            fill={xyColour(r.plot, theme)}
+            fill={xyColour(r.plot, theme, data.own?.[r.plot])}
           />
         ))}
         {texts.map((t, k) => (
@@ -52,7 +52,7 @@ export function XyPictureView({ id, data, width, height }: NodeProps<XyPictureNo
             textAnchor={t.anchor}
             dominantBaseline={t.hang ? "text-before-edge" : "middle"}
             className={t.plot === null || themeOf(theme) ? "xyc-text" : undefined}
-            fill={t.plot === null ? undefined : xyColour(t.plot, theme)}
+            fill={t.plot === null ? undefined : xyColour(t.plot, theme, data.own?.[t.plot])}
           >
             {t.text}
           </text>
@@ -73,7 +73,12 @@ export function XyLineView({ id, data, width, height }: NodeProps<XyLineNode>) {
       aria-hidden="true"
     >
       <ByHand id={id}>
-        <path d={data.path} stroke={xyColour(data.plot, theme)} strokeWidth={2} fill="none" />
+        <path
+          d={data.path}
+          stroke={xyColour(data.plot, theme, data.own)}
+          strokeWidth={2}
+          fill="none"
+        />
       </ByHand>
     </svg>
   );
@@ -97,7 +102,7 @@ export function XyBarView({ id, data, selected, width, height }: NodeProps<XyBar
           y={data.ry}
           width={data.rw}
           height={data.rh}
-          fill={xyColour(data.plot, theme)}
+          fill={xyColour(data.plot, theme, data.own)}
         />
       </ByHand>
     </svg>
@@ -113,7 +118,12 @@ export function XyPointView({ data, selected }: NodeProps<XyPointNode>) {
       height={XY_DOT * 2}
       viewBox={`0 0 ${XY_DOT * 2} ${XY_DOT * 2}`}
     >
-      <circle cx={XY_DOT} cy={XY_DOT} r={XY_DOT - 2.5} fill={xyColour(data.plot, theme)} />
+      <circle
+        cx={XY_DOT}
+        cy={XY_DOT}
+        r={XY_DOT - 2.5}
+        fill={xyColour(data.plot, theme, data.own)}
+      />
     </svg>
   );
 }

@@ -27,16 +27,17 @@ export const SK = {
 
 export const SK_FONT = { family: '"Segoe UI", system-ui, sans-serif', size: 13, weight: 400 };
 
-/** A node's colour: the canvas's categorical set, by the order it is first named in. */
-export function nodeColour(colour: number, theme: Paint): string {
-  const own = themeOf(theme);
-  return own ? nth(colour, own.plots) : branchColours(colour, theme).line;
+/** A node's colour: the canvas's categorical set, by the order it is first named in, or its own. */
+export function nodeColour(node: { colour: number; own?: string }, theme: Paint): string {
+  const { colour, own } = node;
+  const set = themeOf(theme);
+  return own ?? (set ? nth(colour, set.plots) : branchColours(colour, theme).line);
 }
 
 /** A band's ends, faded as Mermaid fades its links. */
 export function bandColours(
-  from: number,
-  to: number,
+  from: { colour: number; own?: string },
+  to: { colour: number; own?: string },
   theme: Paint,
 ): { from: string; to: string; opacity: number } {
   return { from: nodeColour(from, theme), to: nodeColour(to, theme), opacity: 0.45 };

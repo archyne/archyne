@@ -346,7 +346,7 @@ async function parseDiagramLocked(
   } else if (type === "timeline") {
     kind = "timeline";
     const own = await loadTimeline();
-    parsed = inFace(face, () => own.parseTimeline(db));
+    parsed = inFace(face, () => own.parseTimeline(db, code));
   } else if (type === "kanban") {
     kind = "kanban";
     const own = await loadKanban();

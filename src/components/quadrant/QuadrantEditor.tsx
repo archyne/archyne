@@ -18,6 +18,10 @@ import {
   writeQuadrant,
   type QuadrantLine,
 } from "../../model/quadrant";
+import type { QdPointNode } from "../../model/types";
+import { qdColours } from "../../render/quadrant";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./quadrant.css";
 
 /**
@@ -34,6 +38,11 @@ export function QuadrantEditor() {
   const t = useT();
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const nodes = useGraphStore((s) => s.nodes);
+  const drawn = (line: number) =>
+    nodes.find((n): n is QdPointNode => n.type === "qdpoint" && n.data.line === line);
   const lines = useMemo(() => readQuadrant(code), [code]);
   const found = points(lines);
   const [selected, setSelected] = useState<number | null>(null);
@@ -118,7 +127,7 @@ export function QuadrantEditor() {
               {quadrantLabel(lines, n)}
             </span>
           ))}
-          {found.map(({ point }, k) => {
+          {found.map(({ index, point }, k) => {
             const px = drag?.k === k ? drag.x : (coord(point.x) ?? 0.5);
             const py = drag?.k === k ? drag.y : (coord(point.y) ?? 0.5);
             return (
@@ -126,7 +135,13 @@ export function QuadrantEditor() {
                 key={k}
                 type="button"
                 className={`qd-point${selected === k ? " selected" : ""}${px > 0.7 ? " end" : ""}`}
-                style={{ left: `${px * 100}%`, bottom: `${py * 100}%` }}
+                style={
+                  {
+                    left: `${px * 100}%`,
+                    bottom: `${py * 100}%`,
+                    "--qd": drawn(index)?.data.fill || undefined,
+                  } as React.CSSProperties
+                }
                 aria-label={t("qd.pointAt", {
                   name: point.name,
                   x: formatCoord(px),
@@ -184,10 +199,19 @@ export function QuadrantEditor() {
       <ul className="qd-points">
         {found.map(({ index, point }, k) => (
           <li
-            key={`${index}-${point.raw}`}
+            // Not by its styling, which holds the colour being picked.
+            key={`${index}-${point.name}-${point.x}-${point.y}`}
             className={`qd-row${selected === k ? " selected" : ""}`}
             onFocus={() => setSelected(k)}
           >
+            {drawn(index) && (
+              <RowColour
+                name={point.name}
+                own={drawn(index)!.data.own}
+                drawn={drawn(index)!.data.fill || qdColours(paint).point}
+                onPick={(own, gesture) => updateNodeData(drawn(index)!.id, { own }, gesture)}
+              />
+            )}
             <input
               className="qd-name"
               aria-label={t("qd.point")}

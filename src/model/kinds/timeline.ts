@@ -23,6 +23,8 @@ import type {
 } from "../types";
 import { unplaceholder } from "./shared";
 import { textMetrics } from "../../textMetrics";
+import { colourAt, laidColours, scaleAt } from "../partColours";
+import { setting } from "../settings";
 import { eventsHeight, horizontal, TL, TL_FONTS } from "../../render/timeline";
 
 /** Read: Mermaid's placeholder for an escaped colon, back to the colon. */
@@ -44,7 +46,10 @@ function width(text: string, font: { family: string; size: number; weight: numbe
   return textMetrics().measure(text, font).width;
 }
 
-export function parseTimeline(db: Record<string, (...a: unknown[]) => unknown>): {
+export function parseTimeline(
+  db: Record<string, (...a: unknown[]) => unknown>,
+  code: string,
+): {
   nodes: AnyNode[];
   edges: FlowEdge[];
   title: string;
@@ -54,6 +59,12 @@ export function parseTimeline(db: Record<string, (...a: unknown[]) => unknown>):
   const sectionNames = ((db.getSections?.() as unknown[]) ?? []).map(readText);
   const tasks =
     (db.getTasks?.() as Array<{ task?: unknown; section?: unknown; events?: unknown[] }>) ?? [];
+
+  // With no sections every period has a colour of its own, unless told not to.
+  const each =
+    !sectionNames.length && setting(code, ["timeline", "disableMulticolor"]) !== "true";
+  const among = each ? tasks.length : sectionNames.length;
+  const own = (k: number) => (k < 0 ? {} : { own: colourAt(code, scaleAt, k), among });
 
   const nodes: AnyNode[] = [];
   if (title) {
@@ -70,13 +81,14 @@ export function parseTimeline(db: Record<string, (...a: unknown[]) => unknown>):
       id: `s${i}`,
       type: "tlsection",
       position: { x: 0, y: 0 },
-      data: { label, sectionIndex: i },
+      data: { label, sectionIndex: i, ...own(i) },
     } satisfies TimelineSectionNode),
   );
   // A task names its section by text; the first section of that name is it.
   tasks.forEach((task, i) => {
     const name = readText(task.section);
     const index = name ? sectionNames.indexOf(name) : -1;
+    const sectionIndex = each ? i : index;
     nodes.push({
       id: `p${i}`,
       type: "tlperiod",
@@ -85,7 +97,8 @@ export function parseTimeline(db: Record<string, (...a: unknown[]) => unknown>):
         label: readText(task.task),
         events: (task.events ?? []).map(readText).filter(Boolean),
         section: index >= 0 ? `s${index}` : null,
-        sectionIndex: index,
+        sectionIndex,
+        ...own(sectionIndex),
       },
     } satisfies TimelinePeriodNode);
   });
@@ -130,6 +143,18 @@ export function serializeTimeline(
     for (const p of periods) period(p, "    ");
   }
   return lines.join("\n") + "\n";
+}
+
+/** The file with the colours given to its sections, or to its periods where it has none. */
+export function withColours(code: string, nodes: AnyNode[]): string {
+  const { loose, sections } = writtenOrder(nodes);
+  const parts = sections.length ? sections.map((s) => s.section) : loose;
+  return laidColours(
+    code,
+    scaleAt,
+    parts.map((p) => p.data.own),
+    Math.max(0, ...parts.map((p) => p.data.among ?? 0)),
+  );
 }
 
 /** The id each node will have once written and read back; see the mindmap's. */

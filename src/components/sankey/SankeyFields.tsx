@@ -2,7 +2,9 @@ import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
 import { valueOf } from "../../model/sankey";
 import type { FlowEdge, SankeyNodeNode } from "../../model/types";
-import { valueText } from "../../render/sankey";
+import { nodeColour, valueText } from "../../render/sankey";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./sankeyCanvas.css";
 
 /** A value typed in, if it is one Mermaid draws: a number, not below zero. */
@@ -24,6 +26,7 @@ export function SankeyNodeFields({ node }: { node: SankeyNodeNode }) {
   const addSankeyFlow = useGraphStore((s) => s.addSankeyFlow);
   const removeSankey = useGraphStore((s) => s.removeSankey);
   const name = (id: string) => String(nodes.find((n) => n.id === id)?.data.label ?? id);
+  const theme = useCanvasTheme();
   const d = node.data;
   const touching = edges.filter((e) => e.source === node.id || e.target === node.id);
   const off = d.inflow > 0 && d.outflow > 0 && Math.abs(d.inflow - d.outflow) > 1e-9;
@@ -40,6 +43,11 @@ export function SankeyNodeFields({ node }: { node: SankeyNodeNode }) {
           }}
         />
       </label>
+      <PartColour
+        own={d.own}
+        drawn={nodeColour({ colour: d.colour }, theme)}
+        onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+      />
       <p className="skc-totals">
         {t("sk.inOut", { in: valueText(d.inflow), out: valueText(d.outflow) })}
         {off && (

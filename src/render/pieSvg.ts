@@ -26,8 +26,8 @@ export function pieMarkup(
       const d = node.data as PiSliceData;
       if (!d.path) continue;
       wedges.push(
-        `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${piColour(d.colour, theme)};stroke:${piRim(d.colour, theme)};stroke-width:2"/>` +
-          `<text x="${n(d.tx)}" y="${n(d.ty + 6)}" text-anchor="middle" font-size="17" ${font} style="fill:${onSlice(theme)}">${esc(d.share)}</text></g>`,
+        `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${piColour(d.colour, theme, d.own)};stroke:${piRim(d.colour, theme, d.own)};stroke-width:2"/>` +
+          `<text x="${n(d.tx)}" y="${n(d.ty + 6)}" text-anchor="middle" font-size="17" ${font} style="fill:${onSlice(theme, d.own)}">${esc(d.share)}</text></g>`,
       );
     }
     if (node.type === "pipicture") {
@@ -42,7 +42,7 @@ export function pieMarkup(
         );
       d.legend.forEach((l, k) =>
         rest.push(
-          `<rect x="${n(l.x)}" y="${n(l.y)}" width="${PI.legendBox}" height="${PI.legendBox}" style="fill:${piColour(k, theme)}"/>` +
+          `<rect x="${n(l.x)}" y="${n(l.y)}" width="${PI.legendBox}" height="${PI.legendBox}" style="fill:${piColour(k, theme, l.own)}"/>` +
             `<text x="${n(l.x + PI.legendBox + PI.legendGap)}" y="${n(l.y + PI.legendBox - PI.legendGap)}" font-size="17" ${font} style="fill:${c.text}">${esc(l.text)}</text>`,
         ),
       );

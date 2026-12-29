@@ -15,6 +15,7 @@ import {
   addRow,
   addSeries,
   axis,
+  coloursOf,
   moveRow,
   numberOf,
   plainNumber,
@@ -24,6 +25,7 @@ import {
   series,
   withCategory,
   withCell,
+  withColours,
   writeXy,
   type SeriesKind,
 } from "../xychart";
@@ -62,6 +64,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
     written.length === data.plots.length &&
     written.every((w, k) => w.series.type === data.plots[k].type);
   const named = axis(lines, "x").categories !== null;
+  const own = coloursOf(code, data.plots.length);
   const doc: XyDoc = { code };
   // How many values each row has drawn, to know a row deleted from one missing.
   const drawn: number[] = [];
@@ -88,6 +91,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         horizontal,
         editable,
         drawn,
+        own,
         doc,
       } satisfies XyPictureData & { doc: XyDoc },
     } as AnyNode,
@@ -102,6 +106,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
       row,
       series: plot.title,
       plot: k,
+      own: own[k],
       horizontal,
       pin: 0,
       rx: 0,
@@ -152,7 +157,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
       selectable: false,
       deletable: false,
       focusable: false,
-      data: { label: "", path: at.path, plot: k },
+      data: { label: "", path: at.path, plot: k, own: own[k] },
     } as AnyNode);
     at.points.forEach(([px, py], row) => {
       nodes.push({
@@ -195,7 +200,11 @@ function written(nodes: AnyNode[]): { code: string; drop: number[] } {
   for (const v of values) kept.set(v.row, (kept.get(v.row) ?? 0) + 1);
   const drop = picture.drawn.flatMap((count, r) => ((kept.get(r) ?? 0) < count ? [r] : []));
   for (const r of [...drop].reverse()) lines = removeRow(lines, r);
-  return { code: writeXy(lines), drop };
+  const code = writeXy(lines);
+  const own = picture.own ?? [];
+  const had = coloursOf(code, own.length);
+  const same = own.every((c, k) => c === had[k]);
+  return { code: same ? code : withColours(code, own), drop };
 }
 
 export function serialize(nodes: AnyNode[]): string {
@@ -206,16 +215,17 @@ export function canonicalIds(nodes: AnyNode[]): Map<string, string> {
   const doc = nodes.map((n) => n.data.doc as XyDoc | undefined).find(Boolean);
   const ids = new Map<string, string>();
   if (!doc) return ids;
-  const { drop } = written(nodes);
+  const { code, drop } = written(nodes);
   const lines = readXy(doc.code);
+  const now = series(readXy(code));
   const rows = rowCount(lines);
-  for (const { index } of series(lines)) {
+  series(lines).forEach(({ index }, k) => {
     let gone = 0;
     for (let r = 0; r < rows; r++) {
       if (drop.includes(r)) gone++;
-      else ids.set(xyId(index, r), xyId(index, r - gone));
+      else ids.set(xyId(index, r), xyId(now[k].index, r - gone));
     }
-  }
+  });
   return ids;
 }
 

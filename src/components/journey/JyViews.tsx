@@ -1,6 +1,7 @@
 import type { NodeProps } from "@xyflow/react";
 import type { JyFaceNode, JyPictureNode, JySectionNode, JyTaskNode } from "../../model/types";
 import { useCanvasTheme } from "../useDrawing";
+import { onSlice } from "../../render/paint";
 import { JY, jyActorColour, jyMouth, jySectionFill } from "../../render/journey";
 import { ByHand } from "../ByHand";
 import "./journeyCanvas.css";
@@ -64,9 +65,17 @@ export function JyPictureView({ id, data, width, height }: NodeProps<JyPictureNo
   );
 }
 
-function Lines({ lines, w, h }: { lines: string[]; w: number; h: number }) {
+function Lines({ lines, w, h, own }: { lines: string[]; w: number; h: number; own?: string }) {
+  const theme = useCanvasTheme();
   return (
-    <text x={w / 2} y={h / 2} textAnchor="middle" className="jyc-label" fontSize={JY.fontSize}>
+    <text
+      x={w / 2}
+      y={h / 2}
+      textAnchor="middle"
+      className="jyc-label"
+      fontSize={JY.fontSize}
+      style={own ? { fill: onSlice(theme, own) } : undefined}
+    >
       {lines.map((l, i) => (
         <tspan
           key={i}
@@ -92,9 +101,9 @@ export function JySectionView({ id, data, selected, width, height }: NodeProps<J
           width={w}
           height={h}
           rx={3}
-          fill={jySectionFill(data.fill, theme)}
+          fill={jySectionFill(data.fill, theme, data.own)}
         />
-        <Lines lines={data.lines} w={w} h={h} />
+        <Lines lines={data.lines} w={w} h={h} own={data.own} />
       </ByHand>
     </svg>
   );
@@ -114,7 +123,7 @@ export function JyTaskView({ id, data, selected }: NodeProps<JyTaskNode>) {
           width={JY.width}
           height={JY.height}
           rx={3}
-          fill={jySectionFill(data.fill, theme)}
+          fill={jySectionFill(data.fill, theme, data.own)}
         />
         {data.people.map((p, k) => (
           <circle
@@ -129,7 +138,7 @@ export function JyTaskView({ id, data, selected }: NodeProps<JyTaskNode>) {
           </circle>
         ))}
       </ByHand>
-      <Lines lines={data.lines} w={JY.width} h={JY.height} />
+      <Lines lines={data.lines} w={JY.width} h={JY.height} own={data.own} />
     </svg>
   );
 }

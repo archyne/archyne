@@ -33,8 +33,8 @@ export const JY_FONT = '"Segoe UI", system-ui, sans-serif';
 const FILLS = ["#191970", "#8B008B", "#4B0082", "#2F4F4F", "#800000", "#8B4513", "#00008B"];
 const ACTORS = ["#8FBC8F", "#7CFC00", "#00FFFF", "#20B2AA", "#B0E0E6", "#FFFFE0"];
 
-export const jySectionFill = (k: number, paint: Paint) =>
-  nth(k, themeOf(paint)?.slices ?? FILLS);
+export const jySectionFill = (k: number, paint: Paint, own?: string) =>
+  own ?? nth(k, themeOf(paint)?.slices ?? FILLS);
 export const jyActorColour = (k: number) => nth(k, ACTORS);
 
 /** Width of `text` at the task font, by character count. */

@@ -18,6 +18,7 @@ import {
   withSlice,
   writePie,
 } from "../pie";
+import { colourAt, pieAt, withColourAt } from "../partColours";
 import { PI, pieLegend, pieSlices } from "../../render/pie";
 
 export interface PiDoc {
@@ -25,6 +26,12 @@ export interface PiDoc {
 }
 
 export const piId = (line: number) => `pi${line}`;
+
+/** The id of the `k`th slice of a file: the colours written over it move its lines. */
+const idAt = (code: string, k: number): string | null => {
+  const found = slices(readPie(code))[k];
+  return found ? piId(found.index) : null;
+};
 
 interface PieDb {
   getSections(): Map<string, number>;
@@ -46,6 +53,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
     d.getConfig?.().donutHole ?? 0,
   );
   const showData = Boolean(d.getShowData?.());
+  const own = sections.map((_, k) => colourAt(code, pieAt, k));
   const nodes: AnyNode[] = [
     {
       id: "pi-picture",
@@ -65,6 +73,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         legend: pieLegend(sections.length).map((p, k) => ({
           ...p,
           text: showData ? `${sections[k][0]} [${sections[k][1]}]` : sections[k][0],
+          own: own[k],
         })),
         doc,
       },
@@ -87,6 +96,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         value,
         line,
         colour: k,
+        own: own[k],
         path: wedge?.path ?? "",
         tx: wedge?.tx ?? 0,
         ty: wedge?.ty ?? 0,
@@ -125,7 +135,15 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
       .filter((s) => !byLine.has(s.index))
       .map((s) => s.index),
   );
-  return { code: writePie(lines.filter((_, i) => !drop.has(i))), drop };
+  let code = writePie(lines.filter((_, i) => !drop.has(i)));
+  // The colours picked, each where its slice stands now.
+  slices(lines)
+    .filter((s) => !drop.has(s.index))
+    .forEach((s, k) => {
+      const own = byLine.get(s.index)!.data.own as string | undefined;
+      if (own !== colourAt(code, pieAt, k)) code = withColourAt(code, pieAt, k, own ?? null);
+    });
+  return { code, drop };
 }
 
 export function serialize(nodes: AnyNode[]): string {
@@ -136,12 +154,11 @@ export function canonicalIds(nodes: AnyNode[]): Map<string, string> {
   const doc = nodes.map((n) => n.data.doc as PiDoc | undefined).find(Boolean);
   const ids = new Map<string, string>();
   if (!doc) return ids;
-  const { drop } = written(nodes);
-  let gone = 0;
-  readPie(doc.code).forEach((_, i) => {
-    if (drop.has(i)) gone++;
-    else ids.set(piId(i), piId(i - gone));
-  });
+  const { code, drop } = written(nodes);
+  const now = slices(readPie(code));
+  slices(readPie(doc.code))
+    .filter((s) => !drop.has(s.index))
+    .forEach((s, k) => ids.set(piId(s.index), piId(now[k].index)));
   return ids;
 }
 
@@ -159,7 +176,8 @@ function fresh(code: string): string {
 export function add(code: string, picked: AnyNode | null, _what: string): FamilyEdit | null {
   const lines = readPie(code);
   const at = lineOf(picked) ?? slices(lines).at(-1)?.index ?? lines.length - 1;
-  return { code: writePie(addSlice(lines, at, fresh(code))), select: piId(at + 1) };
+  const next = writePie(addSlice(lines, at, fresh(code)));
+  return { code: next, select: idAt(next, slices(lines).filter((s) => s.index <= at).length) };
 }
 
 export function move(code: string, picked: AnyNode, delta: -1 | 1): FamilyEdit | null {
@@ -167,9 +185,10 @@ export function move(code: string, picked: AnyNode, delta: -1 | 1): FamilyEdit |
   if (line === null) return null;
   const lines = readPie(code);
   const order = slices(lines).map((s) => s.index);
-  const other = order[order.indexOf(line) + delta];
-  if (other === undefined) return null;
-  return { code: writePie(moveSlice(lines, line, delta)), select: piId(other) };
+  const to = order.indexOf(line) + delta;
+  if (order[to] === undefined) return null;
+  const next = writePie(moveSlice(lines, line, delta));
+  return { code: next, select: idAt(next, to) };
 }
 
 /** A slice's value, rewritten in its line. */

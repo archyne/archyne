@@ -2,6 +2,9 @@ import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
 import { sizeOf, withArea } from "../../model/kinds/venn";
 import type { VnAreaNode } from "../../model/types";
+import { vnColour } from "../../render/venn";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 
 /**
  * A set or a union in the inspector: its label, its size (the layout's
@@ -14,6 +17,7 @@ export function VnAreaFields({ node }: { node: VnAreaNode }) {
   const docApply = useGraphStore((s) => s.docApply);
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const onNodesChange = useGraphStore((s) => s.onNodesChange);
+  const paint = useCanvasTheme();
   const d = node.data;
   if (d.line < 0) return <p className="fam-hint">{t("venn.readOnly")}</p>;
   const size = sizeOf(code, d.line) ?? "";
@@ -49,6 +53,11 @@ export function VnAreaFields({ node }: { node: VnAreaNode }) {
       {node.type === "vnunion" && (
         <p className="fam-hint">{t("venn.of", { sets: d.sets.join(", ") })}</p>
       )}
+      <PartColour
+        own={d.own}
+        drawn={d.colour || vnColour(d.hue, paint)}
+        onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+      />
       <div className="mm-actions">
         <button
           type="button"

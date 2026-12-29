@@ -58,7 +58,7 @@ export function radarMarkup(
       d.legend.forEach((label, k) => {
         const y = RD_LEGEND.y + k * RD.legendRow;
         front.push(
-          `<rect x="${n(RD_LEGEND.x)}" y="${n(y)}" width="${RD.legendBox}" height="${RD.legendBox}" style="fill:${rdColour(k, theme)};fill-opacity:0.5;stroke:${rdColour(k, theme)}"/>`,
+          `<rect x="${n(RD_LEGEND.x)}" y="${n(y)}" width="${RD.legendBox}" height="${RD.legendBox}" style="fill:${rdColour(k, theme, d.own?.[k])};fill-opacity:0.5;stroke:${rdColour(k, theme, d.own?.[k])}"/>`,
           text(RD_LEGEND.x + 16, y, 12, `dominant-baseline="hanging"`, label),
         );
       });
@@ -68,7 +68,7 @@ export function radarMarkup(
       const d = node.data as RdCurveData;
       if (d.path)
         shapes.push(
-          `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${rdColour(d.curve, theme)};fill-opacity:0.5;stroke:${rdColour(d.curve, theme)};stroke-width:2"/></g>`,
+          `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${rdColour(d.curve, theme, d.own)};fill-opacity:0.5;stroke:${rdColour(d.curve, theme, d.own)};stroke-width:2"/></g>`,
         );
     }
   }

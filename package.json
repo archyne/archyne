@@ -87,6 +87,7 @@
     "test:e2e:share": "tsx tests/e2e-share.mts",
     "test:e2e:history": "tsx tests/e2e-history.mts",
     "test:e2e:themes": "tsx tests/e2e-themes.mts",
+    "test:e2e:part-colours": "tsx tests/e2e-part-colours.mts",
     "test:e2e:projects": "tsx tests/e2e-projects.mts",
     "test:e2e:rich-labels": "tsx tests/e2e-rich-labels.mts",
     "test:e2e:mindmap": "tsx tests/e2e-mindmap.mts",

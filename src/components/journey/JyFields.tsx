@@ -1,10 +1,30 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
-import { add, jyId, move, withScore } from "../../model/kinds/journey";
-import { readJourney, withTask, writeJourney } from "../../model/journey";
+import { add, jyId, move, withScore, type JyDoc } from "../../model/kinds/journey";
+import { readJourney, tasksBySection, withTask, writeJourney } from "../../model/journey";
+import { FILLS } from "../../model/partColours";
 import type { JyFaceNode, JySectionNode, JyTaskNode } from "../../model/types";
+import { jySectionFill } from "../../render/journey";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 
 const SCORES = ["1", "2", "3", "4", "5"] as const;
+
+/** A section's colour, on the section or on a task that is in none. */
+function Fill({ node }: { node: JySectionNode | JyTaskNode }) {
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const { fill, own } = node.data;
+  // Mermaid has colours for so many sections, and starts over.
+  if (fill >= FILLS) return null;
+  return (
+    <PartColour
+      own={own}
+      drawn={jySectionFill(fill, paint)}
+      onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+    />
+  );
+}
 
 /** A task — picked by its box or its face — in the inspector: its name, how it went, its actors. */
 export function JyTaskFields({ node }: { node: JyTaskNode | JyFaceNode }) {
@@ -15,8 +35,12 @@ export function JyTaskFields({ node }: { node: JyTaskNode | JyFaceNode }) {
   const d = node.data;
   if (!d.editable) return <p className="fam-hint">{t("jyc.readOnly")}</p>;
   const lines = readJourney(code);
-  const task = lines[d.line];
+  // The file it was read from: see `XyValueFields`.
+  const read = readJourney((d.doc as JyDoc).code);
+  const task = read[d.line];
   if (task?.kind !== "task") return null;
+  const [first] = tasksBySection(read);
+  const loose = first.section < 0 && first.tasks.includes(d.line);
   const back = move(code, node, -1);
   const on = move(code, node, 1);
   const patch = (p: { name?: string; actors?: string[] }) =>
@@ -68,6 +92,7 @@ export function JyTaskFields({ node }: { node: JyTaskNode | JyFaceNode }) {
           }}
         />
       </label>
+      {node.type === "jytask" && loose && <Fill node={node} />}
       <div className="mm-actions">
         <button
           type="button"
@@ -120,6 +145,7 @@ export function JySectionFields({ node }: { node: JySectionNode }) {
           }}
         />
       </label>
+      <Fill node={node} />
       <div className="mm-actions">
         <button
           type="button"

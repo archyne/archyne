@@ -19,11 +19,13 @@ import {
   addTop,
   flatten,
   moveNode,
+  nodeFill,
   readTreemap,
   removeNode,
   title,
   tree,
   withNode,
+  withNodeFill,
   writeTreemap,
   type TreeNode,
 } from "../treemap";
@@ -131,6 +133,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         size: section ? 12 : fitted(n.node.name, w, h),
         showValues,
         cls: n.node.cls ?? "",
+        own: nodeFill(lines, n.node.cls),
         doc,
       } satisfies TmBoxData & { doc: TmDoc },
     } as AnyNode);
@@ -149,6 +152,7 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
       n.type === "tmsection" || n.type === "tmleaf" ? [[Number(n.data.line), n] as const] : [],
     ),
   );
+  const drop = new Set<number>();
   for (const t of flatten(tree(lines))) {
     const n = byLine.get(t.index);
     const name =
@@ -157,9 +161,14 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
         .replace(/[\r\n]+/g, " ")
         .trim();
     if (name && name !== t.node.name) lines = withNode(lines, t.index, { name });
+    const own = (n?.data as TmBoxData | undefined)?.own;
+    if (n && own !== nodeFill(lines, t.node.cls)) {
+      const filled = withNodeFill(lines, t.index, own);
+      lines = filled.lines;
+      if (filled.gone !== undefined) drop.add(filled.gone);
+    }
   }
   // A node gone takes what it holds: those lines go whatever is left of them.
-  const drop = new Set<number>();
   const walk = (t: TreeNode, gone: boolean) => {
     const out = gone || !byLine.has(t.index);
     if (out) drop.add(t.index);

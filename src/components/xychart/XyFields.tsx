@@ -1,8 +1,11 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
-import { move, withValue } from "../../model/kinds/xychart";
+import { move, withValue, type XyDoc } from "../../model/kinds/xychart";
 import { readXy, withSeries, writeXy, type SeriesKind } from "../../model/xychart";
-import type { XyBarNode, XyPointNode } from "../../model/types";
+import type { XyBarNode, XyPictureData, XyPointNode } from "../../model/types";
+import { xyColour } from "../../render/xychart";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 
 /**
  * A bar or a point in the inspector: its category, its value as written,
@@ -14,10 +17,14 @@ export function XyValueFields({ node }: { node: XyBarNode | XyPointNode }) {
   const docApply = useGraphStore((s) => s.docApply);
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const onNodesChange = useGraphStore((s) => s.onNodesChange);
+  const picture = useGraphStore((s) => s.nodes.find((n) => n.type === "xypicture"));
+  const paint = useCanvasTheme();
   const d = node.data;
   if (!d.editable) return <p className="fam-hint">{t("xyc.readOnly")}</p>;
   const lines = readXy(code);
-  const s = lines[d.line];
+  // The file it was read from: a colour being picked moves the lines of the
+  // file before the chart is read again, and the picker must not go meanwhile.
+  const s = readXy((d.doc as XyDoc).code)[d.line];
   if (s?.kind !== "series") return null;
   const value = s.values[d.row] ?? String(d.value);
   const name = s.name || t("xy.seriesN", { n: String(d.plot + 1) });
@@ -74,6 +81,17 @@ export function XyValueFields({ node }: { node: XyBarNode | XyPointNode }) {
           <option value="line">{t("xy.line")}</option>
         </select>
       </label>
+      {picture && (
+        <PartColour
+          own={d.own}
+          drawn={xyColour(d.plot, paint)}
+          onPick={(colour, gesture) => {
+            const own = [...((picture.data as XyPictureData).own ?? [])];
+            own[d.plot] = colour;
+            updateNodeData(picture.id, { own }, gesture);
+          }}
+        />
+      )}
       <div className="mm-actions">
         <button
           type="button"

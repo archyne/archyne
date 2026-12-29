@@ -72,7 +72,7 @@
   position: absolute;
   inset: 6px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--qd, var(--accent));
   border: 2px solid var(--panel);
 }
 
@@ -154,7 +154,7 @@
 
 .qd-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 56px 56px auto;
+  grid-template-columns: auto minmax(0, 1fr) 52px 52px auto;
   gap: 4px;
   align-items: center;
   padding: 2px;

@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
-import { useThemeStore } from "../../theme";
-import { branchColours } from "../../render/mindmap";
+import { PLACES } from "../../model/partColours";
+import { rdCurveId } from "../../model/kinds/radar";
+import type { RdCurveNode } from "../../model/types";
+import { rdColour } from "../../render/radar";
 import {
   addAxis,
   addCurve,
@@ -23,6 +25,8 @@ import {
   writeRadar,
   type RadarLine,
 } from "../../model/radar";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./radar.css";
 
 const SIZE = 260;
@@ -51,7 +55,9 @@ function round(value: number, step: number): string {
  */
 export function RadarEditor() {
   const t = useT();
-  const theme = useThemeStore((s) => s.resolved);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const nodes = useGraphStore((s) => s.nodes);
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
   const lines = useMemo(() => readRadar(code), [code]);
@@ -70,7 +76,9 @@ export function RadarEditor() {
   const polygon = option(lines, "graticule") === "polygon";
   const curve = Math.min(active, Math.max(0, allCurves.length - 1));
   const table = parseTable(pasted);
-  const colour = (k: number) => branchColours(k, theme).line;
+  const drawn = (k: number) =>
+    nodes.find((n): n is RdCurveNode => n.type === "rdcurve" && n.data.curve === k);
+  const colour = (k: number) => rdColour(k, paint, drawn(k)?.data.own);
   const axisName = (i: number) => allAxes[i]?.label ?? allAxes[i]?.id ?? "";
   const curveName = (k: number) => allCurves[k]?.label ?? allCurves[k]?.id ?? "";
 
@@ -252,11 +260,22 @@ export function RadarEditor() {
               {allCurves.map((c, k) => (
                 <th key={`${k}-${c.id}-${c.label ?? ""}`} scope="col">
                   <div className="rd-curve-head">
-                    <span
-                      className="rd-swatch"
-                      style={{ background: colour(k) }}
-                      aria-hidden="true"
-                    />
+                    {k < PLACES && drawn(k)?.data.editable ? (
+                      <RowColour
+                        name={curveName(k)}
+                        own={drawn(k)!.data.own}
+                        drawn={rdColour(k, paint)}
+                        onPick={(own, gesture) =>
+                          updateNodeData(rdCurveId(k), { own }, gesture)
+                        }
+                      />
+                    ) : (
+                      <span
+                        className="rd-swatch"
+                        style={{ background: colour(k) }}
+                        aria-hidden="true"
+                      />
+                    )}
                     <input
                       aria-label={t("rd.curveName", { n: k + 1 })}
                       defaultValue={c.label ?? c.id}

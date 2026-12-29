@@ -17,6 +17,10 @@ import {
   writeSankey,
   type SankeyLine,
 } from "../../model/sankey";
+import type { SankeyNodeNode } from "../../model/types";
+import { nodeColour } from "../../render/sankey";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./sankey.css";
 
 /**
@@ -37,6 +41,9 @@ export function SankeyEditor() {
   const locale = useI18n((s) => s.locale);
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const bars = useGraphStore((s) => s.nodes);
   const lines = useMemo(() => readSankey(code), [code]);
   const [pasting, setPasting] = useState(false);
   const [pasted, setPasted] = useState("");
@@ -222,8 +229,19 @@ export function SankeyEditor() {
         {all.map((n) => {
           // In and out differ only where both are drawn: a node in the middle.
           const off = n.in > 0 && n.out > 0 && Math.abs(n.in - n.out) > 1e-9;
+          const bar = bars.find(
+            (b): b is SankeyNodeNode => b.type === "sknode" && b.data.label === n.name,
+          );
           return (
             <li key={n.name} className={`sk-node${off ? " off" : ""}`}>
+              {bar && (
+                <RowColour
+                  name={n.name}
+                  own={bar.data.own}
+                  drawn={nodeColour({ colour: bar.data.colour }, paint)}
+                  onPick={(own, gesture) => updateNodeData(bar.id, { own }, gesture)}
+                />
+              )}
               <input
                 key={`n-${n.name}`}
                 aria-label={t("sk.nodeName", { name: n.name })}
