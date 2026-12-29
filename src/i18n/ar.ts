@@ -213,6 +213,7 @@ export const messages: Messages = {
   "canvas.label": "لوحة المخطط",
   "canvas.toolSelect": "تحديد — انقر للتبديل إلى اليد (V / H)",
   "canvas.toolPan": "اليد — انقر للتبديل إلى التحديد (V / H، أو اضغط مع الاستمرار على المسافة)",
+  "canvas.addNext": "إضافة العقدة التالية",
   "canvas.arranging": "جارٍ ترتيب المخطط…",
   "canvas.brokenTitle": "يتعذّر رسم هذا المخطط",
   "canvas.brokenBody":

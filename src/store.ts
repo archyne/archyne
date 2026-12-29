@@ -257,6 +257,7 @@ export { absoluteBoxes } from "./boxes";
 // past the workspace. Re-exported so the callers here keep working.
 export { annotateParallel, placeNodes, withStoredLooks } from "./graph";
 import { absoluteBoxes, boxOf, type Box } from "./boxes";
+import type { NextLink } from "./nextNode";
 import { annotateParallel, placeNodes, withStoredLooks } from "./graph";
 import { cornersAfterMove } from "./reconnect";
 import { t } from "./i18n";
@@ -1029,7 +1030,11 @@ export interface GraphState {
    * and rewrite the document each time. The gesture ends here instead.
    */
   commitWaypoints: () => void;
-  addNode: (seed: NodeSeed, position: { x: number; y: number }) => void;
+  /**
+   * `next` joins it to a node already there, in the same step of undo:
+   * see `nextNode.ts`.
+   */
+  addNode: (seed: NodeSeed, position: { x: number; y: number }, next?: NextLink) => void;
   /**
    * Mindmap: a new node under `parentId` (the selected node, else the root,
    * when not given), or straight after `afterId` as its sibling. Selected,
@@ -2545,8 +2550,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
       patchWaypointList(edgeId, () => []);
     },
 
-    addNode: (seed, position) => {
+    addNode: (seed, position, next) => {
       const { direction } = get();
+      const put = (node: AnyNode) => {
+        const nodes = [...get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode), node];
+        if (!next) {
+          set({ nodes });
+          regenerate();
+          return;
+        }
+        set({ nodes: next.place(nodes, node) });
+        get().onConnect({ target: node.id, ...next });
+      };
       if (seed.type === "mindmap") {
         if (get().kind === "mindmap") get().addMindmapNode({ shape: seed.shape });
         return;
@@ -2593,10 +2608,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           height: size.height,
           style: { ...size },
         } as AnyNode;
-        set({
-          nodes: [...get().nodes.map((n) => ({ ...n, selected: false }) as AnyNode), sized],
-        });
-        regenerate();
+        put(sized);
         return;
       }
       if (seed.type === "blblock" || seed.type === "blgroup") {
@@ -2802,8 +2814,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
         node = { ...node, data: { ...node.data, label: node.id } } as AnyNode;
       }
       node.selected = true;
-      set({ nodes: [...get().nodes.map((n) => ({ ...n, selected: false })), node] });
-      regenerate();
+      put(node);
     },
 
     addMindmapNode: (opts = {}) => {

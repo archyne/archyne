@@ -210,6 +210,7 @@ export const messages: Messages = {
   "canvas.label": "図のキャンバス",
   "canvas.toolSelect": "選択 — クリックで手のひら (V / H)",
   "canvas.toolPan": "手のひら — クリックで選択 (V / H、または Space を押したまま)",
+  "canvas.addNext": "次のノードを追加",
   "canvas.arranging": "図を整列しています…",
   "canvas.brokenTitle": "この図は描画できません",
   "canvas.brokenBody":

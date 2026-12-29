@@ -209,6 +209,7 @@ export const messages: Messages = {
   "canvas.label": "图表画布",
   "canvas.toolSelect": "选择 — 点击切换为抓手 (V / H)",
   "canvas.toolPan": "抓手 — 点击切换为选择 (V / H，或按住空格键)",
+  "canvas.addNext": "添加下一个节点",
   "canvas.arranging": "正在排列图表…",
   "canvas.brokenTitle": "无法绘制此图表",
   "canvas.brokenBody": "Mermaid 源码无法解析。侧边栏的 Mermaid 标签页会指出位置。",

@@ -216,6 +216,7 @@ export const en = {
   "canvas.label": "Diagram canvas",
   "canvas.toolSelect": "Selection — click for the hand (V / H)",
   "canvas.toolPan": "Hand — click for selection (V / H, or hold Space)",
+  "canvas.addNext": "Add the next node",
   "canvas.arranging": "Arranging the diagram…",
   "canvas.brokenTitle": "This diagram cannot be drawn",
   "canvas.brokenBody":

@@ -239,7 +239,13 @@ export default function App() {
         return;
       }
 
-      if (!(e.ctrlKey || e.metaKey)) return;
+      if (!(e.ctrlKey || e.metaKey)) {
+        if (e.shiftKey && e.key.startsWith("Arrow") && !el.closest?.(".modal")) {
+          e.preventDefault();
+          void import("./nextNode").then((m) => m.addNextByKey(e.key));
+        }
+        return;
+      }
       const key = e.key.toLowerCase();
       if (key === "z" && !e.shiftKey) {
         e.preventDefault();

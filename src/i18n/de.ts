@@ -211,6 +211,7 @@ export const messages: Messages = {
   "canvas.label": "Diagrammfläche",
   "canvas.toolSelect": "Auswahl — klicken für die Hand (V / H)",
   "canvas.toolPan": "Hand — klicken für die Auswahl (V / H, oder Leertaste halten)",
+  "canvas.addNext": "Nächsten Knoten hinzufügen",
   "canvas.arranging": "Das Diagramm wird angeordnet…",
   "canvas.brokenTitle": "Dieses Diagramm lässt sich nicht zeichnen",
   "canvas.brokenBody":

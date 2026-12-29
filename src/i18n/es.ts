@@ -211,6 +211,7 @@ export const messages: Messages = {
   "canvas.label": "Lienzo del diagrama",
   "canvas.toolSelect": "Selección — clic para la mano (V / H)",
   "canvas.toolPan": "Mano — clic para la selección (V / H, o mantén Espacio)",
+  "canvas.addNext": "Añadir el nodo siguiente",
   "canvas.arranging": "Ordenando el diagrama…",
   "canvas.brokenTitle": "Este diagrama no se puede dibujar",
   "canvas.brokenBody":

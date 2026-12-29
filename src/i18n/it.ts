@@ -212,6 +212,7 @@ export const messages: Messages = {
   "canvas.label": "Area di disegno",
   "canvas.toolSelect": "Selezione — clic per la mano (V / H)",
   "canvas.toolPan": "Mano — clic per la selezione (V / H, o tieni premuto Spazio)",
+  "canvas.addNext": "Aggiungi il nodo successivo",
   "canvas.arranging": "Disposizione in corso…",
   "canvas.brokenTitle": "Questo diagramma non si può disegnare",
   "canvas.brokenBody":
