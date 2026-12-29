@@ -397,7 +397,9 @@ async function parseDiagramLocked(
   if (/\b(click|link)\s/i.test(code)) {
     nodes = (await import("./clicks")).withClicks(code, kind, nodes);
   }
-  const edges = parsed.edges.map((e) => presentEdge(kind, e, parsed.classDefs));
+  const edges = numberSteps(parsed.edges, parsed.c4Flavor).map((e) =>
+    presentEdge(kind, e, parsed.classDefs),
+  );
   return {
     kind,
     direction,
@@ -425,6 +427,21 @@ export interface SerializeDiagramOptions {
   accTitle?: string;
   accDescr?: string;
   items?: SeqItem[];
+}
+
+/**
+ * The relationships of a C4 dynamic diagram with the number each has. They are
+ * steps, and Mermaid numbers them by the order they are written in; every other
+ * C4 diagram has none. The same list comes back when nothing has changed.
+ */
+export function numberSteps(edges: FlowEdge[], flavor: string | undefined): FlowEdge[] {
+  if (flavor !== "C4Dynamic") return edges;
+  const numbered = edges.map((e, i) =>
+    e.data?.c4 && e.data.c4.step !== i + 1
+      ? { ...e, data: { ...e.data, c4: { ...e.data.c4, step: i + 1 } } }
+      : e,
+  );
+  return numbered.some((e, i) => e !== edges[i]) ? numbered : edges;
 }
 
 export function serializeDiagram({
@@ -742,7 +759,10 @@ export function presentEdge(kind: DiagramKind, e: FlowEdge, classDefs?: ClassDef
   if (kind === "c4" && d.c4) {
     return {
       ...base,
-      label: d.c4.techn ? `${d.label} [${d.c4.techn}]` : d.label || undefined,
+      label:
+        [d.c4.step ? `${d.c4.step}:` : "", d.label ?? "", d.c4.techn ? `[${d.c4.techn}]` : ""]
+          .filter(Boolean)
+          .join(" ") || undefined,
       style: { stroke: pal.stroke, strokeWidth: 1.5, strokeDasharray: "6 4" },
       markerEnd: { type: ARROW_CLOSED, width: 18, height: 18, color: pal.stroke },
       ...(d.c4.relType === "birel"

@@ -24,7 +24,7 @@ function fileArg(argv) {
   // picking up any stray XML on the command line would be a surprise. A
   // draw.io file named `.xml` can still be opened from the dialog.
   const openable =
-    /\.(mmd|mermaid|drawio|vsdx|dot|gv|sql|ddl|excalidraw|puml|plantuml|iuml|wsd)$/i;
+    /\.(mmd|mermaid|drawio|vsdx|dot|gv|sql|ddl|excalidraw|puml|plantuml|iuml|wsd|d2|dsl)$/i;
   return argv.find((a) => openable.test(a) && fs.existsSync(a));
 }
 
@@ -55,6 +55,8 @@ const IMPORTABLE = [
   "plantuml",
   "iuml",
   "wsd",
+  "d2",
+  "dsl",
   "md",
   "markdown",
   "mdx",
@@ -76,6 +78,8 @@ const IMPORT_FILTERS = [
   { name: "SQL schema", extensions: ["sql", "ddl"] },
   { name: "PlantUML sequence", extensions: ["puml", "plantuml", "iuml", "wsd"] },
   { name: "Excalidraw scene", extensions: ["excalidraw"] },
+  { name: "D2 diagram", extensions: ["d2"] },
+  { name: "Structurizr workspace", extensions: ["dsl"] },
   { name: "Markdown with Mermaid diagrams", extensions: ["md", "markdown", "mdx"] },
   { name: "ZIP of Mermaid files", extensions: ["zip"] },
   { name: "All files", extensions: ["*"] },

@@ -104,6 +104,18 @@ export function isLucid(content: string): boolean {
   }
 }
 
+/**
+ * A Structurizr workspace: the block it opens with, after its comments and
+ * constants. Only there — `WORKSPACE {` further down is an entity of a
+ * Mermaid ER diagram.
+ */
+export function isStructurizr(content: string): boolean {
+  const head = content
+    .slice(0, 4096)
+    .replace(/^(?:\s|(?:\/\/|#|!)[^\n]*\n?|\/\*[\s\S]*?\*\/)*/, "");
+  return /^workspace\b[^\n{]*\{/i.test(head);
+}
+
 /** What a conversion did, for the message shown afterwards. */
 export interface ImportSummary {
   format:
@@ -114,6 +126,8 @@ export interface ImportSummary {
     | "plantuml"
     | "vsdx"
     | "lucid"
+    | "d2"
+    | "structurizr"
     | "markdown"
     | "zip";
   nodes: number;
@@ -138,8 +152,8 @@ export interface ImportSummary {
   choices: DiagramKind[];
   /**
    * Which page of a multi-page file came across, as an index. Set by the
-   * formats whose pages can be chosen between — draw.io, Visio, Lucid, and
-   * the collections, Markdown and a zip of `.mmd` files — and left unset by
+   * formats whose pages can be chosen between — draw.io, Visio, Lucid,
+   * D2 with its boards, Structurizr with its views, and the collections, Markdown and a zip of `.mmd` files — and left unset by
    * the rest, which convert the first.
    */
   page?: number;
@@ -191,7 +205,7 @@ export async function openAsMermaid(
 
   const converted = file.bytes
     ? await convertBinary(file.bytes, page)
-    : await convert(file.content, as, page);
+    : ((await convertByName(file, as, page)) ?? (await convert(file.content, as, page)));
   if (!converted) return { file, imported: null, source: file };
 
   // The pictures it points at on the web, brought in as data where the
@@ -204,7 +218,7 @@ export async function openAsMermaid(
   }
 
   const FOREIGN =
-    /\.(drawio\.xml|drawio|xml|vsdx|lucid|json|gv|dot|sql|ddl|excalidraw|puml|plantuml|iuml|wsd|md|markdown|mdx|zip)$/i;
+    /\.(drawio\.xml|drawio|xml|vsdx|lucid|json|gv|dot|sql|ddl|excalidraw|puml|plantuml|iuml|wsd|d2|dsl|md|markdown|mdx|zip|txt)$/i;
   return {
     file: {
       name: `${file.name.replace(FOREIGN, "")}.mmd`,
@@ -272,6 +286,40 @@ async function convertBinary(
       pages: result.pages,
       page: result.page,
       dropped: result.dropped,
+    },
+  };
+}
+
+/**
+ * The two that are told by their names. D2 has nothing to go by inside: a file
+ * of it can be `a -> b` and no more. And a part of a workspace, or one of
+ * nothing but includes, is Structurizr's all the same, and is refused as that.
+ */
+async function convertByName(
+  file: PickedFile,
+  as?: DiagramKind,
+  page?: number,
+): Promise<{ code: string; summary: ImportSummary } | null> {
+  const structurizr = /\.dsl$/i.test(file.name) || isStructurizr(file.content);
+  if (!structurizr && !/\.d2$/i.test(file.name)) return null;
+  const { families, code, ...result } = structurizr
+    ? (await import("./model/fromStructurizr")).structurizrToMermaid(
+        file.content,
+        as === "c4" || as === "sequence" ? as : undefined,
+        page,
+      )
+    : (await import("./model/fromD2")).d2ToMermaid(
+        file.content,
+        as === "flowchart" || as === "sequence" || as === "er" || as === "class"
+          ? as
+          : undefined,
+        page,
+      );
+  return {
+    code,
+    summary: {
+      ...{ format: structurizr ? "structurizr" : "d2", choices: families },
+      ...result,
     },
   };
 }

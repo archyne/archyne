@@ -112,6 +112,8 @@ const IMPORT_TYPES = [
         ".plantuml",
         ".iuml",
         ".wsd",
+        ".d2",
+        ".dsl",
       ],
       // Every Mermaid diagram in a document, one tab each.
       "text/markdown": [".md", ".markdown", ".mdx"],

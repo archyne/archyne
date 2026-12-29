@@ -45,7 +45,7 @@ function PanelIcon({ side, shown }: { side: "start" | "end"; shown: boolean }) {
 /** What the fallback `<input type=file>` offers, per action. */
 const MERMAID_ACCEPT = ".mmd,.mermaid,.txt,.md";
 const IMPORT_ACCEPT =
-  ".drawio,.xml,.vsdx,.lucid,.dot,.gv,.sql,.ddl,.excalidraw,.puml,.plantuml,.iuml,.wsd,.md,.markdown,.mdx,.zip";
+  ".drawio,.xml,.vsdx,.lucid,.dot,.gv,.sql,.ddl,.excalidraw,.puml,.plantuml,.iuml,.wsd,.d2,.dsl,.md,.markdown,.mdx,.zip";
 
 /** Diagram kinds in menu order; labels come from the catalogue. */
 const KINDS: DiagramKind[] = [

@@ -7,6 +7,7 @@ import {
   isLucid,
   isPlantuml,
   isSql,
+  isStructurizr,
   openAsMermaid,
 } from "./importFile";
 import type { PickedFile } from "./files";
@@ -322,6 +323,64 @@ describe("opening a Lucid document", () => {
     const bytes = zipSync({ "hello.xml": strToU8("<a/>") });
     const file: PickedFile = { name: "x.vsdx", content: "", path: null, handle: null, bytes };
     await expect(openAsMermaid(file)).rejects.toThrow(/no Visio drawing/);
+  });
+});
+
+describe("opening D2 and Structurizr", () => {
+  const WORKSPACE = `// ours
+!const NAME "S"
+workspace "W" {
+  model {
+    s = softwareSystem "\${NAME}"
+    u = person "U"
+    u -> s "uses"
+  }
+}`;
+
+  it("knows D2 by its name, there being nothing else to go by", async () => {
+    const { file, imported } = await openAsMermaid(picked("flow.d2", "a -> b -> c"));
+    expect(file).toMatchObject({ name: "flow.mmd", path: null });
+    expect(imported).toMatchObject({
+      format: "d2",
+      nodes: 3,
+      edges: 2,
+      choices: ["flowchart"],
+    });
+    expect((await openAsMermaid(picked("flow.txt", "a -> b"))).imported).toBeNull();
+  });
+
+  it("reads D2 as it is asked to, when that is something it can be", async () => {
+    const chat = "shape: sequence_diagram\na -> b: hi";
+    const { imported, file } = await openAsMermaid(picked("chat.d2", chat));
+    expect(imported?.choices).toEqual(["sequence", "flowchart"]);
+    expect(file.content).toMatch(/^sequenceDiagram/);
+    const drawn = await openAsMermaid(picked("chat.d2", chat), "flowchart");
+    expect(drawn.file.content).toMatch(/^flowchart/);
+  });
+
+  it("is not misled by a Mermaid block quoted in a D2 one", async () => {
+    const quoted = "a: |md\n  ```mermaid\n  flowchart TD\n  ```\n|\n";
+    expect((await openAsMermaid(picked("a.d2", quoted))).imported?.format).toBe("d2");
+  });
+
+  it("knows a workspace by its name or by how it opens", async () => {
+    for (const name of ["shop.dsl", "shop.txt"]) {
+      const { file, imported } = await openAsMermaid(picked(name, WORKSPACE), undefined, 1);
+      expect(file.name).toBe("shop.mmd");
+      expect(file.content).toContain("title System Context – S");
+      expect(imported).toMatchObject({ format: "structurizr", page: 1, choices: ["c4"] });
+    }
+  });
+
+  it("leaves an entity called workspace to Mermaid", () => {
+    expect(isStructurizr(WORKSPACE)).toBe(true);
+    expect(isStructurizr("erDiagram\n  WORKSPACE {\n    int id\n  }")).toBe(false);
+  });
+
+  it("refuses a part of a workspace as Structurizr", async () => {
+    await expect(openAsMermaid(picked("people.dsl", 'person "A"'))).rejects.toThrow(
+      /no workspace/,
+    );
   });
 });
 

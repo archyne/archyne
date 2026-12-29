@@ -386,6 +386,67 @@ try {
     await page.locator(".react-flow").screenshot({ path: `${PREFIX}-plantuml.png` });
   }
 
+  console.log("\nD2");
+  {
+    const { state, code, file } = await open(page, "shop.d2", "shop.mmd");
+    const has = (needle: string) => code.includes(needle);
+
+    check("it opened as an editable flowchart", state.kind === "flowchart");
+    check("nothing failed to parse", state.parseError === null);
+    check(`every shape arrived (got ${state.nodes})`, state.nodes === 7);
+    check(`every connection arrived (got ${state.edges})`, state.edges === 6);
+    check("a variable was put in", has('subgraph shop ["Bottega"]'));
+    check("a class gave its look", has('db[("Orders")]') && has("style db fill:#e0f2fe"));
+    check("a link came across", has('click api href "https://example.com/api"'));
+    check("it is not bound to the .d2 it came from", file.path === null);
+
+    await page.locator(".react-flow").screenshot({ path: `${PREFIX}-d2.png` });
+  }
+
+  console.log("\nStructurizr");
+  {
+    const { state, code, file } = await open(page, "storefront.dsl", "storefront.mmd");
+    const has = (needle: string) => code.includes(needle);
+
+    check("it opened as an editable C4 diagram", state.kind === "c4");
+    check("nothing failed to parse", state.parseError === null);
+    check(`the first view arrived (got ${state.nodes})`, state.nodes === 3);
+    check(`with what follows from its parts (got ${state.edges})`, state.edges === 3);
+    check("a system outside is outside", has('System_Ext(mail, "Mail Service"'));
+    check("it is not bound to the .dsl it came from", file.path === null);
+
+    await page.locator(".react-flow").screenshot({ path: `${PREFIX}-structurizr.png` });
+  }
+
+  console.log("\nA page of another family");
+  {
+    // Each board of a D2 file can be a diagram of another kind: going from one
+    // to the next, it is read as what it is, not as what the last one was.
+    await page.setInputFiles('input[type="file"]', fixture("shop.d2"));
+    await page.locator(".modal").waitFor({ timeout: 30000 });
+    const [readAs, which] = [0, 1].map((i) => page.locator(".export-opts select").nth(i));
+    const families: string[] = [await readAs.inputValue()];
+    for (const [board, family] of [
+      ["1", "sequence"],
+      ["2", "er"],
+    ]) {
+      await which.selectOption(board);
+      await page
+        .waitForFunction(
+          (f) => document.querySelector<HTMLSelectElement>(".export-opts select")?.value === f,
+          family,
+          { timeout: 10000 },
+        )
+        .catch(() => {});
+      families.push(await readAs.inputValue());
+    }
+    check(
+      `each is read as what it is (${families})`,
+      `${families}` === "flowchart,sequence,er",
+    );
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  }
+
   console.log("\nVisio");
   {
     // The only binary format, so this is the one that proves the bytes reach

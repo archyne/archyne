@@ -149,6 +149,7 @@ import {
   laidOutFromOrder,
   placedByHand,
   parseDiagram,
+  numberSteps,
   presentEdge,
   serializeDiagram,
   UnsupportedDiagramError,
@@ -1494,6 +1495,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
   /** Set by a structural mindmap edit, so the next relayout refits the view. */
   let fitAfterRelayout = false;
 
+  /** One step of a dynamic diagram more, or less, is another number for the rest. */
+  const renumber = () => {
+    const { edges, c4Flavor, classDefs } = get();
+    const numbered = numberSteps(edges, c4Flavor);
+    if (numbered === edges) return;
+    set({
+      edges: numbered.map((e, i) =>
+        e === edges[i] ? e : { ...e, label: presentEdge("c4", e, classDefs).label },
+      ),
+    });
+  };
+
   const regenerate = (opts?: { record?: boolean }) => {
     // A read-only diagram has no parsed graph behind it. Serializing from the
     // empty node list would silently replace the user's gantt (or pie, or
@@ -1501,6 +1514,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     // Guarding here covers every edit path at once.
     if (get().unsupported) return;
     if (opts?.record !== false) record(get().code);
+    if (get().kind === "c4") renumber();
     const code = codeFor(get().nodes, get().edges);
     set({ code, parseError: null });
     draw();

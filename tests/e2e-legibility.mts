@@ -64,6 +64,8 @@ const FIXTURES = [
   "terraform-graph.dot",
   "shop.sql",
   "login.puml",
+  "shop.d2",
+  "storefront.dsl",
 ];
 
 /**

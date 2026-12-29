@@ -424,6 +424,8 @@ const SOURCE_NAMES: Record<ImportSummary["format"], string> = {
   plantuml: "PlantUML",
   vsdx: "Visio",
   lucid: "Lucidchart",
+  d2: "D2",
+  structurizr: "Structurizr",
   markdown: "Markdown",
   zip: "ZIP",
 };
