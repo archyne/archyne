@@ -1,7 +1,14 @@
 import { create } from "zustand";
 import { codeOwner, useGraphStore, SAMPLE, NEW_DIAGRAM } from "./store";
-import { decodeBase64, pickFile, useFileStore, type DesktopFile, type PickMode } from "./files";
-import { openAsMermaid, type ImportSummary, type OpenedFile } from "./importFile";
+import {
+  decodeBase64,
+  pickFile,
+  useFileStore,
+  type DesktopFile,
+  type PickedFile,
+  type PickMode,
+} from "./files";
+import type { ImportSummary, OpenedFile } from "./importFile";
 import { forgetWatched, readIfChanged } from "./diskWatch";
 import { toast } from "./toast";
 import { checkpoint, forgetDocument } from "./history/versions";
@@ -439,6 +446,10 @@ function announceImport(imported: ImportSummary): void {
   // them in a stack of toasts would be noise.
 }
 
+/** What tells a drawing of another program from Mermaid, with the first file opened. */
+const asMermaid = async (file: PickedFile): Promise<OpenedFile> =>
+  (await import("./importFile")).openAsMermaid(file);
+
 /**
  * Place a file read some other way — the hidden `<input type=file>` that
  * browsers without a picker fall back to.
@@ -452,7 +463,7 @@ export async function openContentHere(
   name: string,
   read: { content: string; bytes?: Uint8Array },
 ): Promise<void> {
-  await offerOpened(await openAsMermaid({ name, path: null, handle: null, ...read }));
+  await offerOpened(await asMermaid({ name, path: null, handle: null, ...read }));
 }
 
 /**
@@ -465,7 +476,7 @@ export async function openContentHere(
  */
 export async function openFileHere(mode: PickMode = "open"): Promise<void> {
   const picked = await pickFile(mode);
-  if (picked) await offerOpened(await openAsMermaid(picked));
+  if (picked) await offerOpened(await asMermaid(picked));
 }
 
 /** Place it if nothing was converted; otherwise put it up for confirmation. */
@@ -499,7 +510,7 @@ export async function adoptFileHere(file: DesktopFile): Promise<void> {
   // Either separator: the desktop shell hands over Windows paths too.
   const name = file.path.split(/[\\/]/).pop() || file.path;
   return offerOpened(
-    await openAsMermaid({
+    await asMermaid({
       name,
       content: file.content,
       path: file.path,

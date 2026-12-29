@@ -25,6 +25,27 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- **The next node on the fly.** Let a new line go over the empty canvas and a
+  node is there, joined and ready to be named. A picked node has a **+** on each
+  side that does the same, and so do Alt+Shift with an arrow key and **Add the
+  next node** in its menu. What comes is what follows in that family: a step
+  after a step, a state after a state, a table, a class, a service. A line let go
+  inside a group puts it in there, and one undo takes it all back.
+- **The code and the canvas point at each other.** What is picked on the canvas
+  is marked in the code, which scrolls to it; a click on a line of the code picks
+  its node or its link, in every family.
+- **Exports that move.** Export has an animated **GIF**, an **SVG** that plays by
+  itself and a **video** (MP4). The drawing is built up a step at a time, by the
+  steps of the presentation or else along its links, a sequence message by
+  message; or it is all there with its links running. The SVG stands still for
+  readers who asked for less motion.
+
+### Changed
+
+- What reads the files of other programs is no longer part of the first load.
+
 ## [2.5.0] — 2026-12-28
 
 ### Added

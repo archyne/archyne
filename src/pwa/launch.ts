@@ -9,7 +9,6 @@
  * tab of its own.
  */
 import { readPicked } from "../files";
-import { openAsMermaid } from "../importFile";
 import { placeOpened, shouldOpenInNewDoc } from "../documents";
 import { toastError } from "../toast";
 
@@ -33,6 +32,7 @@ export async function openLaunched(handles: FileSystemHandle[]): Promise<void> {
     const fileHandle = handle as FileSystemFileHandle;
     try {
       const read = await readPicked(await fileHandle.getFile());
+      const { openAsMermaid } = await import("../importFile");
       const opened = await openAsMermaid({
         name: fileHandle.name,
         path: null,

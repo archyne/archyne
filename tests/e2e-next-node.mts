@@ -203,7 +203,12 @@ const FAMILIES: Array<[string, string, string, RegExp]> = [
     "login",
     /login - \w+ -> Requirement/,
   ],
-  ["use case", "usecase-beta\n  actor U\n  U --> Browse(Log in)\n", "Browse", /-->[\s\S]*Use case/],
+  [
+    "use case",
+    "usecase-beta\n  actor U\n  U --> Browse(Log in)\n",
+    "Browse",
+    /-->[\s\S]*Use case/,
+  ],
   ["swimlane", "swimlane-beta\n  subgraph l [Lane]\n    a[One]\n  end\n", "a", /a --> n/],
 ];
 async function family([name, code, id, joined]: (typeof FAMILIES)[number]): Promise<void> {
@@ -230,7 +235,27 @@ async function family([name, code, id, joined]: (typeof FAMILIES)[number]): Prom
   await page.close();
 }
 
-await Promise.all([flowchart(), container()]);
+/** Close beside another node there is no plus: it would be over it. */
+async function crowded(): Promise<void> {
+  const page = await open(
+    'flowchart LR\n  a[A] --> b[B]\n  a --> c[C]\n\n%% graph:positions {"a":{"x":0,"y":0},"b":{"x":130,"y":0},"c":{"x":0,"y":400}}\n',
+    "a",
+  );
+  await node(page, "a").click();
+  await page.locator(".next-node").first().waitFor();
+  const sides = await page
+    .locator(".next-node")
+    .evaluateAll((els) => els.map((e) => e.ariaLabel!));
+  check(
+    "no plus over the node next to it",
+    sides.length === 3 && !sides.some((s) => s.endsWith("→")),
+    sides,
+  );
+  await node(page, "b").hover();
+  await page.close();
+}
+
+await Promise.all([flowchart(), container(), crowded()]);
 for (let i = 0; i < FAMILIES.length; i += 3) {
   await Promise.all(FAMILIES.slice(i, i + 3).map(family));
 }

@@ -15,6 +15,8 @@ const SIDES: Array<[Side, string]> = [
 
 /** From the edge of the node to the middle of the plus, in px of the screen. */
 const OUT = 24;
+/** How wide it is there: `nextNode.css`. */
+const SIZE = 24;
 /** Smaller than this, a node is too small for four buttons round it. */
 const LEAST_ZOOM = 0.45;
 
@@ -30,7 +32,8 @@ export function NextNode() {
   const node = picked.length === 1 && seedAfter(picked[0]) ? picked[0] : null;
 
   if (!node || isGroup(node) || node.dragging || zoom < LEAST_ZOOM) return null;
-  const b = absoluteBoxes(nodes).get(node.id)!;
+  const boxes = absoluteBoxes(nodes);
+  const b = boxes.get(node.id)!;
   const out = OUT / zoom;
   const at: Record<Side, [number, number]> = {
     L: [b.x - out, b.y + b.h / 2],
@@ -38,9 +41,20 @@ export function NextNode() {
     T: [b.x + b.w / 2, b.y - out],
     B: [b.x + b.w / 2, b.y + b.h + out],
   };
+  // Not over another node, which it would keep from the pointer.
+  const half = SIZE / 2 / zoom;
+  const others = nodes
+    .filter((n) => n.id !== node.id && !isGroup(n))
+    .map((n) => boxes.get(n.id)!);
+  const free = SIDES.filter(([side]) => {
+    const [x, y] = at[side];
+    return !others.some(
+      (o) => x + half > o.x && x - half < o.x + o.w && y + half > o.y && y - half < o.y + o.h,
+    );
+  });
   return (
     <ViewportPortal>
-      {SIDES.map(([side, arrow]) => (
+      {free.map(([side, arrow]) => (
         <button
           key={side}
           type="button"

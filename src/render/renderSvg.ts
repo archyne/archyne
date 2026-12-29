@@ -1854,7 +1854,12 @@ function drawing(
     grow(at.x - w / 2, at.y - h / 2);
     grow(at.x + w / 2, at.y + h / 2);
   }
-  const ends = routes.size > 0 ? [...allEndLabels(nodes, edges, kind).values()].flat() : [];
+  const ends =
+    routes.size > 0
+      ? [...allEndLabels(nodes, edges, kind)].flatMap(([of, labels]) =>
+          labels.map((label) => ({ ...label, of })),
+        )
+      : [];
   for (const { box } of ends) {
     grow(box.x, box.y);
     grow(box.x + box.w, box.y + box.h);
@@ -1940,8 +1945,8 @@ function drawing(
 
   const endMarkup = ends
     .map(
-      ({ text, at }) =>
-        `<text class="el" x="${n(at.x)}" y="${n(at.y)}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`,
+      ({ text, at, of }) =>
+        `<text class="el" data-for="${esc(of)}" x="${n(at.x)}" y="${n(at.y)}" text-anchor="middle" dominant-baseline="central">${esc(text)}</text>`,
     )
     .join("");
 

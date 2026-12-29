@@ -327,6 +327,24 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: The exports that move, read back by the browser
+        if: matrix.shard == 'import'
+        run: npm run test:e2e:film
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: The next node, from a line let go, a plus or the keyboard
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:next-node
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
+      - name: The code and the canvas point at each other
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:pointing
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       # The router and the label placer have unit tests, and those check the
       # rules on cases written to exercise them. This checks the thing the
       # rules exist for, on every diagram the repo ships: that nothing a
