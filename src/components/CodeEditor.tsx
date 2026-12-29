@@ -14,6 +14,9 @@ import { formatDocument } from "./editorFormat";
 import { applyMetaFold, metaFold } from "./metaFold";
 import { usePrefs } from "../prefs";
 import { t } from "../i18n";
+import { useReactFlow } from "@xyflow/react";
+import type { AnyNode, FlowEdge } from "../model/types";
+import { markPicked, pickedKey, pointing } from "./pointing";
 
 /** Dialects codemirror-lang-mermaid actually highlights. */
 const LIB_KINDS = new Set(["flowchart", "sequence"]);
@@ -98,6 +101,8 @@ export function CodeEditor({
   const kind = useGraphStore((s) => s.kind);
   const useLib = LIB_KINDS.has(kind);
   const editorFontSize = usePrefs((s) => s.editorFontSize);
+  const flow = useReactFlow<AnyNode, FlowEdge>();
+  const picked = useGraphStore(pickedKey);
 
   useEffect(() => {
     if (!hostRef.current) return;
@@ -108,6 +113,7 @@ export function CodeEditor({
         extensions: [
           basicSetup,
           metaFold(),
+          pointing(flow),
           useLib ? mermaid() : mermaidFallback,
           ...(resolved === "dark" ? [oneDark] : [syntaxHighlighting(lightHighlight)]),
           EditorView.lineWrapping,
@@ -184,6 +190,15 @@ export function CodeEditor({
       applyMetaFold(view);
     }
   }, [value]);
+
+  // After the text above has caught up: the lines are the new text's.
+  const shown = useRef("");
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    markPicked(view, picked !== shown.current && !view.hasFocus);
+    shown.current = picked;
+  }, [picked, value, resolved, useLib]);
 
   return <div ref={hostRef} className="code-editor-cm" />;
 }

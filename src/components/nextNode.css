@@ -46,3 +46,8 @@
     opacity: 1;
   }
 }
+
+/* Over the words on a line, which leave a node where the plus is. */
+.react-flow__viewport-portal:has(.next-node) {
+  z-index: 1001;
+}
