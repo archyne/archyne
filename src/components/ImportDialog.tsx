@@ -18,6 +18,8 @@ const SOURCE: Record<string, string> = {
   plantuml: "PlantUML",
   vsdx: "Visio",
   lucid: "Lucidchart",
+  d2: "D2",
+  structurizr: "Structurizr",
   markdown: "Markdown",
   zip: "ZIP",
 };
@@ -75,7 +77,9 @@ export function ImportDialog({ opened }: { opened: OpenedFile }) {
     // the reader chose, and choosing a family does not go back to page one.
     openAsMermaid(
       opened.source,
-      over.as ?? (choices.includes(kind as DiagramKind) ? (kind as DiagramKind) : undefined),
+      // Only what was picked by hand: a page can be of another family than the
+      // one before it, and is read as what it looks like until told otherwise.
+      over.as ?? as,
       over.page ?? (imported?.page !== undefined ? page : undefined),
     )
       .then((next) => usePendingImport.setState({ pending: next }))

@@ -7,7 +7,7 @@ import type { AnyNode, FlowEdge } from "../model/types";
 import { isGroup, type DiagramKind, type NodeSeed } from "../model/types";
 import { useT } from "../i18n";
 import { copyNow, cutNow, pasteFromMenu } from "../clipboard";
-import { placedByHand } from "../model/diagram";
+import { canTidy, placedByHand } from "../model/diagram";
 import { isUntitled } from "../model/heading";
 import { isLocked } from "../model/order";
 import { canPlace } from "../model/parts";
@@ -298,6 +298,14 @@ export function ContextMenu({
           ]
         : []),
       { label: t("menu.autoLayout"), action: run(() => void s.runAutoLayout()) },
+      ...(canTidy(s.kind)
+        ? [
+            {
+              label: t("toolbar.tidy"),
+              action: run(() => void import("../tidyUp").then((m) => m.tidyUp())),
+            },
+          ]
+        : []),
     );
   }
 

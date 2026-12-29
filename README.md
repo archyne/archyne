@@ -118,7 +118,7 @@ https behaves the same.
 
 ## Importing files that are not Mermaid
 
-**Import…** (in the overflow menu) takes seven other formats and converts each
+**Import…** (in the overflow menu) takes nine other formats and converts each
 into the Mermaid diagram it most nearly is, and opens the Mermaid already
 inside a Markdown file or a `.zip`, one tab per diagram. It is deliberately not the same
 action as Open: opening a file means editing it and saving it back, and an
@@ -140,17 +140,19 @@ unbound from its source, so Save is Save-as into a new `.mmd` and nothing is
 overwritten with Mermaid its own tool could not read back. Whatever could not
 come across is counted rather than passed over in silence.
 
-| Format                           | Becomes                    | Carried across                                                                                                                                                       |
-| -------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **PlantUML** `.puml` `.plantuml` | sequence, class or state   | Read off the file. Messages and participants; or classes, members and relations; or states and transitions.                                                          |
-| **Graphviz** `.dot` `.gv`        | flowchart, or class        | A file drawn entirely with `shape=record` labels is a class model — what doxygen emits — and is read as one.                                                         |
-| **SQL DDL** `.sql` `.ddl`        | ER diagram                 | Tables, columns, types, PK/FK/UK, and foreign keys whose cardinality is read off the constraints.                                                                    |
-| **draw.io** `.drawio` `.xml`     | flowchart, or architecture | Shapes, colours, containers, edge labels, geometry, hand-routed corners. An AWS, Azure, GCP or Kubernetes drawing becomes an architecture diagram, stencils and all. |
-| **Visio** `.vsdx`                | flowchart                  | Shapes by master, text, literal colours, connectivity, page geometry.                                                                                                |
-| **Lucidchart** `.lucid`          | flowchart                  | Shapes by type, text, colours, connections and labels, line styles, hand-routed corners, geometry.                                                                   |
-| **Excalidraw** `.excalidraw`     | flowchart                  | Boxes, ellipses, diamonds, bound text, bound arrows, frames, geometry.                                                                                               |
-| **Markdown** `.md` `.mdx`        | every diagram in it        | Each Mermaid fence, one tab each, named after the heading above it.                                                                                                  |
-| **ZIP** of `.mmd` files          | every diagram in it        | One tab per file — what **Export all diagrams** writes.                                                                                                              |
+| Format                           | Becomes                          | Carried across                                                                                                                                                       |
+| -------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **PlantUML** `.puml` `.plantuml` | sequence, class or state         | Read off the file. Messages and participants; or classes, members and relations; or states and transitions.                                                          |
+| **Graphviz** `.dot` `.gv`        | flowchart, or class              | A file drawn entirely with `shape=record` labels is a class model — what doxygen emits — and is read as one.                                                         |
+| **SQL DDL** `.sql` `.ddl`        | ER diagram                       | Tables, columns, types, PK/FK/UK, and foreign keys whose cardinality is read off the constraints.                                                                    |
+| **draw.io** `.drawio` `.xml`     | flowchart, or architecture       | Shapes, colours, containers, edge labels, geometry, hand-routed corners. An AWS, Azure, GCP or Kubernetes drawing becomes an architecture diagram, stencils and all. |
+| **Visio** `.vsdx`                | flowchart                        | Shapes by master, text, literal colours, connectivity, page geometry.                                                                                                |
+| **Lucidchart** `.lucid`          | flowchart                        | Shapes by type, text, colours, connections and labels, line styles, hand-routed corners, geometry.                                                                   |
+| **Excalidraw** `.excalidraw`     | flowchart                        | Boxes, ellipses, diamonds, bound text, bound arrows, frames, geometry.                                                                                               |
+| **D2** `.d2`                     | flowchart, sequence, ER or class | Read off the file. Shapes, containers, connections, classes, variables and globs, colours, links; each layer, scenario and step is a page.                           |
+| **Structurizr** `.dsl`           | C4 diagram, or sequence          | One page per view, worked out from the model: context, containers, components, deployment. A dynamic view can be a sequence diagram.                                 |
+| **Markdown** `.md` `.mdx`        | every diagram in it              | Each Mermaid fence, one tab each, named after the heading above it.                                                                                                  |
+| **ZIP** of `.mmd` files          | every diagram in it              | One tab per file — what **Export all diagrams** writes.                                                                                                              |
 
 ### Graphviz DOT
 
@@ -217,9 +219,39 @@ styles, activation (including the `++` shorthand), notes, and the
 `skinparam` and colours, the preprocessor, `box` participant grouping,
 dividers and delays.
 
+### D2
+
+A `.d2` file is read the way D2 reads it: variables and classes are put in,
+`*.style.fill` reaches the shapes it speaks of, `null` takes away, and a line
+said twice is two. D2 has one kind of diagram that holds everything, so what
+comes out depends on what is in it: messages between actors become a sequence
+diagram, nothing but tables an ER one, nothing but classes a class one, and the
+rest a flowchart — **Read as** has the flowchart in every case. Layers,
+scenarios and steps are pages to choose from.
+
+Not carried: themes, icons, gradients and animations, connections that end on
+other connections, and files brought in with `@import`, which are counted. Nor
+are positions: D2 works them out each time, and so does Archyne.
+
+### Structurizr
+
+A workspace describes a system once and asks for views of it, and what a view
+shows is not written in the file. Archyne works it out by Structurizr's own
+rules — the relationships a system has through its parts, what `include *`
+brings, the instances in a deployment, `exclude`, tags and filters — and each
+view is a page that becomes one of Mermaid's C4 diagrams. A workspace that asks
+for no views gets the ones Structurizr would make. Cylinders become databases
+and pipes queues, and what is tagged _External_ or _Existing_ is drawn as
+outside. A dynamic view can also be read as a sequence diagram, its steps
+numbered.
+
+One file is all that is read: what `!include`, `extends` and `!script` name is
+counted rather than followed. Colours, icons and themes are not carried, and
+neither are image views.
+
 ### Which diagram you get
 
-The three text formats say what they are, so the family is read off the file
+The text formats say what they are, so the family is read off the file
 rather than fixed: a PlantUML `class` keyword produces a Mermaid class
 diagram, `[*] -->` produces a state diagram, and a DOT file drawn entirely
 with record labels produces a class diagram instead of boxes full of pipe
@@ -309,12 +341,13 @@ file with a page per diagram, of shapes that can be edited there.
 
 **⋯ → Version history…** (or the command palette) shows each document's
 earlier versions, which Archyne keeps in your browser without being asked:
-when a diagram is opened or saved,
-every few minutes while you work, when an agent rewrites the file through the
+when a diagram is opened, imported or saved,
+about every five minutes while you work, when an agent rewrites the file through the
 MCP server, and before Generate or Reload from disk replace the drawing. Type
 a name and **Save version** to keep a moment for good.
 
-Click any version to compare it with what is on screen. The comparison is one
+Click any version to compare it with what is on screen, or pick another version
+under **Compared with**. The comparison is one
 picture of both, element by element — what was added in green, what was
 removed put back faded where it used to be, what changed in amber, what moved
 in blue — or the Mermaid text line by line. Reordering lines, or switching the

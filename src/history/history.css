@@ -50,6 +50,34 @@
   font-weight: 600;
 }
 
+.compare-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+
+.compare-pair label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.compare-pair select {
+  min-width: 0;
+  max-width: 320px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+}
+
 .history-save {
   display: flex;
   gap: 6px;

@@ -1,8 +1,9 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { approximateTextMetrics, resetTextMetrics } from "./textMetrics";
-import { midpointOf, placeLabels, plateBox, plateSize } from "./labels";
+import { absoluteBoxes } from "./boxes";
+import { captionsOf, midpointOf, placeLabels, plateBox, plateSize } from "./labels";
 import type { Rect } from "./avoid";
-import type { FlowEdge } from "./model/types";
+import type { AnyNode, FlowEdge } from "./model/types";
 import type { Point } from "./routing";
 
 // jsdom has no canvas to measure with, and the exact width does not matter
@@ -150,6 +151,21 @@ describe("placing labels", () => {
     expect(Math.abs(placed.at.y)).toBeGreaterThanOrEqual(placed.box.h / 2);
   });
 
+  it("stays beside its line where two boxes are closer than it is long", () => {
+    // Forty units between them, and a name of about eighty: clear of both boxes
+    // there is only empty canvas, where nobody could tell what it names.
+    const route = [p(100, 30), p(140, 30)];
+    const boxes = [
+      { x: 0, y: 0, w: 100, h: 60 },
+      { x: 140, y: 0, w: 100, h: 60 },
+    ];
+    const wide = edge("e", "Hands over");
+    const at = placeLabels([wide], new Map([["e", route]]), boxes).get("e")!;
+    const gap = Math.max(at.box.y - 30, 30 - at.box.y - at.box.h);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThanOrEqual(24);
+  });
+
   it("stays on a connection long enough to show either side of it", () => {
     const out = placeLabels([edge("e1", "ok")], new Map([["e1", straight]]), []);
     expect(out.get("e1")!.at).toEqual({ x: 200, y: 0 });
@@ -222,6 +238,106 @@ describe("a label and the connections it does not name", () => {
     // Nothing else in the drawing: the label takes the middle as usual.
     const out = placeLabels([edge("e1", "ok")], new Map([["e1", [p(0, 0), p(400, 0)]]]), []);
     expect(out.get("e1")!.at).toEqual({ x: 200, y: 0 });
+  });
+});
+
+describe("a label and the name of a container", () => {
+  const drawing = (styles?: string[]): [AnyNode[], FlowEdge[]] => [
+    [
+      {
+        ...{ id: "g", type: "group", position: { x: 0, y: 0 }, width: 300, height: 200 },
+        data: { label: "Database Server", subgraphId: "g", ...(styles ? { styles } : {}) },
+      },
+    ] as AnyNode[],
+    [edge("e", "Passes on to")],
+  ];
+  const caption = (styles?: string[]) => {
+    const [nodes] = drawing(styles);
+    return captionsOf(nodes, absoluteBoxes(nodes))[0];
+  };
+
+  it("does not stand on it, though the container is open ground", () => {
+    const words = caption();
+    const middle = words.y + words.h / 2;
+    const route = [p(words.x + 20, middle - 60), p(words.x + 20, middle + 60)];
+    const [, edges] = drawing();
+    const on = placeLabels(edges, new Map([["e", route]]), []).get("e")!;
+    expect(hits(on.box, words)).toBe(true);
+    const off = placeLabels(edges, new Map([["e", route]]), [], [words]).get("e")!;
+    expect(hits(off.box, words)).toBe(false);
+  });
+
+  it("knows where it is written", () => {
+    const plain = caption();
+    expect(plain).toMatchObject({ x: 10, y: 6 });
+    expect(plain.w).toBeLessThan(120);
+    const centred = caption(["text-align:center"]);
+    expect(centred.x + centred.w / 2).toBeCloseTo(150);
+    expect(caption(["font-size:22px"]).h).toBeCloseTo(plain.h * 2);
+  });
+});
+
+describe("two connections side by side", () => {
+  // Ten units apart, and too short for the names to stand one after the other:
+  // a label in the middle of either line leaves no room on the other.
+  const routes = new Map([
+    ["e1", [p(0, 0), p(260, 0)]],
+    ["e2", [p(260, 10), p(0, 10)]],
+  ]);
+  const holdsLine = (box: { y: number; h: number }, y: number) =>
+    box.y <= y && box.y + box.h >= y;
+
+  it("have each their label on their own line", () => {
+    const placed = placeLabels(
+      [edge("e1", "Keeps the order [SQL]"), edge("e2", "Order number [SQL]")],
+      routes,
+      [],
+    );
+    const [one, two] = [placed.get("e1")!, placed.get("e2")!];
+    expect(holdsLine(one.box, 0)).toBe(true);
+    expect(holdsLine(two.box, 10)).toBe(true);
+    // Beside each other across the lines, and neither slid along.
+    expect(one.box.y + one.box.h).toBeLessThan(two.box.y);
+    expect([one.at.x, two.at.x]).toEqual([130, 130]);
+  });
+
+  it("give way to one left far from its line, if they have somewhere to go", () => {
+    // A bank's sign-in, with all of its connections. "Returns true" had nowhere near its
+    // line but where "select" stood, and "select" can go down its own.
+    const drawn: Array<[string, Point[]]> = [
+      ["1: Submits credentials to [JSON/HTTPS]", [p(135, 239), p(135, 183)]],
+      ["2: Validates credentials using", [p(274, 113.5), p(655.31, 113.5)]],
+      [
+        "3: select * from users where username = ? [JDBC]",
+        [p(655.31, 145.5), p(591.66, 145.5), p(591.66, 284), p(528, 284)],
+      ],
+      [
+        "4: Returns user data to [JDBC]",
+        [p(528, 300), p(600.66, 300), p(600.66, 161.5), p(655.31, 161.5)],
+      ],
+      ["5: Returns true if the hashed password matches", [p(655.31, 129.5), p(274, 129.5)]],
+      ["6: Sends back an authentication token to [JSON/HTTPS]", [p(167, 183), p(167, 239)]],
+    ];
+    const boxes = [
+      { x: 44, y: 92, w: 230, h: 91 },
+      { x: 655.31, y: 92, w: 230, h: 91 },
+      { x: 28, y: 239, w: 230, h: 106 },
+      { x: 298, y: 239, w: 230, h: 106 },
+    ];
+    const placed = placeLabels(
+      drawn.map(([text]) => edge(text, text)),
+      new Map(drawn),
+      boxes,
+    );
+    const { box } = placed.get(drawn[4][0])!;
+    expect(Math.max(box.y - 129.5, 129.5 - box.y - box.h)).toBeLessThanOrEqual(24);
+  });
+
+  it("leave alone one that was put where it is by hand", () => {
+    const byHand = edge("e1", "Keeps the order [SQL]");
+    byHand.data = { ...byHand.data!, style: { label: { x: 1, y: 0 } } };
+    const placed = placeLabels([byHand, edge("e2", "Order number [SQL]")], routes, []);
+    expect(placed.get("e1")!.at).toEqual({ x: 131, y: 0 });
   });
 });
 

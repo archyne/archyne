@@ -50,7 +50,7 @@
  * edges; arrange the same file twice and it must agree with itself.
  */
 import { absoluteBoxes } from "../boxes";
-import { drawnLines, placeLabels } from "../labels";
+import { captionsOf, drawnLines, placeLabels } from "../labels";
 import { isGroup, type AnyNode, type DiagramKind, type FlowEdge } from "../model/types";
 import type { PositionMap } from "../model/positions";
 import type { Rect } from "../avoid";
@@ -268,7 +268,8 @@ export function layoutScore(placed: AnyNode[], edges: FlowEdge[], kind: DiagramK
   const routes = allRoutes(placed, edges, kind);
   const drawn = drawnLines(routes);
   const obstacles = solids.map((n) => boxes.get(n.id)).filter((b): b is Rect => !!b);
-  const placedLabels = placeLabels(edges, routes, obstacles);
+  const captions = captionsOf(placed, boxes);
+  const placedLabels = placeLabels(edges, routes, obstacles, captions);
 
   const frames = groups.map((n) => boxes.get(n.id)!).filter((b): b is Rect => !!b);
 
@@ -344,7 +345,7 @@ export function layoutScore(placed: AnyNode[], edges: FlowEdge[], kind: DiagramK
     const [id, pl] = all[i];
     const mine = byId.get(id);
     if (!mine) continue;
-    if (obstacles.some((o) => shared(pl.box, o) > NOTICEABLE)) overBox++;
+    if ([...obstacles, ...captions].some((o) => shared(pl.box, o) > NOTICEABLE)) overBox++;
     const inside = mine.line.filter((p) => pocket(pl.box, p)).length;
     if (mine.line.length > 0 && inside / mine.line.length > BURY) buryOwn++;
     for (let j = 0; j < all.length; j++) {

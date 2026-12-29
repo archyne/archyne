@@ -459,6 +459,8 @@ export interface C4EdgeInfo {
   techn: string;
   descr?: string;
   extra?: C4Extra;
+  /** A dynamic diagram's: which step it is, by its place among the others. */
+  step?: number;
 }
 
 /**

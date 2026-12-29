@@ -1,0 +1,65 @@
+# A small shop, with what the D2 importer has to follow: variables, classes,
+# globs, containers, links from inside to outside, and a second board.
+vars: {
+  brand: Bottega
+}
+direction: right
+
+classes: {
+  store: {
+    shape: cylinder
+    style.fill: "#e0f2fe"
+  }
+}
+
+customer: Customer {shape: person}
+shop: ${brand} {
+  web: Web shop
+  api: Orders API {
+    tooltip: Every order goes through here
+    link: https://example.com/api
+  }
+  db: Orders {class: store}
+
+  web -> api: places an order
+  api -> db: writes {style.stroke-dash: 4}
+}
+mail: |md
+  **Mail** service
+|
+queue: Jobs {shape: queue}
+
+customer -> shop.web: visits
+shop.api -> queue -> mail
+shop.*.style.stroke-width: 2
+mail <-> customer: confirms {
+  target-arrowhead.shape: circle
+}
+
+layers: {
+  checkout: {
+    shape: sequence_diagram
+    c: Customer {shape: person}
+    a: Orders API
+    p: Payments
+    c -> a: buy
+    a -> p: charge
+    paid: {
+      p -> a: ok {style.stroke-dash: 3}
+      a -> c: receipt
+    }
+  }
+  tables: {
+    orders: {
+      shape: sql_table
+      id: int {constraint: primary_key}
+      customer_id: int {constraint: foreign_key}
+    }
+    customers: {
+      shape: sql_table
+      id: int {constraint: primary_key}
+      email: varchar(80) {constraint: unique}
+    }
+    orders.customer_id -> customers.id
+  }
+}

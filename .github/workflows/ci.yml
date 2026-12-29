@@ -339,6 +339,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Tidying a drawing without redrawing it
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:tidy
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: The code and the canvas point at each other
         if: matrix.shard == 'rest'
         run: npm run test:e2e:pointing

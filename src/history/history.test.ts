@@ -187,10 +187,10 @@ describe("comparing two versions", () => {
     expect(removedId && result.svg.includes(`data-id="${removedId}"`)).toBe(true);
   });
 
-  it("falls back to text across families, or for one Archyne does not draw", async () => {
-    expect(
-      (await compareVersions("flowchart LR\n  a", "classDiagram\n  class A", "dark")).kind,
-    ).toBe("text");
+  it("shows the older one across families, and text for one Archyne does not draw", async () => {
+    const other = await compareVersions("flowchart LR\n  a", "classDiagram\n  class B", "dark");
+    expect(other.kind).toBe("other");
+    expect(other.kind === "other" && other.svg).toContain('data-id="a"');
     expect((await compareVersions("info\n", "info\n\n", "dark")).kind).toBe("text");
   });
 });

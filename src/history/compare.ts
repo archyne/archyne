@@ -18,8 +18,10 @@ export type Comparison =
       /** Rendered element id → what happened to it, nodes and connections alike. */
       marks: Map<string, Change>;
     }
-  /** Different families, or one the renderer has no drawing for: text only. */
-  | { kind: "text"; reason: "family" | "unsupported" | "error"; message?: string };
+  /** Different families: nothing to mark, so the older one as it was. */
+  | { kind: "other"; svg: string }
+  /** One the renderer has no drawing for: text only. */
+  | { kind: "text"; reason: "unsupported" | "error"; message?: string };
 
 async function prepared(code: string): Promise<PreparedGraph | "unsupported"> {
   try {
@@ -46,10 +48,19 @@ export async function compareVersions(
       message: err instanceof Error ? err.message : String(err),
     };
   }
-  if (a === "unsupported" || b === "unsupported" || !canRender(b.kind)) {
+  if (a === "unsupported" || b === "unsupported" || !canRender(a.kind) || !canRender(b.kind)) {
     return { kind: "text", reason: "unsupported" };
   }
-  if (a.kind !== b.kind) return { kind: "text", reason: "family" };
+  if (a.kind !== b.kind) {
+    const svg = await renderSvgWithIcons(a.nodes, a.edges, a.kind, {
+      theme,
+      classDefs: a.classDefs,
+      seqItems: a.seqItems,
+      heading: a.heading,
+      fontFamily: a.fontFamily,
+    });
+    return { kind: "other", svg };
+  }
 
   const layout = readPositions(before) !== null && readPositions(after) !== null;
   const diff = diffGraphs(a, b, { layout });

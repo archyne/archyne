@@ -145,9 +145,11 @@ import {
   usecaseModule,
   ishikawaModule,
   eventModelingModule,
+  canTidy,
   laidOutFromOrder,
   placedByHand,
   parseDiagram,
+  numberSteps,
   presentEdge,
   serializeDiagram,
   UnsupportedDiagramError,
@@ -204,12 +206,7 @@ import { setCarriedIcons } from "./icons";
 import { useIconPack } from "./iconPack";
 import { removeSeqItemAt } from "./model/kinds/sequence";
 import { SEQ_SPACING, SEQ_TOP } from "./seqLayout";
-import {
-  autoLayout,
-  withRoutes,
-  type Arrangement,
-  type LayoutStyle,
-} from "./layout/autoLayout";
+import type { Arrangement, LayoutStyle } from "./layout/autoLayout";
 import { useIconPrefs } from "./iconPrefs";
 import {
   adoptSharedAtBoot,
@@ -1163,6 +1160,11 @@ export interface GraphState {
    * the document keeps is the positions this produced.
    */
   runAutoLayout: (style?: Arrangement) => Promise<void>;
+  /**
+   * Put what is nearly in line in line and part what overlaps, leaving the
+   * rest where it is (`layout/tidy.ts`). False when there was nothing to do.
+   */
+  tidyUp: () => Promise<boolean>;
   newDiagram: (kind: DiagramKind) => void;
   /**
    * Stash the current undo history under `outgoingId` and adopt the one
@@ -1488,6 +1490,18 @@ export const useGraphStore = create<GraphState>((set, get) => {
   /** Set by a structural mindmap edit, so the next relayout refits the view. */
   let fitAfterRelayout = false;
 
+  /** One step of a dynamic diagram more, or less, is another number for the rest. */
+  const renumber = () => {
+    const { edges, c4Flavor, classDefs } = get();
+    const numbered = numberSteps(edges, c4Flavor);
+    if (numbered === edges) return;
+    set({
+      edges: numbered.map((e, i) =>
+        e === edges[i] ? e : { ...e, label: presentEdge("c4", e, classDefs).label },
+      ),
+    });
+  };
+
   const regenerate = (opts?: { record?: boolean }) => {
     // A read-only diagram has no parsed graph behind it. Serializing from the
     // empty node list would silently replace the user's gantt (or pie, or
@@ -1495,6 +1509,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
     // Guarding here covers every edit path at once.
     if (get().unsupported) return;
     if (opts?.record !== false) record(get().code);
+    if (get().kind === "c4") renumber();
     const code = codeFor(get().nodes, get().edges);
     set({ code, parseError: null });
     draw();
@@ -1854,6 +1869,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
           positions = block.layoutBlock(parsed.nodes);
           nodes = placeNodes(parsed.nodes, positions, parsed.kind);
         } else if (!positions && parsed.kind !== "sequence") {
+          const { autoLayout } = await import("./layout/autoLayout");
+          if (overtaken()) return;
           positions = (
             await autoLayout(nodes, parsed.edges, parsed.direction, "layered", parsed.kind)
           ).positions;
@@ -3371,6 +3388,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
           set({ lastArranged: null });
           return;
         }
+        const { autoLayout, withRoutes } = await import("./layout/autoLayout");
+        if (loadedDoc !== doc) return;
         const drawn = await autoLayout(nodes, edges, direction, style, kind);
         if (loadedDoc !== doc) return;
         // The old corners go. A corner is layout — the store patches it back
@@ -3405,6 +3424,24 @@ export const useGraphStore = create<GraphState>((set, get) => {
       } finally {
         set({ arranging: false });
       }
+    },
+
+    tidyUp: async () => {
+      if (!canTidy(get().kind)) return false;
+      const doc = loadedDoc;
+      const { tidy } = await import("./layout/tidy");
+      if (loadedDoc !== doc) return false;
+      const { nodes, edges } = get();
+      const places = tidy(nodes);
+      if (Object.keys(places).length === 0) return false;
+      const moved = nodes.map((n) => {
+        const p = places[n.id];
+        return p ? ({ ...n, position: { x: p.x, y: p.y } } as AnyNode) : n;
+      });
+      // The corners somebody placed go with the nodes, as they do in a drag.
+      set({ edges: carryEdges(nodes, moved, edges) });
+      applyPositions(places, false);
+      return true;
     },
 
     swapHistory: (outgoingId, incomingId) => {

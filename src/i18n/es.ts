@@ -26,6 +26,9 @@ export const messages: Messages = {
   "toolbar.direction": "Dirección",
   "toolbar.dirTB": "Arriba → Abajo",
   "toolbar.layoutAs": "Disponer como",
+  "toolbar.tidy": "Ordenar",
+  "toolbar.tidyHint": "Conserva el dibujo y corrige lo que está desalineado o superpuesto.",
+  "toolbar.tidyNone": "Nada que ordenar: nada se superpone ni está desalineado.",
   "toolbar.layoutAutoHint":
     "Dibuja el archivo en cada disposición y conserva la que mejor se lee.",
   "toolbar.layoutLayeredHint": "En niveles por la página, siguiendo las conexiones.",
@@ -1263,11 +1266,12 @@ export const messages: Messages = {
   "toast.exportedSome":
     "Se exportaron {count} diagramas. Estos no se pudieron dibujar: {names}",
   "history.title": "Historial de versiones",
-  "history.pick": "Elige una versión para compararla con lo que hay en pantalla.",
+  "history.pick": "Elige una versión para compararla.",
   "history.saveVersion": "Guardar versión",
   "history.namePlaceholder": "Pon nombre a esta versión (opcional)",
-  "history.empty":
-    "Aún no hay versiones. Archyne guarda una cuando se abre o guarda un diagrama, cada pocos minutos mientras editas y antes de que Generar, una restauración o un cambio en disco sustituyan el dibujo.",
+  "history.whenKept":
+    "Se guarda una versión cuando se abre o guarda un diagrama, cada cinco minutos más o menos mientras editas y antes de que Generar, una restauración o un cambio en disco sustituyan el dibujo. Guardar versión guarda una ahora.",
+  "history.empty": "Aún no hay versiones.",
   "history.reason.opened": "Abierto",
   "history.reason.auto": "Punto de autoguardado",
   "history.reason.saved": "Guardado",
@@ -1278,9 +1282,11 @@ export const messages: Messages = {
   "history.reason.beforeRestore": "Antes de una restauración",
   "history.reason.manual": "Guardada a mano",
   "history.reason.named": "Versión con nombre",
-  "history.compare": "Comparar con lo que hay en pantalla",
+  "history.compare": "Comparar esta versión",
   "history.delete": "Eliminar esta versión",
-  "history.compareTitle": "{label}, {when}, comparada con ahora",
+  "history.versionAt": "{label}, {when}",
+  "history.compareWith": "Comparada con",
+  "history.onScreen": "Lo que hay en pantalla",
   "history.legend": "Qué cambió",
   "history.count.added": "{n} añadidos",
   "history.count.removed": "{n} eliminados",
@@ -1288,9 +1294,10 @@ export const messages: Messages = {
   "history.count.moved": "{n} movidos",
   "history.view.picture": "Dibujo",
   "history.view.code": "Código",
-  "history.noChanges": "No hay diferencias con lo que hay en pantalla.",
-  "history.textOnly":
-    "Se muestra como texto: las dos versiones son tipos de diagrama distintos, o un tipo que Archyne no dibuja.",
+  "history.noChanges": "Las dos son iguales.",
+  "history.textOnly": "Se muestra como texto: Archyne no dibuja este tipo de diagrama.",
+  "history.otherKind":
+    "Las dos son tipos de diagrama distintos, así que no hay nada que marcar. Esta es la más antigua; Código compara el texto.",
   "history.pictureAlt": "Las dos versiones dibujadas juntas, con los cambios marcados",
   "history.codeAlt": "Las dos versiones línea a línea",
   "history.layoutChanged": "La disposición también cambia.",

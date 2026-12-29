@@ -48,9 +48,10 @@ const SWALLOWED = /^(title|accTitle|accDescr)/;
  * whole reason for importing into Mermaid rather than into a canvas format.
  *
  * Each factory owns one document's namespace, so repeats get a suffix rather
- * than colliding.
+ * than colliding. A name somebody chose for the source is kept longer than a
+ * label is: `longest`.
  */
-export function idFactory() {
+export function idFactory(longest = 24) {
   const used = new Set<string>();
   return (label: string, fallback: string): string => {
     const base =
@@ -58,7 +59,7 @@ export function idFactory() {
         .replace(/<br\/>/g, " ")
         .replace(/[^A-Za-z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "")
-        .slice(0, 24)
+        .slice(0, longest)
         // Trimmed again after the cut: slicing mid-word can leave the
         // separator dangling, and `servizio_autenticazione_` reads worse than
         // the same name without it.
@@ -71,6 +72,14 @@ export function idFactory() {
     return candidate;
   };
 }
+
+/** Words in a sequence message: a `;` would end it, and a `#` start an entity. */
+export const spoken = (text: string): string =>
+  text
+    .replace(/#(?!\w+;)/g, "#35;")
+    .replace(/(#\w+);|;/g, (whole, entity) => (entity ? whole : "#59;"))
+    .replace(/\n/g, "<br/>")
+    .replace(/\*\*/g, "");
 
 /**
  * How light a colour is, by the WCAG relative-luminance formula. Null when it

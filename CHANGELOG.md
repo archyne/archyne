@@ -41,11 +41,36 @@ CSS class names and internal store shape are _not_ public API.
   steps of the presentation or else along its links, a sequence message by
   message; or it is all there with its links running. The SVG stands still for
   readers who asked for less motion.
+- **Tidy up.** Next to Auto-layout, and on a right click on the canvas: it lines up
+  what is almost in line, moves apart what overlaps and makes room in the groups,
+  and leaves the rest of a drawing laid out by hand where it is.
+- **Import from D2.** A `.d2` file becomes a flowchart, a sequence, an ER or a class
+  diagram, whichever it is, with its containers, looks and links. Variables,
+  classes and globs are followed, and each layer, scenario or step is a page.
+- **Import from Structurizr.** Each view of a `.dsl` workspace becomes a C4 diagram,
+  holding what Structurizr puts in it. A dynamic view can be a sequence diagram.
+- **Two versions side by side.** In the version history, **Compared with** takes
+  another version as well as what is on screen, and the dialog says when a version
+  is kept.
 
 ### Fixed
 
+- The version history shows an older version of another kind as it was drawn, in
+  place of a line that called it text. An imported diagram is kept as it came: its
+  history began with the diagram that was there before it.
 - Export pressed right after a change of format or colours saved the picture as it
   was before the change, under the name of the new format.
+- A label stays by its connection. Between two boxes too close for it, it went to the
+  nearest clear space, which could be next to another box. Auto-layout now makes the
+  room, and with none to be had the label keeps beside its own line. Nor does it
+  cover the name of a group any more. Two connections side by side have each their
+  label on their own line, where one used to push the other's off.
+- Fitting the drawing in the window leaves room for its title, which could be cut off
+  at the top.
+- The steps of a C4 dynamic diagram have their numbers on the canvas and in its
+  exports, as in Mermaid.
+- In the import preview, another page of a file is read as what it is, no longer as
+  the kind of diagram of the page before it.
 
 ### Changed
 

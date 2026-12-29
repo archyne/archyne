@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { autoLayout, LAYOUT_STYLES } from "./autoLayout";
 import type { AnyNode, FlowEdge } from "../model/types";
 import { useGraphStore } from "../store";
+import { plateSize } from "../labels";
 import { allRoutes } from "../routes";
 import type { Point } from "../routing";
 
@@ -52,6 +53,36 @@ function group(id: string): AnyNode {
 function edge(source: string, target: string): FlowEdge {
   return { id: `${source}-${target}`, source, target, data: { label: "" } };
 }
+
+describe("the room for what is written on a connection", () => {
+  const named = (label: string): FlowEdge => ({ ...edge("a", "b"), data: { label } });
+  const long = "Hands over everything there is to";
+  const gap = async (label: string, direction: "LR" | "TB", boxed = false) => {
+    const inside = boxed ? "in" : undefined;
+    const nodes = [
+      ...(boxed ? [group("out"), { ...group("in"), parentId: "out" } as AnyNode] : []),
+      node("a", 160, 54, inside),
+      node("b", 160, 54, inside),
+    ];
+    const { positions: at } = await autoLayout(nodes, [named(label)], direction);
+    return direction === "LR" || boxed ? at.b.x - at.a.x - 160 : at.b.y - at.a.y - 54;
+  };
+
+  it("is made between two boxes side by side, when it is long", async () => {
+    const { w } = plateSize(long);
+    expect(await gap("", "LR")).toBeLessThan(w);
+    expect(await gap(long, "LR")).toBeGreaterThan(w);
+  });
+
+  it("is made in a container that puts its boxes in a row", async () => {
+    expect(await gap(long, "TB", true)).toBeGreaterThan(plateSize(long).w);
+  });
+
+  it("is not made where there is enough", async () => {
+    expect(await gap("yes", "LR")).toBe(await gap("", "LR"));
+    expect(await gap(long, "TB")).toBe(await gap("", "TB"));
+  });
+});
 
 describe("autoLayout, run for real", () => {
   it("places every node it is given", async () => {

@@ -7,7 +7,7 @@ import {
   useGraphStore,
   type AlignEdge,
 } from "../store";
-import { laidOutFromOrder, placedByHand } from "../model/diagram";
+import { canTidy, laidOutFromOrder, placedByHand } from "../model/diagram";
 import { isUntitled } from "../model/heading";
 import { isLocked } from "../model/order";
 import { useFileStore } from "../files";
@@ -23,6 +23,7 @@ import { present } from "../present/state";
 import { copyEmbedCode, copyShareLink } from "../shareAction";
 import { saveVersion } from "../history/actions";
 import { openHistory } from "../history/open";
+import { tidyUp } from "../tidyUp";
 import type { AnyNode, DiagramKind } from "../model/types";
 
 interface Command {
@@ -230,6 +231,14 @@ function buildCommands(t: Translate, nodes: AnyNode[], close: () => void): Comma
         group: "palette.groupCommands",
         label: `${t("toolbar.autoLayout")}: ${t(key)}`,
         run: wrap(() => void graph().runAutoLayout(style)),
+      });
+    }
+    if (canTidy(useGraphStore.getState().kind)) {
+      commands.push({
+        id: "tidy",
+        group: "palette.groupCommands",
+        label: t("toolbar.tidy"),
+        run: wrap(() => void tidyUp()),
       });
     }
   }

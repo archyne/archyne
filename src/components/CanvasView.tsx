@@ -44,6 +44,7 @@ import { useCoarsePointer } from "./useMediaQuery";
 import { embedDragPans } from "../host";
 import { GuideLines } from "./GuideLines";
 import { Heading } from "./Heading";
+import { headingFor } from "../model/heading";
 import { GRID } from "../guides";
 import { MermaidPreview } from "./MermaidPreview";
 import { useT } from "../i18n";
@@ -123,6 +124,13 @@ const edgeTypes: EdgeTypes = {
  * as soon as the canvas is panned.
  */
 const MINIMAP_SIZE = { width: 148, height: 104 };
+
+/**
+ * The room round a drawing fitted in the window, and with a title over it. In
+ * per cent, or pixels: React Flow 13 takes a bare 0.1 for a tenth of a pixel.
+ */
+const FIT = { padding: "5%" } as const;
+const FIT_TITLED = { padding: { top: "88px", x: "5%", bottom: "5%" } } as const;
 
 const DEFAULT_SEED: Record<DiagramKind, NodeSeed> = {
   journey: { type: "fam", what: "task" },
@@ -210,6 +218,14 @@ export function CanvasView() {
   const addNode = useGraphStore((s) => s.addNode);
   const selectOnly = useGraphStore((s) => s.selectOnly);
   const { screenToFlowPosition, fitView } = useReactFlow();
+  const code = useGraphStore((s) => s.code);
+  // Only the boxes are fitted, and the title stands over them.
+  const titled = useMemo(() => !!headingFor(kind, code), [kind, code]);
+  const fit = titled ? FIT_TITLED : FIT;
+  const fitting = useRef(fit);
+  useEffect(() => {
+    fitting.current = fit;
+  }, [fit]);
   const fitSeq = useGraphStore((s) => s.fitSeq);
   const [menu, setMenu] = useState<MenuState | null>(null);
   /** The node whose picture is being cropped, if any. */
@@ -228,7 +244,7 @@ export function CanvasView() {
     if (fitSeq === 0) return;
     // After the nodes have been measured, or the fit is computed against
     // boxes that do not have their real size yet.
-    const id = requestAnimationFrame(() => void fitView({ duration: 200 }));
+    const id = requestAnimationFrame(() => void fitView({ ...fitting.current, duration: 200 }));
     return () => cancelAnimationFrame(id);
   }, [fitSeq, fitView]);
 
@@ -279,7 +295,6 @@ export function CanvasView() {
   const dragPans = coarse || embedDragPans();
   const unsupported = useGraphStore((s) => s.unsupported);
   const parseError = useGraphStore((s) => s.parseError);
-  const code = useGraphStore((s) => s.code);
   const t = useT();
   /** True when the pointer moved the viewport since the last mousedown —
    * used to not open the context menu after a right-button pan. */
@@ -515,6 +530,7 @@ export function CanvasView() {
         snapToGrid
         snapGrid={[GRID, GRID]}
         fitView
+        fitViewOptions={fit}
         // React Flow 13 lifts a selected edge, and the edges of a selected
         // node, above the nodes; 12 did not. Kept as it was: a line drawn
         // over the boxes it joins hides their labels.
@@ -534,7 +550,7 @@ export function CanvasView() {
           </Suspense>
         )}
         {kind === "sequence" && <SequenceOverlay />}
-        <Controls>
+        <Controls fitViewOptions={fit}>
           {/* One button, the pointer or the hand, whichever is in use: a
               click swaps it, and the cursor on the canvas follows — the arrow
               to select, the hand to move the canvas. */}
