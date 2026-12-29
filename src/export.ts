@@ -4,7 +4,6 @@ import { diagramFont } from "./model/fonts";
 import { loadDrawing, type Drawing } from "./model/drawingTheme";
 import { headingFor, type Heading } from "./model/heading";
 import { stripPositions } from "./model/positions";
-import { renderWithMermaid } from "./model/mermaidRender";
 // The renderer, loaded at the first export rather than with the page: it
 // carries a drawing for every family, and most sessions export nothing.
 const renderSvgWithIcons: typeof import("./render/withIcons").renderSvgWithIcons = async (
@@ -180,6 +179,7 @@ export function drawRaster(
 
 async function renderMermaid(opts: ExportOptions, code: string): Promise<string> {
   const src = `%%{init: {"theme": "${opts.theme}"}}%%\n${stripPositions(code)}`;
+  const { renderWithMermaid } = await import("./model/mermaidRender");
   const { svg: raw } = await renderWithMermaid(`export-${Date.now()}`, src);
   const { svg, width, height } = prepareSvg(wellFormedSvg(raw), BG[opts.background]);
   if (opts.format === "svg") {

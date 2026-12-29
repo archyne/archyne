@@ -3640,8 +3640,9 @@ body.resizing-side {
   scrollbar-gutter: stable;
   padding: 12px;
   /* mermaid renders its own dark-on-white artwork, so this plate stays white
-     in both themes — and says so, or the dark theme's scrollbar would be
-     drawn on it. */
+     in both of the app's themes — and says so, or the dark theme's scrollbar
+     would be drawn on it. A file with a dark theme of its own has a dark one
+     (MermaidPreview). */
   color-scheme: light;
   background: #fff;
 }

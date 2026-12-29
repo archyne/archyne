@@ -55,6 +55,7 @@ CSS class names and internal store shape are _not_ public API.
   and lines as by hand, and writes by hand too, in any theme. They are kept in the file as
   Mermaid's `theme` and `look`, so a file that already said one is now drawn in it.
   **Diagram style**, in the **⋯** menu, is the look of every diagram without its own.
+  The preview of a file with a dark theme stands on a dark page.
 - **Two versions side by side.** In the version history, **Compared with** takes
   another version as well as what is on screen, and the dialog says when a version
   is kept.

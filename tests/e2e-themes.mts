@@ -10,7 +10,8 @@
  *   - the look a user gives all their diagrams is that of every one that says
  *     none, in the export too, is kept, is written in no file but a shared one,
  *     and one diagram can do without it;
- *   - the import preview is not drawn in the theme of the open diagram.
+ *   - the import preview is not drawn in the theme of the open diagram;
+ *   - Mermaid's own preview stands on the page the file's theme is meant for.
  *
  * Run:  npm run dev, then npx tsx tests/e2e-themes.mts
  */
@@ -299,6 +300,33 @@ for (const [name, body] of Object.entries(BODIES)) {
     });
   });
   check(`${name}: its boxes by hand, on their borders`, off.length === 0, off);
+}
+
+/* ---------- Mermaid's preview, on the page its theme is meant for ---------- */
+
+await hand.getByRole("tab", { name: "Preview" }).click();
+for (const theme of ["dark", "redux-dark", "default", ""]) {
+  await apply(hand, (theme && `---\nconfig:\n  theme: ${theme}\n---\n`) + BODIES.flowchart);
+  const dark = theme.includes("dark");
+  const page = dark
+    ? await paint(hand, ".react-flow__background", "backgroundColor")
+    : "rgb(255, 255, 255)";
+  const stands = await hand
+    .waitForFunction(
+      (want) => {
+        const host = document.querySelector("#panel-preview .preview");
+        return host?.querySelector("svg") && getComputedStyle(host).backgroundColor === want;
+      },
+      page,
+      { timeout: 10000 },
+    )
+    .then(() => true)
+    .catch(() => false);
+  check(
+    `the preview of ${theme || "a file that says none"} stands on ${dark ? "the canvas's ground" : "white"}`,
+    stands,
+    await paint(hand, "#panel-preview .preview", "backgroundColor"),
+  );
 }
 
 /* ---------- when what it is drawn with does not come ---------- */
