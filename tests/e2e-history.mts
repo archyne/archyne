@@ -169,7 +169,66 @@ const keptShown = await page
   .catch(() => false);
 const kept = await page.locator(".history-item .history-label").allTextContents();
 check("what was on screen before the restore was kept too", keptShown, kept.join(" | "));
+
+console.log("Two versions");
+await page.locator(".history-item.named .history-open").first().click();
+const pair = page.getByLabel("Compared with");
+const later = await pair.locator("option", { hasText: "Before a restore" }).textContent();
+await pair.selectOption({ label: later! });
+await page.locator(".compare-picture .diff-added").first().waitFor({ timeout: 15000 });
+const forward = await page.locator(".compare-legend").textContent();
+// The other way round it is the same step in time, and says the same.
+await page
+  .locator(".history-item", { hasText: "Before a restore" })
+  .locator(".history-open")
+  .click();
+await pair.selectOption({
+  label: (await pair.locator("option", { hasText: "Before the review" }).textContent())!,
+});
+await page.locator(".compare-picture .diff-added").first().waitFor({ timeout: 15000 });
+check(
+  "compared with each other, from the older to the newer",
+  /[1-9]\d* added/.test(forward ?? "") &&
+    (await page.locator(".compare-legend").textContent()) === forward,
+  forward ?? "",
+);
 await closeHistory(page);
+await apply(page, "classDiagram\n  class Till");
+await openHistory(page);
+await page.locator(".history-item.named .history-open").first().click();
+await page.getByText("different kinds of diagram").waitFor({ timeout: 15000 });
+check(
+  "of another kind: the older one is shown as it was",
+  (await page.locator(".compare-picture svg").textContent())?.includes("Ship it") ?? false,
+);
+await closeHistory(page);
+await apply(page, LATER);
+
+console.log("An import");
+await page
+  .locator('input[type="file"]')
+  .first()
+  .setInputFiles(
+    new URL("./fixtures/shop.d2", import.meta.url).pathname.replace(/^\/(\w:)/, "$1"),
+  );
+await page
+  .locator(".import-modal")
+  .getByRole("button", { name: "Import", exact: true })
+  .click();
+await page.locator(".import-modal").waitFor({ state: "hidden", timeout: 15000 });
+await openHistory(page);
+await page.locator(".history-item").first().waitFor({ timeout: 15000 });
+await page.locator(".history-item .history-open").first().click();
+check(
+  "is kept as it came",
+  await page
+    .getByText("The two are the same.")
+    .waitFor({ timeout: 15000 })
+    .then(() => true)
+    .catch(() => false),
+);
+await closeHistory(page);
+await page.locator(".doc-tab").first().click();
 
 console.log("Reload");
 await page.reload();

@@ -49,9 +49,15 @@ CSS class names and internal store shape are _not_ public API.
   classes and globs are followed, and each layer, scenario or step is a page.
 - **Import from Structurizr.** Each view of a `.dsl` workspace becomes a C4 diagram,
   holding what Structurizr puts in it. A dynamic view can be a sequence diagram.
+- **Two versions side by side.** In the version history, **Compared with** takes
+  another version as well as what is on screen, and the dialog says when a version
+  is kept.
 
 ### Fixed
 
+- The version history shows an older version of another kind as it was drawn, in
+  place of a line that called it text. An imported diagram is kept as it came: its
+  history began with the diagram that was there before it.
 - Export pressed right after a change of format or colours saved the picture as it
   was before the change, under the name of the new format.
 - A label stays by its connection. Between two boxes too close for it, it went to the

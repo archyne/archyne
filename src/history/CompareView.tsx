@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PanZoom } from "../components/PanZoom";
-import { useGraphStore } from "../store";
 import { useThemeStore } from "../theme";
 import { useT } from "../i18n";
 import { compareVersions, type Comparison } from "./compare";
@@ -10,16 +9,15 @@ import type { Version } from "./versions";
 const SHOWN = ["added", "removed", "changed", "moved"] as const;
 
 /**
- * One version against what is on screen: a picture with every element marked
+ * One version against a later one, or what is on screen: a picture with every element marked
  * — added, removed (put back, faded, where it was), changed, moved — and the
  * Mermaid text line by line. The picture is the default because it answers
  * the question people actually have ("what did the agent do to my diagram?")
  * at a glance; the text is there for the families the picture cannot draw and
  * for anyone who would rather read.
  */
-export function CompareView({ version, heading }: { version: Version; heading: string }) {
+export function CompareView({ version, current }: { version: Version; current: string }) {
   const t = useT();
-  const current = useGraphStore((s) => s.code);
   const theme = useThemeStore((s) => s.resolved);
   const [view, setView] = useState<"picture" | "code">("picture");
   const [result, setResult] = useState<{ key: string; comparison: Comparison } | null>(null);
@@ -38,13 +36,15 @@ export function CompareView({ version, heading }: { version: Version; heading: s
 
   const comparison = result?.key === key ? result.comparison : null;
   const lines = useMemo(() => lineDiff(version.code, current), [version.code, current]);
-  const showPicture = view === "picture" && comparison?.kind === "picture";
+  const showPicture =
+    view === "picture" && (comparison?.kind === "picture" || comparison?.kind === "other");
 
   // The renderer's markup (labels escaped there), then each element marked.
   useEffect(() => {
     const el = host.current;
-    if (!el || !showPicture || comparison?.kind !== "picture") return;
+    if (!el || !showPicture) return;
     el.innerHTML = comparison.svg;
+    if (comparison.kind !== "picture") return;
     for (const node of el.querySelectorAll<SVGElement>("[data-id]")) {
       const change = comparison.marks.get(node.dataset.id ?? "");
       if (change && change !== "same") node.classList.add(`diff-${change}`);
@@ -58,7 +58,6 @@ export function CompareView({ version, heading }: { version: Version; heading: s
 
   return (
     <div className="compare-view">
-      <h3 className="compare-heading">{heading}</h3>
       <div className="compare-head">
         {counts && (
           <ul className="compare-legend" aria-label={t("history.legend")}>
@@ -79,6 +78,9 @@ export function CompareView({ version, heading }: { version: Version; heading: s
       </div>
 
       {nothing && <p className="field-hint">{t("history.noChanges")}</p>}
+      {comparison?.kind === "other" && view === "picture" && (
+        <p className="field-hint">{t("history.otherKind")}</p>
+      )}
       {comparison?.kind === "text" && view === "picture" && (
         <p className="field-hint">{comparison.message ?? t("history.textOnly")}</p>
       )}

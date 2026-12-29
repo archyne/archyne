@@ -1253,11 +1253,12 @@ export const messages: Messages = {
   "toast.exportedSome":
     "{count} 個の図をエクスポートしました。次の図は描画できませんでした: {names}",
   "history.title": "バージョン履歴",
-  "history.pick": "バージョンを選ぶと、画面の内容と比較できます。",
+  "history.pick": "比較するバージョンを選んでください。",
   "history.saveVersion": "バージョンを保存",
   "history.namePlaceholder": "このバージョンに名前を付ける（任意）",
-  "history.empty":
-    "まだバージョンはありません。Archyne は図を開いたとき・保存したとき、編集中は数分ごと、そして生成・復元・ディスク上の変更で図が置き換わる前に、バージョンを保存します。",
+  "history.whenKept":
+    "バージョンは、図を開いたとき・保存したとき、作業中は約 5 分ごと、そして生成・復元・ディスク上の変更で図が置き換わる前に保存されます。「バージョンを保存」を押すと今すぐ保存します。",
+  "history.empty": "まだバージョンはありません。",
   "history.reason.opened": "開いたとき",
   "history.reason.auto": "自動保存ポイント",
   "history.reason.saved": "保存",
@@ -1268,9 +1269,11 @@ export const messages: Messages = {
   "history.reason.beforeRestore": "復元の前",
   "history.reason.manual": "手動で保存",
   "history.reason.named": "名前付きバージョン",
-  "history.compare": "画面の内容と比較",
+  "history.compare": "このバージョンを比較",
   "history.delete": "このバージョンを削除",
-  "history.compareTitle": "{label}（{when}）と現在の比較",
+  "history.versionAt": "{label}（{when}）",
+  "history.compareWith": "比較対象",
+  "history.onScreen": "画面の内容",
   "history.legend": "変更点",
   "history.count.added": "追加 {n}",
   "history.count.removed": "削除 {n}",
@@ -1278,9 +1281,10 @@ export const messages: Messages = {
   "history.count.moved": "移動 {n}",
   "history.view.picture": "図",
   "history.view.code": "コード",
-  "history.noChanges": "画面の内容との違いはありません。",
-  "history.textOnly":
-    "テキストで表示しています。2 つのバージョンの図の種類が異なるか、Archyne が描画しない種類です。",
+  "history.noChanges": "2 つは同じです。",
+  "history.textOnly": "テキストで表示しています。Archyne はこの種類の図を描画しません。",
+  "history.otherKind":
+    "2 つは図の種類が異なるため、変更箇所は示せません。表示しているのは古い方です。「コード」でテキストを比較できます。",
   "history.pictureAlt": "2 つのバージョンを重ねて描画し、変更箇所を示しています",
   "history.codeAlt": "2 つのバージョンを行ごとに比較",
   "history.layoutChanged": "レイアウトも異なります。",

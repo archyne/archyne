@@ -369,6 +369,10 @@ export async function placeOpened(
   const savedCode = imported ? null : file.content;
 
   await useGraphStore.getState().applyCode(file.content, { record: true });
+  // How it was when it came: in a tab already on screen nothing else keeps it,
+  // and its history would start from the diagram that was there before.
+  const { activeId } = useWorkspace.getState();
+  void checkpoint(activeId, useGraphStore.getState().code, "opened").catch(() => undefined);
   // Shown whole. The canvas fits itself once, when it first appears, and a
   // file opened after that came up wherever the last one had been left: an
   // imported page drawn three thousand units wide showed a corner of itself

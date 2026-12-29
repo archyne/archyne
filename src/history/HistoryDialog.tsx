@@ -11,8 +11,9 @@ import "./history.css";
 
 /**
  * Version history: the active document's versions down the side, newest
- * first, and the one picked compared with what is on screen beside them — the
- * way a document editor shows its history, list and difference at once.
+ * first, and the one picked compared beside them with what is on screen, or
+ * with another version — the way a document editor shows its history, list and
+ * difference at once.
  *
  * It opens on the newest version that differs from the canvas, since "what
  * changed since then?" is the question that brings people here. A name typed
@@ -27,6 +28,8 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
   const revision = useHistoryRevision((s) => s.revision);
   const [versions, setVersions] = useState<Version[] | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  /** The version it is compared with; none is what is on screen. */
+  const [against, setAgainst] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [now, setNow] = useState(() => Date.now());
 
@@ -56,6 +59,16 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
     versions?.find((v) => v.code !== current) ??
     versions?.[0] ??
     null;
+  const at = (v: Version) =>
+    t("history.versionAt", { label: labelOf(v), when: absolute.format(v.at) });
+  const other = versions?.find((v) => v.id === against && v.id !== selected?.id) ?? null;
+  // From the older to the newer whichever was picked first, so that what is
+  // marked as added was added. The list has the newest on top.
+  const older =
+    versions?.find((v) => v === selected || v === other) === selected && other
+      ? other
+      : selected;
+  const newer = !other ? current : older === other ? selected!.code : other.code;
 
   return (
     <Modal title={t("history.title")} className="import-modal history-modal" onClose={onClose}>
@@ -80,6 +93,8 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
               {t("history.saveVersion")}
             </button>
           </form>
+
+          <p className="field-hint">{t("history.whenKept")}</p>
 
           {versions !== null && versions.length === 0 && (
             <p className="palette-hint">{t("history.empty")}</p>
@@ -122,15 +137,29 @@ export function HistoryDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="history-main">
-          {selected ? (
-            <CompareView
-              key={selected.id}
-              version={selected}
-              heading={t("history.compareTitle", {
-                label: labelOf(selected),
-                when: absolute.format(selected.at),
-              })}
-            />
+          {selected && older ? (
+            <>
+              <div className="compare-pair">
+                <h3 className="compare-heading">{at(selected)}</h3>
+                <label>
+                  {t("history.compareWith")}
+                  <select
+                    value={other?.id ?? ""}
+                    onChange={(e) => setAgainst(e.target.value ? Number(e.target.value) : null)}
+                  >
+                    <option value="">{t("history.onScreen")}</option>
+                    {versions
+                      ?.filter((v) => v.id !== selected.id)
+                      .map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {at(v)}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </div>
+              <CompareView key={older.id} version={older} current={newer} />
+            </>
           ) : (
             versions !== null && <p className="palette-hint">{t("history.pick")}</p>
           )}
