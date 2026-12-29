@@ -34,6 +34,7 @@ const GROUPS: Array<{ title: MessageKey; rows: Array<[string, MessageKey]> }> = 
       ["Tab", "shortcuts.nextNode"],
       ["C", "shortcuts.connect"],
       ["Enter", "shortcuts.completeConnect"],
+      ["Alt+Shift + ↑ ↓ ← →", "canvas.addNext"],
       ["Shift+Enter", "shortcuts.labelBreak"],
       ["Escape", "shortcuts.cancel"],
       ["↑ ↓ ← →", "shortcuts.nudge"],

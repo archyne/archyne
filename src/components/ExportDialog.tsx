@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { useT } from "../i18n";
 import { useGraphStore } from "../store";
@@ -11,6 +11,7 @@ import {
   previewOptions,
   DEFAULT_EXPORT_OPTIONS,
   FORMAT_INFO,
+  isMotion,
   isOffice,
   type ExportOptions,
 } from "../export";
@@ -25,11 +26,22 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const code = useGraphStore((s) => s.code);
   const [opts, setOpts] = useState<ExportOptions>(DEFAULT_EXPORT_OPTIONS);
   const [preview, setPreview] = useState("");
+  /** What the preview was drawn with: for a moment after a change, not what is chosen. */
+  const [drawn, setDrawn] = useState<ExportOptions | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  /** How much of a GIF or a video is made, while it is. */
+  const [made, setMade] = useState<number | null>(null);
+  const making = useRef<AbortController | null>(null);
+  useEffect(() => () => making.current?.abort(), []);
 
-  const set = (patch: Partial<ExportOptions>) => setOpts((o) => ({ ...o, ...patch }));
+  const set = (patch: Partial<ExportOptions>) => {
+    // What is being made is not what is asked for any more.
+    making.current?.abort();
+    setMade(null);
+    setOpts((o) => ({ ...o, ...patch }));
+  };
 
   useEffect(() => {
     let alive = true;
@@ -45,6 +57,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
         .then((url) => {
           if (!alive) return;
           setPreview(url);
+          setDrawn(opts);
           setBusy(false);
         })
         .catch((err: unknown) => {
@@ -60,6 +73,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   }, [opts, nodes, edges, kind, classDefs, seqItems, code]);
 
   const office = isOffice(opts.format);
+  const moving = isMotion(opts.format);
+  /** Made when the button is pressed, and not by the preview. */
+  const filmed = opts.format === "gif" || opts.format === "mp4";
 
   const failed = (err: unknown) => setError(err instanceof Error ? err.message : String(err));
 
@@ -70,20 +86,41 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       downloadDataUrl(url, `diagram.${extension}`);
       onClose();
     };
-    if (opts.format !== "pdf" && !office) return deliver(preview);
+    if (made !== null) return;
+    const shown = drawn === opts;
+    if (shown && opts.format !== "pdf" && !office && !filmed) return deliver(preview);
+    making.current?.abort();
     setBusy(true);
-    const made = office
-      ? buildExport(opts, nodes, code, { edges, kind, classDefs, seqItems })
-      : pdfFromPng(preview, opts);
-    made.then(deliver).catch((err: unknown) => {
-      failed(err);
-      setBusy(false);
-    });
+    if (filmed) setMade(0);
+    const { signal } = (making.current = new AbortController());
+    const file =
+      office || filmed || !shown
+        ? buildExport(
+            opts,
+            nodes,
+            code,
+            { edges, kind, classDefs, seqItems },
+            { signal, progress: setMade },
+          )
+        : pdfFromPng(preview, opts);
+    file
+      .then((url) => signal.aborted || deliver(url))
+      .catch((err: unknown) => {
+        if (signal.aborted) return;
+        failed(err);
+        setBusy(false);
+        setMade(null);
+      });
   };
 
   const doCopy = () => {
     if (!preview) return;
-    copyExport(preview)
+    const graph = { edges, kind, classDefs, seqItems };
+    (drawn === opts
+      ? Promise.resolve(preview)
+      : buildExport(previewOptions(opts), nodes, code, graph)
+    )
+      .then(copyExport)
       .then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
@@ -95,7 +132,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     <Modal title={t("export.title")} onClose={onClose}>
       <div className="modal-body">
         <div className="export-opts">
-          {!office && (
+          {!office && !moving && (
             <label>
               {t("export.source")}
               <select
@@ -116,7 +153,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 // A slide and a draw.io page are white, until they are asked not to be.
                 set({
                   format,
-                  ...(isOffice(format) && !office && opts.background === "dark"
+                  ...((isOffice(format) && !office && opts.background === "dark") ||
+                  // A GIF has no half-clear edges, and a video no clear ground at all.
+                  (/gif|mp4/.test(format) && opts.background === "transparent")
                     ? { background: "light" }
                     : {}),
                 });
@@ -127,8 +166,54 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               <option value="pdf">{t("export.formatPdf")}</option>
               <option value="pptx">{t("export.formatPptx")}</option>
               <option value="drawio">{t("export.formatDrawio")}</option>
+              <option value="gif">{t("export.formatGif")}</option>
+              <option value="svg-motion">{t("export.formatMotion")}</option>
+              {typeof VideoEncoder === "function" && (
+                <option value="mp4">{t("export.formatMp4")}</option>
+              )}
             </select>
           </label>
+          {moving && (
+            <>
+              <label>
+                {t("export.motion")}
+                <select
+                  value={opts.motion.what}
+                  onChange={(e) =>
+                    set({
+                      motion: {
+                        ...opts.motion,
+                        what: e.target.value as ExportOptions["motion"]["what"],
+                      },
+                    })
+                  }
+                >
+                  <option value="build">{t("export.motionBuild")}</option>
+                  {edges.length > 0 && <option value="flow">{t("export.motionFlow")}</option>}
+                </select>
+              </label>
+              {opts.motion.what === "build" && (
+                <label>
+                  {t("export.motionStep")}
+                  <select
+                    value={opts.motion.step}
+                    onChange={(e) =>
+                      set({ motion: { ...opts.motion, step: Number(e.target.value) } })
+                    }
+                  >
+                    {[700, 1200, 2000, 3000].map((ms) => (
+                      <option key={ms} value={ms}>
+                        {new Intl.NumberFormat(document.documentElement.lang || "en", {
+                          style: "unit",
+                          unit: "second",
+                        }).format(ms / 1000)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </>
+          )}
           {opts.format === "pdf" && (
             <label>
               {t("export.page")}
@@ -152,10 +237,10 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
             >
               <option value="dark">{t("export.bgDark")}</option>
               <option value="light">{t("export.bgLight")}</option>
-              <option value="transparent">{t("export.bgTransparent")}</option>
+              {!filmed && <option value="transparent">{t("export.bgTransparent")}</option>}
             </select>
           </label>
-          {!office && opts.source === "mermaid" && (
+          {!office && !moving && opts.source === "mermaid" && (
             <label>
               {t("export.mermaidTheme")}
               <select
@@ -170,7 +255,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               </select>
             </label>
           )}
-          {opts.format !== "svg" && !office && (
+          {!opts.format.startsWith("svg") && !office && (
             <label>
               {t("export.quality")}
               <select
@@ -185,7 +270,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
               </select>
             </label>
           )}
-          {!office && opts.source === "canvas" && (
+          {!office && (moving || opts.source === "canvas") && (
             <label>
               {t("export.margin", { padding: opts.padding })}
               <input
@@ -200,6 +285,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
           )}
           {opts.format === "pdf" && <p className="field-hint">{t("export.pdfHint")}</p>}
           {office && <p className="field-hint">{t("export.officeHint")}</p>}
+          {moving && opts.motion.what === "build" && (
+            <p className="field-hint">{t("export.motionHint")}</p>
+          )}
         </div>
         {/* The preview is regenerated as options change, so announce the
               outcome rather than leaving it to sighted users only. */}
@@ -225,17 +313,25 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       </div>
       <div className="modal-actions">
         <button onClick={onClose}>{t("export.cancel")}</button>
-        {canCopyImage() && (
+        {canCopyImage() && !filmed && (
           <button onClick={doCopy} disabled={busy || !!error}>
             {copied
               ? t("export.copied")
-              : opts.format === "svg"
+              : opts.format.startsWith("svg")
                 ? t("export.copyMarkup")
                 : t("export.copyImage")}
           </button>
         )}
-        <button className="primary" onClick={doExport} disabled={busy || !!error}>
-          {t("export.confirm", { format: FORMAT_INFO[opts.format].extension.toUpperCase() })}
+        {/* While it counts it keeps the focus, and with it Escape. */}
+        <button
+          className="primary"
+          onClick={doExport}
+          disabled={(busy && made === null) || !!error}
+          aria-disabled={made !== null}
+        >
+          {made === null
+            ? t("export.confirm", { format: FORMAT_INFO[opts.format].extension.toUpperCase() })
+            : `${Math.round(made * 100)}%`}
         </button>
       </div>
     </Modal>

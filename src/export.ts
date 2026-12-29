@@ -11,11 +11,12 @@ const renderSvgWithIcons: typeof import("./render/withIcons").renderSvgWithIcons
 ) => (await import("./render/withIcons")).renderSvgWithIcons(...args);
 import { activeDoc } from "./workspace";
 import type { PageSize, PdfImage } from "./pdf";
+import type { FilmOptions, Motion } from "./film/export";
 
 export interface ExportOptions {
   /** What to render: the canvas as-is, or mermaid's own renderer. */
   source: "canvas" | "mermaid";
-  format: "png" | "svg" | "pdf" | "pptx" | "drawio";
+  format: "png" | "svg" | "pdf" | "pptx" | "drawio" | "svg-motion" | "gif" | "mp4";
   background: "dark" | "light" | "transparent";
   /**
    * The colours of a light page whatever the ground is: a slide or a draw.io
@@ -30,6 +31,8 @@ export interface ExportOptions {
   theme: "default" | "dark" | "neutral" | "forest" | "base";
   /** Paper to place the diagram on (PDF only). */
   page: PageSize;
+  /** How the ones that move do. */
+  motion: Motion;
 }
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -40,6 +43,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   padding: 48,
   theme: "dark",
   page: "fit",
+  motion: { what: "build", step: 1200 },
 };
 
 /** The MIME type and file extension each format is delivered as. */
@@ -53,6 +57,9 @@ export const FORMAT_INFO: Record<ExportOptions["format"], { mime: string; extens
       extension: "pptx",
     },
     drawio: { mime: "application/vnd.jgraph.mxfile", extension: "drawio" },
+    "svg-motion": { mime: "image/svg+xml", extension: "svg" },
+    gif: { mime: "image/gif", extension: "gif" },
+    mp4: { mime: "video/mp4", extension: "mp4" },
   };
 
 /**
@@ -61,6 +68,10 @@ export const FORMAT_INFO: Record<ExportOptions["format"], { mime: string; extens
  */
 export const isOffice = (format: ExportOptions["format"]): format is "pptx" | "drawio" =>
   format === "pptx" || format === "drawio";
+
+/** The formats that move (`film/`): a drawing built up in steps, or with its links running. */
+export const isMotion = (format: ExportOptions["format"]) =>
+  format === "svg-motion" || format === "gif" || format === "mp4";
 
 const BG: Record<ExportOptions["background"], string | undefined> = {
   dark: "#12141a",
@@ -229,6 +240,8 @@ export function previewOptions(opts: ExportOptions): ExportOptions {
   if (isOffice(opts.format)) {
     return { ...opts, format: "png", source: "canvas", onPaper: opts.background !== "dark" };
   }
+  // A GIF and a video are made when they are asked for: the SVG shows what they will be.
+  if (isMotion(opts.format)) return { ...opts, format: "svg-motion", source: "canvas" };
   return opts.format === "pdf" ? { ...opts, format: "png" } : opts;
 }
 
@@ -256,6 +269,7 @@ export async function buildExport(
   nodes: AnyNode[],
   code: string,
   graph: ExportGraph,
+  making: Pick<FilmOptions, "progress" | "signal"> = {},
 ): Promise<string> {
   if (opts.format === "pdf") {
     return pdfFromPng(await buildExport(previewOptions(opts), nodes, code, graph), opts);
@@ -271,7 +285,8 @@ export async function buildExport(
     };
     return readDataUrl(await exportOffice(opts.format, name, nodes, titled, opts.background));
   }
-  if (opts.source === "mermaid") return renderMermaid(opts, code);
+  const moving = isMotion(opts.format);
+  if (opts.source === "mermaid" && !moving) return renderMermaid(opts, code);
   if (nodes.length === 0) return "";
 
   // Every format is drawn by the renderer, never captured from the page, so
@@ -283,13 +298,21 @@ export async function buildExport(
     padding: opts.padding,
     // A raster is given its ground below: "light" is a page's white there,
     // not the canvas's off-white.
-    background: opts.format === "svg" && opts.background !== "transparent",
+    background: opts.format.startsWith("svg") && opts.background !== "transparent",
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
     heading: headingFor(graph.kind, code),
     fontFamily: diagramFont(code),
   });
   if (opts.format === "svg") return svgDataUrl(drawn);
+  if (moving) {
+    const film = await import("./film/export");
+    const reel = await film.filmOf(drawn, { ...graph, nodes }, opts.motion);
+    if (opts.format === "svg-motion") return svgDataUrl(film.animatedSvg(reel));
+    const make = opts.format === "gif" ? film.gifOf : film.mp4Of;
+    const background = BG[opts.background] ?? BG.light!;
+    return readDataUrl(await make(reel, { ...making, background, scale: opts.scale }));
+  }
 
   const background = BG[opts.background];
   const { svg, width, height } = prepareSvg(await inlinePictures(drawn), background);

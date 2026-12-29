@@ -212,6 +212,7 @@ export const messages: Messages = {
   "canvas.label": "Area di disegno",
   "canvas.toolSelect": "Selezione — clic per la mano (V / H)",
   "canvas.toolPan": "Mano — clic per la selezione (V / H, o tieni premuto Spazio)",
+  "canvas.addNext": "Aggiungi il nodo successivo",
   "canvas.arranging": "Disposizione in corso…",
   "canvas.brokenTitle": "Questo diagramma non si può disegnare",
   "canvas.brokenBody":
@@ -264,6 +265,15 @@ export const messages: Messages = {
   "export.formatPdf": "PDF",
   "export.formatPptx": "PowerPoint, modificabile",
   "export.formatDrawio": "draw.io, modificabile",
+  "export.formatGif": "GIF animata",
+  "export.formatMotion": "SVG animato",
+  "export.formatMp4": "Video (MP4)",
+  "export.motion": "Animazione",
+  "export.motionBuild": "Un passo alla volta",
+  "export.motionFlow": "Collegamenti in movimento",
+  "export.motionStep": "Ogni passo",
+  "export.motionHint":
+    "I passi sono quelli della presentazione, se i collegamenti ne hanno; altrimenti il disegno si costruisce seguendo i collegamenti.",
   "export.page": "Pagina",
   "export.pageFit": "Adatta al diagramma",
   "export.pageA4": "A4",

@@ -216,6 +216,7 @@ export const en = {
   "canvas.label": "Diagram canvas",
   "canvas.toolSelect": "Selection — click for the hand (V / H)",
   "canvas.toolPan": "Hand — click for selection (V / H, or hold Space)",
+  "canvas.addNext": "Add the next node",
   "canvas.arranging": "Arranging the diagram…",
   "canvas.brokenTitle": "This diagram cannot be drawn",
   "canvas.brokenBody":
@@ -268,6 +269,15 @@ export const en = {
   "export.formatPdf": "PDF",
   "export.formatPptx": "PowerPoint, editable",
   "export.formatDrawio": "draw.io, editable",
+  "export.formatGif": "GIF, animated",
+  "export.formatMotion": "SVG, animated",
+  "export.formatMp4": "Video (MP4)",
+  "export.motion": "Animation",
+  "export.motionBuild": "Step by step",
+  "export.motionFlow": "Moving links",
+  "export.motionStep": "Each step",
+  "export.motionHint":
+    "The steps are those of the presentation, where the links have any; otherwise the drawing is built along its links.",
   "export.page": "Page",
   "export.pageFit": "Fit to diagram",
   "export.pageA4": "A4",

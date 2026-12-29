@@ -56,11 +56,13 @@ import { isLocked } from "../model/order";
 import { stacked } from "../stacking";
 import { MIN_ZOOM } from "../zoom";
 import { CONNECT_RADIUS } from "../reconnect";
+import type { Side } from "../nextNode";
 import { useCanvasTool, useCanvasToolKeys, usePanning } from "./useCanvasTool";
 
 const ContextMenu = lazy(() =>
   import("./ContextMenu").then((m) => ({ default: m.ContextMenu })),
 );
+const NextNode = lazy(() => import("./NextNode").then((m) => ({ default: m.NextNode })));
 const CropDialog = lazy(() => import("./CropDialog").then((m) => ({ default: m.CropDialog })));
 
 const nodeTypes: NodeTypes = {
@@ -172,6 +174,18 @@ function nodeIdAt(event: MouseEvent | TouchEvent): string | undefined {
   return el?.closest<HTMLElement>(".react-flow__node")?.dataset.id;
 }
 
+/** Whether a line was let go over the empty canvas, and not over a panel on it. */
+function overPane(event: MouseEvent | TouchEvent): boolean {
+  const at = "changedTouches" in event ? event.changedTouches[0] : event;
+  const el = at && document.elementFromPoint(at.clientX, at.clientY);
+  return !!el?.closest(
+    ".react-flow__pane, .react-flow__edges, .react-flow__edgelabel-renderer",
+  );
+}
+
+/** How far a line is pulled, in px of the screen, before letting it go means a node there. */
+const NEXT_AWAY = 40;
+
 export function CanvasView() {
   const nodes = useGraphStore((s) => s.nodes);
   const edges = useGraphStore((s) => s.edges);
@@ -270,6 +284,8 @@ export function CanvasView() {
   /** True when the pointer moved the viewport since the last mousedown —
    * used to not open the context menu after a right-button pan. */
   const panMovedRef = useRef(false);
+  /** Where the line being drawn was pulled from, on the screen. */
+  const lineFrom = useRef({ x: 0, y: 0 });
 
   const onDrop = useCallback(
     (e: React.DragEvent) => {
@@ -291,6 +307,7 @@ export function CanvasView() {
   const clearAiHighlight = useGraphStore((s) => s.clearAiHighlight);
   // Boxes and connections drawn over the containers they are not in, as well
   // as the ones they are: see `stacking.ts`.
+  const oneNode = nodes.some((n) => n.selected);
   const layered = useMemo(() => stacked(nodes, edges), [nodes, edges]);
   const flowNodes = useMemo(() => {
     const changed = new Set(aiHighlight?.nodes ?? []);
@@ -373,7 +390,11 @@ export function CanvasView() {
         // Where a mindmap node sits is the tree's to say; connecting one to
         // another is how it moves.
         nodesDraggable={kind !== "mindmap" && kind !== "timeline"}
-        onConnectStart={() => setConnecting(true)}
+        onConnectStart={(event) => {
+          const at = "touches" in event ? event.touches[0] : event;
+          lineFrom.current = { x: at.clientX, y: at.clientY };
+          setConnecting(true);
+        }}
         onConnectEnd={(event, connection) => {
           setConnecting(false);
           // React Flow finishes a connection only when it is let go within
@@ -385,6 +406,27 @@ export function CanvasView() {
           // node, it connects, which is what draw.io does.
           if (connection.isValid || !connection.fromNode) return;
           const target = nodeIdAt(event);
+          const { nodes } = useGraphStore.getState();
+          const over = nodes.find((n) => n.id === target);
+          const from = connection.fromNode.id;
+          // Over nothing, or a container the node is not itself: a node goes
+          // there, joined to this one. Not a press that hardly moved.
+          const at = "changedTouches" in event ? event.changedTouches[0] : event;
+          const { x, y } = lineFrom.current;
+          if (
+            at &&
+            (over ? isGroup(over) && target !== from : overPane(event)) &&
+            Math.hypot(at.clientX - x, at.clientY - y) > NEXT_AWAY
+          ) {
+            // As it is: the node goes to the grid by its corner, and once.
+            const end = screenToFlowPosition(
+              { x: at.clientX, y: at.clientY },
+              { snapToGrid: false },
+            );
+            const side = (connection.fromHandle?.id ?? "R") as Side;
+            void import("../nextNode").then((m) => m.addNext(from, { at: end, side }));
+            return;
+          }
           // Not the node it came from: with the whole node a target, every
           // abandoned drag that wandered back over its own node would leave
           // a loop behind. A deliberate one still works — released on a
@@ -394,8 +436,7 @@ export function CanvasView() {
           // "anywhere on it" would turn every drag that ends in open space
           // inside one into a connection to the container. Its own points
           // are still there for the times that is what you meant.
-          const node = useGraphStore.getState().nodes.find((n) => n.id === target);
-          if (!node || isGroup(node)) return;
+          if (!over || isGroup(over)) return;
           onConnect({
             source: connection.fromNode.id,
             target,
@@ -487,6 +528,11 @@ export function CanvasView() {
         <Background gap={18} />
         <GuideLines />
         <Heading />
+        {oneNode && (
+          <Suspense fallback={null}>
+            <NextNode />
+          </Suspense>
+        )}
         {kind === "sequence" && <SequenceOverlay />}
         <Controls>
           {/* One button, the pointer or the hand, whichever is in use: a

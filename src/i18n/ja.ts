@@ -210,6 +210,7 @@ export const messages: Messages = {
   "canvas.label": "図のキャンバス",
   "canvas.toolSelect": "選択 — クリックで手のひら (V / H)",
   "canvas.toolPan": "手のひら — クリックで選択 (V / H、または Space を押したまま)",
+  "canvas.addNext": "次のノードを追加",
   "canvas.arranging": "図を整列しています…",
   "canvas.brokenTitle": "この図は描画できません",
   "canvas.brokenBody":
@@ -262,6 +263,15 @@ export const messages: Messages = {
   "export.formatPdf": "PDF",
   "export.formatPptx": "PowerPoint（編集可能）",
   "export.formatDrawio": "draw.io（編集可能）",
+  "export.formatGif": "GIF（アニメーション）",
+  "export.formatMotion": "SVG（アニメーション）",
+  "export.formatMp4": "動画（MP4）",
+  "export.motion": "アニメーション",
+  "export.motionBuild": "一歩ずつ",
+  "export.motionFlow": "流れる線",
+  "export.motionStep": "1 ステップの長さ",
+  "export.motionHint":
+    "線にプレゼンテーションの順番があればその順に、なければ線をたどって描かれます。",
   "export.page": "ページ",
   "export.pageFit": "図に合わせる",
   "export.pageA4": "A4",

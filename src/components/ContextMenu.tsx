@@ -12,6 +12,7 @@ import { isUntitled } from "../model/heading";
 import { isLocked } from "../model/order";
 import { canPlace } from "../model/parts";
 import { canCopyImage } from "../export";
+import { addNext, seedAfter, sideAhead } from "../nextNode";
 
 export interface MenuState {
   x: number;
@@ -181,6 +182,9 @@ export function ContextMenu({
       items.push(
         { label: t("menu.rename"), action: run(() => focusInspectorLabel()) },
         { label: t("menu.duplicate"), action: run(() => s.duplicateNode(node.id)) },
+        ...(seedAfter(node)
+          ? [{ label: t("canvas.addNext"), action: run(() => addNext(node.id, sideAhead())) }]
+          : []),
         ...cutItem,
         ...copyItems,
       );

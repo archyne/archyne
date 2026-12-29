@@ -1,0 +1,53 @@
+/* The plus beside the node picked. The same size at any zoom, and quiet until
+   the pointer is on it: there are four, round something being looked at. */
+.next-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  transform-origin: 0 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--panel);
+  opacity: 0.55;
+  pointer-events: all;
+  cursor: pointer;
+  z-index: 1001;
+}
+
+.next-node svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.next-node:hover,
+.next-node:focus-visible {
+  opacity: 1;
+}
+
+/* Out of the way while a line, a resize or a name is under way. */
+.canvas-wrap.connecting .next-node,
+.canvas-wrap.panning .next-node,
+.react-flow:has(.node-rename) .next-node,
+.react-flow:has(.resizing) .next-node {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .next-node {
+    opacity: 1;
+  }
+}
+
+/* Over the words on a line, which leave a node where the plus is. */
+.react-flow__viewport-portal:has(.next-node) {
+  z-index: 1001;
+}

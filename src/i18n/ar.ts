@@ -213,6 +213,7 @@ export const messages: Messages = {
   "canvas.label": "لوحة المخطط",
   "canvas.toolSelect": "تحديد — انقر للتبديل إلى اليد (V / H)",
   "canvas.toolPan": "اليد — انقر للتبديل إلى التحديد (V / H، أو اضغط مع الاستمرار على المسافة)",
+  "canvas.addNext": "إضافة العقدة التالية",
   "canvas.arranging": "جارٍ ترتيب المخطط…",
   "canvas.brokenTitle": "يتعذّر رسم هذا المخطط",
   "canvas.brokenBody":
@@ -265,6 +266,15 @@ export const messages: Messages = {
   "export.formatPdf": "PDF",
   "export.formatPptx": "PowerPoint، قابل للتحرير",
   "export.formatDrawio": "draw.io، قابل للتحرير",
+  "export.formatGif": "GIF متحرك",
+  "export.formatMotion": "SVG متحرك",
+  "export.formatMp4": "فيديو (MP4)",
+  "export.motion": "الحركة",
+  "export.motionBuild": "خطوة بخطوة",
+  "export.motionFlow": "روابط متحركة",
+  "export.motionStep": "كل خطوة",
+  "export.motionHint":
+    "الخطوات هي خطوات العرض إن كانت للروابط خطوات، وإلا يُبنى الرسم بتتبع الروابط.",
   "export.page": "الصفحة",
   "export.pageFit": "ملاءمة المخطط",
   "export.pageA4": "A4",

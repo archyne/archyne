@@ -790,9 +790,12 @@ history a stack of snapshots), **cut/copy/paste** (Ctrl+X/C/V, id-remapped, edge
 included — a copy is also a picture for a slide and Mermaid for an editor,
 and a picture pasted onto a flowchart becomes an image node), **resizing** with drag handles or typed width and height,
 snap-to-grid, **alignment guides** while dragging, double-click any node or
-edge to rename it, drag-and-drop, direction switch, ELK auto-layout,
+edge to rename it, drag-and-drop, **the next node on the fly** (let a line go over
+the empty canvas, press the + beside a picked node, or Alt+Shift+arrow), the
+**code and the canvas pointing at each other** (what is picked is marked in the
+code, a click on a line of it picks what it says), direction switch, ELK auto-layout,
 `.mmd` open/save, **PNG/SVG/PDF export** of the canvas, or an
-**editable PowerPoint or draw.io file** — to a file, or
+**editable PowerPoint or draw.io file**, or one that moves (**GIF, SVG, MP4**) — to a file, or
 straight to the clipboard to paste into a document — **printing** on one page
 (Ctrl+P), a **full-screen presentation** of the open tabs that can bring in a
 flowchart step by step (Ctrl+Alt+Enter), copy code, localStorage
@@ -821,6 +824,14 @@ same drawing as the SVG: what neither program has a shape for, such as the slice
 of a pie, is drawn point by point and can still be recoloured. PowerPoint has no
 elbow connector with round corners, so there they are square; and it has three
 arrowheads, so a diamond or a crow's foot is a small shape beside the line.
+
+The **animated** exports build the drawing up a step at a time — by the steps of
+the presentation where its links have any, else along the links, a sequence
+message by message — or show all of it with its links running. The SVG plays by
+itself with no script in it, in a README or a page, and stands still for readers
+who asked for less motion; the GIF goes wherever a picture does; the MP4 is made
+by the browser's own encoder, so it is offered where there is one. All of it
+happens on your computer, like the other exports.
 
 ## For reviewers and buyers
 
