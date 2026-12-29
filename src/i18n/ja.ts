@@ -375,6 +375,8 @@ export const messages: Messages = {
   "insp.fontSize": "文字の大きさ",
   "heading.named": "タイトル: {title}",
   "heading.move": "ドラッグしてタイトルを移動、ダブルクリックで中央に戻す",
+  "insp.theme": "テーマ",
+  "insp.handDrawn": "手描き風",
   "insp.font": "フォント",
   "insp.fontDiagram": "図と同じ",
   "insp.fontPlain": "Archyne の標準",

@@ -370,6 +370,8 @@ export const messages: Messages = {
   "insp.fontSize": "字号",
   "heading.named": "标题：{title}",
   "heading.move": "拖动以移动标题，双击放回中间",
+  "insp.theme": "主题",
+  "insp.handDrawn": "手绘",
   "insp.font": "字体",
   "insp.fontDiagram": "与图表相同",
   "insp.fontPlain": "Archyne 默认",

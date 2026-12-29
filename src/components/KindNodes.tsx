@@ -11,7 +11,9 @@ import { SideHandles } from "./SideHandles";
 import { useGraphView } from "./useGraphView";
 import { useRename } from "./useRename";
 import { boxStyleOf, labelStyleOf, readableLabel, styleProps } from "../model/nodeStyle";
-import { edgeColors, useThemeStore } from "../theme";
+import { edgeColors } from "../theme";
+import { HandFrame } from "./HandFrame";
+import { useCanvasTheme } from "./useDrawing";
 import { useGraphStore } from "../store";
 import { markerDefs } from "../render/markers";
 
@@ -19,6 +21,7 @@ export function StateNodeView({ id, data, selected }: NodeProps<StateNode>) {
   if (data.stateType === "choice") {
     return (
       <div className={`choice-state${selected ? " selected" : ""}`}>
+        <HandFrame id={id} />
         <SideHandles />
       </div>
     );
@@ -106,6 +109,7 @@ function SizedBox({
       style={boxStyleOf(readableLabel(styleProps(declared)))}
       onDoubleClick={onDoubleClick}
     >
+      <HandFrame id={id} />
       <NodeResize id={id} visible={selected} />
       {children}
     </div>
@@ -245,7 +249,7 @@ export function RequirementNodeView({ id, data, selected }: NodeProps<Requiremen
 export function MarkerDefs() {
   // Subscribed rather than read once: the markers are painted with literal
   // colours, so they have to be redrawn when the theme flips.
-  useThemeStore((s) => s.resolved);
+  useCanvasTheme();
   const { stroke, hollowFill } = edgeColors();
   // The heads in a colour or at a size of their own, by name.
   const { edges } = useGraphView();

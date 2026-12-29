@@ -17,6 +17,7 @@
  * node, and the app's own copy back as the nodes it was.
  */
 import { diagramFont } from "./model/fonts";
+import { drawingOf, onPaper } from "./model/drawingTheme";
 import { useGraphStore } from "./store";
 import { canCopyImage, dataUrlToBlob, picturePng, readDataUrl } from "./export";
 import { isLocked } from "./model/order";
@@ -75,6 +76,7 @@ export function copyToSystem(as: CopyAs = "both"): Promise<void> {
       classDefs: s.classDefs,
       seqItems: s.seqItems,
       fontFamily: diagramFont(s.code),
+      drawing: onPaper(drawingOf(s.code)),
     },
     // The light palette whatever the app's theme: the picture has no ground
     // of its own and lands on a white slide or page, where the dark theme's

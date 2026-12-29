@@ -10,7 +10,7 @@ import {
 } from "@xyflow/react";
 import type { FlowEdge, WlMapNode, WlNodeNode, WlNoteNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { WL, acceleratorPath, between, wlColours } from "../../render/wardley";
 import "./wardley.css";
 
@@ -22,7 +22,7 @@ import "./wardley.css";
  * connections between them.
  */
 export function WlMapView({ data, width, height }: NodeProps<WlMapNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = wlColours(theme);
   const m = data.map;
   const p = WL.pad;

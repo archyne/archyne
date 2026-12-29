@@ -10,7 +10,7 @@ import type { FlowEdge, MindmapNode } from "../../model/types";
 import { Label } from "../Label";
 import { SideHandles } from "../SideHandles";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import {
   branchColours,
   linkPath,
@@ -30,7 +30,7 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
     multiline: true,
     formatting: { markdown: Boolean(data.markdown) },
   });
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const w = width ?? 120;
   const h = height ?? 40;
   // This view arrives after the node did (it is loaded on demand), and the
@@ -84,7 +84,7 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
 export function MindmapEdge({ id, source, target }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   if (!from || !to) return null;
   const parent = from.data as MindmapNode["data"];
   const child = to.data as MindmapNode["data"];

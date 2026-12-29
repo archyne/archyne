@@ -1,7 +1,7 @@
 import type { NodeProps } from "@xyflow/react";
 import type { KanbanCardNode, KanbanColumnNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { useT } from "../../i18n";
 import {
   KB,
@@ -19,7 +19,7 @@ import "./kanban.css";
  * there.
  */
 export function KanbanColumnView({ id, data, selected }: NodeProps<KanbanColumnNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const kb = kanbanColours(theme);
   return (
@@ -47,7 +47,7 @@ export function KanbanColumnView({ id, data, selected }: NodeProps<KanbanColumnN
 
 export function KanbanCardView({ id, data, selected }: NodeProps<KanbanCardNode>) {
   const t = useT();
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const lines = wrapWords(data.label, cardTextWidth());
   const meta = data.ticket || data.assigned;

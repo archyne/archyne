@@ -89,6 +89,8 @@ const FAMILIES = {
   usecase: ["src/render/usecase.ts", "src/render/ucSvg.ts"],
   ishikawa: ["src/render/ishikawa.ts", "src/render/ikSvg.ts"],
   eventmodeling: ["src/render/eventmodeling.ts", "src/render/emSvg.ts"],
+  // Not a family but a look any of them can have, and a part of its own too.
+  "by hand": ["src/render/sketch.ts"],
 };
 
 const result = await build({

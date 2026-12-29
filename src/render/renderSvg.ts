@@ -78,7 +78,9 @@ import { commentWidth, givenSize, iconLayout, measureNode } from "../measureNode
 import { isIconNode, plateShape } from "./iconNode";
 import { allEndLabels, allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labels";
 import { allRoutes } from "../routes";
-import { roundedPolyline, type Point } from "../routing";
+import { CORNER_RADIUS, drawnPoints, roundedPolyline, type Point } from "../routing";
+import type { Drawing } from "../model/drawingTheme";
+import { pathOf, sketchLine, sketchPath } from "./sketch";
 import {
   inFace,
   NODE_FONT,
@@ -170,6 +172,11 @@ export interface RenderOptions {
    */
   fontFamily?: string;
   /**
+   * How the file says it is drawn: its colours, over `theme`'s, and whether by
+   * hand. `drawingOf` reads it, and `render()` passes it on.
+   */
+  drawing?: Drawing;
+  /**
    * Icon markup by name, for the families that draw one.
    *
    * Resolving an icon is asynchronous — `getIconHtml` lazy-loads an Iconify
@@ -256,6 +263,7 @@ function labelFace(s: ReturnType<typeof drawnStyle>, base: FontSpec) {
 
 /** What drawing one node needs to know beyond the node. */
 interface Ink {
+  drawing?: Drawing;
   theme: PaletteName;
   classDefs: ClassDefs;
   icons: Record<string, string>;
@@ -271,9 +279,15 @@ function alignOf(s: { textAlign?: string }): TextBlock["align"] {
 const SHAPE_CLASS = { fill: "sf", line: "sl", solid: "sf so", ghost: "sg" };
 
 /** One shape's primitives, as elements. */
-function shapeMarkup(node: AnyNode, w: number, h: number, classDefs: ClassDefs): string {
+function shapeMarkup(
+  node: AnyNode,
+  w: number,
+  h: number,
+  classDefs: ClassDefs,
+  seed?: string,
+): string {
   if (node.type !== "shape") return "";
-  return outlineMarkup(node.data.shape, w, h, drawnStyle(node, classDefs));
+  return outlineMarkup(node.data.shape, w, h, drawnStyle(node, classDefs), seed);
 }
 
 function outlineMarkup(
@@ -281,9 +295,18 @@ function outlineMarkup(
   w: number,
   h: number,
   custom: ReturnType<typeof drawnStyle>,
+  /** By hand: whose lines these are, which is what they waver by. */
+  seed?: string,
 ): string {
-  const bodyPaint = paintAttrs(custom, "fill");
   const linePaint = paintAttrs(custom, "line");
+  if (seed !== undefined) {
+    const flat = outlineMarkup(shape, w, h, { ...custom, stroke: "none" });
+    const strokes = shapeGeometry(shape, w, h)
+      .filter((p) => p.paint !== "ghost")
+      .map((p) => `<path class="sl sk" d="${sketchPath(pathOf(p), seed)}"${linePaint}/>`);
+    return flat + strokes.join("");
+  }
+  const bodyPaint = paintAttrs(custom, "fill");
 
   return shapeGeometry(shape, w, h)
     .map((p) => {
@@ -926,7 +949,38 @@ function c4Markup(node: AnyNode, w: number, h: number): string {
  * rather than a condition threaded through the caller.
  */
 function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
-  return written(statedStyle(node, ink.classDefs).fontFamily, () => innards(node, w, h, ink));
+  const inner = written(statedStyle(node, ink.classDefs).fontFamily, () =>
+    innards(node, w, h, ink),
+  );
+  return ink.drawing?.sketch ? byHand(node, w, h, inner, ink) : inner;
+}
+
+/** A box with its border gone over by hand; a shape and a group do their own. */
+function byHand(node: AnyNode, w: number, h: number, inner: string, ink: Ink): string {
+  let d = `M1 1H${n(w - 1)}V${n(h - 1)}H1Z`;
+  let cls = "sl sk";
+  switch (node.type) {
+    case "entity":
+    case "class":
+    case "requirement":
+    case "participant":
+      break;
+    case "service":
+      if (node.data.style?.look === "icon") return inner;
+      break;
+    case "c4":
+      cls = `sk c4l${node.data.c4Shape.startsWith("external_") ? " c4l-ext" : ""}`;
+      break;
+    case "state":
+      if (node.data.stateType === "choice")
+        d = `M${n(w / 2)} 1L${n(w - 1)} ${n(h / 2)}L${n(w / 2)} ${n(h - 1)}L1 ${n(h / 2)}Z`;
+      else if (node.data.stateType !== "normal") return inner;
+      break;
+    default:
+      return inner;
+  }
+  const stroke = drawnStyle(node, ink.classDefs).stroke;
+  return `<g class="bh">${inner}</g><path class="${cls}" d="${sketchPath(d, node.id)}"${stroke ? ` style="stroke:${esc(stroke)}"` : ""}/>`;
 }
 
 function innards(node: AnyNode, w: number, h: number, ink: Ink): string {
@@ -939,7 +993,10 @@ function innards(node: AnyNode, w: number, h: number, ink: Ink): string {
   switch (node.type) {
     case "shape":
       if (isIconNode(node.data)) return iconNodeMarkup(node, w, ink);
-      return shapeMarkup(node, w, h, classDefs) + shapeLabel(node, w, h, ink);
+      return (
+        shapeMarkup(node, w, h, classDefs, ink.drawing?.sketch ? node.id : undefined) +
+        shapeLabel(node, w, h, ink)
+      );
     case "uccase":
       return ucCaseBody(node.data.shape, w, h, paint) + shapeLabel(node, w, h, ink);
     case "ucactor":
@@ -1120,7 +1177,11 @@ function groupMarkup(node: AnyNode, w: number, h: number, ink: Ink): string {
   const paint = decls.length ? ` style="${esc(decls.join(";"))}"` : "";
   const look = isGroup(node) ? node.data.style?.look : undefined;
   const cls = `gf${look === "solid" || look === "plain" ? ` gf-${look}` : ""}`;
-  const frame = `<rect class="${cls}" x="0.75" y="0.75" width="${n(w - 1.5)}" height="${n(h - 1.5)}" rx="${BOX_RADIUS.large}"${paint}/>`;
+  const round = ink.drawing?.colours ? 0 : BOX_RADIUS.large;
+  const by = ink.drawing?.sketch
+    ? `<path class="gs" d="${sketchPath(`M1 1H${n(w - 1)}V${n(h - 1)}H1Z`, node.id)}"${custom.stroke ? ` style="stroke:${esc(custom.stroke)}"` : ""}/>`
+    : "";
+  const frame = `<rect class="${cls}${by ? " gb" : ""}" x="0.75" y="0.75" width="${n(w - 1.5)}" height="${n(h - 1.5)}" rx="${round}"${paint}/>${by}`;
   const markup = isGroup(node) && node.data.icon ? ink.icons[node.data.icon] : undefined;
   const icon = markup
     ? iconMarkup(markup, GROUP_TITLE.padX / 2, GROUP_TITLE.padY / 2, GROUP_ICON.size)
@@ -1760,9 +1821,12 @@ function drawing(
   // `a ~~~ b` holds two nodes together and is not seen, as in Mermaid.
   const edges = links.filter((e) => e.data?.stroke !== "invisible");
 
-  const theme = options.theme ?? "dark";
+  const drawing = options.drawing;
+  const own = drawing?.colours;
+  const theme = own ? (drawing.dark ? "dark" : "light") : (options.theme ?? "dark");
+  const weight = drawing?.weight;
   const pad = options.padding ?? 24;
-  const c = PALETTE[theme];
+  const c = { ...PALETTE[theme], ...own };
   const boxes = absoluteBoxes(nodes);
   if (kind === "sequence") {
     // On the canvas a participant is measured with its lifeline hanging from
@@ -1774,6 +1838,7 @@ function drawing(
   }
   const ink: Ink = {
     theme,
+    drawing,
     classDefs: options.classDefs ?? {},
     icons: options.icons ?? {},
     filled: onFilled(nodes),
@@ -1927,7 +1992,7 @@ function drawing(
       const points = routes.get(edge.id);
       if (!points || points.length < 2) return "";
       const { flow } = linkPaint(edge.data, ink.classDefs);
-      return `<path class="e${flow ? ` flow-${flow}` : ""}" data-id="${esc(edge.id)}" d="${roundedPolyline(points)}"${edgeAttrs(edge, ink.classDefs, heads)}/>`;
+      return `<path class="e${flow ? ` flow-${flow}` : ""}" data-id="${esc(edge.id)}" d="${drawing?.sketch ? sketchLine(drawnPoints(points, CORNER_RADIUS, 22), edge.id) : roundedPolyline(points)}"${edgeAttrs(edge, ink.classDefs, heads)}/>`;
     })
     .join("");
 
@@ -1958,8 +2023,23 @@ function drawing(
     `.gf{${wash(TINTS.group)};stroke:${c.nodeStroke};stroke-width:1.5;stroke-dasharray:6 4}`,
     `.gf-solid{${wash(TINTS.groupSolid)};stroke-dasharray:none}`,
     `.gf-plain{fill:none;stroke:${c.border};stroke-width:1;stroke-dasharray:none}`,
-    `.tt{${wash(TINTS.tableTitle)}}`,
-    `.e{fill:none;stroke:${c.edge};stroke-width:${EDGE_WEIGHT}}`,
+    ...(own
+      ? [
+          `.gf{fill:${own.groupFill};fill-opacity:1;stroke:${own.groupStroke};stroke-width:1;stroke-dasharray:none}`,
+          `.sf,.sl{stroke-width:${weight}}`,
+        ]
+      : []),
+    ...(drawing?.sketch
+      ? [
+          `.gb,.bh>.sf,.bh>.c4{stroke:none!important}`,
+          `.c4l{fill:none;stroke:${C4_COLOURS.stroke}}`,
+          `.c4l-ext{stroke:${C4_COLOURS.externalStroke}}`,
+          `.sk{stroke-width:1.3;stroke-linecap:round}`,
+          `.gs{fill:none;stroke:${own?.groupStroke ?? c.nodeStroke};stroke-width:1.1}`,
+        ]
+      : []),
+    `.tt{${wash(own ? { fill: own.nodeStroke, opacity: 0.16 } : TINTS.tableTitle)}}`,
+    `.e{fill:none;stroke:${c.edge};stroke-width:${weight ?? EDGE_WEIGHT}}`,
     ...(edges.some((e) => linkPaint(e.data, ink.classDefs).flow)
       ? [
           `@keyframes link-flow{from{stroke-dashoffset:900}}`,

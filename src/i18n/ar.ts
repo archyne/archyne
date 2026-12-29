@@ -378,6 +378,8 @@ export const messages: Messages = {
   "insp.fontSize": "حجم الخط",
   "heading.named": "العنوان: {title}",
   "heading.move": "اسحب لتحريك العنوان، ونقرة مزدوجة لإعادته إلى الوسط",
+  "insp.theme": "السمة",
+  "insp.handDrawn": "مرسوم باليد",
   "insp.font": "الخط",
   "insp.fontDiagram": "مثل المخطط",
   "insp.fontPlain": "خط Archyne",

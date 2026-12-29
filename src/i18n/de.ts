@@ -386,6 +386,8 @@ export const messages: Messages = {
   "heading.named": "Titel: {title}",
   "heading.move":
     "Ziehen, um den Titel zu verschieben; Doppelklick setzt ihn wieder in die Mitte",
+  "insp.theme": "Design",
+  "insp.handDrawn": "Handgezeichnet",
   "insp.font": "Schriftart",
   "insp.fontDiagram": "Wie das Diagramm",
   "insp.fontPlain": "Die von Archyne",

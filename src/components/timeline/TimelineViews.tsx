@@ -5,7 +5,7 @@ import type {
   TimelineTitleNode,
 } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { periodParts, sectionColours, TL, TL_FONTS } from "../../render/timeline";
 import "./timeline.css";
 
@@ -19,7 +19,7 @@ export function TimelinePeriodView({
   selected,
   width,
 }: NodeProps<TimelinePeriodNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const w = width ?? TL.minWidth;
   const parts = periodParts(w, data.events.length, data.direction, data.headerW ?? TL.minWidth);
@@ -84,7 +84,7 @@ export function TimelineSectionView({
   selected,
   width,
 }: NodeProps<TimelineSectionNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const colour = sectionColours(data.sectionIndex, theme);
   return (

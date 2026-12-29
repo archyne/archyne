@@ -1,7 +1,7 @@
 import type { NodeProps } from "@xyflow/react";
 import type { GnChartNode, GnTaskNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { GN, bandColour, taskColours } from "../../render/gantt";
 import "./ganttCanvas.css";
 
@@ -12,7 +12,7 @@ import "./ganttCanvas.css";
  * the axis, deleted — on top of it.
  */
 export function GnChartView({ data, width, height }: NodeProps<GnChartNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = data.chart;
   return (
     <svg

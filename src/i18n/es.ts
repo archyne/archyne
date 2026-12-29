@@ -380,6 +380,8 @@ export const messages: Messages = {
   "insp.fontSize": "Tamaño",
   "heading.named": "Título: {title}",
   "heading.move": "Arrastra para mover el título, doble clic para devolverlo al centro",
+  "insp.theme": "Tema",
+  "insp.handDrawn": "Dibujado a mano",
   "insp.font": "Fuente",
   "insp.fontDiagram": "La del diagrama",
   "insp.fontPlain": "La de Archyne",

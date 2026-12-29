@@ -10,6 +10,7 @@
  * here rather than being asked, which is a one-word change for the editor and
  * the difference between a library and an application for everybody else.
  */
+import type { Drawing } from "./model/drawingTheme";
 import { PALETTE, type PaletteName } from "./render/boxModel";
 
 /**
@@ -26,7 +27,14 @@ export function setResolvedTheme(name: PaletteName): void {
 }
 
 export function resolvedTheme(): PaletteName {
-  return resolved;
+  return drawing?.colours ? (drawing.dark ? "dark" : "light") : resolved;
+}
+
+/** How the document in the editor is drawn, where its file says so. */
+let drawing: Drawing | undefined;
+export const currentDrawing = (): Drawing | undefined => drawing;
+export function setDrawing(next: Drawing | undefined): void {
+  drawing = next;
 }
 
 /**
@@ -38,7 +46,7 @@ export function resolvedTheme(): PaletteName {
  * model, so changing a colour there changes them here.
  */
 export function edgeColors() {
-  const p = PALETTE[resolved];
+  const p = drawing?.colours ?? PALETTE[resolved];
   return {
     stroke: p.edge,
     labelFill: p.edgeLabel,

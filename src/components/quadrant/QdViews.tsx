@@ -2,7 +2,7 @@ import type { NodeProps } from "@xyflow/react";
 import type { QdChartNode, QdPointNode } from "../../model/types";
 import type { QdText } from "../../render/quadrant";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { qdColours } from "../../render/quadrant";
 import "./quadrantCanvas.css";
 
@@ -30,7 +30,7 @@ function Label({ t, fill, weight }: { t: QdText; fill: string; weight?: number }
  * the nodes — dragged to where they belong, renamed, deleted.
  */
 export function QdChartView({ data, width, height }: NodeProps<QdChartNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = qdColours(theme);
   const ch = data.chart;
   return (
@@ -67,7 +67,7 @@ export function QdChartView({ data, width, height }: NodeProps<QdChartNode>) {
 }
 
 export function QdPointView({ id, data, selected }: NodeProps<QdPointNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   return (
     <div

@@ -203,6 +203,9 @@ import {
 } from "./model/iconLibrary";
 import { sanitiseSvg } from "./model/svg";
 import { setCarriedIcons } from "./icons";
+import { setDrawing } from "./edgeTheme";
+import { loadHand } from "./byHand";
+import { drawingOf } from "./model/drawingTheme";
 import { useIconPack } from "./iconPack";
 import { removeSeqItemAt } from "./model/kinds/sequence";
 import { SEQ_SPACING, SEQ_TOP } from "./seqLayout";
@@ -1823,8 +1826,15 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // line. A fresh document has not been rearranged, whatever the previous
       // one was — see the note on `lastArranged`.
       if (!opts?.editing) set({ lastArranged: null });
+      // Before it is read: a link takes its colour as it is.
+      const drawing = drawingOf(code);
+      setDrawing(drawing);
       try {
-        const [parsed] = await Promise.all([parseDiagram(code), loadKeeper()]);
+        const [parsed] = await Promise.all([
+          parseDiagram(code),
+          loadKeeper(),
+          drawing?.sketch && loadHand(),
+        ]);
         if (overtaken()) return;
         // From here on what is measured is this document, in its own font.
         setFace(diagramFont(code));

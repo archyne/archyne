@@ -19,7 +19,9 @@ import { onCanvas, onFilled } from "../render/ground";
 import { iconInk } from "../model/nodeStyle";
 import { iconLayout } from "../measureNode";
 import { isIconNode, plateShape } from "../render/iconNode";
-import { useThemeStore } from "../theme";
+import { HandFrame } from "./HandFrame";
+import { useCanvasTheme, useDrawing } from "./useDrawing";
+import { handLoaded } from "../byHand";
 import "./shapeIcon.css";
 
 /**
@@ -67,7 +69,32 @@ const SHAPE_CLASS = {
   line: { className: "shape-line", fill: "none" },
 } as const;
 
-export function ShapeDrawing({ shape, w, h }: { shape: Shape; w: number; h: number }) {
+export function ShapeDrawing({
+  shape,
+  w,
+  h,
+  seed,
+}: {
+  shape: Shape;
+  w: number;
+  h: number;
+  /** Drawn by hand, this one's own way of being off. */
+  seed?: string;
+}) {
+  const drawing = useDrawing();
+  const hand = handLoaded();
+  if (seed !== undefined && drawing?.sketch && hand) {
+    return (
+      <g className="sketched">
+        <ShapeDrawing shape={shape} w={w} h={h} />
+        {shapeGeometry(shape, w, h).map((p, i) =>
+          p.paint === "ghost" ? null : (
+            <path key={i} className="shape-stroke" d={hand.sketchPath(hand.pathOf(p), seed)} />
+          ),
+        )}
+      </g>
+    );
+  }
   return (
     <g>
       {shapeGeometry(shape, w, h).map((p, i) => {
@@ -155,7 +182,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   // What the label is drawn with — and the rename field too, since it stands
   // in for the label and a field two sizes off the text it replaces is a
   // node that changes shape the moment you double-click it.
-  const dark = useThemeStore((s) => s.resolved) === "dark";
+  const dark = useCanvasTheme() === "dark";
   // Among the nodes of the drawing this one is in — the open document's, or
   // a preview's. Asked of the open document always, a node in the import
   // preview was never found standing on anything, so every caption there was
@@ -212,7 +239,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
           the outline the fill and stroke had blanked. */}
       {!bare && (
         <svg width={w} height={h} className="shape-svg" style={customPaint(custom)}>
-          <ShapeDrawing shape={data.shape} w={w} h={h} />
+          <ShapeDrawing shape={data.shape} w={w} h={h} seed={id} />
         </svg>
       )}
       {/* A node with a picture keeps it while its name is being typed: the
@@ -301,7 +328,7 @@ export function GroupNodeView({
       ...(data.styles ?? []),
     ]),
   );
-  const dark = useThemeStore((s) => s.resolved) === "dark";
+  const dark = useCanvasTheme() === "dark";
   const onPanel = onFilled(useGraphView().nodes).has(id);
   const shown = onCanvas(
     custom,
@@ -336,6 +363,7 @@ export function GroupNodeView({
       }
       style={paint}
     >
+      <HandFrame id={id} />
       <NodeResizer
         isVisible={selected && !fixedSize && !data.style?.locked}
         minWidth={GROUP_MIN.width}

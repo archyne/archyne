@@ -1,7 +1,7 @@
 import type { NodeProps } from "@xyflow/react";
 import type { CfItemNode, CfPictureNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { CF, CF_META, cfColours, cfLayout, type CfDomain } from "../../render/cynefin";
 import "./cynefin.css";
 
@@ -14,7 +14,7 @@ const name = (d: string) => d[0].toUpperCase() + d.slice(1);
  * renamed, dragged into another domain, deleted.
  */
 export function CfPictureView({ data, width, height }: NodeProps<CfPictureNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = cfColours(theme);
   const layout = cfLayout(data.w, data.h);
   return (
@@ -202,7 +202,7 @@ export function CfPictureView({ data, width, height }: NodeProps<CfPictureNode>)
 }
 
 export function CfItemView({ id, data, selected }: NodeProps<CfItemNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = cfColours(theme);
   const rename = useRename(id, data.label);
   return (

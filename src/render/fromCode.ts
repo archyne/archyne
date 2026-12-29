@@ -38,6 +38,7 @@ import {
   parseDiagram,
 } from "../model/diagram";
 import { diagramFont } from "../model/fonts";
+import { drawingOf } from "../model/drawingTheme";
 import { headingFor } from "../model/heading";
 import { inFace } from "../textMetrics";
 import { readPositions } from "../model/positions";
@@ -103,6 +104,7 @@ export async function render(
     seqItems: graph.seqItems,
     heading: graph.heading,
     fontFamily: graph.fontFamily,
+    drawing: graph.drawing,
     ...options,
     icons: { ...carriedIcons(code), ...options.icons },
   });
@@ -130,6 +132,7 @@ export interface PreparedGraph {
   seqItems: RenderOptions["seqItems"];
   heading: RenderOptions["heading"];
   fontFamily?: string;
+  drawing?: RenderOptions["drawing"];
 }
 
 /**
@@ -143,6 +146,7 @@ export interface PreparedGraph {
 export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
   const fontFamily = diagramFont(code);
+  const drawing = drawingOf(code);
   // Laid out to the width of its words, in the font it says.
   const on = <T>(fn: () => T) => inFace(fontFamily, fn);
 
@@ -251,5 +255,6 @@ export async function prepare(code: string): Promise<PreparedGraph> {
     seqItems: parsed.items,
     heading: headingFor(parsed.kind, code),
     ...(fontFamily ? { fontFamily } : {}),
+    ...(drawing ? { drawing } : {}),
   };
 }

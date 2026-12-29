@@ -1,6 +1,6 @@
 import type { NodeProps } from "@xyflow/react";
 import type { RrRuleNode, RrTitleNode } from "../../model/types";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { RR, RR_FONT, rrColours } from "../../render/railroad";
 import "./railroad.css";
 
@@ -12,7 +12,7 @@ const FACE = { fontFamily: `var(--diagram-font, ${RR_FONT})` };
  * which the SVG export draws with too.
  */
 export function RrRuleView({ data, selected, width, height }: NodeProps<RrRuleNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = rrColours(theme);
   const d = data.drawing;
   return (

@@ -4,6 +4,7 @@
  * of one, with everything the two writers need.
  */
 import { drawRaster, inlinePictures, type ExportGraph, type ExportOptions } from "../export";
+import { onPaper } from "../model/drawingTheme";
 import type { AnyNode } from "../model/types";
 import { pageOf, type Page } from "./plan";
 
@@ -35,18 +36,22 @@ async function drawn(
 ): Promise<Page> {
   const { renderSvgWithIcons } = await import("../render/withIcons");
   const dark = background === "dark";
+  // Left without a ground, it lands on a page that is white.
+  const drawing = background === "transparent" ? onPaper(graph.drawing) : graph.drawing;
+  const own = background !== "transparent" && !!drawing?.colours;
   const svg = await renderSvgWithIcons(nodes, graph.edges, graph.kind, {
     theme: dark ? "dark" : "light",
-    background: dark,
+    background: dark || own,
     classDefs: graph.classDefs,
     seqItems: graph.seqItems,
     heading: graph.heading,
     fontFamily: graph.fontFamily,
+    drawing,
     ...(icons ? { icons } : {}),
   });
   const page = pageOf(name, await inlinePictures(svg), nodes, graph.edges);
   // Said, and not left to the page it lands on: "transparent" is for that.
-  if (background === "light") page.scene.background = { hex: "ffffff", alpha: 1 };
+  if (background === "light" && !own) page.scene.background = { hex: "ffffff", alpha: 1 };
   return page;
 }
 

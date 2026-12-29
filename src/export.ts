@@ -1,6 +1,7 @@
 import type { AnyNode } from "./model/types";
 import type { ClassDefs, DiagramKind, FlowEdge, SeqItem } from "./model/types";
 import { diagramFont } from "./model/fonts";
+import { drawingOf, type Drawing } from "./model/drawingTheme";
 import { headingFor, type Heading } from "./model/heading";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
@@ -97,6 +98,7 @@ export interface ExportGraph {
   heading?: string | Heading;
   /** And the font the whole is in, from there too. */
   fontFamily?: string;
+  drawing?: Drawing;
 }
 
 /** The longest side of a raster export, in px before the pixel density. */
@@ -282,6 +284,7 @@ export async function buildExport(
       ...graph,
       heading: headingFor(graph.kind, code),
       fontFamily: diagramFont(code),
+      drawing: drawingOf(code),
     };
     return readDataUrl(await exportOffice(opts.format, name, nodes, titled, opts.background));
   }
@@ -293,6 +296,9 @@ export async function buildExport(
   // the PNG, the PDF and the SVG of a diagram are the same picture. The
   // icon-resolving wrapper, because an architecture diagram without its logos
   // is a worse one.
+  const drawing = drawingOf(code);
+  const ground =
+    (opts.background !== "transparent" && drawing?.colours?.bg) || BG[opts.background];
   const drawn = await renderSvgWithIcons(nodes, graph.edges, graph.kind, {
     theme: opts.background === "light" || opts.onPaper ? "light" : "dark",
     padding: opts.padding,
@@ -303,6 +309,7 @@ export async function buildExport(
     seqItems: graph.seqItems,
     heading: headingFor(graph.kind, code),
     fontFamily: diagramFont(code),
+    drawing,
   });
   if (opts.format === "svg") return svgDataUrl(drawn);
   if (moving) {
@@ -310,14 +317,13 @@ export async function buildExport(
     const reel = await film.filmOf(drawn, { ...graph, nodes }, opts.motion);
     if (opts.format === "svg-motion") return svgDataUrl(film.animatedSvg(reel));
     const make = opts.format === "gif" ? film.gifOf : film.mp4Of;
-    const background = BG[opts.background] ?? BG.light!;
+    const background = ground ?? BG.light!;
     return readDataUrl(await make(reel, { ...making, background, scale: opts.scale }));
   }
 
-  const background = BG[opts.background];
-  const { svg, width, height } = prepareSvg(await inlinePictures(drawn), background);
+  const { svg, width, height } = prepareSvg(await inlinePictures(drawn), ground);
   const zoom = Math.min(1, MAX_SIDE / width, MAX_SIDE / height);
-  return drawRaster(svg, width * zoom, height * zoom, opts.scale, background);
+  return drawRaster(svg, width * zoom, height * zoom, opts.scale, ground);
 }
 
 /** An SVG string as the data URL every other export path here returns. */
@@ -468,7 +474,7 @@ export async function inlinePictures(svg: string): Promise<string> {
  */
 export async function picturePng(
   nodes: AnyNode[],
-  { edges, kind, classDefs, seqItems, fontFamily }: ExportGraph,
+  { edges, kind, classDefs, seqItems, fontFamily, drawing }: ExportGraph,
   theme: "dark" | "light",
 ): Promise<{ dataUrl: string; width: number; height: number }> {
   const raw = await inlinePictures(
@@ -479,6 +485,7 @@ export async function picturePng(
       classDefs,
       seqItems,
       fontFamily,
+      drawing,
     }),
   );
   const { svg, width, height } = prepareSvg(raw, BG.transparent);

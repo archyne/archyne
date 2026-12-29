@@ -1,0 +1,243 @@
+/**
+ * A diagram's theme, end to end in a real browser:
+ *
+ *   - picked in the inspector it is written in the file, drawn on the canvas
+ *     and in the export, and Ctrl+Z takes it back;
+ *   - the panels keep the app's colours;
+ *   - every family can be read in every theme: no word, on the canvas, in the
+ *     colour of what it stands on;
+ *   - by hand, every box has its border gone over, where it is;
+ *   - the import preview is not drawn in the theme of the open diagram.
+ *
+ * Run:  npm run dev, then npx tsx tests/e2e-themes.mts
+ */
+import { chromium, type Page } from "playwright";
+import { CHANNEL, codeUrl } from "./env.mts";
+
+let failed = false;
+const check = (label: string, ok: boolean, detail: unknown = "") => {
+  if (!ok) failed = true;
+  console.log(`  ${ok ? "✓" : "✗"} ${label}${ok ? "" : ` — ${JSON.stringify(detail)}`}`);
+};
+
+type Win = {
+  __graphTest: {
+    ready(): boolean;
+    store: {
+      getState(): {
+        code: string;
+        applyCode(code: string, opts?: { record?: boolean }): Promise<void>;
+      };
+    };
+  };
+};
+
+const BODIES: Record<string, string> = {
+  flowchart:
+    "flowchart TD\n  a((Customer)) --> b[Cart]\n  subgraph s [Shop]\n    b -->|yes| c[(Orders)]\n  end\n",
+  class: "classDiagram\n  class Order {\n    +int id\n    +pay() bool\n  }\n",
+  er: "erDiagram\n  ORDER {\n    int id PK\n    string state\n  }\n",
+  state:
+    "stateDiagram-v2\n  state c <<choice>>\n  [*] --> Draft\n  Draft --> c\n  state Paid {\n    Packing\n  }\n  Draft --> Paid\n",
+  sequence:
+    "sequenceDiagram\n  participant U as User\n  U->>S: Order\n  Note over S: Checks it\n  alt paid\n    S-->>U: Thanks\n  else not\n    S-->>U: Try again\n  end\n",
+  c4: 'C4Context\n  Person(u, "Customer", "Buys")\n  System_Ext(p, "Bank", "Pays")\n  Rel(u, p, "Uses")\n',
+  mindmap: "mindmap\n  root((Shop))\n    Cart\n    Payment\n",
+  architecture: "architecture-beta\n  group g(cloud)[API]\n  service s(server)[Server] in g\n",
+  kanban: "kanban\n  todo[To do]\n    t1[Write it]\n",
+  timeline: "timeline\n  2024 : Something\n  2025 : Something else\n",
+};
+
+const browser = await chromium.launch({ channel: CHANNEL });
+const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+await context.addInitScript("globalThis.__name = (f) => f");
+
+const open = async (code: string): Promise<Page> => {
+  const page = await context.newPage();
+  await page.goto(codeUrl(code));
+  await page.waitForFunction(
+    () => (window as unknown as Partial<Win>).__graphTest?.ready(),
+    undefined,
+    { timeout: 30000 },
+  );
+  return page;
+};
+const codeOf = (page: Page) =>
+  page.evaluate(() => (window as unknown as Win).__graphTest.store.getState().code);
+const apply = async (page: Page, code: string) => {
+  await page.evaluate(
+    (c) =>
+      (window as unknown as Win).__graphTest.store.getState().applyCode(c, { record: true }),
+    code,
+  );
+  await page.waitForTimeout(350);
+};
+const paint = (page: Page, selector: string, what: "backgroundColor" | "fill") =>
+  page.evaluate(
+    ([s, w]) => getComputedStyle(document.querySelector(s)!)[w as "fill"],
+    [selector, what],
+  );
+
+/* ---------- from the inspector ---------- */
+
+const page = await open(BODIES.flowchart);
+const plain = await codeOf(page);
+const panel = await paint(page, ".code-panel", "backgroundColor");
+await page
+  .locator("label", { hasText: /^Theme/ })
+  .locator("select")
+  .selectOption("forest");
+await page.waitForFunction(() =>
+  (window as unknown as Win).__graphTest.store.getState().code.includes("theme: forest"),
+);
+await page.waitForTimeout(400);
+check(
+  "the canvas takes the theme's ground",
+  (await paint(page, ".react-flow__background", "backgroundColor")) === "rgb(255, 255, 255)",
+  await paint(page, ".react-flow__background", "backgroundColor"),
+);
+check(
+  "a box takes its colour",
+  (await paint(page, ".react-flow__viewport .shape-fill", "fill")) === "rgb(205, 228, 152)",
+  await paint(page, ".react-flow__viewport .shape-fill", "fill"),
+);
+check(
+  "the panels keep the app's",
+  (await paint(page, ".code-panel", "backgroundColor")) === panel,
+);
+await page
+  .locator("label", { hasText: /^Hand-drawn/ })
+  .locator("input")
+  .click();
+await page.waitForSelector(".sketched .shape-stroke");
+check(
+  "by hand, a group has its frame too",
+  (await page.locator(".group-node > .hand-frame").count()) === 1,
+);
+check("and the file says so", /look: handDrawn/.test(await codeOf(page)), await codeOf(page));
+await page.locator(".react-flow__pane").click({ position: { x: 5, y: 5 } });
+await page.keyboard.press("Control+z");
+await page.waitForFunction(() => !document.querySelector(".sketched"));
+await page.keyboard.press("Control+z");
+await page.waitForFunction(() => !document.querySelector(".canvas-wrap[data-drawing]"));
+check("undo takes both back, and leaves the file as it was", (await codeOf(page)) === plain);
+
+/* ---------- every family can be read in every theme ---------- */
+
+const themes = ["default", "dark", "neutral", "forest", "base", "redux", "redux-dark"];
+const jobs = Object.entries(BODIES);
+await Promise.all(
+  Array.from({ length: 3 }, async () => {
+    const page = await open("flowchart LR\n  a\n");
+    for (let job = jobs.shift(); job; job = jobs.shift()) {
+      const [name, body] = job;
+      const faint: string[] = [];
+      for (const theme of themes) {
+        await apply(page, `---\nconfig:\n  theme: ${theme}\n---\n${body}`);
+        faint.push(
+          ...(await page.evaluate((theme) => {
+            const canvas = document.createElement("canvas").getContext("2d", {
+              willReadFrequently: true,
+            })!;
+            const over = (colour: string, on: number[]) => {
+              canvas.fillStyle = `rgb(${on.join(",")})`;
+              canvas.fillRect(0, 0, 1, 1);
+              canvas.fillStyle = colour;
+              canvas.fillRect(0, 0, 1, 1);
+              return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+            };
+            const light = (c: number[]) => {
+              const [r, g, b] = c.map((v) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              });
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const out: string[] = [];
+            const view = document.querySelector(".react-flow__viewport")!;
+            const walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+            while (walk.nextNode()) {
+              const el = walk.currentNode.parentElement!;
+              const said = walk.currentNode.textContent!.trim();
+              const box = el.getBoundingClientRect();
+              if (!said || !box.width || el.closest("style, title, defs")) continue;
+              const own = getComputedStyle(el);
+              if (own.visibility === "hidden") continue;
+              // What it stands on, from the ground up.
+              const ground = getComputedStyle(
+                document.querySelector(".react-flow__background")!,
+              ).backgroundColor;
+              const under = document
+                .elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+                .filter((e) => view.contains(e))
+                .reverse();
+              const shape = el.closest(".shape-node")?.querySelector(".shape-fill");
+              let on = over(ground, [255, 255, 255]);
+              for (const e of new Set([...under, ...(shape ? [shape] : [])])) {
+                const s = getComputedStyle(e);
+                const isText = e.tagName === "text" || e.tagName === "tspan";
+                const fill = e instanceof SVGGeometryElement && !isText ? s.fill : "";
+                on = over(fill && fill !== "none" ? fill : s.backgroundColor, on);
+              }
+              const ink = el instanceof SVGElement ? own.fill : own.color;
+              const [a, b] = [light(over(ink, on)), light(on)];
+              const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+              if (ratio < 2.5)
+                out.push(`${theme}: "${said}" ${ink} on ${on} ${ratio.toFixed(1)}`);
+            }
+            return out;
+          }, theme)),
+        );
+      }
+      check(`${name}: read in every theme`, faint.length === 0, faint);
+    }
+    await page.close();
+  }),
+);
+
+/* ---------- by hand, where the boxes are ---------- */
+
+const hand = await open("flowchart LR\n  a\n");
+for (const [name, body] of Object.entries(BODIES)) {
+  if (["mindmap", "kanban", "timeline"].includes(name)) continue;
+  await apply(hand, `---\nconfig:\n  look: handDrawn\n---\n${body}`);
+  const off = await hand.evaluate(() => {
+    const frames = [...document.querySelectorAll(".hand-frame")];
+    if (!frames.length) return ["none"];
+    return frames.flatMap((f) => {
+      const [a, b] = [f, f.parentElement!].map((e) => e.getBoundingClientRect());
+      const far = Math.max(
+        Math.abs(a.x - b.x),
+        Math.abs(a.y - b.y),
+        Math.abs(a.right - b.right),
+        Math.abs(a.bottom - b.bottom),
+      );
+      // On the screen it is as large as the canvas is zoomed.
+      const zoom = new DOMMatrix(
+        getComputedStyle(document.querySelector(".react-flow__viewport")!).transform,
+      ).a;
+      return far / zoom > 1 ? [`${f.parentElement!.className}: ${far.toFixed(1)}px off`] : [];
+    });
+  });
+  check(`${name}: its boxes by hand, on their borders`, off.length === 0, off);
+}
+
+/* ---------- the preview of another file ---------- */
+
+await apply(hand, `---\nconfig:\n  theme: forest\n  look: handDrawn\n---\n${BODIES.flowchart}`);
+await hand.setInputFiles('input[type="file"]', {
+  name: "other.d2",
+  mimeType: "text/plain",
+  buffer: Buffer.from("x: Bought\ny: Paid\nx -> y\n"),
+});
+await hand.locator(".import-canvas .react-flow__node").first().waitFor();
+check(
+  "the import preview is not drawn as the open diagram is",
+  (await hand.locator(".import-canvas .sketched, .import-canvas .hand-frame").count()) === 0 &&
+    (await hand.locator(".canvas-wrap .sketched").count()) > 0,
+);
+await hand.close();
+
+await browser.close();
+console.log(failed ? "\nthemes: FAILED" : "\nthemes: all checks passed");
+process.exit(failed ? 1 : 0);
