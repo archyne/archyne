@@ -18,7 +18,7 @@ import type { Arrangement } from "../layout/autoLayout";
  * else — and `aria-hidden`, because the name beside them already says which
  * is which and a screen reader gains nothing from the picture.
  */
-export function LayoutPreview({ style }: { style: Arrangement }) {
+export function LayoutPreview({ style }: { style: Arrangement | "tidy" }) {
   return (
     <svg
       className="layout-preview"
@@ -46,7 +46,22 @@ const link = (x1: number, y1: number, x2: number, y2: number, key?: string) => (
   <line key={key} className="lp-link" x1={x1} y1={y1} x2={x2} y2={y2} />
 );
 
-const SHAPES: Record<Arrangement, ReactElement> = {
+const SHAPES: Record<Arrangement | "tidy", ReactElement> = {
+  // The same boxes, a little way from where they stood.
+  tidy: (
+    <g>
+      {link(38, 20, 48, 20)}
+      {link(72, 20, 82, 20)}
+      {link(26, 26, 26, 50)}
+      {frame(48, 21, 24, 12)}
+      {frame(19, 45, 24, 12)}
+      {box(14, 14)}
+      {box(48, 14)}
+      {box(82, 14)}
+      {box(14, 50)}
+      {box(48, 50)}
+    </g>
+  ),
   // The arrangements as candidates at once: the reader says which wins. The
   // small diamond is the winner's badge — one of the five settles it, and
   // which one depends on the file.

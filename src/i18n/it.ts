@@ -27,6 +27,9 @@ export const messages: Messages = {
   "toolbar.direction": "Direzione",
   "toolbar.dirTB": "Dall'alto in basso",
   "toolbar.layoutAs": "Disponi come",
+  "toolbar.tidy": "Riordina",
+  "toolbar.tidyHint": "Tiene il disegno e sistema ciò che è fuori riga o si sovrappone.",
+  "toolbar.tidyNone": "Niente da riordinare: nulla si sovrappone o è fuori riga.",
   "toolbar.layoutAutoHint":
     "Disegna il file in ogni disposizione e tiene quella in cui si legge meglio.",
   "toolbar.layoutLayeredHint": "A livelli lungo la pagina, seguendo i collegamenti.",

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { FORM_FAMILIES, formFamily, useGraphStore } from "../store";
 import { isFamily } from "../model/families";
-import { laidOutFromOrder } from "../model/diagram";
+import { canTidy, laidOutFromOrder } from "../model/diagram";
 import { useThemeStore, type ThemeChoice } from "../theme";
 import { usePrefs } from "../prefs";
 import { useNarrow } from "./useMediaQuery";
@@ -26,6 +26,7 @@ import { closeHistory, openHistory, useHistoryDialog } from "../history/open";
 import { LOCALES, useI18n, useT, type Locale } from "../i18n";
 import { MenuButton, MenuItem } from "./MenuButton";
 import { LayoutPreview } from "./LayoutPreview";
+import { tidyUp } from "../tidyUp";
 import type { DiagramKind, Direction } from "../model/types";
 import type { Arrangement } from "../layout/autoLayout";
 
@@ -255,8 +256,20 @@ export function Toolbar() {
    * answer to a question asked in half a second, so it is a drawing of the
    * shape rather than a rendering of the open document — see `LayoutPreview`.
    */
-  const [pointedAt, setPointedAt] = useState<Arrangement | null>(null);
-  const pointedHint = layoutStyles.find(([s]) => s === pointedAt);
+  const [pointedAt, setPointedAt] = useState<Arrangement | "tidy" | null>(null);
+  const pointedHint = [
+    ...layoutStyles,
+    ["tidy", "toolbar.tidy", "toolbar.tidyHint"] as const,
+  ].find(([s]) => s === pointedAt);
+  // Not one of the arrangements: it keeps the one there is.
+  const tidyItem = canTidy(kind) && (
+    <>
+      <div className="menu-separator" />
+      <MenuItem onSelect={() => void tidyUp()} onPointAt={() => setPointedAt("tidy")}>
+        {t("toolbar.tidy")}
+      </MenuItem>
+    </>
+  );
 
   // A mindmap is always laid out from its tree, a timeline and a board from
   // their order; there is nothing to choose.
@@ -284,6 +297,7 @@ export function Toolbar() {
               {t(key)}
             </MenuItem>
           ))}
+          {tidyItem}
           {pointedHint && (
             <div className="layout-hint">
               <LayoutPreview style={pointedHint[0]} />
@@ -466,6 +480,7 @@ export function Toolbar() {
                       {t(key)}
                     </MenuItem>
                   ))}
+                  {tidyItem}
                 </>
               )}
               {!hosted && (

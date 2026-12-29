@@ -26,6 +26,9 @@ export const messages: Messages = {
   "toolbar.direction": "Richtung",
   "toolbar.dirTB": "Oben → Unten",
   "toolbar.layoutAs": "Anordnen als",
+  "toolbar.tidy": "Aufräumen",
+  "toolbar.tidyHint": "Behält die Zeichnung und richtet, was schief steht oder sich überlappt.",
+  "toolbar.tidyNone": "Nichts aufzuräumen: Nichts überlappt sich oder steht schief.",
   "toolbar.layoutAutoHint":
     "Zeichnet die Datei in jeder Anordnung und behält die, in der sie sich am besten liest.",
   "toolbar.layoutLayeredHint": "In Ebenen die Seite hinunter, den Verbindungen folgend.",

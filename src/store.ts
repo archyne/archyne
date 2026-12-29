@@ -145,6 +145,7 @@ import {
   usecaseModule,
   ishikawaModule,
   eventModelingModule,
+  canTidy,
   laidOutFromOrder,
   placedByHand,
   parseDiagram,
@@ -1163,6 +1164,11 @@ export interface GraphState {
    * the document keeps is the positions this produced.
    */
   runAutoLayout: (style?: Arrangement) => Promise<void>;
+  /**
+   * Put what is nearly in line in line and part what overlaps, leaving the
+   * rest where it is (`layout/tidy.ts`). False when there was nothing to do.
+   */
+  tidyUp: () => Promise<boolean>;
   newDiagram: (kind: DiagramKind) => void;
   /**
    * Stash the current undo history under `outgoingId` and adopt the one
@@ -3405,6 +3411,24 @@ export const useGraphStore = create<GraphState>((set, get) => {
       } finally {
         set({ arranging: false });
       }
+    },
+
+    tidyUp: async () => {
+      if (!canTidy(get().kind)) return false;
+      const doc = loadedDoc;
+      const { tidy } = await import("./layout/tidy");
+      if (loadedDoc !== doc) return false;
+      const { nodes, edges } = get();
+      const places = tidy(nodes);
+      if (Object.keys(places).length === 0) return false;
+      const moved = nodes.map((n) => {
+        const p = places[n.id];
+        return p ? ({ ...n, position: { x: p.x, y: p.y } } as AnyNode) : n;
+      });
+      // The corners somebody placed go with the nodes, as they do in a drag.
+      set({ edges: carryEdges(nodes, moved, edges) });
+      applyPositions(places, false);
+      return true;
     },
 
     swapHistory: (outgoingId, incomingId) => {

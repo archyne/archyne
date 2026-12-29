@@ -26,6 +26,9 @@ export const messages: Messages = {
   "toolbar.direction": "Dirección",
   "toolbar.dirTB": "Arriba → Abajo",
   "toolbar.layoutAs": "Disponer como",
+  "toolbar.tidy": "Ordenar",
+  "toolbar.tidyHint": "Conserva el dibujo y corrige lo que está desalineado o superpuesto.",
+  "toolbar.tidyNone": "Nada que ordenar: nada se superpone ni está desalineado.",
   "toolbar.layoutAutoHint":
     "Dibuja el archivo en cada disposición y conserva la que mejor se lee.",
   "toolbar.layoutLayeredHint": "En niveles por la página, siguiendo las conexiones.",

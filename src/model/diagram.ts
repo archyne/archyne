@@ -160,6 +160,10 @@ export function laidOutFromOrder(kind: DiagramKind): boolean {
 export const placedByHand = (kind: DiagramKind): boolean =>
   !laidOutFromOrder(kind) && kind !== "sequence";
 
+/** Whether there is a drawing by hand to tidy: a swimlane's lanes are its layout's. */
+export const canTidy = (kind: DiagramKind): boolean =>
+  placedByHand(kind) && kind !== "swimlane";
+
 /** The timeline module, loading it if this is the first timeline. */
 export async function loadTimeline(): Promise<TimelineModule> {
   lazyKinds.timeline ??= await import("./kinds/timeline");

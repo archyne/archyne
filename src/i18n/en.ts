@@ -32,6 +32,9 @@ export const en = {
   "toolbar.direction": "Direction",
   "toolbar.dirTB": "Top → Down",
   "toolbar.layoutAs": "Arrange as",
+  "toolbar.tidy": "Tidy up",
+  "toolbar.tidyHint": "Keeps the drawing, and puts right what is out of line or overlapping.",
+  "toolbar.tidyNone": "Nothing to tidy: nothing overlaps or is out of line.",
   "toolbar.layoutAutoHint":
     "Draws the file in every arrangement and keeps the one it reads best in.",
   "toolbar.layoutLayeredHint": "Ranks down the page, following the connections.",
