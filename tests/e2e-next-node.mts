@@ -93,19 +93,23 @@ async function flowchart(): Promise<void> {
   check("joined to the node it was pulled from", new RegExp(`a --> ${id}`).test(code), code);
   check("the line that was there is as it was", code.includes("a{Choice} --> b[Two]"), code);
   const b = await box(page, id);
-  // To the grid, which is as many pixels as the view is zoomed; its name made it a little wider.
+  // To the grid, and so half a step off at the most, in pixels of a view that is zoomed.
   const zoom = await page
     .locator(".react-flow__viewport")
     .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
   const off = [b.x + b.width / 2 - at.x, b.y + b.height / 2 - at.y].map((v) =>
     Math.abs(v / zoom),
   );
-  check("where the line was let go", off[0] <= GRID && off[1] <= GRID / 2 + 1, {
-    b,
-    at,
-    zoom,
-    off,
-  });
+  check(
+    "where the line was let go",
+    off.every((v) => v <= GRID / 2 + 0.5),
+    {
+      b,
+      at,
+      zoom,
+      off,
+    },
+  );
   await page.locator(".react-flow__pane").click({ position: { x: 30, y: 30 } });
   await page.keyboard.press("Control+z");
   await until(page, /New node/);

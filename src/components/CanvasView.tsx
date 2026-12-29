@@ -418,7 +418,11 @@ export function CanvasView() {
             (over ? isGroup(over) && target !== from : overPane(event)) &&
             Math.hypot(at.clientX - x, at.clientY - y) > NEXT_AWAY
           ) {
-            const end = screenToFlowPosition({ x: at.clientX, y: at.clientY });
+            // As it is: the node goes to the grid by its corner, and once.
+            const end = screenToFlowPosition(
+              { x: at.clientX, y: at.clientY },
+              { snapToGrid: false },
+            );
             const side = (connection.fromHandle?.id ?? "R") as Side;
             void import("../nextNode").then((m) => m.addNext(from, { at: end, side }));
             return;
