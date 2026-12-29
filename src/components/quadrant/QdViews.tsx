@@ -2,8 +2,9 @@ import type { NodeProps } from "@xyflow/react";
 import type { QdChartNode, QdPointNode } from "../../model/types";
 import type { QdText } from "../../render/quadrant";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { qdColours } from "../../render/quadrant";
+import { ByHand } from "../ByHand";
 import "./quadrantCanvas.css";
 
 /** A label where Mermaid put it: centred on its place, turned if it is the y axis's. */
@@ -29,8 +30,8 @@ function Label({ t, fill, weight }: { t: QdText; fill: string; weight?: number }
  * quadrants' labels and the title are one picture behind; the points are
  * the nodes — dragged to where they belong, renamed, deleted.
  */
-export function QdChartView({ data, width, height }: NodeProps<QdChartNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+export function QdChartView({ id, data, width, height }: NodeProps<QdChartNode>) {
+  const theme = useCanvasTheme();
   const c = qdColours(theme);
   const ch = data.chart;
   return (
@@ -41,33 +42,35 @@ export function QdChartView({ data, width, height }: NodeProps<QdChartNode>) {
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
     >
-      {ch.quadrants.map((q, i) => (
-        <rect key={i} x={q.x} y={q.y} width={q.w} height={q.h} fill={c.fills[i]} />
-      ))}
-      {ch.borders.map((b, i) => (
-        <line
-          key={`b${i}`}
-          x1={b.x1}
-          y1={b.y1}
-          x2={b.x2}
-          y2={b.y2}
-          stroke={c.border}
-          strokeWidth={b.width}
-        />
-      ))}
-      {ch.quadrants.map((q, i) => (
-        <Label key={`q${i}`} t={q.text} fill={c.ink} />
-      ))}
-      {ch.axes.map((a, i) => (
-        <Label key={`a${i}`} t={a} fill={c.ink} />
-      ))}
-      {ch.title && <Label t={ch.title} fill={c.ink} weight={600} />}
+      <ByHand id={id}>
+        {ch.quadrants.map((q, i) => (
+          <rect key={i} x={q.x} y={q.y} width={q.w} height={q.h} fill={c.fills[i]} />
+        ))}
+        {ch.borders.map((b, i) => (
+          <line
+            key={`b${i}`}
+            x1={b.x1}
+            y1={b.y1}
+            x2={b.x2}
+            y2={b.y2}
+            stroke={c.border}
+            strokeWidth={b.width}
+          />
+        ))}
+        {ch.quadrants.map((q, i) => (
+          <Label key={`q${i}`} t={q.text} fill={c.ink} />
+        ))}
+        {ch.axes.map((a, i) => (
+          <Label key={`a${i}`} t={a} fill={c.ink} />
+        ))}
+        {ch.title && <Label t={ch.title} fill={c.ink} weight={600} />}
+      </ByHand>
     </svg>
   );
 }
 
 export function QdPointView({ id, data, selected }: NodeProps<QdPointNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   return (
     <div

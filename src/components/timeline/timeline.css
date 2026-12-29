@@ -55,7 +55,7 @@
 }
 
 .tl-event {
-  background: var(--panel);
+  background: var(--node-fill);
   border: 1px solid var(--tl);
 }
 

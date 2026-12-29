@@ -5,6 +5,7 @@ import { ARCH_ICON_SIZE } from "../render/glyphSizes";
 import { getIconHtml } from "../icons";
 import { NodeResize } from "./NodeResize";
 import { SideHandles } from "./SideHandles";
+import { HandFrame } from "./HandFrame";
 import { useRename } from "./useRename";
 import { useSized } from "./useSized";
 
@@ -58,6 +59,7 @@ export function ServiceNodeView({ id, data, selected }: NodeProps<ServiceNode>) 
       }
       onDoubleClick={rename.begin}
     >
+      {data.style?.look !== "icon" && <HandFrame id={id} />}
       <NodeResize id={id} visible={selected} />
       {data.icon && <IconView name={data.icon} size={ARCH_ICON_SIZE} />}
       {/* The field goes inside the label rather than in place of it: that
@@ -90,6 +92,7 @@ export function C4NodeView({ id, data, selected }: NodeProps<import("../model/ty
       className={`c4-node${external ? " external" : ""}${person ? " person" : ""}${selected ? " selected" : ""}${sized ? " sized" : ""}`}
       onDoubleClick={rename.begin}
     >
+      <HandFrame id={id} />
       <NodeResize id={id} visible={selected} />
       {person && <div className="c4-head" />}
       <div className="c4-tag">«{C4_TAGS[data.c4Shape] ?? data.c4Shape}»</div>

@@ -1,7 +1,9 @@
 import type { NodeProps } from "@xyflow/react";
 import type { TmBoxNode, TmTitleNode } from "../../model/types";
 import { useRename } from "../useRename";
+import { useCanvasTheme } from "../useDrawing";
 import { TM, tmColour, tmValue } from "../../render/treemap";
+import { HandFrame } from "../HandFrame";
 import "./treemapCanvas.css";
 
 /**
@@ -12,7 +14,7 @@ import "./treemapCanvas.css";
  */
 export function TmBoxView({ id, type, data, selected }: NodeProps<TmBoxNode>) {
   const rename = useRename(id, data.label);
-  const c = tmColour(data.colour);
+  const c = tmColour(data.colour, useCanvasTheme());
   const name = rename.editing ? rename.field : data.label;
   if (type === "tmsection") {
     return (
@@ -21,6 +23,7 @@ export function TmBoxView({ id, type, data, selected }: NodeProps<TmBoxNode>) {
         style={{ ["--tm" as string]: c }}
         onDoubleClick={rename.begin}
       >
+        <HandFrame id={id} border={2} colour={c} />
         <div className="tmc-header" style={{ height: TM.header }}>
           <span className="tmc-name">{name}</span>
           {data.showValues && <span className="tmc-total">{tmValue(data.total)}</span>}
@@ -34,6 +37,7 @@ export function TmBoxView({ id, type, data, selected }: NodeProps<TmBoxNode>) {
       style={{ ["--tm" as string]: c }}
       onDoubleClick={rename.begin}
     >
+      <HandFrame id={id} border={3} colour={c} />
       {(data.size > 0 || rename.editing) && (
         <>
           <span className="tmc-name" style={{ fontSize: data.size || 12 }}>

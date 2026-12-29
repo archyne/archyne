@@ -6,6 +6,7 @@
  * are the ones most machines have, and every name is written with a family to
  * fall back on.
  */
+import { lookOf } from "./drawingTheme";
 
 interface Offered {
   name: string;
@@ -127,11 +128,13 @@ export function fontSaid(code: string): FontSaid | null {
   return said;
 }
 
+const HAND = `"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`;
+
 /** The stack this file's diagram is drawn in, or undefined for our own. */
 export function diagramFont(code: string): string | undefined {
-  if (!code.includes("fontFamily")) return undefined;
-  const value = fontSaid(code)?.value;
-  if (!value) return undefined;
+  const value = code.includes("fontFamily") ? fontSaid(code)?.value : undefined;
+  // Drawn by hand, it is written by hand, unless it says in what.
+  if (!value) return lookOf(code).sketch ? HAND : undefined;
   // One string in quotes, with quotes of its own inside for some of the names.
   return fontStack(unquoted(value).replace(/\\(["'\\])/g, "$1"));
 }

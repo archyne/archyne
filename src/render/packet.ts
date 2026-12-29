@@ -8,6 +8,8 @@
  * last bit numbered above each box, the title under the rows.
  */
 
+import { isLight, themeOf, type Paint } from "./paint";
+
 export interface PkConfig {
   rowHeight: number;
   paddingX: number;
@@ -62,8 +64,10 @@ export function packetLayout(
 }
 
 /** Mermaid's colours for a packet, for the theme. */
-export function pkColours(theme: "dark" | "light") {
-  return theme === "light"
+export function pkColours(paint: Paint) {
+  const own = themeOf(paint)?.colours;
+  if (own) return { fill: own.nodeFill, stroke: own.nodeStroke, ink: own.text };
+  return isLight(paint)
     ? { fill: "#efefef", stroke: "#000000", ink: "#000000" }
     : { fill: "#262a38", stroke: "#8b91a3", ink: "#e6e9f0" };
 }

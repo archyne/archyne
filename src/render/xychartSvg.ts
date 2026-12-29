@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, XyLineData, XyPictureData, XyPointData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, themeOf, type Paint } from "./paint";
 import { XY_FONT, xyColour } from "./xychart";
 import { esc, n } from "./svgText";
 
@@ -13,10 +13,10 @@ export function xychartMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
-  const ink = (plot: number | null) => (plot === null ? c.text : xyColour(plot));
+  const c = paletteOf(theme);
+  const ink = (plot: number | null) => (plot === null ? c.text : xyColour(plot, theme));
   const out: string[] = [];
   for (const node of nodes) {
     const b = boxes.get(node.id);
@@ -31,22 +31,22 @@ export function xychartMarkup(
         );
       for (const r of rects)
         out.push(
-          `<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" style="fill:${xyColour(r.plot)}"/>`,
+          `<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" style="fill:${xyColour(r.plot, theme)}"/>`,
         );
       for (const t of texts)
         out.push(
-          `<text transform="translate(${n(t.x)} ${n(t.y)}) rotate(${n(t.rotate)})" font-size="${n(t.size)}" text-anchor="${t.anchor}" dominant-baseline="${t.hang ? "text-before-edge" : "middle"}" style="fill:${ink(t.plot)}">${esc(t.text)}</text>`,
+          `<text transform="translate(${n(t.x)} ${n(t.y)}) rotate(${n(t.rotate)})" font-size="${n(t.size)}" text-anchor="${t.anchor}" dominant-baseline="${t.hang ? "text-before-edge" : "middle"}" style="fill:${themeOf(theme) ? c.text : ink(t.plot)}">${esc(t.text)}</text>`,
         );
       out.push("</g>");
     } else if (node.type === "xyline") {
       const d = node.data as XyLineData;
       out.push(
-        `<path ${at} d="${esc(d.path)}" style="fill:none;stroke:${xyColour(d.plot)};stroke-width:2"/>`,
+        `<path ${at} d="${esc(d.path)}" style="fill:none;stroke:${xyColour(d.plot, theme)};stroke-width:2"/>`,
       );
     } else if (node.type === "xybar") {
       const d = node.data as XyPointData;
       out.push(
-        `<g data-id="${esc(node.id)}" ${at}><rect x="${n(d.rx)}" y="${n(d.ry)}" width="${n(d.rw)}" height="${n(d.rh)}" style="fill:${xyColour(d.plot)}"/></g>`,
+        `<g data-id="${esc(node.id)}" ${at}><rect class="hb" x="${n(d.rx)}" y="${n(d.ry)}" width="${n(d.rw)}" height="${n(d.rh)}" style="fill:${xyColour(d.plot, theme)}"/></g>`,
       );
     }
   }

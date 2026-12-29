@@ -5,8 +5,10 @@ import type {
   TimelineTitleNode,
 } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { periodParts, sectionColours, TL, TL_FONTS } from "../../render/timeline";
+import { ByHand } from "../ByHand";
+import { HandFrame } from "../HandFrame";
 import "./timeline.css";
 
 /**
@@ -19,7 +21,7 @@ export function TimelinePeriodView({
   selected,
   width,
 }: NodeProps<TimelinePeriodNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const w = width ?? TL.minWidth;
   const parts = periodParts(w, data.events.length, data.direction, data.headerW ?? TL.minWidth);
@@ -33,17 +35,19 @@ export function TimelinePeriodView({
       style={{ "--tl": colour.line, "--tl-fill": colour.fill } as React.CSSProperties}
     >
       <svg className="tl-lines" aria-hidden="true">
-        <line className="tl-axis" x1={ax1} y1={ay1} x2={ax2} y2={ay2} />
-        {parts.connector && (
-          <line
-            className="tl-connector"
-            x1={parts.connector[0]}
-            y1={parts.connector[1]}
-            x2={parts.connector[2]}
-            y2={parts.connector[3]}
-          />
-        )}
-        <circle className="tl-dot" cx={parts.dot[0]} cy={parts.dot[1]} r={5} />
+        <ByHand id={id}>
+          <line className="tl-axis" x1={ax1} y1={ay1} x2={ax2} y2={ay2} />
+          {parts.connector && (
+            <line
+              className="tl-connector"
+              x1={parts.connector[0]}
+              y1={parts.connector[1]}
+              x2={parts.connector[2]}
+              y2={parts.connector[3]}
+            />
+          )}
+          <circle className="tl-dot" cx={parts.dot[0]} cy={parts.dot[1]} r={5} />
+        </ByHand>
       </svg>
       <div
         className="tl-header"
@@ -57,6 +61,13 @@ export function TimelinePeriodView({
         }}
         onDoubleClick={rename.begin}
       >
+        <HandFrame
+          id={id}
+          w={parts.header.w}
+          h={parts.header.h}
+          border={2}
+          colour={colour.line}
+        />
         {rename.editing ? rename.field : data.label}
       </div>
       {parts.events.map((box, i) => (
@@ -71,6 +82,7 @@ export function TimelinePeriodView({
             fontSize: TL_FONTS.event.size,
           }}
         >
+          <HandFrame id={`${id}.${i}`} w={box.w} h={box.h} border={1} colour={colour.line} />
           {data.events[i]}
         </div>
       ))}
@@ -84,7 +96,7 @@ export function TimelineSectionView({
   selected,
   width,
 }: NodeProps<TimelineSectionNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const colour = sectionColours(data.sectionIndex, theme);
   return (
@@ -102,6 +114,7 @@ export function TimelineSectionView({
       }
       onDoubleClick={rename.begin}
     >
+      <HandFrame id={id} colour={colour.line} line={(w, h) => `M3 ${h - 1.5}H${w - 3}`} />
       {rename.editing ? rename.field : data.label}
     </div>
   );

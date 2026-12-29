@@ -7,7 +7,7 @@
  * thin bars in columns, each as tall as what passes through it, and every
  * flow a band as wide as its value, coloured from its source to its target.
  */
-import { PALETTE, type PaletteName } from "./boxModel";
+import { nth, paletteOf, themeOf, type Paint } from "./paint";
 import { branchColours, mix } from "./mindmap";
 
 export const SK = {
@@ -28,22 +28,23 @@ export const SK = {
 export const SK_FONT = { family: '"Segoe UI", system-ui, sans-serif', size: 13, weight: 400 };
 
 /** A node's colour: the canvas's categorical set, by the order it is first named in. */
-export function nodeColour(colour: number, theme: PaletteName): string {
-  return branchColours(colour, theme).line;
+export function nodeColour(colour: number, theme: Paint): string {
+  const own = themeOf(theme);
+  return own ? nth(colour, own.plots) : branchColours(colour, theme).line;
 }
 
 /** A band's ends, faded as Mermaid fades its links. */
 export function bandColours(
   from: number,
   to: number,
-  theme: PaletteName,
+  theme: Paint,
 ): { from: string; to: string; opacity: number } {
   return { from: nodeColour(from, theme), to: nodeColour(to, theme), opacity: 0.45 };
 }
 
 /** The colour a looped flow is drawn in: it is a mistake, and should look like one. */
-export function loopColour(theme: PaletteName): string {
-  return mix("#e5484d", PALETTE[theme].bg, 0.9);
+export function loopColour(theme: Paint): string {
+  return mix("#e5484d", paletteOf(theme).bg, 0.9);
 }
 
 /**

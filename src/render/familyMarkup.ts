@@ -1,5 +1,5 @@
 import type { AnyNode, DiagramKind, FlowEdge } from "../model/types";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import { journeyMarkup } from "./journeySvg";
 import { radarMarkup } from "./radarSvg";
 import { xychartMarkup } from "./xychartSvg";
@@ -25,7 +25,7 @@ export const FAMILY_MARKUP: Partial<
       nodes: AnyNode[],
       edges: FlowEdge[],
       boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-      theme: PaletteName,
+      theme: Paint,
     ) => string
   >
 > = {

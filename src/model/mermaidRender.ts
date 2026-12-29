@@ -17,6 +17,8 @@ import type { Mermaid } from "mermaid";
 import { CUSTOM } from "./iconLibrary";
 import { withMermaid } from "./fromMermaid";
 import { withIcons, withMarks } from "./mermaidIcons";
+import { themeSaid } from "./drawingTheme";
+import { THEMES } from "./themes";
 
 /**
  * The bundled vendor collections, registered with Mermaid the first time it is
@@ -92,10 +94,21 @@ async function plugIn(m: Mermaid, code: string): Promise<void> {
  */
 const DRAWN = { config: { output: { cssVariables: false } } };
 
+/**
+ * The page a file's own theme is meant for, where that is not a white one.
+ * Mermaid draws none, and a dark theme's lines and words are lost on white.
+ */
+function groundOf(code: string): string | undefined {
+  const name = themeSaid(code) ?? "";
+  // All of Mermaid's dark ones, those Archyne does not offer included.
+  if (!/^(neo-|redux-)?dark(-color)?$/.test(name)) return undefined;
+  return (THEMES[name.replace("-color", "")] ?? THEMES.dark).colours.bg;
+}
+
 export function renderWithMermaid(
   id: string,
   code: string,
-): Promise<{ svg: string; warnings: readonly RenderWarning[] }> {
+): Promise<{ svg: string; warnings: readonly RenderWarning[]; ground?: string }> {
   return withMermaid(async (m) => {
     await plugIn(m, code);
     if (!vendorRegistered) {
@@ -112,6 +125,6 @@ export function renderWithMermaid(
       m.registerIconPacks(await labelIconPacks(code));
     }
     const { svg, warnings } = await m.render(id, normaliseIconRefs(code), DRAWN);
-    return { svg: withIcons(svg), warnings };
+    return { svg: withIcons(svg), warnings, ground: groundOf(code) };
   });
 }

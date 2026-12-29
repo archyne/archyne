@@ -28,7 +28,7 @@
 
 .pic-wedge {
   pointer-events: visiblePainted;
-  stroke: var(--bg);
+  stroke: var(--rim, var(--bg));
   stroke-width: 2;
   cursor: pointer;
 }
@@ -39,6 +39,6 @@
 }
 
 .pic-share {
-  fill: #ffffff;
+  fill: var(--on-slice, #ffffff);
   pointer-events: none;
 }

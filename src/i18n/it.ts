@@ -108,6 +108,8 @@ export const messages: Messages = {
   "toolbar.themeDark": "Scuro",
   "toolbar.themeLight": "Chiaro",
   "toolbar.themeSystem": "Sistema",
+  "toolbar.diagramLook": "Stile dei diagrammi",
+  "toolbar.diagramsByHand": "Diagrammi disegnati a mano",
   "toolbar.language": "Lingua",
 
   "panel.sourceAndInspector": "Codice e ispettore",
@@ -383,6 +385,9 @@ export const messages: Messages = {
   "insp.fontSize": "Dimensione",
   "heading.named": "Titolo: {title}",
   "heading.move": "Trascina per spostare il titolo, doppio clic per rimetterlo al centro",
+  "insp.theme": "Tema",
+  "insp.handDrawn": "Disegnato a mano",
+  "insp.lookMine": "Predefinito ({name})",
   "insp.font": "Carattere",
   "insp.fontDiagram": "Come il diagramma",
   "insp.fontPlain": "Quello di Archyne",

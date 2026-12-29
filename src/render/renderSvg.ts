@@ -78,7 +78,10 @@ import { commentWidth, givenSize, iconLayout, measureNode } from "../measureNode
 import { isIconNode, plateShape } from "./iconNode";
 import { allEndLabels, allLabels, LABEL_FONT, LABEL_PAD, plateOf } from "../labels";
 import { allRoutes } from "../routes";
-import { roundedPolyline, type Point } from "../routing";
+import { CORNER_RADIUS, drawnPoints, roundedPolyline, type Point } from "../routing";
+import type { Drawing } from "../model/drawingTheme";
+import { isLight, paletteOf, themeOf, type Paint } from "./paint";
+import { pathOf, sketchLine, sketchMarkup, sketchPath } from "./sketch";
 import {
   inFace,
   NODE_FONT,
@@ -105,13 +108,12 @@ import {
   TABLE_ROWS,
   GROUP_ICON,
   GROUP_TITLE,
-  PALETTE,
-  type PaletteName,
   SEQ_NOTE,
   SERVICE_LABEL_MAX,
   TABLE_TITLE,
   TINTS,
   face,
+  type PaletteName,
 } from "./boxModel";
 import { ACTOR_PATH } from "./actorPath";
 import { onCanvas, onFilled, unpainted } from "./ground";
@@ -169,6 +171,11 @@ export interface RenderOptions {
    * `diagramFont` reads the file's own, and `render()` passes it on.
    */
   fontFamily?: string;
+  /**
+   * How the file says it is drawn: its colours, over `theme`'s, and whether by
+   * hand. `drawingOf` reads it, and `render()` passes it on.
+   */
+  drawing?: Drawing;
   /**
    * Icon markup by name, for the families that draw one.
    *
@@ -256,7 +263,8 @@ function labelFace(s: ReturnType<typeof drawnStyle>, base: FontSpec) {
 
 /** What drawing one node needs to know beyond the node. */
 interface Ink {
-  theme: PaletteName;
+  drawing?: Drawing;
+  dark: boolean;
   classDefs: ClassDefs;
   icons: Record<string, string>;
   /** The nodes standing on something filled, not on the ground: `onFilled`. */
@@ -271,9 +279,15 @@ function alignOf(s: { textAlign?: string }): TextBlock["align"] {
 const SHAPE_CLASS = { fill: "sf", line: "sl", solid: "sf so", ghost: "sg" };
 
 /** One shape's primitives, as elements. */
-function shapeMarkup(node: AnyNode, w: number, h: number, classDefs: ClassDefs): string {
+function shapeMarkup(
+  node: AnyNode,
+  w: number,
+  h: number,
+  classDefs: ClassDefs,
+  seed?: string,
+): string {
   if (node.type !== "shape") return "";
-  return outlineMarkup(node.data.shape, w, h, drawnStyle(node, classDefs));
+  return outlineMarkup(node.data.shape, w, h, drawnStyle(node, classDefs), seed);
 }
 
 function outlineMarkup(
@@ -281,9 +295,18 @@ function outlineMarkup(
   w: number,
   h: number,
   custom: ReturnType<typeof drawnStyle>,
+  /** By hand: whose lines these are, which is what they waver by. */
+  seed?: string,
 ): string {
-  const bodyPaint = paintAttrs(custom, "fill");
   const linePaint = paintAttrs(custom, "line");
+  if (seed !== undefined) {
+    const flat = outlineMarkup(shape, w, h, { ...custom, stroke: "none" });
+    const strokes = shapeGeometry(shape, w, h)
+      .filter((p) => p.paint !== "ghost")
+      .map((p) => `<path class="sl sk" d="${sketchPath(pathOf(p), seed)}"${linePaint}/>`);
+    return flat + strokes.join("");
+  }
+  const bodyPaint = paintAttrs(custom, "fill");
 
   return shapeGeometry(shape, w, h)
     .map((p) => {
@@ -492,11 +515,7 @@ function shapeLabel(node: AnyNode, w: number, h: number, ink: Ink): string {
   const boxless = unpainted(custom.fill) && unpainted(custom.stroke);
   const shape = node.type === "shape" ? node.data.shape : "square";
   const open = isOpen(shape) && (!custom.fill || unpainted(custom.fill));
-  const shown = onCanvas(
-    custom,
-    ink.theme === "dark",
-    (boxless || open) && !ink.filled.has(node.id),
-  );
+  const shown = onCanvas(custom, ink.dark, (boxless || open) && !ink.filled.has(node.id));
   const { font, attrs } = labelFace(shown, face(labelSize(data.styles)));
   if (data.img) {
     return pictureLabel(data, w, h, font, attrs, boxless, node.style?.width == null, ink.icons);
@@ -543,7 +562,7 @@ function iconNodeMarkup(node: ShapeNode, w: number, ink: Ink): string {
   const { data } = node;
   const at = iconLayout(data, givenSize(node.style));
   const custom = statedStyle(node, ink.classDefs);
-  const dark = ink.theme === "dark";
+  const dark = ink.dark;
   const open = !ink.filled.has(node.id);
   const plate = at.form
     ? `<g transform="translate(${n((w - at.plate) / 2)},${n(at.plateTop)})">` +
@@ -926,7 +945,41 @@ function c4Markup(node: AnyNode, w: number, h: number): string {
  * rather than a condition threaded through the caller.
  */
 function nodeInner(node: AnyNode, w: number, h: number, ink: Ink): string {
-  return written(statedStyle(node, ink.classDefs).fontFamily, () => innards(node, w, h, ink));
+  const inner = written(statedStyle(node, ink.classDefs).fontFamily, () =>
+    innards(node, w, h, ink),
+  );
+  return ink.drawing?.sketch ? byHand(node, w, h, inner, ink) : inner;
+}
+
+/** A box with its border gone over by hand; a shape and a group do their own. */
+function byHand(node: AnyNode, w: number, h: number, inner: string, ink: Ink): string {
+  let d = `M1 1H${n(w - 1)}V${n(h - 1)}H1Z`;
+  let cls = "sl sk";
+  switch (node.type) {
+    case "entity":
+    case "class":
+    case "requirement":
+    case "participant":
+      break;
+    case "service":
+      if (node.data.style?.look === "icon") return inner;
+      break;
+    case "c4":
+      cls = `sk c4l${node.data.c4Shape.startsWith("external_") ? " c4l-ext" : ""}`;
+      break;
+    case "state":
+      if (node.data.stateType === "choice")
+        d = `M${n(w / 2)} 1L${n(w - 1)} ${n(h / 2)}L${n(w / 2)} ${n(h - 1)}L1 ${n(h / 2)}Z`;
+      else if (node.data.stateType !== "normal") return inner;
+      break;
+    case "uccase":
+    case "ucactor":
+      return sketchMarkup(inner, "");
+    default:
+      return inner;
+  }
+  const stroke = drawnStyle(node, ink.classDefs).stroke;
+  return `<g class="bh">${inner}</g><path class="${cls}" d="${sketchPath(d, node.id)}"${stroke ? ` style="stroke:${esc(stroke)}"` : ""}/>`;
 }
 
 function innards(node: AnyNode, w: number, h: number, ink: Ink): string {
@@ -939,7 +992,10 @@ function innards(node: AnyNode, w: number, h: number, ink: Ink): string {
   switch (node.type) {
     case "shape":
       if (isIconNode(node.data)) return iconNodeMarkup(node, w, ink);
-      return shapeMarkup(node, w, h, classDefs) + shapeLabel(node, w, h, ink);
+      return (
+        shapeMarkup(node, w, h, classDefs, ink.drawing?.sketch ? node.id : undefined) +
+        shapeLabel(node, w, h, ink)
+      );
     case "uccase":
       return ucCaseBody(node.data.shape, w, h, paint) + shapeLabel(node, w, h, ink);
     case "ucactor":
@@ -1120,14 +1176,18 @@ function groupMarkup(node: AnyNode, w: number, h: number, ink: Ink): string {
   const paint = decls.length ? ` style="${esc(decls.join(";"))}"` : "";
   const look = isGroup(node) ? node.data.style?.look : undefined;
   const cls = `gf${look === "solid" || look === "plain" ? ` gf-${look}` : ""}`;
-  const frame = `<rect class="${cls}" x="0.75" y="0.75" width="${n(w - 1.5)}" height="${n(h - 1.5)}" rx="${BOX_RADIUS.large}"${paint}/>`;
+  const round = ink.drawing?.theme ? 0 : BOX_RADIUS.large;
+  const by = ink.drawing?.sketch
+    ? `<path class="gs" d="${sketchPath(`M1 1H${n(w - 1)}V${n(h - 1)}H1Z`, node.id)}"${custom.stroke ? ` style="stroke:${esc(custom.stroke)}"` : ""}/>`
+    : "";
+  const frame = `<rect class="${cls}${by ? " gb" : ""}" x="0.75" y="0.75" width="${n(w - 1.5)}" height="${n(h - 1.5)}" rx="${round}"${paint}/>${by}`;
   const markup = isGroup(node) && node.data.icon ? ink.icons[node.data.icon] : undefined;
   const icon = markup
     ? iconMarkup(markup, GROUP_TITLE.padX / 2, GROUP_TITLE.padY / 2, GROUP_ICON.size)
     : "";
   if (!title) return frame + icon;
   const onPage = (!custom.fill || unpainted(custom.fill)) && !ink.filled.has(node.id);
-  const shown = onCanvas(custom, ink.theme === "dark", onPage);
+  const shown = onCanvas(custom, ink.dark, onPage);
   const { font, attrs } = labelFace(shown, FONTS.groupTitle);
   const indent = markup ? GROUP_ICON.size + GROUP_ICON.gap : 0;
   return (
@@ -1356,9 +1416,8 @@ function sequenceMarkup(
     const top = geo.rowY(frame.start) - 6;
     const height = geo.rowY(frame.end) - geo.rowY(frame.start) + 12;
     span_(span.left, span.left + span.width);
-    parts.push(
-      `<rect class="seq-block" x="${n(span.left)}" y="${n(top)}" width="${n(span.width)}" height="${n(height)}" rx="${BOX_RADIUS.box}"/>`,
-    );
+    const box = `<rect class="seq-block" x="${n(span.left)}" y="${n(top)}" width="${n(span.width)}" height="${n(height)}" rx="${BOX_RADIUS.box}"/>`;
+    parts.push(ink.drawing?.sketch ? sketchMarkup(box, "") : box);
     const tag = frame.label ? `${frame.op} [${frame.label}]` : frame.op;
     parts.push(seqTag(tag, span.left, top, span.width, "seq-tag"));
   }
@@ -1484,7 +1543,7 @@ function mindmapMarkup(
   nodes: AnyNode[],
   edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
   icons: Record<string, string>,
 ): string {
   const ideas = new Map(
@@ -1553,9 +1612,9 @@ function mindmapMarkup(
 function timelineMarkup(
   nodes: AnyNode[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const box = (r: { x: number; y: number; w: number; h: number }, style: string) =>
     `<rect class="mmo" x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" rx="6" style="${style}"/>`;
   const words = (
@@ -1638,10 +1697,9 @@ function timelineMarkup(
 function kanbanMarkup(
   nodes: AnyNode[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
-  const kb = kanbanColours(theme);
+  const c = paletteOf(theme);
   const metrics = textMetrics();
   /** One line of text, its middle at `mid`. */
   const line = (
@@ -1666,6 +1724,7 @@ function kanbanMarkup(
     const at = `<g data-id="${esc(node.id)}" transform="translate(${n(b.x)},${n(b.y)})">`;
     if (node.type === "kbcolumn") {
       const d = node.data as KanbanColumnData;
+      const kb = kanbanColours(theme, d.index);
       const count = String(d.count ?? 0);
       const countW = Math.max(22, metrics.measure(count, KB_FONTS.meta).width + 14);
       columns.push(
@@ -1685,6 +1744,7 @@ function kanbanMarkup(
       );
     } else if (node.type === "kbcard") {
       const d = node.data as KanbanCardData;
+      const kb = kanbanColours(theme);
       const edge = priorityColour(d.priority, theme);
       const x = KB.stripe + KB.cardPadX;
       const words = wrapWords(d.label, cardTextWidth())
@@ -1708,7 +1768,7 @@ function kanbanMarkup(
           : "";
       cards.push(
         at +
-          `<rect class="kb" x="0.5" y="0.5" width="${n(b.w - 1)}" height="${n(b.h - 1)}" rx="6" style="fill:${kb.card};stroke:${kb.border};stroke-width:1"/>` +
+          `<rect class="kb" x="0.5" y="0.5" width="${n(b.w - 1)}" height="${n(b.h - 1)}" rx="6" style="fill:${kb.card};stroke:${kb.cardBorder};stroke-width:1"/>` +
           // The priority edge, inside the card's rounded corner.
           `<path d="M${KB.stripe + 2},0.5 H6 A5.5,5.5 0 0 0 0.5,6 V${n(b.h - 6)} A5.5,5.5 0 0 0 6,${n(b.h - 0.5)} H${KB.stripe + 2} V0.5 Z" style="fill:${edge}"/>` +
           words +
@@ -1760,9 +1820,12 @@ function drawing(
   // `a ~~~ b` holds two nodes together and is not seen, as in Mermaid.
   const edges = links.filter((e) => e.data?.stroke !== "invisible");
 
-  const theme = options.theme ?? "dark";
+  const drawing = options.drawing;
+  const theme: Paint = drawing?.theme ?? options.theme ?? "dark";
+  const own = themeOf(theme)?.colours;
+  const weight = themeOf(theme)?.weight;
   const pad = options.padding ?? 24;
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const boxes = absoluteBoxes(nodes);
   if (kind === "sequence") {
     // On the canvas a participant is measured with its lifeline hanging from
@@ -1773,7 +1836,8 @@ function drawing(
     }
   }
   const ink: Ink = {
-    theme,
+    dark: !isLight(theme),
+    drawing,
     classDefs: options.classDefs ?? {},
     icons: options.icons ?? {},
     filled: onFilled(nodes),
@@ -1785,7 +1849,7 @@ function drawing(
     kind === "sequence"
       ? sequenceMarkup(nodes, edges, boxes, options.seqItems ?? [], ink)
       : null;
-  const mindmap =
+  const byItself =
     kind === "mindmap"
       ? mindmapMarkup(nodes, edges, boxes, theme, ink.icons)
       : kind === "timeline"
@@ -1797,6 +1861,8 @@ function drawing(
             : kind === "eventmodeling"
               ? emMarkup(nodes, edges, boxes, theme)
               : (FAMILY_MARKUP[kind]?.(nodes, edges, boxes, theme) ?? null);
+  const inHand = (s: string) => (drawing?.sketch ? sketchMarkup(s, c.text) : s);
+  const mindmap = byItself && inHand(byItself);
   const sankey = kind === "sankey" ? sankeyMarkup(nodes, edges, boxes, theme) : null;
   // A git graph's direction is its nodes': the layout put them that way.
   const gitDir = nodes.find((nd) => nd.type === "gtcommit")?.data.direction;
@@ -1927,7 +1993,7 @@ function drawing(
       const points = routes.get(edge.id);
       if (!points || points.length < 2) return "";
       const { flow } = linkPaint(edge.data, ink.classDefs);
-      return `<path class="e${flow ? ` flow-${flow}` : ""}" data-id="${esc(edge.id)}" d="${roundedPolyline(points)}"${edgeAttrs(edge, ink.classDefs, heads)}/>`;
+      return `<path class="e${flow ? ` flow-${flow}` : ""}" data-id="${esc(edge.id)}" d="${drawing?.sketch ? sketchLine(drawnPoints(points, CORNER_RADIUS, 22), edge.id) : roundedPolyline(points)}"${edgeAttrs(edge, ink.classDefs, heads)}/>`;
     })
     .join("");
 
@@ -1936,7 +2002,7 @@ function drawing(
       const name = names.get(edge.id);
       const { color } = onCanvas(
         { color: linkPaint(edge.data, ink.classDefs).color },
-        theme === "dark",
+        ink.dark,
         true,
       );
       return name ? edgeLabelMarkup(name.lines, name.at, ink.icons, color, edge.id) : "";
@@ -1958,8 +2024,23 @@ function drawing(
     `.gf{${wash(TINTS.group)};stroke:${c.nodeStroke};stroke-width:1.5;stroke-dasharray:6 4}`,
     `.gf-solid{${wash(TINTS.groupSolid)};stroke-dasharray:none}`,
     `.gf-plain{fill:none;stroke:${c.border};stroke-width:1;stroke-dasharray:none}`,
-    `.tt{${wash(TINTS.tableTitle)}}`,
-    `.e{fill:none;stroke:${c.edge};stroke-width:${EDGE_WEIGHT}}`,
+    ...(own
+      ? [
+          `.gf{fill:${own.groupFill};fill-opacity:1;stroke:${own.groupStroke};stroke-width:1;stroke-dasharray:none}`,
+          `.sf,.sl{stroke-width:${weight}}`,
+        ]
+      : []),
+    ...(drawing?.sketch
+      ? [
+          `.gb,.bh>.sf,.bh>.c4{stroke:none!important}`,
+          `.c4l{fill:none;stroke:${C4_COLOURS.stroke}}`,
+          `.c4l-ext{stroke:${C4_COLOURS.externalStroke}}`,
+          `.sk{stroke-width:1.3;stroke-linecap:round}`,
+          `.gs{fill:none;stroke:${own?.groupStroke ?? c.nodeStroke};stroke-width:1.1}`,
+        ]
+      : []),
+    `.tt{${wash(own ? { fill: own.nodeStroke, opacity: 0.16 } : TINTS.tableTitle)}}`,
+    `.e{fill:none;stroke:${c.edge};stroke-width:${weight ?? EDGE_WEIGHT}}`,
     ...(edges.some((e) => linkPaint(e.data, ink.classDefs).flow)
       ? [
           `@keyframes link-flow{from{stroke-dashoffset:900}}`,
@@ -2015,7 +2096,7 @@ function drawing(
     (options.background === false ? "" : `<rect width="100%" height="100%" fill="${c.bg}"/>`) +
     // Labels last: a connection may run behind a box, but what it is called
     // has to stay readable, which is also the order the canvas paints in.
-    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : git ? git.markup : (mindmap ?? groupLayer + edgeMarkup + nodeLayer + labelMarkup + endMarkup)}${heading}</g>` +
+    `<g transform="translate(${n(dx)},${n(dy)})">${sequence ? sequence.markup : sankey ? sankey.markup : git ? inHand(git.markup) : (mindmap ?? groupLayer + edgeMarkup + nodeLayer + labelMarkup + endMarkup)}${heading}</g>` +
     `</svg>`
   );
 }

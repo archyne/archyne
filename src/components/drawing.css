@@ -1,0 +1,125 @@
+/* A diagram's theme, over the canvas alone: the panels keep the app's. Its
+   colours are set on `.canvas-wrap` as `--dw-*`, from `drawingTheme.ts`. */
+.canvas-wrap[data-drawing] :is(.react-flow, .react-flow__background) {
+  background: var(--dw-bg);
+}
+
+.canvas-wrap[data-drawing] .react-flow__viewport {
+  --bg: var(--dw-bg);
+  --text: var(--dw-text);
+  --text-dim: var(--dw-text-dim);
+  --node-fill: var(--dw-node-fill);
+  --node-stroke: var(--dw-node-stroke);
+  --edge: var(--dw-edge);
+  --edge-label: var(--dw-edge-label);
+  --edge-label-bg: var(--dw-edge-label-bg);
+  --marker-hollow: var(--dw-marker-hollow);
+  --selected: var(--dw-text);
+  --panel: var(--dw-panel);
+  --panel-2: var(--dw-panel-2);
+  --border: var(--dw-border);
+  --accent: var(--dw-accent);
+  --on-slice: var(--dw-text);
+  --em-lane: var(--dw-panel-2);
+  --em-lane-stroke: var(--dw-border);
+  color: var(--text);
+}
+
+.canvas-wrap[data-drawing] :is(.shape-fill, .shape-line) {
+  stroke-width: var(--custom-stroke-width, var(--dw-weight, 1.5));
+}
+
+.canvas-wrap[data-drawing] .group-node {
+  border: var(--dw-group-weight, 1px) solid var(--group-stroke, var(--dw-group-stroke));
+  border-radius: 0;
+  background: var(--group-fill, var(--dw-group-fill));
+}
+
+.canvas-wrap[data-drawing] .react-flow__minimap {
+  background: var(--dw-bg);
+}
+
+.canvas-wrap[data-drawing] .react-flow__minimap-mask {
+  fill: var(--dw-text);
+  fill-opacity: 0.08;
+}
+
+.canvas-wrap[data-drawing] .react-flow__minimap-node {
+  fill: var(--dw-node-stroke);
+  fill-opacity: 0.45;
+}
+
+/* By hand: the body keeps its colour, and the strokes over it are its border. */
+.sketched .shape-fill {
+  stroke: none !important;
+}
+
+.shape-stroke {
+  fill: none;
+  stroke: var(--custom-stroke, var(--node-stroke));
+  stroke-width: var(--custom-stroke-width, 1.3);
+  stroke-linecap: round;
+}
+
+.shape-node.selected .shape-stroke {
+  stroke: var(--selected);
+}
+
+/* A box of any other family: the same, over a border left see-through. */
+:has(> .hand-frame) {
+  border-color: transparent !important;
+}
+
+.hand-frame {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hand-frame path {
+  fill: none;
+  stroke: var(--custom-stroke, var(--node-stroke));
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+/* These cut off what does not fit in them, and their frame with it. */
+:is(.tl-header, .tl-event, .kb-card, .tmc-leaf, .gnc-bar):has(> .hand-frame) {
+  overflow: visible;
+}
+
+/* A card's edge is its priority, not its border. */
+.kb-card:has(> .hand-frame) {
+  border-left-color: var(--kb) !important;
+}
+
+/* These hold it themselves, inside their border; the others' node does. */
+:is(.participant-head, .choice-state) > .hand-frame {
+  inset: -1.5px;
+}
+
+.group-node > .hand-frame path {
+  stroke: var(--group-stroke, var(--dw-group-stroke, var(--node-stroke)));
+  stroke-width: 1.1;
+}
+
+.c4-node > .hand-frame path {
+  stroke: #1f4177;
+}
+
+.c4-node.external > .hand-frame path {
+  stroke: #525252;
+}
+
+.selected > .hand-frame path {
+  stroke: var(--selected);
+}
+
+.participant-head {
+  position: relative;
+}
+
+.canvas-wrap[data-drawing] .table-title {
+  background: color-mix(in srgb, var(--dw-node-stroke) 16%, transparent);
+}

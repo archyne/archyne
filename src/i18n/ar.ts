@@ -109,6 +109,8 @@ export const messages: Messages = {
   "toolbar.themeDark": "داكن",
   "toolbar.themeLight": "فاتح",
   "toolbar.themeSystem": "النظام",
+  "toolbar.diagramLook": "نمط المخططات",
+  "toolbar.diagramsByHand": "مخططات مرسومة باليد",
   "toolbar.language": "اللغة",
 
   "panel.sourceAndInspector": "الشيفرة والمفتش",
@@ -378,6 +380,9 @@ export const messages: Messages = {
   "insp.fontSize": "حجم الخط",
   "heading.named": "العنوان: {title}",
   "heading.move": "اسحب لتحريك العنوان، ونقرة مزدوجة لإعادته إلى الوسط",
+  "insp.theme": "السمة",
+  "insp.handDrawn": "مرسوم باليد",
+  "insp.lookMine": "الافتراضي ({name})",
   "insp.font": "الخط",
   "insp.fontDiagram": "مثل المخطط",
   "insp.fontPlain": "خط Archyne",

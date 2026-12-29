@@ -1,5 +1,5 @@
 import type { AnyNode, CfItemData, CfPictureData, FlowEdge } from "../model/types";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import { CF, CF_FONT, CF_META, cfColours, cfLayout, type CfDomain } from "./cynefin";
 import { esc, n } from "./svgText";
 
@@ -15,7 +15,7 @@ export function cynefinMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
   const c = cfColours(theme);
   const out: string[] = [];

@@ -1,6 +1,6 @@
 import type { AnyNode, FlowEdge, VnAreaData, VnPictureData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
-import { VN, VN_FONT } from "./venn";
+import { paletteOf, themeOf, type Paint } from "./paint";
+import { VN, VN_FONT, vnColour } from "./venn";
 import { esc, n } from "./svgText";
 
 /**
@@ -13,9 +13,9 @@ export function vennMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const ink = PALETTE[theme].text;
+  const ink = paletteOf(theme).text;
   const text = (x: number, y: number, s: string, size: number, fill: string, weight = 400) =>
     `<text x="${n(x)}" y="${n(y + size * 0.35)}" text-anchor="middle" font-size="${size}" font-weight="${weight}" font-family="${esc(VN_FONT)}" style="fill:${fill}">${esc(s)}</text>`;
   const out: string[] = [];
@@ -37,10 +37,11 @@ export function vennMarkup(
     }
     if (node.type !== "vnset" && node.type !== "vnunion") continue;
     const d = node.data as VnAreaData;
+    const colour = d.colour || vnColour(d.hue, theme);
     if (node.type === "vnset") {
       const r = b.w / 2;
       out.push(
-        `<g data-id="${esc(node.id)}"><circle cx="${n(b.x + r)}" cy="${n(b.y + r)}" r="${n(r - VN.stroke / 2)}" style="fill:${d.colour};fill-opacity:${d.opacity};stroke:${d.stroke || d.colour};stroke-width:${VN.stroke};stroke-opacity:0.95"/></g>`,
+        `<g data-id="${esc(node.id)}"><circle cx="${n(b.x + r)}" cy="${n(b.y + r)}" r="${n(r - VN.stroke / 2)}" style="fill:${colour};fill-opacity:${d.opacity};stroke:${d.stroke || colour};stroke-width:${VN.stroke};stroke-opacity:0.95"/></g>`,
       );
     }
     if (d.label)
@@ -50,7 +51,7 @@ export function vennMarkup(
           b.y + d.ty,
           d.label,
           VN.label,
-          d.ink || (node.type === "vnset" ? d.colour : ink),
+          d.ink || (node.type === "vnset" && !themeOf(theme) ? colour : ink),
         ),
       );
   }

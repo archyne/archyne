@@ -112,6 +112,8 @@ export const en = {
   "toolbar.themeDark": "Dark",
   "toolbar.themeLight": "Light",
   "toolbar.themeSystem": "System",
+  "toolbar.diagramLook": "Diagram style",
+  "toolbar.diagramsByHand": "Draw diagrams by hand",
   "toolbar.language": "Language",
 
   "panel.sourceAndInspector": "Source and inspector",
@@ -385,6 +387,9 @@ export const en = {
   "insp.fontSize": "Type size",
   "heading.named": "Title: {title}",
   "heading.move": "Drag to move the title, double-click to put it back in the middle",
+  "insp.theme": "Theme",
+  "insp.handDrawn": "Hand-drawn",
+  "insp.lookMine": "Default ({name})",
   "insp.font": "Font",
   "insp.fontDiagram": "Same as the diagram",
   "insp.fontPlain": "Archyne's own",

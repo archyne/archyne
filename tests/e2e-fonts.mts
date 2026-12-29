@@ -274,7 +274,10 @@ for (const kind of ["class", "er", "requirement", "state"]) {
 }
 
 const pie = await open('pie\n  "a" : 3\n  "b" : 4\n');
-await pie.locator(".inspector-font select").selectOption("Georgia");
+await pie
+  .locator(".inspector-font label", { hasText: /^Font/ })
+  .locator("select")
+  .selectOption("Georgia");
 check(
   "a family with a panel of its own is asked too",
   await until(pie, () =>

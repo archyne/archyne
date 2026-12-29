@@ -9,6 +9,7 @@
  * a repetition with its loop under it — and an end marker.
  */
 import { currentFace, type TextMetrics } from "../textMetrics";
+import { isLight, themeOf, type Paint } from "./paint";
 
 export const RR = {
   pad: 10,
@@ -205,8 +206,9 @@ export function railroadRule(name: string, def: RrExpr, metrics: TextMetrics): R
 }
 
 /** Mermaid's colours for a railroad diagram, for the theme. */
-export function rrColours(theme: "dark" | "light") {
-  return theme === "light"
+export function rrColours(paint: Paint) {
+  const own = themeOf(paint)?.colours;
+  const base = isLight(paint)
     ? {
         terminal: "#FFFFC0",
         nonterminal: "#FFFFFF",
@@ -225,4 +227,14 @@ export function rrColours(theme: "dark" | "light") {
         ink: "#e6e9f0",
         name: "#9fb3ff",
       };
+  return own
+    ? {
+        ...base,
+        terminal: own.nodeFill,
+        nonterminal: own.bg,
+        line: own.edge,
+        ink: own.text,
+        name: own.text,
+      }
+    : base;
 }

@@ -9,7 +9,7 @@ import {
 } from "@xyflow/react";
 import type { FlowEdge, SankeyNodeData, SankeyNodeNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { useT } from "../../i18n";
 import {
   SK,
@@ -29,7 +29,7 @@ import "./sankeyCanvas.css";
  */
 export function SankeyNodeView({ id, data, selected }: NodeProps<SankeyNodeNode>) {
   const t = useT();
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
   const through = Math.max(data.inflow, data.outflow);
   // A bar's box is set by the layout, so it does not change size when this
@@ -75,7 +75,7 @@ export function SankeyNodeView({ id, data, selected }: NodeProps<SankeyNodeNode>
 export function SankeyFlow({ id, source, target, data, selected }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const sk = data?.sk;
   if (!from || !to || !sk) return null;
   const a = from.internals.positionAbsolute;

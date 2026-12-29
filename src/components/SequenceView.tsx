@@ -4,12 +4,14 @@ import {
   EdgeLabelRenderer,
   Handle,
   Position,
+  useInternalNode,
   type EdgeProps,
   type NodeProps,
 } from "@xyflow/react";
 import type { FlowEdge, ParticipantNode } from "../model/types";
 import { ActorGlyph } from "./ActorGlyph";
 import { Label } from "./Label";
+import { HandFrame } from "./HandFrame";
 import { useRename } from "./useRename";
 import { useGraphStore } from "../store";
 import { t } from "../i18n";
@@ -23,6 +25,8 @@ const DRAG_THRESHOLD = 4;
 export function ParticipantNodeView({ id, data, selected }: NodeProps<ParticipantNode>) {
   const rename = useRename(id, data.label, { multiline: true });
   const rowCount = useGraphStore((s) => s.seqItems.length || s.edges.length);
+  // The node is as tall as its lifeline: its head alone is the box.
+  const head = useInternalNode(id)?.measured;
   const lifelineHeight = SEQ_TOP - SEQ_HEADER + rowCount * SEQ_SPACING + 30;
   return (
     <div className="participant-node">
@@ -30,6 +34,7 @@ export function ParticipantNodeView({ id, data, selected }: NodeProps<Participan
         className={`participant-head ${data.ptype}${selected ? " selected" : ""}`}
         onDoubleClick={rename.begin}
       >
+        {head?.height && <HandFrame id={id} h={head.height - lifelineHeight} />}
         {data.ptype === "actor" && <ActorGlyph />}
         {rename.editing ? rename.field : data.label}
       </div>

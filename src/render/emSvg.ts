@@ -1,6 +1,6 @@
 import type { AnyNode, EmFrameData, EmLanesData, FlowEdge } from "../model/types";
 import { textMetrics } from "../textMetrics";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { isLight, paletteOf, themeOf, type Paint } from "./paint";
 import { EM, EM_COLOURS, EM_FONTS, arrowHead, frameText, relationLine } from "./eventmodeling";
 import { esc, n } from "./svgText";
 
@@ -14,11 +14,15 @@ export function emMarkup(
   nodes: AnyNode[],
   edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const metrics = textMetrics();
-  const lane = theme === "light" ? ["#fafafa", "#f0f0f0"] : ["#1a1c24", "#262935"];
+  const lane = themeOf(theme)
+    ? [c.panel2, c.border]
+    : isLight(theme)
+      ? ["#fafafa", "#f0f0f0"]
+      : ["#1a1c24", "#262935"];
   const font = (f: { family: string; size: number; weight: number }) =>
     ` font-size="${f.size}" font-family="${esc(f.family)}" font-weight="${f.weight}"`;
   const out: string[] = [];

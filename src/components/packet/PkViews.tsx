@@ -1,8 +1,9 @@
 import type { NodeProps } from "@xyflow/react";
 import type { PkBlockNode, PkChartNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { pkColours } from "../../render/packet";
+import { HandFrame } from "../HandFrame";
 import "./packetCanvas.css";
 
 /**
@@ -11,7 +12,7 @@ import "./packetCanvas.css";
  * adapters over `render/packet.ts`, which the SVG export draws with too.
  */
 export function PkChartView({ data, width, height }: NodeProps<PkChartNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   if (!data.title) return null;
   return (
     <svg
@@ -36,7 +37,7 @@ export function PkChartView({ data, width, height }: NodeProps<PkChartNode>) {
 }
 
 export function PkBlockView({ id, data, selected }: NodeProps<PkBlockNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const c = pkColours(theme);
   const rename = useRename(id, data.label);
   const single = data.lead === data.trail;
@@ -46,6 +47,7 @@ export function PkBlockView({ id, data, selected }: NodeProps<PkBlockNode>) {
       style={{ background: c.fill, borderColor: c.stroke, color: c.ink }}
       onDoubleClick={data.editable ? rename.begin : undefined}
     >
+      <HandFrame id={id} border={1} colour={c.stroke} />
       {data.showBits && (
         <span className={`pkc-bits${single ? " single" : ""}`}>
           <span>{data.lead}</span>

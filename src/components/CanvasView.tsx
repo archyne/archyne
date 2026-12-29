@@ -50,6 +50,8 @@ import { MermaidPreview } from "./MermaidPreview";
 import { useT } from "../i18n";
 import type { EdgeTypes } from "@xyflow/react";
 import { diagramFont } from "../model/fonts";
+import { currentDrawing } from "../edgeTheme";
+import "./drawing.css";
 import { isGroup } from "../model/types";
 import { pasteFrom } from "../clipboard";
 import { addSeed } from "../iconPicture";
@@ -286,6 +288,18 @@ export function CanvasView() {
   useCanvasToolKeys();
   const panning = usePanning();
   const face = useGraphStore((s) => diagramFont(s.code));
+  // Set before the nodes it is drawn with are, which this is drawn again for.
+  const theme = currentDrawing()?.theme;
+  const look = {
+    ...(face ? { "--diagram-font": face } : {}),
+    ...Object.fromEntries(
+      Object.entries(theme?.colours ?? {}).map(([k, v]) => [
+        `--dw-${k.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`)}`,
+        v,
+      ]),
+    ),
+    ...(theme ? { "--dw-weight": theme.weight } : {}),
+  } as React.CSSProperties;
   const tool = useCanvasTool((s) => s.tool);
   const setTool = useCanvasTool((s) => s.setTool);
   /** The end of a connection being moved shows every connection point too. */
@@ -379,7 +393,8 @@ export function CanvasView() {
 
   return (
     <main
-      style={face ? ({ "--diagram-font": face } as React.CSSProperties) : undefined}
+      style={look}
+      data-drawing={theme ? "" : undefined}
       className={`canvas-wrap${connecting || reconnecting ? " connecting" : ""}${panning ? " panning" : ""}`}
       /* A diagram's own accessible title names the region when the author
          gave one — "Payment flow — diagram canvas" rather than the same

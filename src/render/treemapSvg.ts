@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, TmBoxData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, type Paint } from "./paint";
 import { TM, tmColour, tmValue } from "./treemap";
 import { NODE_FONT, textMetrics } from "../textMetrics";
 import { esc, n } from "./svgText";
@@ -25,9 +25,9 @@ export function treemapMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const ink = PALETTE[theme].text;
+  const ink = paletteOf(theme).text;
   const text = (x: number, y: number, s: string, size: number, extra = "") =>
     `<text x="${n(x)}" y="${n(y)}" font-size="${size}" ${FONT}${extra} style="fill:${ink}">${esc(s)}</text>`;
   const out: string[] = [];
@@ -48,7 +48,7 @@ export function treemapMarkup(
     }
     if (node.type !== "tmsection" && node.type !== "tmleaf") continue;
     const d = node.data as TmBoxData;
-    const c = tmColour(d.colour);
+    const c = tmColour(d.colour, theme);
     const box = (fill: number, stroke: number, width: number) =>
       `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" style="fill:${c};fill-opacity:${fill};stroke:${c};stroke-opacity:${stroke};stroke-width:${width}"/>`;
     let s: string;

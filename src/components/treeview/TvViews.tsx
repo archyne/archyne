@@ -2,6 +2,7 @@ import type { NodeProps } from "@xyflow/react";
 import type { TvNodeNode, TvTreeNode } from "../../model/types";
 import { useRename } from "../useRename";
 import { TV } from "../../render/treeview";
+import { ByHand } from "../ByHand";
 import "./treeview.css";
 
 /**
@@ -10,7 +11,7 @@ import "./treeview.css";
  * what is under them. Geometry from `render/treeview.ts`, which the SVG
  * export draws with too.
  */
-export function TvTreeView({ data, width, height }: NodeProps<TvTreeNode>) {
+export function TvTreeView({ id, data, width, height }: NodeProps<TvTreeNode>) {
   const p = data.picture;
   return (
     <svg
@@ -20,32 +21,34 @@ export function TvTreeView({ data, width, height }: NodeProps<TvTreeNode>) {
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
     >
-      {p.bands.map((b, i) => (
-        <rect
-          key={`b${i}`}
-          x={b.x}
-          y={b.y}
-          width={b.w}
-          height={b.h}
-          rx={3}
-          className="tvc-band"
-        />
-      ))}
-      {p.lines.map((l, i) => (
-        <line key={i} {...l} className="tvc-line" strokeWidth={TV.line} />
-      ))}
-      {p.descs.map((d, i) => (
-        <text
-          key={`d${i}`}
-          x={d.x}
-          y={d.y}
-          dominantBaseline="middle"
-          className="tvc-desc"
-          fontSize={TV.font}
-        >
-          {d.text}
-        </text>
-      ))}
+      <ByHand id={id}>
+        {p.bands.map((b, i) => (
+          <rect
+            key={`b${i}`}
+            x={b.x}
+            y={b.y}
+            width={b.w}
+            height={b.h}
+            rx={3}
+            className="tvc-band"
+          />
+        ))}
+        {p.lines.map((l, i) => (
+          <line key={i} {...l} className="tvc-line" strokeWidth={TV.line} />
+        ))}
+        {p.descs.map((d, i) => (
+          <text
+            key={`d${i}`}
+            x={d.x}
+            y={d.y}
+            dominantBaseline="middle"
+            className="tvc-desc"
+            fontSize={TV.font}
+          >
+            {d.text}
+          </text>
+        ))}
+      </ByHand>
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, PkBlockData, PkChartData } from "../model/types";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import { pkColours } from "./packet";
 import { esc, n } from "./svgText";
 
@@ -14,7 +14,7 @@ export function packetMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
   const c = pkColours(theme);
   const text = (x: number, y: number, s: string | number, size: number, anchor: string) =>

@@ -283,7 +283,7 @@ await page
   .selectOption({ label: "From the vault Team vault" });
 await field(services, "Secret name").fill("other-key");
 await page.locator(".overflow-menu > button").click();
-await page.locator(".menu-popover select").nth(1).selectOption("it");
+await page.locator(".menu-popover select").last().selectOption("it");
 await page.keyboard.press("Escape");
 await page.waitForFunction(() => document.documentElement.lang === "it");
 const italian = await authorize("API key", "Non consentire");

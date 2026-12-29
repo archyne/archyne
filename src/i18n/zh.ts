@@ -105,6 +105,8 @@ export const messages: Messages = {
   "toolbar.themeDark": "深色",
   "toolbar.themeLight": "浅色",
   "toolbar.themeSystem": "跟随系统",
+  "toolbar.diagramLook": "图表样式",
+  "toolbar.diagramsByHand": "手绘风格的图表",
   "toolbar.language": "语言",
 
   "panel.sourceAndInspector": "源码与检查器",
@@ -370,6 +372,9 @@ export const messages: Messages = {
   "insp.fontSize": "字号",
   "heading.named": "标题：{title}",
   "heading.move": "拖动以移动标题，双击放回中间",
+  "insp.theme": "主题",
+  "insp.handDrawn": "手绘",
+  "insp.lookMine": "默认 ({name})",
   "insp.font": "字体",
   "insp.fontDiagram": "与图表相同",
   "insp.fontPlain": "Archyne 默认",

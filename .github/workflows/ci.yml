@@ -406,6 +406,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: A diagram in Mermaid's themes, and drawn by hand
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:themes
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Bold and italic labels, drawn and kept
         if: matrix.shard == 'rest'
         run: npm run test:e2e:rich-labels

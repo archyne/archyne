@@ -1,6 +1,6 @@
 import type { AnyNode, FlowEdge, SankeyNodeData } from "../model/types";
 import { textMetrics } from "../textMetrics";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import {
   SK,
   SK_FONT,
@@ -23,7 +23,7 @@ export function sankeyMarkup(
   nodes: AnyNode[],
   edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): { markup: string; minX: number; maxX: number } {
   const metrics = textMetrics();
   const data = new Map(

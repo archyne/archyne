@@ -4,6 +4,7 @@ import type { FlowEdge } from "../model/types";
 import {
   CORNER_RADIUS,
   curvedPolyline,
+  drawnPoints,
   nearestSegment,
   roundedPolyline,
   straightPolyline,
@@ -26,6 +27,8 @@ import { mathVersion, onMath } from "../render/mathBox";
 import { Label } from "./Label";
 import { crossings } from "../jumps";
 import { edgeColors } from "../theme";
+import { useDrawing } from "./useDrawing";
+import { handLoaded } from "../byHand";
 import { clearGuides, computeSnap, GRID, setGuides, type Box } from "../guides";
 import { useT } from "../i18n";
 import { isGroup } from "../model/types";
@@ -151,12 +154,16 @@ export function RoutedEdge({
    * sense on a run that is level, so the other two do without.
    */
   const route = data?.style?.route ?? "orthogonal";
+  const drawing = useDrawing();
+  const hand = drawing?.sketch ? handLoaded() : undefined;
   const path =
-    route === "orthogonal"
-      ? roundedPolyline(drawn, CORNER_RADIUS, hops)
-      : route === "curved"
-        ? curvedPolyline(drawn)
-        : straightPolyline(drawn);
+    route === "orthogonal" && hand
+      ? hand.sketchLine(drawnPoints(drawn, CORNER_RADIUS, 22), id)
+      : route === "orthogonal"
+        ? roundedPolyline(drawn, CORNER_RADIUS, hops)
+        : route === "curved"
+          ? curvedPolyline(drawn)
+          : straightPolyline(drawn);
 
   // The label goes on the middle of the route, not the midpoint of a straight
   // line between the endpoints — for a bent edge that is often nowhere near
@@ -468,7 +475,11 @@ export function RoutedEdge({
       <BaseEdge
         id={id}
         path={path}
-        style={style}
+        style={
+          drawing?.theme && style?.strokeWidth === 1.5
+            ? { ...style, strokeWidth: drawing.theme.weight }
+            : style
+        }
         // In a colour of its own, which selecting it must not hide: it is
         // selected while the colour is being chosen.
         className={style?.stroke && style.stroke !== pal.stroke ? "own-colour" : undefined}

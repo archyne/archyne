@@ -10,7 +10,7 @@
  */
 import type { Direction } from "../model/types";
 import { branchColours } from "./mindmap";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 
 export const TL = {
   padX: 12,
@@ -36,7 +36,7 @@ export const TL_FONTS = {
 } as const;
 
 /** A section's colours — the same eight Mermaid cycles, as the mindmap's branches. */
-export function sectionColours(index: number, theme: PaletteName) {
+export function sectionColours(index: number, theme: Paint) {
   return branchColours(index, theme);
 }
 

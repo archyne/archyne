@@ -1,4 +1,6 @@
 import { create } from "zustand";
+import { inWebview, isEmbedded } from "./host";
+import { ARCHYNE, setUsualLook, type Look } from "./model/drawingTheme";
 
 /**
  * Preferences that change how input is interpreted, and how the editor reads.
@@ -26,6 +28,10 @@ import { create } from "zustand";
  * why every editor has this control; it is stored rather than derived from
  * the browser's zoom because zooming the page also zooms the canvas, and the
  * whole point is to read the code without shrinking the diagram.
+ *
+ * The fourth is the look of the user's diagrams: how one is drawn whose file
+ * says nothing of it. It is never written into a file, but for one handed to
+ * somebody else as a link.
  */
 const STORAGE_KEY = "graph:prefs";
 
@@ -39,6 +45,7 @@ interface Stored {
   singleKeyShortcuts?: boolean;
   editorFontSize?: number;
   metaFolded?: boolean;
+  look?: Look;
 }
 
 interface Prefs {
@@ -48,6 +55,9 @@ interface Prefs {
   editorFontSize: number;
   /** Whether the `%% graph:…` metadata sections start folded. */
   metaFolded: boolean;
+  /** How a diagram is drawn whose file does not say. */
+  look: Look;
+  setLook: (look: Look) => void;
   setSingleKeyShortcuts: (on: boolean) => void;
   setMetaFolded: (folded: boolean) => void;
   /** Absolute size; clamped to the readable range. */
@@ -77,13 +87,20 @@ export function clampFontSize(px: number): number {
 
 const stored = load();
 
+// A page that embeds the editor shows its own diagrams, not this user's.
+const look: Look =
+  stored.look && (inWebview() || !isEmbedded())
+    ? stored.look
+    : { theme: ARCHYNE, sketch: false };
+setUsualLook(look);
+
 export const usePrefs = create<Prefs>((set, get) => {
   const persist = () => {
-    const { singleKeyShortcuts, editorFontSize, metaFolded } = get();
+    const { singleKeyShortcuts, editorFontSize, metaFolded, look } = get();
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ singleKeyShortcuts, editorFontSize, metaFolded }),
+        JSON.stringify({ singleKeyShortcuts, editorFontSize, metaFolded, look }),
       );
     } catch {
       // Storage unavailable; the choice still holds for this session.
@@ -94,6 +111,12 @@ export const usePrefs = create<Prefs>((set, get) => {
     singleKeyShortcuts: stored.singleKeyShortcuts !== false,
     editorFontSize: clampFontSize(stored.editorFontSize ?? DEFAULT_EDITOR_FONT_SIZE),
     metaFolded: stored.metaFolded !== false,
+    look,
+    setLook: (look) => {
+      setUsualLook(look);
+      set({ look });
+      persist();
+    },
     setSingleKeyShortcuts: (on) => {
       set({ singleKeyShortcuts: on });
       persist();

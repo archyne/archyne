@@ -10,7 +10,7 @@ import {
 } from "@xyflow/react";
 import type { FlowEdge, GitBranchNode, GitCommitNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import { useGraphStore } from "../../store";
 import {
   GT,
@@ -22,6 +22,7 @@ import {
   shownTag,
   type Part,
 } from "../../render/gitgraph";
+import { useHandLine } from "../useHand";
 import "./gitCanvas.css";
 
 /**
@@ -72,7 +73,7 @@ function useCentreHandle(id: string) {
 }
 
 export function GitCommitView({ id, data, selected }: NodeProps<GitCommitNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const vertical = useGraphStore((s) => s.direction !== "LR" && s.direction !== "RL");
   const rename = useRename(id, data.label);
   const colour = laneColour(data.lane, theme);
@@ -113,7 +114,7 @@ export function GitCommitView({ id, data, selected }: NodeProps<GitCommitNode>) 
 }
 
 export function GitBranchView({ id, data, selected }: NodeProps<GitBranchNode>) {
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const direction = useGraphStore((s) => s.direction);
   const rename = useRename(id, data.label);
   const colour = laneColour(data.lane, theme);
@@ -145,7 +146,8 @@ export function GitBranchView({ id, data, selected }: NodeProps<GitBranchNode>) 
 export function GitLink({ id, source, target, data }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
+  const line = useHandLine();
   const vertical = useGraphStore((s) => s.direction !== "LR" && s.direction !== "RL");
   const gt = data?.gt;
   if (!from || !to || !gt) return null;
@@ -156,7 +158,7 @@ export function GitLink({ id, source, target, data }: EdgeProps<FlowEdge>) {
   return (
     <BaseEdge
       id={id}
-      path={linkPath(centre(from), centre(to), gt.cross ?? "target", vertical)}
+      path={line(linkPath(centre(from), centre(to), gt.cross ?? "target", vertical), id)}
       interactionWidth={0}
       style={{
         stroke: laneColour(gt.lane, theme),

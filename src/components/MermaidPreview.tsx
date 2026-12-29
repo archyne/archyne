@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { renderWithMermaid } from "../model/mermaidRender";
 import { explainWarnings } from "../labelFaults";
 import { t } from "../i18n";
 
@@ -43,11 +42,15 @@ export function MermaidPreview({ code, className = "" }: { code: string; classNa
     if (!host) return;
     // Renders are async and racy; only the newest one may write to the DOM.
     const seq = ++seqRef.current;
-    renderWithMermaid(`preview-${instance}-${seq}`, code)
-      .then(async ({ svg, warnings }) => {
+    import("../model/mermaidRender")
+      .then((m) => m.renderWithMermaid(`preview-${instance}-${seq}`, code))
+      .then(async ({ svg, warnings, ground }) => {
         const message = await explainWarnings(warnings, code);
         if (seq !== seqRef.current || !ref.current) return;
         ref.current.innerHTML = svg;
+        // The stylesheet's page is white, as most of Mermaid's themes expect.
+        ref.current.style.background = ground ?? "";
+        ref.current.style.colorScheme = ground ? "dark" : "";
         if (message) say(ref.current, message);
       })
       .catch((err: unknown) => {

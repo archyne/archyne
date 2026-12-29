@@ -18,6 +18,9 @@ import {
   relationLine,
   splitName,
 } from "../../render/eventmodeling";
+import { ByHand } from "../ByHand";
+import { useHandLine } from "../useHand";
+import { HandFrame } from "../HandFrame";
 import "./eventmodeling.css";
 
 /**
@@ -26,7 +29,7 @@ import "./eventmodeling.css";
  * frames, placed by the layout; the frames are the nodes — picked, renamed,
  * connected, deleted — on top of it.
  */
-export function EmLanesView({ data, width, height }: NodeProps<EmLanesNode>) {
+export function EmLanesView({ id, data, width, height }: NodeProps<EmLanesNode>) {
   return (
     <svg
       className="em-lanes"
@@ -35,19 +38,28 @@ export function EmLanesView({ data, width, height }: NodeProps<EmLanesNode>) {
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
     >
-      {data.lanes.map((l, i) => (
-        <g key={i}>
-          <rect x={0} y={l.y} width={data.width} height={l.height} rx={3} className="em-lane" />
-          <text
-            x={EM.labelX}
-            y={l.y + EM.labelY}
-            className="em-lane-label"
-            style={{ fontSize: EM_FONTS.lane.size, fontWeight: EM_FONTS.lane.weight }}
-          >
-            {l.label}
-          </text>
-        </g>
-      ))}
+      <ByHand id={id}>
+        {data.lanes.map((l, i) => (
+          <g key={i}>
+            <rect
+              x={0}
+              y={l.y}
+              width={data.width}
+              height={l.height}
+              rx={3}
+              className="em-lane"
+            />
+            <text
+              x={EM.labelX}
+              y={l.y + EM.labelY}
+              className="em-lane-label"
+              style={{ fontSize: EM_FONTS.lane.size, fontWeight: EM_FONTS.lane.weight }}
+            >
+              {l.label}
+            </text>
+          </g>
+        ))}
+      </ByHand>
     </svg>
   );
 }
@@ -66,6 +78,7 @@ export function EmFrameView({ id, data, selected }: NodeProps<EmFrameNode>) {
       style={{ background: c.fill, borderColor: c.stroke, padding: EM.boxPad }}
       onDoubleClick={rename.begin}
     >
+      <HandFrame id={id} border={1} colour={c.stroke} />
       <div
         className="em-name"
         style={{ fontSize: EM_FONTS.name.size, fontWeight: EM_FONTS.name.weight }}
@@ -87,6 +100,7 @@ export function EmFrameView({ id, data, selected }: NodeProps<EmFrameNode>) {
 export function EmRelation({ id, source, target, selected }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
+  const line = useHandLine();
   if (!from || !to) return null;
   const box = (n: typeof from) => ({
     x: n.internals.positionAbsolute.x,
@@ -99,7 +113,7 @@ export function EmRelation({ id, source, target, selected }: EdgeProps<FlowEdge>
     <>
       <BaseEdge
         id={id}
-        path={`M${l.x1},${l.y1} L${l.x2},${l.y2}`}
+        path={line(`M${l.x1},${l.y1} L${l.x2},${l.y2}`, id)}
         className={`em-rel${selected ? " selected" : ""}`}
       />
       <path d={arrowHead(l)} className={`em-head${selected ? " selected" : ""}`} />

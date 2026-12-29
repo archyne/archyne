@@ -31,14 +31,14 @@
 }
 
 .jyc-label {
-  fill: #ffffff;
+  fill: var(--on-slice, #ffffff);
 }
 
 .jyc-box {
   cursor: pointer;
 }
 
-.jyc-box.selected > rect {
+.jyc-box.selected > :is(rect, path) {
   stroke: var(--accent);
   stroke-width: 3;
 }

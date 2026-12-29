@@ -8,6 +8,8 @@
  * radius, a ring round it, the title above and the legend to the right.
  */
 
+import { nth, paletteOf, themeOf, type Paint } from "./paint";
+
 export const PI = {
   size: 450,
   margin: 40,
@@ -41,7 +43,13 @@ const HUES = [
   "#d37295",
 ];
 
-export const piColour = (k: number) => HUES[k % HUES.length];
+/** What parts a slice from the next: the ground, or in a theme its own border. */
+export const piRim = (k: number, paint: Paint): string => {
+  const own = themeOf(paint);
+  return own ? (own.rim ?? nth(k, own.plots)) : paletteOf(paint).bg;
+};
+
+export const piColour = (k: number, paint: Paint) => nth(k, themeOf(paint)?.slices ?? HUES);
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 

@@ -1,6 +1,8 @@
 import type { NodeProps } from "@xyflow/react";
 import type { PiPictureNode, PiSliceNode } from "../../model/types";
-import { PI, piColour } from "../../render/pie";
+import { useCanvasTheme } from "../useDrawing";
+import { PI, piColour, piRim } from "../../render/pie";
+import { ByHand } from "../ByHand";
 import "./pieCanvas.css";
 
 /**
@@ -8,8 +10,9 @@ import "./pieCanvas.css";
  * behind; each slice is a node — its wedge, the only part of its box that
  * takes a click — picked, renamed, given another value, deleted.
  */
-export function PiPictureView({ data, width, height }: NodeProps<PiPictureNode>) {
+export function PiPictureView({ id, data, width, height }: NodeProps<PiPictureNode>) {
   const c = PI.size / 2;
+  const theme = useCanvasTheme();
   return (
     <svg
       className="pic-picture"
@@ -18,30 +21,39 @@ export function PiPictureView({ data, width, height }: NodeProps<PiPictureNode>)
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
     >
-      <circle cx={c} cy={c} r={c - PI.margin + 1} className="pic-ring" />
-      {data.title && (
-        <text x={c} y={25} textAnchor="middle" className="pic-title" fontSize={25}>
-          {data.title}
-        </text>
-      )}
-      {data.legend.map((l, k) => (
-        <g key={k}>
-          <rect x={l.x} y={l.y} width={PI.legendBox} height={PI.legendBox} fill={piColour(k)} />
-          <text
-            x={l.x + PI.legendBox + PI.legendGap}
-            y={l.y + PI.legendBox - PI.legendGap}
-            className="pic-legend"
-            fontSize={17}
-          >
-            {l.text}
+      <ByHand id={id}>
+        <circle cx={c} cy={c} r={c - PI.margin + 1} className="pic-ring" />
+        {data.title && (
+          <text x={c} y={25} textAnchor="middle" className="pic-title" fontSize={25}>
+            {data.title}
           </text>
-        </g>
-      ))}
+        )}
+        {data.legend.map((l, k) => (
+          <g key={k}>
+            <rect
+              x={l.x}
+              y={l.y}
+              width={PI.legendBox}
+              height={PI.legendBox}
+              fill={piColour(k, theme)}
+            />
+            <text
+              x={l.x + PI.legendBox + PI.legendGap}
+              y={l.y + PI.legendBox - PI.legendGap}
+              className="pic-legend"
+              fontSize={17}
+            >
+              {l.text}
+            </text>
+          </g>
+        ))}
+      </ByHand>
     </svg>
   );
 }
 
-export function PiSliceView({ data, selected, width, height }: NodeProps<PiSliceNode>) {
+export function PiSliceView({ id, data, selected, width, height }: NodeProps<PiSliceNode>) {
+  const theme = useCanvasTheme();
   if (!data.path) return null;
   return (
     <svg
@@ -50,17 +62,24 @@ export function PiSliceView({ data, selected, width, height }: NodeProps<PiSlice
       height={height}
       viewBox={`0 0 ${PI.size} ${PI.size}`}
     >
-      <path d={data.path} fill={piColour(data.colour)} className="pic-wedge" />
-      <text
-        x={data.tx}
-        y={data.ty}
-        textAnchor="middle"
-        dominantBaseline="central"
-        className="pic-share"
-        fontSize={17}
-      >
-        {data.share}
-      </text>
+      <ByHand id={id}>
+        <path
+          d={data.path}
+          fill={piColour(data.colour, theme)}
+          style={{ "--rim": piRim(data.colour, theme) } as React.CSSProperties}
+          className="pic-wedge"
+        />
+        <text
+          x={data.tx}
+          y={data.ty}
+          textAnchor="middle"
+          dominantBaseline="central"
+          className="pic-share"
+          fontSize={17}
+        >
+          {data.share}
+        </text>
+      </ByHand>
     </svg>
   );
 }

@@ -10,6 +10,8 @@
  * is written.
  */
 
+import { isLight, themeOf, type Paint } from "./paint";
+
 export const WL = {
   width: 900,
   height: 600,
@@ -96,10 +98,12 @@ export function between(
 }
 
 /** The colours Mermaid gives a map, for the theme. */
-export function wlColours(theme: "dark" | "light") {
-  return theme === "light"
+export function wlColours(paint: Paint) {
+  const own = themeOf(paint)?.colours;
+  const base = isLight(paint)
     ? { ink: "#222222", line: "#000000", fill: "#ffffff", evolve: "#dc3545" }
     : { ink: "#e6e9f0", line: "#c9ccd6", fill: "#1c1f2b", evolve: "#ff6b7a" };
+  return own ? { ...base, ink: own.text, line: own.edge, fill: own.nodeFill } : base;
 }
 
 /** An accelerator's arrow (a deaccelerator's points back), from Mermaid's shape. */

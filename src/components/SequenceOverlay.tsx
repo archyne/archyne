@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { measureNode } from "../measureNode";
 import { Label } from "./Label";
 import { SEQ_TOP, SEQ_SPACING, dropBlock, shiftedIndex, useSeqDrag } from "../seqLayout";
+import { HandFrame } from "./HandFrame";
 
 interface Editing {
   index: number;
@@ -229,6 +230,13 @@ export function SequenceOverlay() {
               height: rowY(i) - rowY(o.start) + 12,
             }}
           >
+            <HandFrame
+              id={`blk-${o.start}`}
+              w={maxX - minX + 120}
+              h={rowY(i) - rowY(o.start) + 12}
+              border={1.5}
+              colour="var(--text-dim)"
+            />
             <button
               type="button"
               className="seq-block-tag clickable"

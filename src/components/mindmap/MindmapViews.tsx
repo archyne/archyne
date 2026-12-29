@@ -10,7 +10,7 @@ import type { FlowEdge, MindmapNode } from "../../model/types";
 import { Label } from "../Label";
 import { SideHandles } from "../SideHandles";
 import { useRename } from "../useRename";
-import { useThemeStore } from "../../theme";
+import { useCanvasTheme } from "../useDrawing";
 import {
   branchColours,
   linkPath,
@@ -18,6 +18,8 @@ import {
   mindmapFont,
   shapePath,
 } from "../../render/mindmap";
+import { ByHand } from "../ByHand";
+import { useHandLine } from "../useHand";
 import "./mindmap.css";
 
 /**
@@ -30,7 +32,7 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
     multiline: true,
     formatting: { markdown: Boolean(data.markdown) },
   });
-  const theme = useThemeStore((s) => s.resolved);
+  const theme = useCanvasTheme();
   const w = width ?? 120;
   const h = height ?? 40;
   // This view arrives after the node did (it is loaded on demand), and the
@@ -61,7 +63,9 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
       onDoubleClick={rename.begin}
     >
       <svg className="mm-outline" width={w} height={h} aria-hidden="true">
-        <path d={shapePath(data.shape, w, h)} />
+        <ByHand id={id}>
+          <path d={shapePath(data.shape, w, h)} />
+        </ByHand>
       </svg>
       <span className="mm-label">
         {data.icon && (
@@ -84,7 +88,8 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
 export function MindmapEdge({ id, source, target }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
-  const theme = useThemeStore((s) => s.resolved);
+  const line = useHandLine();
+  const theme = useCanvasTheme();
   if (!from || !to) return null;
   const parent = from.data as MindmapNode["data"];
   const child = to.data as MindmapNode["data"];
@@ -97,7 +102,7 @@ export function MindmapEdge({ id, source, target }: EdgeProps<FlowEdge>) {
   return (
     <BaseEdge
       id={id}
-      path={linkPath(box(from), box(to), parent.shape, child.shape)}
+      path={line(linkPath(box(from), box(to), parent.shape, child.shape), id)}
       className="mm-edge"
       // Nothing to click on a link: it is not selectable, and a hit area
       // would lie over the bare ideas it starts from.

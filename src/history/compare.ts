@@ -58,6 +58,7 @@ export async function compareVersions(
       seqItems: a.seqItems,
       heading: a.heading,
       fontFamily: a.fontFamily,
+      drawing: a.drawing,
     });
     return { kind: "other", svg };
   }
@@ -71,6 +72,7 @@ export async function compareVersions(
     seqItems: b.seqItems,
     heading: b.heading,
     fontFamily: b.fontFamily,
+    drawing: b.drawing,
   });
 
   const marks = new Map<string, Change>();

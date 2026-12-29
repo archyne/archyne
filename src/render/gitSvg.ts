@@ -1,6 +1,6 @@
 import type { AnyNode, FlowEdge, GitBranchData, GitCommitData } from "../model/types";
 import { textMetrics } from "../textMetrics";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, type Paint } from "./paint";
 import {
   GT,
   GT_FONTS,
@@ -40,12 +40,12 @@ export function gitMarkup(
   nodes: AnyNode[],
   edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
   vertical: boolean,
   reversed: boolean,
 ): { markup: string; extent: Array<[number, number]> } {
   const metrics = textMetrics();
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const extent: Array<[number, number]> = [];
   const centre = (id: string) => {
     const b = boxes.get(id);

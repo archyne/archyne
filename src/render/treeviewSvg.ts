@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, TvNodeData, TvTreeData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, type Paint } from "./paint";
 import { TV, TV_FONT } from "./treeview";
 import { esc, n } from "./svgText";
 
@@ -12,9 +12,9 @@ export function treeviewMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const font = `font-size="${TV.font}" font-family="${esc(TV_FONT)}"`;
   const out: string[] = [];
   for (const node of nodes) {

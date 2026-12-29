@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, QdChartData, QdPointData } from "../model/types";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import { QD_FONT, qdColours, type QdText } from "./quadrant";
 import { esc, n } from "./svgText";
 
@@ -13,7 +13,7 @@ export function quadrantMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
   const c = qdColours(theme);
   const out: string[] = [];
