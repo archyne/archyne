@@ -9,6 +9,8 @@
  * and the scale that turns a place along the value axis back into a value.
  */
 
+import { nth, themeOf, type Paint } from "./paint";
+
 export const XY_FONT = '"Segoe UI", system-ui, sans-serif';
 
 /** A hit area round a point on a line: it is the node, its middle the point. */
@@ -16,7 +18,8 @@ export const XY_DOT = 7;
 
 const HUES = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1"];
 
-export const xyColour = (k: number) => HUES[k % HUES.length];
+export const xyColour = (k: number, paint: Paint) =>
+  nth(k, themeOf(paint)?.series ?? themeOf(paint)?.plots ?? HUES);
 
 export interface XyText {
   x: number;

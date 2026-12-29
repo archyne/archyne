@@ -9,6 +9,8 @@
  * same in the browser, in tests and in the renderer.
  */
 
+import { nth, themeOf, type Paint } from "./paint";
+
 export const JY = {
   width: 150,
   height: 50,
@@ -31,8 +33,9 @@ export const JY_FONT = '"Segoe UI", system-ui, sans-serif';
 const FILLS = ["#191970", "#8B008B", "#4B0082", "#2F4F4F", "#800000", "#8B4513", "#00008B"];
 const ACTORS = ["#8FBC8F", "#7CFC00", "#00FFFF", "#20B2AA", "#B0E0E6", "#FFFFE0"];
 
-export const jySectionFill = (k: number) => FILLS[k % FILLS.length];
-export const jyActorColour = (k: number) => ACTORS[k % ACTORS.length];
+export const jySectionFill = (k: number, paint: Paint) =>
+  nth(k, themeOf(paint)?.slices ?? FILLS);
+export const jyActorColour = (k: number) => nth(k, ACTORS);
 
 /** Width of `text` at the task font, by character count. */
 const width = (text: string, size: number = JY.fontSize) => text.length * size * 0.55;

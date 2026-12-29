@@ -1,6 +1,6 @@
 import type { AnyNode, IkBonesData, IkNodeData } from "../model/types";
 import { textMetrics } from "../textMetrics";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, type Paint } from "./paint";
 import { IK_FONTS } from "./ishikawa";
 import { esc, n } from "./svgText";
 
@@ -13,9 +13,9 @@ import { esc, n } from "./svgText";
 export function ikMarkup(
   nodes: AnyNode[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const metrics = textMetrics();
   const text = (
     s: string,

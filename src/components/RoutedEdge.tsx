@@ -476,8 +476,8 @@ export function RoutedEdge({
         id={id}
         path={path}
         style={
-          drawing?.weight && style?.strokeWidth === 1.5
-            ? { ...style, strokeWidth: drawing.weight }
+          drawing?.theme && style?.strokeWidth === 1.5
+            ? { ...style, strokeWidth: drawing.theme.weight }
             : style
         }
         // In a colour of its own, which selecting it must not hide: it is

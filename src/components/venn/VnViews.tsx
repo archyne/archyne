@@ -2,7 +2,10 @@ import { useEffect } from "react";
 import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
 import type { VnAreaNode, VnPictureNode } from "../../model/types";
 import { useRename } from "../useRename";
-import { VN } from "../../render/venn";
+import { useCanvasTheme } from "../useDrawing";
+import { themeOf } from "../../render/paint";
+import { VN, vnColour } from "../../render/venn";
+import { HandFrame } from "../HandFrame";
 import "./venn.css";
 
 /**
@@ -54,6 +57,8 @@ export function VnPictureView({ data, width, height }: NodeProps<VnPictureNode>)
 export function VnAreaView({ id, type, data, selected }: NodeProps<VnAreaNode>) {
   const rename = useRename(id, data.label);
   const set = type === "vnset";
+  const theme = useCanvasTheme();
+  const colour = data.colour || vnColour(data.hue, theme);
   // A set's box is the layout's: React Flow is told where its handle is
   // (see the sankey's bars), so a drag from it to another set can start.
   const update = useUpdateNodeInternals();
@@ -64,14 +69,25 @@ export function VnAreaView({ id, type, data, selected }: NodeProps<VnAreaNode>) 
       style={
         set
           ? {
-              ["--vn" as string]: data.colour,
-              ["--vn-stroke" as string]: data.stroke || data.colour,
+              ["--vn" as string]: colour,
+              ["--vn-stroke" as string]: data.stroke || colour,
               ["--vn-opacity" as string]: String(data.opacity * 100) + "%",
             }
           : undefined
       }
       onDoubleClick={data.line >= 0 ? rename.begin : undefined}
     >
+      {set && (
+        <HandFrame
+          id={id}
+          border={2.5}
+          colour={data.stroke || colour}
+          line={(w) => {
+            const r = w / 2 - 1;
+            return `M1 ${w / 2}A${r} ${r} 0 0 1 ${w - 1} ${w / 2}A${r} ${r} 0 0 1 1 ${w / 2}Z`;
+          }}
+        />
+      )}
       <span
         className="vnc-label"
         style={{
@@ -80,8 +96,8 @@ export function VnAreaView({ id, type, data, selected }: NodeProps<VnAreaNode>) 
           fontSize: VN.label,
           ...(data.ink
             ? { color: data.ink }
-            : set
-              ? { color: `color-mix(in srgb, ${data.colour} 70%, var(--text))` }
+            : set && !themeOf(theme)
+              ? { color: `color-mix(in srgb, ${colour} 70%, var(--text))` }
               : {}),
         }}
       >

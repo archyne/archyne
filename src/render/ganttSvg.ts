@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, GnChartData, GnTaskData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, type Paint } from "./paint";
 import { GN, bandColour, taskColours } from "./gantt";
 import { esc, n } from "./svgText";
 
@@ -13,9 +13,9 @@ export function ganttMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const out: string[] = [];
   const font = `font-family="Segoe UI, system-ui, sans-serif"`;
   for (const node of nodes) {
@@ -54,7 +54,7 @@ export function ganttMarkup(
     const b = boxes.get(node.id);
     if (node.type !== "gntask" || !b) continue;
     const d = node.data as GnTaskData;
-    const col = taskColours(d);
+    const col = taskColours(d, theme);
     const paint = `style="fill:${col.fill};stroke:${col.stroke}"`;
     const cx = b.x + b.w / 2;
     const cy = b.y + b.h / 2;

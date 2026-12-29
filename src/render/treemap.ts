@@ -9,6 +9,8 @@
  * leaves in a paler wash of it — and how a value is written.
  */
 
+import { nth, themeOf, type Paint } from "./paint";
+
 export const TM = {
   width: 960,
   height: 500,
@@ -33,8 +35,8 @@ const HUES = [
   "#8cd17d",
 ];
 
-export function tmColour(k: number): string {
-  return k < 0 ? "transparent" : HUES[k % HUES.length];
+export function tmColour(k: number, paint: Paint): string {
+  return k < 0 ? "transparent" : nth(k, themeOf(paint)?.plots ?? HUES);
 }
 
 /** A value as Mermaid's default `,` format writes it: grouped in thousands. */

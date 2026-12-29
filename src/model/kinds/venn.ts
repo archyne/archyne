@@ -17,7 +17,7 @@
 import * as venn from "@upsetjs/venn.js";
 import type { AnyNode, FlowEdge, VnAreaData } from "../types";
 import type { FamilyEdit } from "../families";
-import { VN, VN_FONT, vnColour } from "../../render/venn";
+import { VN, VN_FONT } from "../../render/venn";
 import { textMetrics } from "../../textMetrics";
 
 export interface VnDoc {
@@ -216,7 +216,8 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
           sets: s.sets,
           line,
           size: s.size,
-          colour: style.fill || vnColour(k),
+          colour: style.fill || "",
+          hue: k,
           stroke: style.stroke || "",
           opacity: Number(style["fill-opacity"] ?? VN.fillOpacity),
           ink: style.color || "",
@@ -250,6 +251,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         line,
         size: s.size,
         colour: style.fill || "",
+        hue: 0,
         stroke: "",
         opacity: 1,
         ink: style.color || "",

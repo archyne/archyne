@@ -11,6 +11,10 @@
  * a year are both readable.
  */
 
+import { inkOn } from "./gitgraph";
+import { mix } from "./mindmap";
+import { isLight, themeOf, type Paint } from "./paint";
+
 export const GN = {
   barH: 20,
   gap: 4,
@@ -199,11 +203,20 @@ export function ganttChart(
 }
 
 /** Mermaid's task colours, by state: fill, stroke, and the colour of words inside. */
-export function taskColours(tags: { done?: boolean; active?: boolean; crit?: boolean }): {
+export function taskColours(
+  tags: { done?: boolean; active?: boolean; crit?: boolean },
+  paint: Paint,
+): {
   fill: string;
   stroke: string;
   ink: string;
 } {
+  const own = themeOf(paint)?.tasks;
+  if (own) {
+    const state = tags.done ? "done" : tags.active ? "active" : tags.crit ? "crit" : "plain";
+    const [fill, stroke] = own[state];
+    return { fill, stroke: tags.crit ? own.crit[1] : stroke, ink: inkOn(fill) };
+  }
   const fill = tags.done
     ? "#d3d3d3"
     : tags.active
@@ -216,8 +229,10 @@ export function taskColours(tags: { done?: boolean; active?: boolean; crit?: boo
 }
 
 /** A section band's colour, for its style (0–3) and the theme. */
-export function bandColour(style: number, theme: "dark" | "light"): string {
+export function bandColour(style: number, paint: Paint): string {
+  const own = themeOf(paint);
+  if (own) return style % 2 ? "transparent" : mix(own.tasks.band, own.colours.bg, 0.2);
   const light = ["rgba(102,102,255,0.49)", "#ffffff", "#fff400", "#ffffff"];
   const dark = ["rgba(102,102,255,0.22)", "transparent", "rgba(255,244,0,0.16)", "transparent"];
-  return (theme === "light" ? light : dark)[style];
+  return (isLight(paint) ? light : dark)[style];
 }

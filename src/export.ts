@@ -1,7 +1,7 @@
 import type { AnyNode } from "./model/types";
 import type { ClassDefs, DiagramKind, FlowEdge, SeqItem } from "./model/types";
 import { diagramFont } from "./model/fonts";
-import { drawingOf, type Drawing } from "./model/drawingTheme";
+import { loadDrawing, type Drawing } from "./model/drawingTheme";
 import { headingFor, type Heading } from "./model/heading";
 import { stripPositions } from "./model/positions";
 import { renderWithMermaid } from "./model/mermaidRender";
@@ -284,7 +284,7 @@ export async function buildExport(
       ...graph,
       heading: headingFor(graph.kind, code),
       fontFamily: diagramFont(code),
-      drawing: drawingOf(code),
+      drawing: await loadDrawing(code),
     };
     return readDataUrl(await exportOffice(opts.format, name, nodes, titled, opts.background));
   }
@@ -296,9 +296,9 @@ export async function buildExport(
   // the PNG, the PDF and the SVG of a diagram are the same picture. The
   // icon-resolving wrapper, because an architecture diagram without its logos
   // is a worse one.
-  const drawing = drawingOf(code);
+  const drawing = await loadDrawing(code);
   const ground =
-    (opts.background !== "transparent" && drawing?.colours?.bg) || BG[opts.background];
+    (opts.background !== "transparent" && drawing?.theme?.colours.bg) || BG[opts.background];
   const drawn = await renderSvgWithIcons(nodes, graph.edges, graph.kind, {
     theme: opts.background === "light" || opts.onPaper ? "light" : "dark",
     padding: opts.padding,

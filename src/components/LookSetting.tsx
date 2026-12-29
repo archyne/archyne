@@ -1,5 +1,5 @@
 import { useT } from "../i18n";
-import { ARCHYNE, LOOK_NAMES, THEMES, type Look } from "../model/drawingTheme";
+import { LOOK_NAMES, type Look } from "../model/drawingTheme";
 import { usePrefs } from "../prefs";
 import { useGraphStore } from "../store";
 
@@ -23,7 +23,7 @@ export function LookSetting() {
           aria-label={t("toolbar.diagramLook")}
           onChange={(e) => set({ theme: e.target.value })}
         >
-          {[ARCHYNE, ...Object.keys(THEMES)].map((name) => (
+          {Object.keys(LOOK_NAMES).map((name) => (
             <option key={name} value={name}>
               {LOOK_NAMES[name]}
             </option>

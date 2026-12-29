@@ -3,6 +3,7 @@ import type { PkBlockNode, PkChartNode } from "../../model/types";
 import { useRename } from "../useRename";
 import { useCanvasTheme } from "../useDrawing";
 import { pkColours } from "../../render/packet";
+import { HandFrame } from "../HandFrame";
 import "./packetCanvas.css";
 
 /**
@@ -46,6 +47,7 @@ export function PkBlockView({ id, data, selected }: NodeProps<PkBlockNode>) {
       style={{ background: c.fill, borderColor: c.stroke, color: c.ink }}
       onDoubleClick={data.editable ? rename.begin : undefined}
     >
+      <HandFrame id={id} border={1} colour={c.stroke} />
       {data.showBits && (
         <span className={`pkc-bits${single ? " single" : ""}`}>
           <span>{data.lead}</span>

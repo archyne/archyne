@@ -30,6 +30,7 @@ type Win = {
       getState(): {
         code: string;
         applyCode(code: string, opts?: { record?: boolean }): Promise<void>;
+        requestFit(): void;
       };
     };
   };
@@ -49,7 +50,36 @@ const BODIES: Record<string, string> = {
   architecture: "architecture-beta\n  group g(cloud)[API]\n  service s(server)[Server] in g\n",
   kanban: "kanban\n  todo[To do]\n    t1[Write it]\n",
   timeline: "timeline\n  2024 : Something\n  2025 : Something else\n",
+  pie: 'pie title Orders\n  "Paid" : 40\n  "Open" : 25\n  "Lost" : 15\n  "Late" : 12\n  "Other" : 8\n',
+  gantt:
+    "gantt\n  title Plan\n  dateFormat YYYY-MM-DD\n  section Build\n  Design :done, a1, 2026-01-01, 10d\n  Code :active, a2, after a1, 20d\n  section Ship\n  Test :crit, a3, after a2, 9d\n  Release :a4, after a3, 9d\n",
+  gitgraph:
+    'gitGraph\n  commit\n  branch dev\n  checkout dev\n  commit tag: "v1"\n  branch fix\n  checkout fix\n  commit\n  checkout main\n  merge dev\n',
+  radar:
+    'radar-beta\n  title Skills\n  axis a["Speed"], b["Force"], c["Wit"]\n  curve x["Anna"]{4, 3, 5}\n  curve y["Bea"]{2, 5, 3}\n  max 5\n',
+  xychart:
+    'xychart-beta\n  title "Sales"\n  x-axis [jan, feb, mar]\n  y-axis "Euro" 0 --> 100\n  bar [30, 60, 45]\n  line [20, 50, 70]\n',
+  treemap: 'treemap-beta\n"A"\n  "A1": 20\n  "A2": 10\n"B"\n  "B1": 15\n"C"\n  "C1": 15\n',
+  venn: 'venn-beta\n  title Sets\n  set A["Apples"]:10\n  set B["Pears"]:8\n  union A,B["Both"]:3\n',
+  quadrant:
+    "quadrantChart\n  title Reach\n  x-axis Low --> High\n  y-axis Small --> Big\n  quadrant-1 Expand\n  quadrant-2 Promote\n  quadrant-3 Drop\n  quadrant-4 Improve\n  Camp A: [0.3, 0.6]\n",
+  packet: 'packet-beta\n  title UDP\n  0-15: "Source"\n  16-31: "Destination"\n',
+  journey:
+    "journey\n  title My day\n  section Work\n    Make tea: 5: Me\n    Do work: 1: Me, Cat\n  section Home\n    Sit down: 4: Me\n",
+  cynefin: 'cynefin-beta\n  title Work\n  complex\n    "Research"\n  clear\n    "Payroll"\n',
+  railroad:
+    'railroad-beta\n  title Numbers\n  digit = choice(terminal("0"), terminal("1"));\n  number = zeroOrMore(nonterminal("digit"));\n',
+  wardley:
+    "wardley-beta\n  title Tea\n  anchor Public [0.95, 0.6]\n  component Tea [0.8, 0.6]\n  component Water [0.4, 0.8]\n  Public -> Tea\n  Tea -> Water\n",
+  sankey: "sankey-beta\n  Coal,Power,40\n  Gas,Power,30\n  Power,Homes,50\n",
+  eventmodeling: "eventmodeling\n\ntf 01 ui CartUI\ntf 02 cmd AddItem\ntf 03 evt ItemAdded\n",
+  ishikawa: "ishikawa-beta\n  Late orders\n    People\n      Too few\n    Tools\n      Old\n",
+  treeview: 'treeView-beta\n  "src"\n    "main.ts"\n    "app.ts"\n',
+  usecase: "usecase-beta\n  actor User\n  Buy(Buy)\n  User --> Buy\n",
 };
+
+/** Drawn with nothing but bands, whose colours tell one flow from the next. */
+const PLAIN = ["sankey"];
 
 const browser = await chromium.launch({ channel: CHANNEL });
 const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
@@ -68,12 +98,33 @@ const open = async (code: string): Promise<Page> => {
 const codeOf = (page: Page) =>
   page.evaluate(() => (window as unknown as Win).__graphTest.store.getState().code);
 const apply = async (page: Page, code: string) => {
-  await page.evaluate(
-    (c) =>
-      (window as unknown as Win).__graphTest.store.getState().applyCode(c, { record: true }),
-    code,
-  );
-  await page.waitForTimeout(350);
+  await page.evaluate(async (c) => {
+    const s = (window as unknown as Win).__graphTest.store.getState();
+    await s.applyCode(c, { record: true });
+    // All of it in the window: what is outside has nothing under it to read.
+    s.requestFit();
+  }, code);
+  // The view travels there: it has arrived when it stays, all of it inside.
+  await page.evaluate(async () => {
+    const until = Date.now() + 5000;
+    for (let still = 0, was = ""; still < 2 && Date.now() < until;) {
+      await new Promise((done) => setTimeout(done, 70));
+      const { x, y, right, bottom } = document
+        .querySelector(".react-flow")!
+        .getBoundingClientRect();
+      const boxes = [...document.querySelectorAll(".react-flow__node")].map((n) =>
+        n.getBoundingClientRect(),
+      );
+      // What draws a family comes with the first of it.
+      const written = document.querySelector(".react-flow__viewport")!.textContent!.trim();
+      const inside =
+        written &&
+        boxes.every((b) => b.x >= x && b.y >= y && b.right <= right && b.bottom <= bottom);
+      const now = boxes.map((b) => `${b.x},${b.y}`).join(" ");
+      still = inside && now === was ? still + 1 : 0;
+      was = now;
+    }
+  });
 };
 const paint = (page: Page, selector: string, what: "backgroundColor" | "fill") =>
   page.evaluate(
@@ -142,9 +193,11 @@ await Promise.all(
             const canvas = document.createElement("canvas").getContext("2d", {
               willReadFrequently: true,
             })!;
-            const over = (colour: string, on: number[]) => {
+            const over = (colour: string, on: number[], alpha = 1) => {
+              canvas.globalAlpha = 1;
               canvas.fillStyle = `rgb(${on.join(",")})`;
               canvas.fillRect(0, 0, 1, 1);
+              canvas.globalAlpha = alpha;
               canvas.fillStyle = colour;
               canvas.fillRect(0, 0, 1, 1);
               return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
@@ -158,6 +211,10 @@ await Promise.all(
             };
             const out: string[] = [];
             const view = document.querySelector(".react-flow__viewport")!;
+            // Everything answers for its place, what takes no clicks too.
+            const all = document.createElement("style");
+            all.textContent = ".react-flow__viewport * { pointer-events: auto !important; }";
+            document.head.append(all);
             const walk = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
             while (walk.nextNode()) {
               const el = walk.currentNode.parentElement!;
@@ -174,13 +231,23 @@ await Promise.all(
                 .elementsFromPoint(box.x + box.width / 2, box.y + box.height / 2)
                 .filter((e) => view.contains(e))
                 .reverse();
+              if (!under.length) out.push(`${theme}: "${said}" is out of the window`);
               const shape = el.closest(".shape-node")?.querySelector(".shape-fill");
               let on = over(ground, [255, 255, 255]);
               for (const e of new Set([...under, ...(shape ? [shape] : [])])) {
                 const s = getComputedStyle(e);
                 const isText = e.tagName === "text" || e.tagName === "tspan";
-                const fill = e instanceof SVGGeometryElement && !isText ? s.fill : "";
-                on = over(fill && fill !== "none" ? fill : s.backgroundColor, on);
+                let fill = e instanceof SVGGeometryElement && !isText ? s.fill : "";
+                const shades = /url\("?#([^")]+)/.exec(fill)?.[1];
+                if (shades)
+                  fill = getComputedStyle(
+                    document.getElementById(shades)!.querySelector("stop")!,
+                  ).stopColor;
+                on = over(
+                  fill && fill !== "none" ? fill : s.backgroundColor,
+                  on,
+                  Number(fill ? s.fillOpacity : 1) * Number(s.opacity),
+                );
               }
               const ink = el instanceof SVGElement ? own.fill : own.color;
               const [a, b] = [light(over(ink, on)), light(on)];
@@ -188,6 +255,8 @@ await Promise.all(
               if (ratio < 2.5)
                 out.push(`${theme}: "${said}" ${ink} on ${on} ${ratio.toFixed(1)}`);
             }
+            all.remove();
+            if (!view.textContent!.trim()) out.push("nothing is written");
             return out;
           }, theme)),
         );
@@ -202,11 +271,18 @@ await Promise.all(
 
 const hand = await open("flowchart LR\n  a\n");
 for (const [name, body] of Object.entries(BODIES)) {
-  if (["mindmap", "kanban", "timeline"].includes(name)) continue;
+  if (PLAIN.includes(name)) continue;
   await apply(hand, `---\nconfig:\n  look: handDrawn\n---\n${body}`);
   const off = await hand.evaluate(() => {
     const frames = [...document.querySelectorAll(".hand-frame")];
-    if (!frames.length) return ["none"];
+    // The families drawn as a picture have its lines gone over instead.
+    const lines = [
+      ...document.querySelectorAll<SVGElement>(".react-flow__viewport path"),
+    ].filter(
+      (p) =>
+        p.style.strokeLinecap === "round" || /^M[\d.-]+ [\d.-]+C/.test(p.getAttribute("d")!),
+    );
+    if (!frames.length && !lines.length) return ["none"];
     return frames.flatMap((f) => {
       const [a, b] = [f, f.parentElement!].map((e) => e.getBoundingClientRect());
       const far = Math.max(
@@ -224,6 +300,22 @@ for (const [name, body] of Object.entries(BODIES)) {
   });
   check(`${name}: its boxes by hand, on their borders`, off.length === 0, off);
 }
+
+/* ---------- when what it is drawn with does not come ---------- */
+
+const cut = await context.newPage();
+await cut.route(/\/(sketch|themes)[^/]*\.(ts|js)/, (route) => route.abort());
+await cut.goto(
+  codeUrl(`---\nconfig:\n  theme: forest\n  look: handDrawn\n---\n${BODIES.flowchart}`),
+);
+check(
+  "a diagram is still drawn, plainly",
+  await cut
+    .waitForSelector(".react-flow__viewport .shape-fill", { timeout: 20000 })
+    .then(() => true)
+    .catch(() => false),
+);
+await cut.close();
 
 /* ---------- the look of them all ---------- */
 

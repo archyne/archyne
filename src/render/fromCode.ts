@@ -38,7 +38,7 @@ import {
   parseDiagram,
 } from "../model/diagram";
 import { diagramFont } from "../model/fonts";
-import { drawingOf } from "../model/drawingTheme";
+import { loadDrawing } from "../model/drawingTheme";
 import { headingFor } from "../model/heading";
 import { inFace } from "../textMetrics";
 import { readPositions } from "../model/positions";
@@ -146,7 +146,7 @@ export interface PreparedGraph {
 export async function prepare(code: string): Promise<PreparedGraph> {
   const parsed = await parseDiagram(code);
   const fontFamily = diagramFont(code);
-  const drawing = drawingOf(code);
+  const drawing = await loadDrawing(code);
   // Laid out to the width of its words, in the font it says.
   const on = <T>(fn: () => T) => inFace(fontFamily, fn);
 

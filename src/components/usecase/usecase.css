@@ -59,15 +59,13 @@
   overflow: visible;
 }
 
-.uc-box ellipse,
-.uc-box rect {
+.uc-box :is(ellipse, rect, path) {
   fill: var(--custom-fill, var(--node-fill));
   stroke: var(--custom-stroke, var(--node-stroke));
   stroke-width: 1.5;
 }
 
-.uc-case.selected .uc-box ellipse,
-.uc-case.selected .uc-box rect {
+.uc-case.selected .uc-box :is(ellipse, rect, path) {
   stroke: var(--selected);
   stroke-width: 2;
 }

@@ -979,7 +979,9 @@ export interface VnAreaData extends Record<string, unknown> {
   sets: string[];
   line: number;
   size: number;
+  /** What its file gives it, or "": then it is the theme's `hue`th. */
   colour: string;
+  hue: number;
   stroke: string;
   opacity: number;
   ink: string;

@@ -19,6 +19,9 @@
   --panel-2: var(--dw-panel-2);
   --border: var(--dw-border);
   --accent: var(--dw-accent);
+  --on-slice: var(--dw-text);
+  --em-lane: var(--dw-panel-2);
+  --em-lane-stroke: var(--dw-border);
   color: var(--text);
 }
 
@@ -79,6 +82,16 @@
   stroke: var(--custom-stroke, var(--node-stroke));
   stroke-width: 1.3;
   stroke-linecap: round;
+}
+
+/* These cut off what does not fit in them, and their frame with it. */
+:is(.tl-header, .tl-event, .kb-card, .tmc-leaf, .gnc-bar):has(> .hand-frame) {
+  overflow: visible;
+}
+
+/* A card's edge is its priority, not its border. */
+.kb-card:has(> .hand-frame) {
+  border-left-color: var(--kb) !important;
 }
 
 /* These hold it themselves, inside their border; the others' node does. */

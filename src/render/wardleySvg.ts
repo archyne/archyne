@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, WlMapData, WlNodeData } from "../model/types";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import { WL, WL_FONT, acceleratorPath, between, wlColours } from "./wardley";
 import { esc, n } from "./svgText";
 
@@ -13,7 +13,7 @@ export function wardleyMarkup(
   nodes: AnyNode[],
   edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
   const c = wlColours(theme);
   const out: string[] = [];

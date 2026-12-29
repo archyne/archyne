@@ -50,8 +50,7 @@ import { MermaidPreview } from "./MermaidPreview";
 import { useT } from "../i18n";
 import type { EdgeTypes } from "@xyflow/react";
 import { diagramFont } from "../model/fonts";
-import { drawingOf } from "../model/drawingTheme";
-import { usePrefs } from "../prefs";
+import { currentDrawing } from "../edgeTheme";
 import "./drawing.css";
 import { isGroup } from "../model/types";
 import { pasteFrom } from "../clipboard";
@@ -289,19 +288,17 @@ export function CanvasView() {
   useCanvasToolKeys();
   const panning = usePanning();
   const face = useGraphStore((s) => diagramFont(s.code));
-  // The user's own look is read inside, for a file that says none.
-  const usual = usePrefs((s) => s.look);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const drawing = useMemo(() => drawingOf(code), [code, usual]);
+  // Set before the nodes it is drawn with are, which this is drawn again for.
+  const theme = currentDrawing()?.theme;
   const look = {
     ...(face ? { "--diagram-font": face } : {}),
     ...Object.fromEntries(
-      Object.entries(drawing?.colours ?? {}).map(([k, v]) => [
+      Object.entries(theme?.colours ?? {}).map(([k, v]) => [
         `--dw-${k.replace(/[A-Z0-9]/g, (c) => `-${c.toLowerCase()}`)}`,
         v,
       ]),
     ),
-    ...(drawing?.weight ? { "--dw-weight": drawing.weight } : {}),
+    ...(theme ? { "--dw-weight": theme.weight } : {}),
   } as React.CSSProperties;
   const tool = useCanvasTool((s) => s.tool);
   const setTool = useCanvasTool((s) => s.setTool);
@@ -397,7 +394,7 @@ export function CanvasView() {
   return (
     <main
       style={look}
-      data-drawing={drawing?.colours ? "" : undefined}
+      data-drawing={theme ? "" : undefined}
       className={`canvas-wrap${connecting || reconnecting ? " connecting" : ""}${panning ? " panning" : ""}`}
       /* A diagram's own accessible title names the region when the author
          gave one — "Payment flow — diagram canvas" rather than the same

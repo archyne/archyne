@@ -1,8 +1,10 @@
 import { useT } from "../i18n";
-import { ARCHYNE, LOOK_NAMES, lookOf, themeSaid, THEMES } from "../model/drawingTheme";
+import { ARCHYNE, LOOK_NAMES, lookOf, themeSaid } from "../model/drawingTheme";
 import { withSetting } from "../model/writeDrawing";
 import { usePrefs } from "../prefs";
 import { useGraphStore } from "../store";
+
+const THEMES = Object.keys(LOOK_NAMES).filter((name) => name !== ARCHYNE);
 
 /**
  * The theme this diagram is drawn in, and whether by hand, where it is not to be
@@ -29,7 +31,7 @@ export function DrawingField() {
             {plain ? LOOK_NAMES[ARCHYNE] : t("insp.lookMine", { name: LOOK_NAMES[mine.theme] })}
           </option>
           {!plain && <option value={ARCHYNE}>{LOOK_NAMES[ARCHYNE]}</option>}
-          {Object.keys(THEMES).map((name) => (
+          {THEMES.map((name) => (
             <option key={name} value={name}>
               {LOOK_NAMES[name]}
             </option>

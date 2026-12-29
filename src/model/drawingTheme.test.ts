@@ -1,17 +1,22 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   ARCHYNE,
   drawingOf,
+  loadDrawing,
   lookOf,
   onPaper,
   setUsualLook,
   themeSaid,
-  THEMES,
 } from "./drawingTheme";
+import { THEMES } from "./themes";
 import { withLookSaid, withSetting } from "./writeDrawing";
 import { diagramFont } from "./fonts";
 
 const BODY = "flowchart LR\n  a --> b\n";
+
+beforeAll(async () => {
+  await loadDrawing(`---\nconfig:\n  theme: dark\n---\n${BODY}`);
+});
 
 describe("the theme a file says", () => {
   it("is none until it is said", () => {
@@ -44,7 +49,7 @@ describe("writing it", () => {
     const dark = withSetting(BODY, "theme", "dark");
     expect(dark).toBe(`---\nconfig:\n  theme: dark\n---\n${BODY}`);
     const both = withSetting(dark, "look", "handDrawn");
-    expect(drawingOf(both)).toMatchObject({ dark: true, sketch: true });
+    expect(drawingOf(both)).toEqual({ theme: THEMES.dark, sketch: true });
     expect(themeSaid(withSetting(both, "theme", "forest"))).toBe("forest");
     expect(withSetting(withSetting(both, "look", null), "theme", null)).toBe(BODY);
     expect(withSetting(BODY, "theme", null)).toBe(BODY);
@@ -69,7 +74,7 @@ describe("writing it", () => {
     expect(themeSaid(plain)).toBeUndefined();
     expect(plain).toContain("fontFamily: Verdana");
     const hand = withSetting(file, "look", "handDrawn");
-    expect(drawingOf(hand)).toMatchObject({ dark: true, sketch: true });
+    expect(drawingOf(hand)).toEqual({ theme: THEMES.dark, sketch: true });
     const only = `---\nconfig: { theme: dark }\n---\n${BODY}`;
     expect(withSetting(only, "theme", null)).toBe(BODY);
     expect(hand.match(/config:/g)).toHaveLength(1);
@@ -99,7 +104,7 @@ describe("the look of all of a user's diagrams", () => {
 
   it("is that of a file that says none, its font with it", () => {
     setUsualLook({ theme: "default", sketch: true });
-    expect(drawingOf(BODY)).toMatchObject({ dark: false, sketch: true });
+    expect(drawingOf(BODY)).toEqual({ theme: THEMES.default, sketch: true });
     expect(diagramFont(BODY)).toContain("Segoe Print");
   });
 
@@ -135,8 +140,8 @@ describe("what goes with it", () => {
   });
 
   it("gives a white page the light colours", () => {
-    expect(onPaper({ ...THEMES.dark, sketch: false })).toBeUndefined();
-    expect(onPaper({ ...THEMES.dark, sketch: true })).toEqual({ sketch: true });
-    expect(onPaper({ ...THEMES.forest, sketch: false })?.colours).toBe(THEMES.forest.colours);
+    expect(onPaper({ theme: THEMES.dark, sketch: false })).toBeUndefined();
+    expect(onPaper({ theme: THEMES.dark, sketch: true })).toEqual({ sketch: true });
+    expect(onPaper({ theme: THEMES.forest, sketch: false })?.theme).toBe(THEMES.forest);
   });
 });

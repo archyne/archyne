@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, RdCurveData, RdPictureData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, type Paint } from "./paint";
 import { RD, RD_C, RD_FONT, RD_LEGEND, rdAxis, rdColour, rdRings } from "./radar";
 import { esc, n } from "./svgText";
 
@@ -13,9 +13,9 @@ export function radarMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const font = `font-family="${esc(RD_FONT)}"`;
   const back: string[] = [];
   const shapes: string[] = [];
@@ -58,7 +58,7 @@ export function radarMarkup(
       d.legend.forEach((label, k) => {
         const y = RD_LEGEND.y + k * RD.legendRow;
         front.push(
-          `<rect x="${n(RD_LEGEND.x)}" y="${n(y)}" width="${RD.legendBox}" height="${RD.legendBox}" style="fill:${rdColour(k)};fill-opacity:0.5;stroke:${rdColour(k)}"/>`,
+          `<rect x="${n(RD_LEGEND.x)}" y="${n(y)}" width="${RD.legendBox}" height="${RD.legendBox}" style="fill:${rdColour(k, theme)};fill-opacity:0.5;stroke:${rdColour(k, theme)}"/>`,
           text(RD_LEGEND.x + 16, y, 12, `dominant-baseline="hanging"`, label),
         );
       });
@@ -68,7 +68,7 @@ export function radarMarkup(
       const d = node.data as RdCurveData;
       if (d.path)
         shapes.push(
-          `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${rdColour(d.curve)};fill-opacity:0.5;stroke:${rdColour(d.curve)};stroke-width:2"/></g>`,
+          `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${rdColour(d.curve, theme)};fill-opacity:0.5;stroke:${rdColour(d.curve, theme)};stroke-width:2"/></g>`,
         );
     }
   }

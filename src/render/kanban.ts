@@ -5,7 +5,7 @@
  */
 import type { KanbanPriority } from "../model/types";
 import { textMetrics } from "../textMetrics";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { isLight, paletteOf, themeOf, type Paint } from "./paint";
 import { branchColours, mix } from "./mindmap";
 
 export const KB = {
@@ -61,24 +61,21 @@ export function cardHeight(label: string, hasMeta: boolean): number {
 }
 
 /** A priority's colour; the plain edge colour for a card without one. */
-export function priorityColour(
-  priority: KanbanPriority | undefined,
-  theme: PaletteName,
-): string {
+export function priorityColour(priority: KanbanPriority | undefined, theme: Paint): string {
   const at: Record<KanbanPriority, number> = { "Very High": 3, High: 0, Low: 2, "Very Low": 1 };
-  return priority ? branchColours(at[priority], theme).line : branchColours(-1, theme).line;
+  // A priority's colour says what it is, so no theme changes it.
+  return priority
+    ? branchColours(at[priority], isLight(theme) ? "light" : "dark").line
+    : branchColours(-1, theme).line;
 }
 
-/** A board's own surfaces: the column panel, the card, and the line round both. */
-export function kanbanColours(theme: PaletteName): {
-  column: string;
-  card: string;
-  border: string;
-} {
-  const c = PALETTE[theme];
-  return {
-    column: mix(c.edge, c.bg, 0.1),
-    card: c.nodeFill,
-    border: mix(c.edge, c.bg, 0.4),
-  };
+/** A board's own surfaces: the column panel, the card, and the line round each. */
+export function kanbanColours(theme: Paint, column = 0) {
+  const c = paletteOf(theme);
+  if (themeOf(theme)) {
+    const { line, fill } = branchColours(column, theme);
+    return { column: fill, border: line, card: c.bg, cardBorder: c.nodeStroke };
+  }
+  const border = mix(c.edge, c.bg, 0.4);
+  return { column: mix(c.edge, c.bg, 0.1), border, card: c.nodeFill, cardBorder: border };
 }

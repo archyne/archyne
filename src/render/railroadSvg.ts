@@ -1,5 +1,5 @@
 import type { AnyNode, FlowEdge, RrRuleData } from "../model/types";
-import type { PaletteName } from "./boxModel";
+import type { Paint } from "./paint";
 import { RR, rrColours, rrFont } from "./railroad";
 import { esc, n } from "./svgText";
 
@@ -12,7 +12,7 @@ export function railroadMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
   const c = rrColours(theme);
   const font = `font-size="${RR.font}" font-family="${esc(rrFont())}"`;

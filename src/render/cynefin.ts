@@ -10,6 +10,8 @@
  * from a seed; this one is fixed, so the picture stays put as it is edited.
  */
 
+import { isLight, themeOf, type Paint } from "./paint";
+
 export const CF = {
   width: 800,
   height: 600,
@@ -125,9 +127,10 @@ export function cfArrow(a: { cx: number; cy: number }, b: { cx: number; cy: numb
 
 /** The domains' colours: Mermaid's default theme's for light, deeper washes for dark. */
 export function cfColours(
-  theme: "dark" | "light",
+  paint: Paint,
 ): Record<CfDomain, string> & { line: string; ink: string } {
-  return theme === "light"
+  const own = themeOf(paint)?.colours;
+  const base = isLight(paint)
     ? {
         complex: "#E8F5E9",
         complicated: "#E3F2FD",
@@ -146,6 +149,7 @@ export function cfColours(
         line: "#c9ccd6",
         ink: "#e6e9f0",
       };
+  return own ? { ...base, line: own.edge, ink: own.text } : base;
 }
 
 /** Which domain a point (inside the padding) is in: Confusion first, then the quarters. */

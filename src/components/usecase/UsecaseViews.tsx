@@ -6,6 +6,7 @@ import { useGraphStore } from "../../store";
 import { SideHandles } from "../SideHandles";
 import { useRename } from "../useRename";
 import { UC, actorFigure } from "../../render/usecase";
+import { ByHand } from "../ByHand";
 import "./usecase.css";
 
 /*
@@ -52,13 +53,15 @@ export function UcActorView({ id, data, selected, width }: NodeProps<UcActorNode
       onDoubleClick={rename.begin}
     >
       <svg width={w} height={UC.figureH + 2} aria-hidden="true" className="uc-figure">
-        <circle
-          cx={fig.head.cx}
-          cy={fig.head.cy}
-          r={fig.head.r}
-          className={data.actorType === "awesome" ? "solid" : undefined}
-        />
-        <path d={fig.body} />
+        <ByHand id={id}>
+          <circle
+            cx={fig.head.cx}
+            cy={fig.head.cy}
+            r={fig.head.r}
+            className={data.actorType === "awesome" ? "solid" : undefined}
+          />
+          <path d={fig.body} />
+        </ByHand>
       </svg>
       <div className="uc-name">{rename.editing ? rename.field : data.label}</div>
       {data.stereotype && <div className="uc-stereotype">«{data.stereotype}»</div>}
@@ -79,11 +82,13 @@ export function UcCaseView({ id, data, selected, width, height }: NodeProps<UcCa
       onDoubleClick={rename.begin}
     >
       <svg width={w} height={h} aria-hidden="true" className="uc-box">
-        {data.shape === "rect" ? (
-          <rect x={1} y={1} width={w - 2} height={h - 2} rx={4} />
-        ) : (
-          <ellipse cx={w / 2} cy={h / 2} rx={w / 2 - 1} ry={h / 2 - 1} />
-        )}
+        <ByHand id={id}>
+          {data.shape === "rect" ? (
+            <rect x={1} y={1} width={w - 2} height={h - 2} rx={4} />
+          ) : (
+            <ellipse cx={w / 2} cy={h / 2} rx={w / 2 - 1} ry={h / 2 - 1} />
+          )}
+        </ByHand>
       </svg>
       <div className="uc-label">
         {data.stereotype && <div className="uc-stereotype">«{data.stereotype}»</div>}

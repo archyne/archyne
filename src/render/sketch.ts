@@ -1,8 +1,8 @@
 /**
  * Lines as a hand draws them: a little off, bowed, and gone over twice.
  *
- * The same line always comes out the same way, on the canvas and in every
- * export, since how far it is off comes from where it is and not from chance.
+ * The same line always comes out the same way, since how far it is off comes
+ * from where it is and not from chance.
  */
 import { stepsOf } from "../office/path";
 import type { Primitive } from "./shapes";
@@ -58,23 +58,28 @@ const curve = (from: P, a: P, b: P, to: P, n: number): P[] =>
     return { x: mix("x"), y: mix("y") };
   });
 
-/** A path's strokes, straight ones apart from round ones, gone over twice. */
-export function sketchPath(d: string, seed: string): string {
+/** A path's strokes, straight ones apart from round ones: gone over twice, unless it is to be once. */
+export function sketchPath(d: string, seed: string, passes = 2): string {
   const roll = dice(seed + d);
   let out = "";
-  for (let pass = 0; pass < 2; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     let pen: P = { x: 0, y: 0 };
     let first = pen;
     let round: P[] = [];
+    // A small corner is drawn as surely as it is small.
+    let off = 0.8;
     const flush = () => {
-      if (round.length > 1) out += wavy(round, roll, 0.8);
+      if (round.length > 1) out += wavy(round, roll, off);
       round = [];
+      off = 0.8;
     };
     for (const s of stepsOf(d)) {
       if (s.op === "C") {
         if (!round.length) round = [pen];
         const size = Math.hypot(s.to.x - pen.x, s.to.y - pen.y);
-        round.push(...curve(pen, s.a, s.b, s.to, Math.max(1, Math.round(size / 16))));
+        const n = Math.max(3, Math.round(size / 16));
+        off = Math.min(off, size / n / 5);
+        round.push(...curve(pen, s.a, s.b, s.to, n));
         pen = s.to;
         continue;
       }
@@ -89,8 +94,10 @@ export function sketchPath(d: string, seed: string): string {
   return out;
 }
 
+type Unpainted<T> = T extends unknown ? Omit<T, "paint"> : never;
+
 /** The path a primitive is, to be drawn over by hand. */
-export function pathOf(p: Primitive): string {
+export function pathOf(p: Unpainted<Primitive>): string {
   switch (p.kind) {
     case "path":
       return p.d;
@@ -104,11 +111,90 @@ export function pathOf(p: Primitive): string {
       const { x, y, width: w, height: h } = p;
       const r = Math.min(p.rx ?? 0, w / 2, h / 2);
       // A corner this small is one a hand does not round.
-      if (r < 5) return `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
+      if (r < 7) return `M${x} ${y}H${x + w}V${y + h}H${x}Z`;
       const a = `A${r} ${r} 0 0 1`;
       return `M${x + r} ${y}H${x + w - r}${a} ${x + w} ${y + r}V${y + h - r}${a} ${x + w - r} ${y + h}H${x + r}${a} ${x} ${y + h - r}V${y + r}${a} ${x + r} ${y}Z`;
     }
   }
+}
+
+/**
+ * What the outline of an SVG element is by hand, `get` telling its attributes:
+ * a shape is gone over twice, a line drawn once. Nothing for one too small.
+ */
+export function sketchElement(
+  tag: string,
+  get: (name: string) => unknown,
+  seed: string,
+): { d: string; closed: boolean } | undefined {
+  const v = (name: string) => Number(get(name) ?? 0);
+  const plain = (): string => {
+    switch (tag) {
+      case "path":
+        return String(get("d") ?? "");
+      case "line":
+        return pathOf({ kind: "line", x1: v("x1"), y1: v("y1"), x2: v("x2"), y2: v("y2") });
+      case "polygon":
+        return `M${String(get("points")).trim().split(/\s+/).join("L")}Z`;
+      case "rect":
+        return pathOf({
+          kind: "rect",
+          x: v("x"),
+          y: v("y"),
+          width: v("width"),
+          height: v("height"),
+          rx: v("rx"),
+        });
+      case "circle":
+      case "ellipse": {
+        const rx = v("r") || v("rx");
+        const ry = v("r") || v("ry");
+        return rx < 10 ? "" : pathOf({ kind: "ellipse", cx: v("cx"), cy: v("cy"), rx, ry });
+      }
+    }
+    return "";
+  };
+  const d = plain();
+  if (!d) return undefined;
+  const closed = tag !== "line" && (tag !== "path" || /z\s*$/i.test(d));
+  return { d: sketchPath(d, seed, closed ? 2 : 1), closed };
+}
+
+/**
+ * A family's drawing, its borders and lines gone over by hand. What is only
+ * filled stays as it is, but for the bars and boxes marked `hb`: those are
+ * given a border, in `ink`.
+ */
+export function sketchMarkup(markup: string, ink: string): string {
+  let nth = 0;
+  return markup.replace(
+    /<(rect|circle|ellipse|line|path|polygon) ([^>]*?)\/>/g,
+    (whole, tag: string, attrs: string) => {
+      const get = (name: string) =>
+        new RegExp(`(?:^|\\s)${name}="([^"]*)"`).exec(attrs)?.[1] ?? undefined;
+      const style = get("style") ?? "";
+      const says = (name: string) => new RegExp(`(?:^|;)${name}:([^;]*)`).exec(style)?.[1];
+      const cls = get("class") ?? "";
+      // These have their colours from the document's own styles.
+      const box = /^(s[fl]|seq-block)$/.test(cls);
+      const stroke = says("stroke") ?? (cls === "hb" ? ink : undefined);
+      if (!box && (!stroke || stroke === "none" || says("opacity"))) return whole;
+      const drawn = sketchElement(tag, get, `${nth++}`);
+      if (!drawn) return whole;
+      const lines = style
+        .split(";")
+        .filter((s) => s && !/^(fill|fill-opacity|stroke):/.test(s))
+        .filter((s) => !drawn.closed || !s.startsWith("stroke-width"));
+      const over =
+        `<path${box ? ` class="${cls === "sf" ? "sl" : cls}"` : ""}${get("transform") ? ` transform="${get("transform")}"` : ""} d="${drawn.d}" ` +
+        `style="${["fill:none", ...(stroke ? [`stroke:${stroke}`] : []), ...(drawn.closed ? ["stroke-width:1.3"] : []), "stroke-linecap:round", ...lines].join(";")}"/>`;
+      const id = get("data-id");
+      const body = box || (says("fill") ?? "none") !== "none";
+      if (!body) return id ? `<g data-id="${id}">${over}</g>` : over;
+      const under = `<${tag} ${attrs.replace(/\s?style="[^"]*"/, "")} style="${style}${style ? ";" : ""}stroke:none"/>`;
+      return id ? `<g data-id="${id}">${under}${over}</g>` : under + over;
+    },
+  );
 }
 
 /** A link: one stroke all along, its ends where its boxes are. */

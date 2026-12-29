@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { currentDrawing } from "../edgeTheme";
 import type { Drawing } from "../model/drawingTheme";
-import type { PaletteName } from "../render/boxModel";
+import type { Paint } from "../render/paint";
 import { useThemeStore } from "../theme";
 import { StaticGraphContext } from "./graphSourceContext";
 
@@ -13,9 +13,8 @@ export function useDrawing(): Drawing | undefined {
   return useContext(StaticGraphContext) ? undefined : currentDrawing();
 }
 
-/** Light or dark: the diagram's own theme, or else the app's. */
-export function useCanvasTheme(): PaletteName {
+/** What it is painted with: its own theme, or else light or dark as the app is. */
+export function useCanvasTheme(): Paint {
   const app = useThemeStore((s) => s.resolved);
-  const drawing = useDrawing();
-  return drawing?.colours ? (drawing.dark ? "dark" : "light") : app;
+  return useDrawing()?.theme ?? app;
 }

@@ -20,6 +20,7 @@ import { iconInk } from "../model/nodeStyle";
 import { iconLayout } from "../measureNode";
 import { isIconNode, plateShape } from "../render/iconNode";
 import { HandFrame } from "./HandFrame";
+import { isLight } from "../render/paint";
 import { useCanvasTheme, useDrawing } from "./useDrawing";
 import { handLoaded } from "../byHand";
 import "./shapeIcon.css";
@@ -182,7 +183,7 @@ export function ShapeNodeView({ id, data, selected }: NodeProps<ShapeNodeType>) 
   // What the label is drawn with — and the rename field too, since it stands
   // in for the label and a field two sizes off the text it replaces is a
   // node that changes shape the moment you double-click it.
-  const dark = useCanvasTheme() === "dark";
+  const dark = !isLight(useCanvasTheme());
   // Among the nodes of the drawing this one is in — the open document's, or
   // a preview's. Asked of the open document always, a node in the import
   // preview was never found standing on anything, so every caption there was
@@ -328,7 +329,7 @@ export function GroupNodeView({
       ...(data.styles ?? []),
     ]),
   );
-  const dark = useCanvasTheme() === "dark";
+  const dark = !isLight(useCanvasTheme());
   const onPanel = onFilled(useGraphView().nodes).has(id);
   const shown = onCanvas(
     custom,

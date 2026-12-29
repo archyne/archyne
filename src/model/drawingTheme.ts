@@ -4,7 +4,7 @@
  *
  * Said in the file with Mermaid's own settings, `theme` and `look`, so that a
  * diagram given one here has it wherever Mermaid draws it. The colours are
- * those Mermaid 13 paints a flowchart with, read off what it draws.
+ * those Mermaid 13 paints with (`themes.ts`).
  */
 import { frontMatter } from "./fonts";
 
@@ -27,132 +27,34 @@ export interface DrawingColours {
   accent: string;
 }
 
+/** One of Mermaid's themes: `themes.ts` has them. */
+export interface Theme {
+  dark: boolean;
+  /** How thick a border and a link are drawn. */
+  weight: number;
+  colours: DrawingColours;
+  /** A mind map's branches, a timeline's sections, a git graph's lanes. */
+  lines: string[];
+  /** How much of its line's colour fills what is on one. */
+  wash: number;
+  /** A chart's curves and bars, and the sets and sections that let others through. */
+  plots: string[];
+  /** An XY chart's, where they are others: its lines go over its bars. */
+  series?: string[];
+  /** A pie's slices and a journey's sections, which words are written on. */
+  slices: string[];
+  /** Round a slice, where it is not its own colour stronger. */
+  rim?: string;
+  /** A gantt chart's bars, each its fill and its border, and the bands behind them. */
+  tasks: Record<"plain" | "done" | "active" | "crit", [string, string]> & { band: string };
+}
+
 export interface Drawing {
   /** None for Archyne's own colours, light or dark as the app is. */
-  colours?: DrawingColours;
-  dark?: boolean;
-  /** How thick a border and a link are drawn. */
-  weight?: number;
+  theme?: Theme;
   /** By hand: the lines waver and go over themselves. */
   sketch: boolean;
 }
-
-const theme = (
-  bg: string,
-  text: string,
-  node: [fill: string, stroke: string],
-  group: [fill: string, stroke: string],
-  edge: string,
-  plate: string,
-): DrawingColours => ({
-  bg,
-  text,
-  textDim: text,
-  nodeFill: node[0],
-  nodeStroke: node[1],
-  edge,
-  edgeLabel: text,
-  edgeLabelBg: plate,
-  markerHollow: bg,
-  groupFill: group[0],
-  groupStroke: group[1],
-  panel: bg,
-  panel2: node[0],
-  border: edge,
-  // Words are written in it, and a border can be too faint for them.
-  accent: edge,
-});
-
-/** By the name Mermaid knows each by. */
-export const THEMES: Record<
-  string,
-  { dark: boolean; weight: number; colours: DrawingColours }
-> = {
-  default: {
-    dark: false,
-    weight: 2,
-    colours: /* @__PURE__ */ theme(
-      "#ffffff",
-      "#1f2240",
-      ["#f0f1fe", "#6a6fdc"],
-      ["#fdf4ff", "#e879f9"],
-      "#1f2240",
-      "#ffffff",
-    ),
-  },
-  dark: {
-    dark: true,
-    weight: 2,
-    colours: /* @__PURE__ */ theme(
-      "#13141f",
-      "#e8e9f7",
-      ["#23254a", "#8a8ff5"],
-      ["#1e1a2e", "#e879f9"],
-      "#e8e9f7",
-      "#13141f",
-    ),
-  },
-  neutral: {
-    dark: false,
-    weight: 1,
-    colours: /* @__PURE__ */ theme(
-      "#ffffff",
-      "#000000",
-      ["#eeeeee", "#999999"],
-      ["#fcfcfc", "#707070"],
-      "#666666",
-      "#ffffff",
-    ),
-  },
-  forest: {
-    dark: false,
-    weight: 1,
-    colours: /* @__PURE__ */ theme(
-      "#ffffff",
-      "#000000",
-      ["#cde498", "#13540c"],
-      ["#cdffb2", "#6eaa49"],
-      "#000000",
-      "#ffffff",
-    ),
-  },
-  base: {
-    dark: false,
-    weight: 1,
-    colours: /* @__PURE__ */ theme(
-      "#ffffff",
-      "#333333",
-      ["#fff4dd", "#d9cfbc"],
-      ["#f7f9ff", "#d2d4d9"],
-      "#0b0b0b",
-      "#f4f4f4",
-    ),
-  },
-  redux: {
-    dark: false,
-    weight: 2,
-    colours: /* @__PURE__ */ theme(
-      "#ffffff",
-      "#28253d",
-      ["#ffffff", "#28253d"],
-      ["#f9f9fb", "#bdbccc"],
-      "#000000",
-      "#ffffff",
-    ),
-  },
-  "redux-dark": {
-    dark: true,
-    weight: 2,
-    colours: /* @__PURE__ */ theme(
-      "#1b1b1f",
-      "#e0dfdf",
-      ["#111113", "#ffffff"],
-      ["#1e1a2e", "#bdbccc"],
-      "#cccccc",
-      "#333333",
-    ),
-  },
-};
 
 /** Mermaid's own way of saying settings before front matter had them. */
 export const DIRECTIVE = /%%\{\s*init(?:ialize)?\s*:[\s\S]*?\}\s*%%/g;
@@ -179,7 +81,7 @@ export const themeSaid = (code: string) => said(code, "theme");
 export const ARCHYNE = "archyne";
 
 export interface Look {
-  /** One of `THEMES`, or `ARCHYNE`. */
+  /** One of `LOOK_NAMES`. */
   theme: string;
   sketch: boolean;
 }
@@ -196,15 +98,32 @@ export function lookOf(code: string): Look {
   const theme = themeSaid(code) ?? usual.theme;
   const look = said(code, "look");
   return {
-    theme: Object.hasOwn(THEMES, theme) ? theme : ARCHYNE,
+    theme: Object.hasOwn(LOOK_NAMES, theme) ? theme : ARCHYNE,
     sketch: look ? look === "handDrawn" : usual.sketch,
   };
 }
 
-/** How this file's diagram is drawn, or nothing where it is Archyne's own way. */
+let themes: Record<string, Theme> | undefined;
+
+/**
+ * How this file's diagram is drawn, or nothing where it is Archyne's own way.
+ * For a file already drawn: the themes come with the first that has one.
+ */
 export function drawingOf(code: string): Drawing | undefined {
   const { theme, sketch } = lookOf(code);
-  return theme !== ARCHYNE || sketch ? { ...THEMES[theme], sketch } : undefined;
+  return theme !== ARCHYNE || sketch ? { theme: themes?.[theme], sketch } : undefined;
+}
+
+/** The same, for a file met for the first time: in Archyne's colours if they do not come. */
+export async function loadDrawing(code: string): Promise<Drawing | undefined> {
+  if (!themes && lookOf(code).theme !== ARCHYNE) {
+    try {
+      themes = (await import("./themes")).THEMES;
+    } catch (err) {
+      console.warn(err);
+    }
+  }
+  return drawingOf(code);
 }
 
 /**
@@ -212,11 +131,11 @@ export function drawingOf(code: string): Drawing | undefined {
  * light words would be lost on it, so it is drawn there in the light colours.
  */
 export function onPaper(drawing: Drawing | undefined): Drawing | undefined {
-  if (!drawing?.dark) return drawing;
+  if (!drawing?.theme?.dark) return drawing;
   return drawing.sketch ? { sketch: true } : undefined;
 }
 
-/** As Mermaid calls them: the names are what the file says. */
+/** What each is called, by the name a file says it with. */
 export const LOOK_NAMES: Record<string, string> = {
   [ARCHYNE]: "Archyne",
   default: "Mermaid",

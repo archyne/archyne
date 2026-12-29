@@ -22,6 +22,7 @@ import {
   shownTag,
   type Part,
 } from "../../render/gitgraph";
+import { useHandLine } from "../useHand";
 import "./gitCanvas.css";
 
 /**
@@ -146,6 +147,7 @@ export function GitLink({ id, source, target, data }: EdgeProps<FlowEdge>) {
   const from = useInternalNode(source);
   const to = useInternalNode(target);
   const theme = useCanvasTheme();
+  const line = useHandLine();
   const vertical = useGraphStore((s) => s.direction !== "LR" && s.direction !== "RL");
   const gt = data?.gt;
   if (!from || !to || !gt) return null;
@@ -156,7 +158,7 @@ export function GitLink({ id, source, target, data }: EdgeProps<FlowEdge>) {
   return (
     <BaseEdge
       id={id}
-      path={linkPath(centre(from), centre(to), gt.cross ?? "target", vertical)}
+      path={line(linkPath(centre(from), centre(to), gt.cross ?? "target", vertical), id)}
       interactionWidth={0}
       style={{
         stroke: laneColour(gt.lane, theme),

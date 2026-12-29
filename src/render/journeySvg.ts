@@ -6,15 +6,15 @@ import type {
   JySectionData,
   JyTaskData,
 } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import { onSlice, paletteOf, type Paint } from "./paint";
 import { JY, JY_FONT, jyActorColour, jyMouth, jySectionFill } from "./journey";
 import { esc, n } from "./svgText";
 
 /** Lines of text centred in a w × h box. */
-function lines(text: string[], w: number, h: number): string {
+function lines(text: string[], w: number, h: number, ink: string): string {
   const first = 0.35 - (text.length - 1) * 0.6;
   return (
-    `<text x="${n(w / 2)}" y="${n(h / 2)}" text-anchor="middle" font-size="${JY.fontSize}" style="fill:#ffffff">` +
+    `<text x="${n(w / 2)}" y="${n(h / 2)}" text-anchor="middle" font-size="${JY.fontSize}" style="fill:${ink}">` +
     text
       .map(
         (l, i) =>
@@ -35,9 +35,9 @@ export function journeyMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const back: string[] = [];
   const front: string[] = [];
   for (const node of nodes) {
@@ -80,7 +80,7 @@ export function journeyMarkup(
               .join("")
           : "";
       front.push(
-        `<g data-id="${esc(node.id)}" ${at} font-family="${esc(JY_FONT)}"><rect width="${n(b.w)}" height="${n(b.h)}" rx="3" style="fill:${jySectionFill(d.fill)}"/>${people}${lines(d.lines, b.w, b.h)}</g>`,
+        `<g data-id="${esc(node.id)}" ${at} font-family="${esc(JY_FONT)}"><rect class="hb" width="${n(b.w)}" height="${n(b.h)}" rx="3" style="fill:${jySectionFill(d.fill, theme)}"/>${people}${lines(d.lines, b.w, b.h, onSlice(theme))}</g>`,
       );
     } else if (node.type === "jyface") {
       const d = node.data as JyFaceData;

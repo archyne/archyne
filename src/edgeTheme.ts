@@ -11,7 +11,8 @@
  * the difference between a library and an application for everybody else.
  */
 import type { Drawing } from "./model/drawingTheme";
-import { PALETTE, type PaletteName } from "./render/boxModel";
+import type { PaletteName } from "./render/boxModel";
+import { isLight, paletteOf, type Paint } from "./render/paint";
 
 /**
  * Dark until told otherwise, matching the stylesheet's `:root`.
@@ -26,8 +27,10 @@ export function setResolvedTheme(name: PaletteName): void {
   resolved = name;
 }
 
+const paint = (): Paint => drawing?.theme ?? resolved;
+
 export function resolvedTheme(): PaletteName {
-  return drawing?.colours ? (drawing.dark ? "dark" : "light") : resolved;
+  return isLight(paint()) ? "light" : "dark";
 }
 
 /** How the document in the editor is drawn, where its file says so. */
@@ -46,7 +49,7 @@ export function setDrawing(next: Drawing | undefined): void {
  * model, so changing a colour there changes them here.
  */
 export function edgeColors() {
-  const p = drawing?.colours ?? PALETTE[resolved];
+  const p = paletteOf(paint());
   return {
     stroke: p.edge,
     labelFill: p.edgeLabel,

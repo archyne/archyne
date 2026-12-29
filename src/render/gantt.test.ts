@@ -24,8 +24,8 @@ describe("a gantt chart, drawn by the renderer", () => {
     for (const s of ["Strip", "Fit", "Strip out", "Plumbing", "Handover"]) {
       expect(svg).toContain(`>${s}</text>`);
     }
-    expect(svg).toContain(`fill:${taskColours({ done: true }).fill}`);
-    expect(svg).toContain(`fill:${taskColours({ crit: true }).fill}`);
+    expect(svg).toContain(`fill:${taskColours({ done: true }, "dark").fill}`);
+    expect(svg).toContain(`fill:${taskColours({ crit: true }, "dark").fill}`);
     expect(svg).toContain("rotate(45");
     expect(svg).not.toContain("foreignObject");
   });

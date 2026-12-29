@@ -9,7 +9,8 @@
  * no stylesheet to ask, so the canvas takes them from here too.
  */
 import type { MindmapShape } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
+import type { PaletteName } from "./boxModel";
+import { nth, paletteOf, themeOf, type Paint } from "./paint";
 
 /** The root's colour, then eight for the branches, cycled as Mermaid cycles them. */
 const BRANCH: Record<PaletteName, { root: string; branches: string[] }> = {
@@ -51,11 +52,17 @@ export function mix(a: string, b: string, t: number): string {
 /** A node's (or a link's) colours: its branch's line, and its fill over the ground. */
 export function branchColours(
   branch: number,
-  theme: PaletteName,
+  theme: Paint,
 ): { line: string; fill: string; rootFill: string } {
-  const set = BRANCH[theme];
-  const line = branch < 0 ? set.root : set.branches[branch % set.branches.length];
-  const bg = PALETTE[theme].bg;
+  const { bg, edge, nodeFill } = paletteOf(theme);
+  const own = themeOf(theme);
+  if (own) {
+    if (branch < 0) return { line: edge, fill: bg, rootFill: nodeFill };
+    const line = nth(branch, own.lines);
+    return { line, fill: mix(line, bg, own.wash), rootFill: mix(line, bg, own.wash * 1.6) };
+  }
+  const set = BRANCH[theme as PaletteName];
+  const line = branch < 0 ? set.root : nth(branch, set.branches);
   return { line, fill: mix(line, bg, 0.22), rootFill: mix(line, bg, 0.4) };
 }
 

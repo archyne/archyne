@@ -50,11 +50,11 @@ CSS class names and internal store shape are _not_ public API.
 - **Import from Structurizr.** Each view of a `.dsl` workspace becomes a C4 diagram,
   holding what Structurizr puts in it. A dynamic view can be a sequence diagram.
 - **Themes for the diagram.** The inspector has Mermaid's themes, for the canvas and
-  every export: default, dark, neutral, forest, base and redux. **Hand-drawn** draws
-  the boxes, the groups and the links as by hand, and writes by hand too, in any
-  theme. They are kept in the file as Mermaid's `theme` and `look`, so a file that
-  already said one is now drawn in it. **Diagram style**, in the
-  **⋯** menu, is the look of every diagram without its own.
+  every export: default, dark, neutral, forest, base and redux. Every kind of diagram
+  takes their colours, slices, bars and branches too. **Hand-drawn** draws its borders
+  and lines as by hand, and writes by hand too, in any theme. They are kept in the file as
+  Mermaid's `theme` and `look`, so a file that already said one is now drawn in it.
+  **Diagram style**, in the **⋯** menu, is the look of every diagram without its own.
 - **Two versions side by side.** In the version history, **Compared with** takes
   another version as well as what is on screen, and the dialog says when a version
   is kept.

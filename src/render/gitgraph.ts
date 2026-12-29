@@ -7,7 +7,7 @@
  * order made, a branch turning off its parent's lane near where it starts
  * and a merge turning into its lane near where it lands.
  */
-import { PALETTE, type PaletteName } from "./boxModel";
+import { paletteOf, themeOf, type Paint } from "./paint";
 import { branchColours } from "./mindmap";
 
 export const GT = {
@@ -35,9 +35,9 @@ export const GT_FONTS = {
 
 export type GitOrient = "LR" | "TB" | "BT";
 
-/** A lane's colour: the canvas's categorical set, `main` first. */
-export function laneColour(lane: number, theme: PaletteName): string {
-  return branchColours(lane, theme).line;
+/** A lane's colour: the canvas's categorical set, `main` first — in a theme, the links' own. */
+export function laneColour(lane: number, theme: Paint): string {
+  return branchColours(themeOf(theme) ? lane - 1 : lane, theme).line;
 }
 
 /** A primitive of a commit's mark, drawn either as SVG markup or as JSX. */
@@ -55,9 +55,9 @@ export function commitParts(
   kind: "commit" | "merge" | "pick",
   type: string,
   colour: string,
-  theme: PaletteName,
+  theme: Paint,
 ): Part[] {
-  const bg = PALETTE[theme].bg;
+  const bg = paletteOf(theme).bg;
   const r = GT.r;
   if (type === "HIGHLIGHT") {
     return [

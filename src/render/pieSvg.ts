@@ -1,6 +1,6 @@
 import type { AnyNode, FlowEdge, PiPictureData, PiSliceData } from "../model/types";
-import { PALETTE, type PaletteName } from "./boxModel";
-import { PI, PI_FONT, piColour } from "./pie";
+import { onSlice, paletteOf, type Paint } from "./paint";
+import { PI, PI_FONT, piColour, piRim } from "./pie";
 import { esc, n } from "./svgText";
 
 /**
@@ -12,9 +12,9 @@ export function pieMarkup(
   nodes: AnyNode[],
   _edges: FlowEdge[],
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
-  theme: PaletteName,
+  theme: Paint,
 ): string {
-  const c = PALETTE[theme];
+  const c = paletteOf(theme);
   const font = `font-family="${esc(PI_FONT)}"`;
   const wedges: string[] = [];
   const rest: string[] = [];
@@ -26,8 +26,8 @@ export function pieMarkup(
       const d = node.data as PiSliceData;
       if (!d.path) continue;
       wedges.push(
-        `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${piColour(d.colour)};stroke:${c.bg};stroke-width:2"/>` +
-          `<text x="${n(d.tx)}" y="${n(d.ty + 6)}" text-anchor="middle" font-size="17" ${font} style="fill:#ffffff">${esc(d.share)}</text></g>`,
+        `<g data-id="${esc(node.id)}" ${at}><path d="${d.path}" style="fill:${piColour(d.colour, theme)};stroke:${piRim(d.colour, theme)};stroke-width:2"/>` +
+          `<text x="${n(d.tx)}" y="${n(d.ty + 6)}" text-anchor="middle" font-size="17" ${font} style="fill:${onSlice(theme)}">${esc(d.share)}</text></g>`,
       );
     }
     if (node.type === "pipicture") {
@@ -42,7 +42,7 @@ export function pieMarkup(
         );
       d.legend.forEach((l, k) =>
         rest.push(
-          `<rect x="${n(l.x)}" y="${n(l.y)}" width="${PI.legendBox}" height="${PI.legendBox}" style="fill:${piColour(k)}"/>` +
+          `<rect x="${n(l.x)}" y="${n(l.y)}" width="${PI.legendBox}" height="${PI.legendBox}" style="fill:${piColour(k, theme)}"/>` +
             `<text x="${n(l.x + PI.legendBox + PI.legendGap)}" y="${n(l.y + PI.legendBox - PI.legendGap)}" font-size="17" ${font} style="fill:${c.text}">${esc(l.text)}</text>`,
         ),
       );

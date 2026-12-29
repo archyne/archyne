@@ -38,7 +38,7 @@ async function drawn(
   const dark = background === "dark";
   // Left without a ground, it lands on a page that is white.
   const drawing = background === "transparent" ? onPaper(graph.drawing) : graph.drawing;
-  const own = background !== "transparent" && !!drawing?.colours;
+  const own = background !== "transparent" && !!drawing?.theme;
   const svg = await renderSvgWithIcons(nodes, graph.edges, graph.kind, {
     theme: dark ? "dark" : "light",
     background: dark || own,

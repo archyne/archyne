@@ -8,6 +8,8 @@
  * Mermaid sizes its type for a 1600-wide picture drawn at 800: halved.
  */
 
+import { nth, themeOf, type Paint } from "./paint";
+
 export const VN = {
   width: 800,
   height: 450,
@@ -32,6 +34,6 @@ const HUES = [
 ];
 
 /** A set's colour, by its place among the sets. */
-export function vnColour(k: number): string {
-  return HUES[k % HUES.length];
+export function vnColour(k: number, paint: Paint): string {
+  return nth(k, themeOf(paint)?.plots ?? HUES);
 }

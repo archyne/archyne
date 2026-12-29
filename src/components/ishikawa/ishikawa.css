@@ -11,12 +11,12 @@
   overflow: visible;
 }
 
-.ik-bones line {
+.ik-bones :is(line, path) {
   stroke: var(--edge);
   stroke-width: 2;
 }
 
-.ik-bones line.ik-tick {
+.ik-bones .ik-tick {
   stroke-width: 1.25;
 }
 
