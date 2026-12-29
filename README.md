@@ -541,7 +541,9 @@ And any of them can be **in a theme**, there too: Mermaid's own (default, dark,
 neutral, forest, base, redux), so that a diagram looks on the canvas and in every
 export as it does where Mermaid draws it, or **hand-drawn**, in any of them. Both
 are written in the file as Mermaid's `theme` and `look`. With neither, it is in
-Archyne's colours, light or dark as the app is.
+Archyne's colours, light or dark as the app is. **Diagram style**, in the **⋯** menu,
+is the look of every diagram that does not say its own. That is kept with the app,
+not in the files; a share link carries it.
 
 - **Flowcharts** — all 14 vertex shapes and 39 of those said by name
   (`@{ shape: doc }`), all edge stroke/arrow types,

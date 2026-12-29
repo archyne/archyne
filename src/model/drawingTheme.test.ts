@@ -1,5 +1,14 @@
-import { describe, expect, it } from "vitest";
-import { drawingOf, onPaper, themeSaid, THEMES, withSetting } from "./drawingTheme";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  ARCHYNE,
+  drawingOf,
+  lookOf,
+  onPaper,
+  setUsualLook,
+  themeSaid,
+  THEMES,
+} from "./drawingTheme";
+import { withLookSaid, withSetting } from "./writeDrawing";
 import { diagramFont } from "./fonts";
 
 const BODY = "flowchart LR\n  a --> b\n";
@@ -64,6 +73,55 @@ describe("writing it", () => {
     const only = `---\nconfig: { theme: dark }\n---\n${BODY}`;
     expect(withSetting(only, "theme", null)).toBe(BODY);
     expect(hand.match(/config:/g)).toHaveLength(1);
+  });
+});
+
+describe("said in an init directive", () => {
+  const file = `%%{init: {'theme': 'dark', 'themeVariables': {'primaryColor': '#fff'}}}%%\n${BODY}`;
+
+  it("is read, and has the last word over the front matter", () => {
+    expect(themeSaid(file)).toBe("dark");
+    expect(themeSaid(`---\nconfig:\n  theme: forest\n---\n${file}`)).toBe("dark");
+    expect(themeSaid(`%%{init: {"themeVariables": {"a": "b"}}}%%\n${BODY}`)).toBeUndefined();
+  });
+
+  it("is changed and taken away there", () => {
+    expect(withSetting(file, "theme", "forest")).toBe(file.replace("dark", "forest"));
+    expect(withSetting(file, "theme", null)).toBe(file.replace("'theme': 'dark', ", ""));
+    expect(withSetting(`%%{init: {"look": "x", "theme": "dark"}}%%\n`, "theme", null)).toBe(
+      `%%{init: {"look": "x"}}%%\n`,
+    );
+  });
+});
+
+describe("the look of all of a user's diagrams", () => {
+  afterEach(() => setUsualLook({ theme: ARCHYNE, sketch: false }));
+
+  it("is that of a file that says none, its font with it", () => {
+    setUsualLook({ theme: "default", sketch: true });
+    expect(drawingOf(BODY)).toMatchObject({ dark: false, sketch: true });
+    expect(diagramFont(BODY)).toContain("Segoe Print");
+  });
+
+  it("gives way to what the file says, Archyne's own among it", () => {
+    setUsualLook({ theme: "default", sketch: true });
+    expect(lookOf(withSetting(BODY, "theme", "forest"))).toEqual({
+      theme: "forest",
+      sketch: true,
+    });
+    const own = withSetting(withSetting(BODY, "theme", ARCHYNE), "look", "classic");
+    expect(drawingOf(own)).toBeUndefined();
+    expect(diagramFont(own)).toBeUndefined();
+  });
+
+  it("is said in a file handed to somebody else, where it does not say its own", () => {
+    expect(withLookSaid(BODY)).toBe(BODY);
+    setUsualLook({ theme: "neutral", sketch: true });
+    const handed = withLookSaid(BODY);
+    const dark = withLookSaid(withSetting(BODY, "theme", "dark"));
+    setUsualLook({ theme: ARCHYNE, sketch: false });
+    expect(lookOf(handed)).toEqual({ theme: "neutral", sketch: true });
+    expect(lookOf(dark)).toEqual({ theme: "dark", sketch: true });
   });
 });
 

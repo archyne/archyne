@@ -71,7 +71,7 @@ export const THEMES: Record<
   default: {
     dark: false,
     weight: 2,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#ffffff",
       "#1f2240",
       ["#f0f1fe", "#6a6fdc"],
@@ -83,7 +83,7 @@ export const THEMES: Record<
   dark: {
     dark: true,
     weight: 2,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#13141f",
       "#e8e9f7",
       ["#23254a", "#8a8ff5"],
@@ -95,7 +95,7 @@ export const THEMES: Record<
   neutral: {
     dark: false,
     weight: 1,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#ffffff",
       "#000000",
       ["#eeeeee", "#999999"],
@@ -107,7 +107,7 @@ export const THEMES: Record<
   forest: {
     dark: false,
     weight: 1,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#ffffff",
       "#000000",
       ["#cde498", "#13540c"],
@@ -119,7 +119,7 @@ export const THEMES: Record<
   base: {
     dark: false,
     weight: 1,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#ffffff",
       "#333333",
       ["#fff4dd", "#d9cfbc"],
@@ -131,7 +131,7 @@ export const THEMES: Record<
   redux: {
     dark: false,
     weight: 2,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#ffffff",
       "#28253d",
       ["#ffffff", "#28253d"],
@@ -143,7 +143,7 @@ export const THEMES: Record<
   "redux-dark": {
     dark: true,
     weight: 2,
-    colours: theme(
+    colours: /* @__PURE__ */ theme(
       "#1b1b1f",
       "#e0dfdf",
       ["#111113", "#ffffff"],
@@ -154,29 +154,57 @@ export const THEMES: Record<
   },
 };
 
-/** A setting of the diagram's own `config`, as its front matter says it. */
-function said(code: string, key: string): string | undefined {
+/** Mermaid's own way of saying settings before front matter had them. */
+export const DIRECTIVE = /%%\{\s*init(?:ialize)?\s*:[\s\S]*?\}\s*%%/g;
+
+/** A setting of the diagram's own `config`, as its front matter or its `init` says it. */
+export function said(code: string, key: "theme" | "look"): string | undefined {
+  const value = new RegExp(
+    `(?:^[ \\t]+|[{,]\\s*)["']?${key}["']?\\s*:[ \\t]*["']?([\\w-]+)`,
+    "m",
+  );
+  // The directive has the last word, in Mermaid too.
+  for (const [init] of code.includes("%%{") ? code.matchAll(DIRECTIVE) : []) {
+    const found = value.exec(init);
+    if (found) return found[1];
+  }
   const front = frontMatter(code)?.text ?? "";
-  const at = /^config:/m.exec(front);
-  if (!at) return undefined;
-  const config = front
-    .slice(at.index)
-    .replace(
-      /^config:[^\n]*\n(?:[ \t]+[^\n]*\n?)*[\s\S]*/,
-      (m) => /^config:[^\n]*(?:\n[ \t]+[^\n]*)*/.exec(m)![0],
-    );
-  return new RegExp(`(?:^[ \\t]+|[{,]\\s*)["']?${key}["']?:[ \\t]*["']?([\\w-]+)`, "m").exec(
-    config,
-  )?.[1];
+  const config = /^config:[^\n]*(?:\n[ \t]+[^\n]*)*/m.exec(front)?.[0];
+  return config && value.exec(config)?.[1];
 }
 
 export const themeSaid = (code: string) => said(code, "theme");
 
+/** Archyne's own colours: what Mermaid, not knowing the name, draws as its default. */
+export const ARCHYNE = "archyne";
+
+export interface Look {
+  /** One of `THEMES`, or `ARCHYNE`. */
+  theme: string;
+  sketch: boolean;
+}
+
+/** The look of a file that says none. The app sets it to what its user chose. */
+let usual: Look = { theme: ARCHYNE, sketch: false };
+export function setUsualLook(look: Look): void {
+  usual = look;
+}
+
+export const usualLook = (): Look => usual;
+
+export function lookOf(code: string): Look {
+  const theme = themeSaid(code) ?? usual.theme;
+  const look = said(code, "look");
+  return {
+    theme: Object.hasOwn(THEMES, theme) ? theme : ARCHYNE,
+    sketch: look ? look === "handDrawn" : usual.sketch,
+  };
+}
+
 /** How this file's diagram is drawn, or nothing where it is Archyne's own way. */
 export function drawingOf(code: string): Drawing | undefined {
-  const known = Object.hasOwn(THEMES, themeSaid(code) ?? "") ? THEMES[themeSaid(code)!] : null;
-  const sketch = said(code, "look") === "handDrawn";
-  return known || sketch ? { ...known, sketch } : undefined;
+  const { theme, sketch } = lookOf(code);
+  return theme !== ARCHYNE || sketch ? { ...THEMES[theme], sketch } : undefined;
 }
 
 /**
@@ -188,43 +216,14 @@ export function onPaper(drawing: Drawing | undefined): Drawing | undefined {
   return drawing.sketch ? { sketch: true } : undefined;
 }
 
-/** The file with a setting of its `config` put to a value, or taken out for null. */
-export function withSetting(code: string, key: "theme" | "look", value: string | null): string {
-  const eol = code.includes("\r\n") ? "\r\n" : "\n";
-  const front = frontMatter(code);
-  const line = new RegExp(`^[ \\t]+${key}:[^\\n]*\\n`, "m");
-  if (!front)
-    return value ? ["---", "config:", `  ${key}: ${value}`, "---", code].join(eol) : code;
-  let text = front.text;
-  // The settings on one line, as `config: { theme: dark }`.
-  const flow = /^(config:[ \t]*\{)([^\n]*)(\}[ \t]*\r?)$/m.exec(text);
-  if (flow) {
-    const own = new RegExp(
-      `(^|,)[ \\t]*(["']?)${key}\\2[ \\t]*:[ \\t]*["']?[\\w-]+["']?[ \\t]*`,
-    );
-    const rest = flow[2]
-      .replace(own, "")
-      .replace(/^[ \t]*,/, "")
-      .trim();
-    const inside = [value && `${key}: ${value}`, rest].filter(Boolean).join(", ");
-    text = text.replace(flow[0], () => (inside ? `${flow[1]} ${inside} ${flow[3]}` : ""));
-    if (!inside) text = text.replace(/^[ \t]*\r?\n/gm, "");
-  } else if (line.test(text)) {
-    text = text.replace(line, (m) =>
-      value ? `${/^[ \t]+/.exec(m)![0]}${key}: ${value}${eol}` : "",
-    );
-    text = text.replace(/^config:[ \t]*\r?\n(?![ \t])/m, "");
-  } else if (value) {
-    text = /^config:[ \t]*\r?\n/m.test(text)
-      ? text.replace(/^config:[ \t]*\r?\n([ \t]*)/m, (m, pad) => {
-          const lead = pad || "  ";
-          return `${m.slice(0, m.length - pad.length)}${lead}${key}: ${value}${eol}${pad}`;
-        })
-      : `${text}config:${eol}  ${key}: ${value}${eol}`;
-  }
-  const rest = code.slice(front.from + front.text.length);
-  return text.trim()
-    ? code.slice(0, front.from) + text + rest
-    : code.slice(0, front.from).replace(/---[ \t]*\r?\n$/, "") +
-        rest.replace(/^---[ \t]*\r?\n?/, "");
-}
+/** As Mermaid calls them: the names are what the file says. */
+export const LOOK_NAMES: Record<string, string> = {
+  [ARCHYNE]: "Archyne",
+  default: "Mermaid",
+  dark: "Mermaid dark",
+  neutral: "Neutral",
+  forest: "Forest",
+  base: "Base",
+  redux: "Redux",
+  "redux-dark": "Redux dark",
+};

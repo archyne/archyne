@@ -56,7 +56,7 @@ async function openPanel() {
 }
 
 async function switchTo(locale: string) {
-  await page.locator(".menu-popover select").nth(1).selectOption(locale);
+  await page.locator(".menu-popover select").last().selectOption(locale);
   await page.waitForTimeout(1300);
 }
 

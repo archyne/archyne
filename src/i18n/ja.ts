@@ -106,6 +106,8 @@ export const messages: Messages = {
   "toolbar.themeDark": "ダーク",
   "toolbar.themeLight": "ライト",
   "toolbar.themeSystem": "システム",
+  "toolbar.diagramLook": "図のスタイル",
+  "toolbar.diagramsByHand": "図を手描き風にする",
   "toolbar.language": "言語",
 
   "panel.sourceAndInspector": "ソースとインスペクター",
@@ -377,6 +379,7 @@ export const messages: Messages = {
   "heading.move": "ドラッグしてタイトルを移動、ダブルクリックで中央に戻す",
   "insp.theme": "テーマ",
   "insp.handDrawn": "手描き風",
+  "insp.lookMine": "既定 ({name})",
   "insp.font": "フォント",
   "insp.fontDiagram": "図と同じ",
   "insp.fontPlain": "Archyne の標準",

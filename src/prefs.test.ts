@@ -64,6 +64,7 @@ describe("editor type size", () => {
     expect(JSON.parse(localStorage.getItem("graph:prefs") ?? "{}")).toEqual({
       singleKeyShortcuts: false,
       editorFontSize: 18,
+      look: { theme: "archyne", sketch: false },
       metaFolded: true,
     });
   });

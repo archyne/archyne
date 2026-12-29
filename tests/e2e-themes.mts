@@ -7,6 +7,9 @@
  *   - every family can be read in every theme: no word, on the canvas, in the
  *     colour of what it stands on;
  *   - by hand, every box has its border gone over, where it is;
+ *   - the look a user gives all their diagrams is that of every one that says
+ *     none, in the export too, is kept, is written in no file but a shared one,
+ *     and one diagram can do without it;
  *   - the import preview is not drawn in the theme of the open diagram.
  *
  * Run:  npm run dev, then npx tsx tests/e2e-themes.mts
@@ -221,6 +224,99 @@ for (const [name, body] of Object.entries(BODIES)) {
   });
   check(`${name}: its boxes by hand, on their borders`, off.length === 0, off);
 }
+
+/* ---------- the look of them all ---------- */
+
+const mine = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+await mine.grantPermissions(["clipboard-read", "clipboard-write"]);
+await mine.addInitScript("globalThis.__name = (f) => f");
+const first = await mine.newPage();
+const visit = async (page: Page, code: string) => {
+  await page.goto(codeUrl(code));
+  await page.waitForFunction(
+    () => (window as unknown as Partial<Win>).__graphTest?.ready(),
+    undefined,
+    { timeout: 30000 },
+  );
+};
+const field = (page: Page) => page.locator("label", { hasText: /^Theme/ }).locator("select");
+const forAll = async (page: Page, look: string) => {
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("combobox", { name: "Diagram style" }).selectOption({ label: look });
+  await page.keyboard.press("Escape");
+};
+const boxOf = (page: Page) => paint(page, ".react-flow__viewport .shape-fill", "fill");
+const FOREST = "rgb(205, 228, 152)";
+
+await visit(first, BODIES.flowchart);
+const asItWas = await codeOf(first);
+await forAll(first, "Forest");
+await first.waitForSelector(".canvas-wrap[data-drawing]");
+check(
+  "picked in the menu, the diagram on screen takes it, and its file stays",
+  (await boxOf(first)) === FOREST && (await codeOf(first)) === asItWas,
+);
+
+const other = "flowchart LR\n  x[Another] --> y\n";
+const second = await mine.newPage();
+await visit(second, other);
+check(
+  "another diagram that says nothing has it, after a reload too",
+  (await boxOf(second)) === FOREST,
+  await boxOf(second),
+);
+check(
+  "and nothing is written in its file",
+  !/theme/.test(await codeOf(second)),
+  await codeOf(second),
+);
+const exported = await second.evaluate(() =>
+  (
+    window as unknown as {
+      __graphTest: { exportWith(o: object): Promise<string> };
+    }
+  ).__graphTest.exportWith({ format: "svg" }),
+);
+check("its export has it", decodeURIComponent(exported).includes(".sf{fill:#cde498"));
+
+await field(second).selectOption({ label: "Archyne" });
+await second.waitForFunction(() => !document.querySelector(".canvas-wrap[data-drawing]"));
+check(
+  "one diagram can do without it, and says so",
+  /theme: archyne/.test(await codeOf(second)),
+  await codeOf(second),
+);
+const mermaid = await second.evaluate(() =>
+  (
+    window as unknown as {
+      __graphTest: { exportWith(o: object): Promise<string> };
+    }
+  ).__graphTest.exportWith({ format: "svg", source: "mermaid" }),
+);
+check("which Mermaid still draws", /Another/.test(decodeURIComponent(mermaid)));
+await field(second).selectOption("");
+await second.waitForFunction(() => document.querySelector(".canvas-wrap[data-drawing]"));
+check("and it can go back to being as the others", !/theme/.test(await codeOf(second)));
+
+await second.keyboard.press("Control+k");
+await second.keyboard.type("share link");
+await second.keyboard.press("Enter");
+await second.waitForFunction(async () => (await navigator.clipboard.readText()).includes("#"));
+const link = await second.evaluate(() => navigator.clipboard.readText());
+const guest = await context.newPage();
+await guest.goto(codeUrl("flowchart LR\n  a\n").split("?")[0] + "#" + link.split("#")[1]);
+await guest.waitForSelector(".react-flow__viewport .shape-fill");
+await guest.waitForTimeout(600);
+check(
+  "whoever opens a shared one sees it so",
+  (await boxOf(guest)) === FOREST,
+  await boxOf(guest),
+);
+
+await forAll(second, "Archyne");
+await second.waitForFunction(() => !document.querySelector(".canvas-wrap[data-drawing]"));
+check("Archyne's own can be the look of them all again", !/theme/.test(await codeOf(second)));
+await mine.close();
 
 /* ---------- the preview of another file ---------- */
 

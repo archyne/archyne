@@ -107,6 +107,8 @@ export const messages: Messages = {
   "toolbar.themeDark": "Oscuro",
   "toolbar.themeLight": "Claro",
   "toolbar.themeSystem": "Sistema",
+  "toolbar.diagramLook": "Estilo de los diagramas",
+  "toolbar.diagramsByHand": "Diagramas dibujados a mano",
   "toolbar.language": "Idioma",
 
   "panel.sourceAndInspector": "Código e inspector",
@@ -382,6 +384,7 @@ export const messages: Messages = {
   "heading.move": "Arrastra para mover el título, doble clic para devolverlo al centro",
   "insp.theme": "Tema",
   "insp.handDrawn": "Dibujado a mano",
+  "insp.lookMine": "Predeterminado ({name})",
   "insp.font": "Fuente",
   "insp.fontDiagram": "La del diagrama",
   "insp.fontPlain": "La de Archyne",

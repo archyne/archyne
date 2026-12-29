@@ -100,6 +100,9 @@ const ImportDialog = lazy(() =>
 const ExportAllDialog = lazy(() =>
   import("./ExportAllDialog").then((m) => ({ default: m.ExportAllDialog })),
 );
+const LookSetting = lazy(() =>
+  import("./LookSetting").then((m) => ({ default: m.LookSetting })),
+);
 const HistoryDialog = lazy(() =>
   import("../history/HistoryDialog").then((m) => ({ default: m.HistoryDialog })),
 );
@@ -563,6 +566,9 @@ export function Toolbar() {
               <option value="system">{t("toolbar.themeSystem")}</option>
             </select>
           </label>
+          <Suspense fallback={null}>
+            <LookSetting />
+          </Suspense>
           <label className="menu-field">
             {t("toolbar.language")}
             <select

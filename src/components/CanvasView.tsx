@@ -51,6 +51,7 @@ import { useT } from "../i18n";
 import type { EdgeTypes } from "@xyflow/react";
 import { diagramFont } from "../model/fonts";
 import { drawingOf } from "../model/drawingTheme";
+import { usePrefs } from "../prefs";
 import "./drawing.css";
 import { isGroup } from "../model/types";
 import { pasteFrom } from "../clipboard";
@@ -288,7 +289,10 @@ export function CanvasView() {
   useCanvasToolKeys();
   const panning = usePanning();
   const face = useGraphStore((s) => diagramFont(s.code));
-  const drawing = useMemo(() => drawingOf(code), [code]);
+  // The user's own look is read inside, for a file that says none.
+  const usual = usePrefs((s) => s.look);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const drawing = useMemo(() => drawingOf(code), [code, usual]);
   const look = {
     ...(face ? { "--diagram-font": face } : {}),
     ...Object.fromEntries(

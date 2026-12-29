@@ -107,6 +107,8 @@ export const messages: Messages = {
   "toolbar.themeDark": "Dunkel",
   "toolbar.themeLight": "Hell",
   "toolbar.themeSystem": "System",
+  "toolbar.diagramLook": "Diagrammstil",
+  "toolbar.diagramsByHand": "Diagramme handgezeichnet",
   "toolbar.language": "Sprache",
 
   "panel.sourceAndInspector": "Quelltext und Inspektor",
@@ -388,6 +390,7 @@ export const messages: Messages = {
     "Ziehen, um den Titel zu verschieben; Doppelklick setzt ihn wieder in die Mitte",
   "insp.theme": "Design",
   "insp.handDrawn": "Handgezeichnet",
+  "insp.lookMine": "Standard ({name})",
   "insp.font": "Schriftart",
   "insp.fontDiagram": "Wie das Diagramm",
   "insp.fontPlain": "Die von Archyne",
