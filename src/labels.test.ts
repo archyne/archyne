@@ -277,6 +277,70 @@ describe("a label and the name of a container", () => {
   });
 });
 
+describe("two connections side by side", () => {
+  // Ten units apart, and too short for the names to stand one after the other:
+  // a label in the middle of either line leaves no room on the other.
+  const routes = new Map([
+    ["e1", [p(0, 0), p(260, 0)]],
+    ["e2", [p(260, 10), p(0, 10)]],
+  ]);
+  const holdsLine = (box: { y: number; h: number }, y: number) =>
+    box.y <= y && box.y + box.h >= y;
+
+  it("have each their label on their own line", () => {
+    const placed = placeLabels(
+      [edge("e1", "Keeps the order [SQL]"), edge("e2", "Order number [SQL]")],
+      routes,
+      [],
+    );
+    const [one, two] = [placed.get("e1")!, placed.get("e2")!];
+    expect(holdsLine(one.box, 0)).toBe(true);
+    expect(holdsLine(two.box, 10)).toBe(true);
+    // Beside each other across the lines, and neither slid along.
+    expect(one.box.y + one.box.h).toBeLessThan(two.box.y);
+    expect([one.at.x, two.at.x]).toEqual([130, 130]);
+  });
+
+  it("give way to one left far from its line, if they have somewhere to go", () => {
+    // A bank's sign-in, with all of its connections. "Returns true" had nowhere near its
+    // line but where "select" stood, and "select" can go down its own.
+    const drawn: Array<[string, Point[]]> = [
+      ["1: Submits credentials to [JSON/HTTPS]", [p(135, 239), p(135, 183)]],
+      ["2: Validates credentials using", [p(274, 113.5), p(655.31, 113.5)]],
+      [
+        "3: select * from users where username = ? [JDBC]",
+        [p(655.31, 145.5), p(591.66, 145.5), p(591.66, 284), p(528, 284)],
+      ],
+      [
+        "4: Returns user data to [JDBC]",
+        [p(528, 300), p(600.66, 300), p(600.66, 161.5), p(655.31, 161.5)],
+      ],
+      ["5: Returns true if the hashed password matches", [p(655.31, 129.5), p(274, 129.5)]],
+      ["6: Sends back an authentication token to [JSON/HTTPS]", [p(167, 183), p(167, 239)]],
+    ];
+    const boxes = [
+      { x: 44, y: 92, w: 230, h: 91 },
+      { x: 655.31, y: 92, w: 230, h: 91 },
+      { x: 28, y: 239, w: 230, h: 106 },
+      { x: 298, y: 239, w: 230, h: 106 },
+    ];
+    const placed = placeLabels(
+      drawn.map(([text]) => edge(text, text)),
+      new Map(drawn),
+      boxes,
+    );
+    const { box } = placed.get(drawn[4][0])!;
+    expect(Math.max(box.y - 129.5, 129.5 - box.y - box.h)).toBeLessThanOrEqual(24);
+  });
+
+  it("leave alone one that was put where it is by hand", () => {
+    const byHand = edge("e1", "Keeps the order [SQL]");
+    byHand.data = { ...byHand.data!, style: { label: { x: 1, y: 0 } } };
+    const placed = placeLabels([byHand, edge("e2", "Order number [SQL]")], routes, []);
+    expect(placed.get("e1")!.at).toEqual({ x: 131, y: 0 });
+  });
+});
+
 describe("a label and an arrowhead", () => {
   const straight = [p(0, 0), p(400, 0)];
   const half = () => plateSize("hello").h / 2;

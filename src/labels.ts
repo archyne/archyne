@@ -538,6 +538,8 @@ interface Cost {
   onRim: number;
   hidden: number;
   crossed: number;
+  /** Beside its line and not on it. No harm in itself, so it is not ranked. */
+  aside: number;
 }
 
 /** Worst first: the first of these that two placements differ on decides. */
@@ -667,6 +669,7 @@ function costOf(
     onRim: seen(covered(box, obstacles, 0)),
     hidden: on > mine.line.length * SWALLOWS ? on : 0,
     crossed,
+    aside: touchingMine ? 0 : 1,
   };
 }
 
@@ -784,6 +787,96 @@ export function placeLabels(
     const next = place(inTurn(first));
     if (next.adrift.length >= best.adrift.length) break;
     best = next;
+  }
+
+  // Of two connections side by side, the first to choose stands in the middle
+  // of its line and leaves the other no room on its own, though a small step
+  // would do for both. So one that is not as well as it could be asks whoever is
+  // in the way to stand somewhere else, if the two are the better for it.
+  const labels = labelled.filter((e) => best.out.has(e.id) && byId.has(e.id));
+  const boxOf = (e: FlowEdge) => best.out.get(e.id)!.box;
+  const inTheWay = (box: Rect, other: Rect) => seen(covered(box, [other], -BREATHING_ROOM)) > 0;
+  /** The harms worst first, and last of all not standing on the line. */
+  const harms = (edge: FlowEdge, box: Rect, others: Rect[]): number[] => {
+    const mine = byId.get(edge.id)!;
+    const cost = costOf(box, obstacles, words, others, mine, ground, null)!;
+    return [...RANKED.map((h) => cost[h]), cost.aside];
+  };
+  const stands = new Map<string, number[]>();
+  const standing = (edge: FlowEdge) => {
+    let harm = stands.get(edge.id);
+    if (!harm) {
+      harm = harms(edge, boxOf(edge), labels.filter((e) => e !== edge).map(boxOf));
+      stands.set(edge.id, harm);
+    }
+    return harm;
+  };
+  /** Which is worse, by the first harm they differ on. */
+  const against = (a: number[], b: number[]) => {
+    const at = a.findIndex((harm, i) => harm !== b[i]);
+    return at < 0 ? 0 : a[at] - b[at];
+  };
+  const NONE = [...RANKED.map(() => 0), 0];
+
+  /**
+   * Every place a label could have if there were no others, the best first, and
+   * of equals the nearest to the middle: a step aside, before a slide along the
+   * line that brings it onto a corner.
+   */
+  const known = new Map<string, { box: Rect; harm: number[] }[]>();
+  const placesOf = (edge: FlowEdge) => {
+    let places = known.get(edge.id);
+    if (!places) {
+      const { route } = byId.get(edge.id)!;
+      const { w, h } = boxOf(edge);
+      const middle = midpointOf(route);
+      places = choices(route, { w, h })
+        .map((at) => {
+          const box = { x: at.x - w / 2, y: at.y - h / 2, w, h };
+          const far = Math.hypot(at.x - middle.x, at.y - middle.y);
+          return { box, far, harm: harms(edge, box, []) };
+        })
+        .sort((a, b) => against(a.harm, b.harm) || a.far - b.far);
+      known.set(edge.id, places);
+    }
+    return places;
+  };
+
+  // A line passing behind it is no reason to trouble the others.
+  const fine = (harm: number[]) => harm.every((x, i) => x === 0 || RANKED[i] === "crossed");
+  for (const edge of labels) {
+    if (moved(edge)) continue;
+    const now = standing(edge);
+    if (fine(now)) continue;
+    let gain = NONE;
+    let moves: [FlowEdge, Rect][] = [];
+    for (const { box, harm } of placesOf(edge)) {
+      if (against(harm, now) >= 0) break;
+      const there = labels.filter((e) => e !== edge && inTheWay(box, boxOf(e)));
+      if (there.length > 1 || there.some(moved)) continue;
+      let change = harm.map((x, i) => x - now[i]);
+      const [neighbour] = there;
+      let instead: Rect | null = null;
+      if (neighbour) {
+        const rest = labels.filter((e) => e !== edge && e !== neighbour).map(boxOf);
+        const place = placesOf(neighbour).find(
+          (p) => !inTheWay(p.box, box) && !rest.some((r) => inTheWay(p.box, r)),
+        );
+        if (!place) continue;
+        instead = place.box;
+        const before = standing(neighbour);
+        change = change.map((x, i) => x + place.harm[i] - before[i]);
+      }
+      if (against(change, gain) >= 0) continue;
+      gain = change;
+      moves = [[edge, box]];
+      if (instead) moves.push([neighbour, instead]);
+    }
+    if (moves.length > 0) stands.clear();
+    for (const [e, box] of moves) {
+      const at = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+      best.out.set(e.id, { ...best.out.get(e.id)!, at, box });
+    }
   }
   return best.out;
 }

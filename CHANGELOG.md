@@ -57,7 +57,8 @@ CSS class names and internal store shape are _not_ public API.
 - A label stays by its connection. Between two boxes too close for it, it went to the
   nearest clear space, which could be next to another box. Auto-layout now makes the
   room, and with none to be had the label keeps beside its own line. Nor does it
-  cover the name of a group any more.
+  cover the name of a group any more. Two connections side by side have each their
+  label on their own line, where one used to push the other's off.
 - Fitting the drawing in the window leaves room for its title, which could be cut off
   at the top.
 - The steps of a C4 dynamic diagram have their numbers on the canvas and in its
