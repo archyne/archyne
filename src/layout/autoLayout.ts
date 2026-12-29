@@ -1,4 +1,4 @@
-import type { ElkNode } from "elkjs/lib/elk-api";
+import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type ELKType from "elkjs/lib/elk-api";
 import type { AnyNode, DiagramKind, Direction, FlowEdge } from "../model/types";
 import { isGroup } from "../model/types";
@@ -303,6 +303,31 @@ function rankGap(edges: FlowEdge[], direction: string): Record<string, string> {
   return { "elk.layered.spacing.nodeNodeBetweenLayers": String(gap) };
 }
 
+/**
+ * The room there is between two ranks for words to stand in, clear of the line's
+ * own arrowhead and of the boxes: the gap, less what a plate keeps round it.
+ */
+const ROOM_FOR_WORDS = 70 - 12;
+
+/**
+ * The words on a connection, for ELK to open the ranks where they do not fit.
+ *
+ * Told nothing, it leaves the same gap whatever is written on a line. One above
+ * the other, two boxes have the height of a label between them already; side by
+ * side they need its whole length, and a name wider than the gap had nowhere to
+ * be but off its own line, above or below somebody else's box. Asked for only
+ * where it is short, so that every other drawing stays as close as it was.
+ */
+function wordRoom(e: FlowEdge, sideways: boolean): Pick<ElkExtendedEdge, "labels"> {
+  const text = labelTextOf(e);
+  // With cardinalities at its ends the whole gap is made for it: see `rankGap`.
+  if (!text || (sideways && (e.data?.cls?.card1 || e.data?.cls?.card2))) return {};
+  const { w, h } = plateSize(text, Boolean(e.data?.markdown));
+  if ((sideways ? w : h) <= ROOM_FOR_WORDS) return {};
+  const layoutOptions = { "elk.edgeLabels.placement": "CENTER" };
+  return { labels: [{ id: `${e.id}-words`, text, width: w, height: h, layoutOptions }] };
+}
+
 const ELK_DIRECTION: Record<Direction, string> = {
   TD: "DOWN",
   TB: "DOWN",
@@ -444,6 +469,23 @@ export async function autoLayout(
     };
   };
 
+  const parentOf = new Map(nodes.map((n) => [n.id, n.parentId]));
+  const outward = (id: string): Array<string | undefined> => {
+    const out: Array<string | undefined> = [];
+    for (let at = parentOf.get(id); at; at = parentOf.get(at)) out.push(at);
+    return [...out, undefined];
+  };
+  /** Whether the two ends of a connection are ranked side by side. */
+  const sideways = (e: FlowEdge): boolean => {
+    // Laid out a level at a time, a container puts its own boxes in a row.
+    if (nested || style === "bands") {
+      const around = new Set(outward(e.target));
+      if (outward(e.source).find((id) => around.has(id))) return true;
+    }
+    return heading === "RIGHT" || heading === "LEFT";
+  };
+  const ranked = style === "layered" || style === "bands";
+
   const top = childrenOf.get(undefined) ?? [];
   const graph: ElkNode = {
     id: "root",
@@ -457,6 +499,7 @@ export async function autoLayout(
       id: e.id || `e${i}`,
       sources: [e.source],
       targets: [e.target],
+      ...(ranked ? wordRoom(e, sideways(e)) : {}),
     })),
   };
 

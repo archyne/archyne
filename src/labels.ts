@@ -26,7 +26,7 @@
  * neighbour has not been made more readable, it has been made wrong.
  *
  * A crowded diagram has labels with nowhere clean to go at all, so this does
- * not insist: `Cost` ranks the five ways a placement can be wrong and the
+ * not insist: `Cost` ranks the ways a placement can be wrong and the
  * least bad wins when there is no perfect one. Ranked rather than added up,
  * because there is no honest exchange rate between hiding someone else's
  * words and pointing at the wrong line.
@@ -70,6 +70,19 @@ const BREATHING_ROOM = 2;
  * width of the lines being measured.
  */
 const NOTICEABLE = 1;
+
+/**
+ * The blank margin a box has inside its edge, which a label may reach into when
+ * there is nowhere else beside its own line. Less than the padding of any node,
+ * so what it covers there is never words.
+ */
+const RIM = 8;
+
+/** How many times the labels left adrift are let choose before the others. */
+const TURNS = 3;
+
+/** More adrift than this, and there is no room in the drawing to be had by turns. */
+const A_FEW = 12;
 
 /** A measurement, with the part too small to see treated as none. */
 const seen = (amount: number): number => (amount < NOTICEABLE ? 0 : amount);
@@ -180,9 +193,10 @@ const SWALLOWS = 0.5;
  * passing behind a label.
  *
  * Only the *first* stretch is judged. A line that dips under the plate twice
- * has already come out from under it once, which is all a reader needs.
+ * has already come out from under it once, which is all a reader needs. `from`
+ * is where that is: its first point under the plate.
  */
-function lyingAlong(box: Rect, line: Point[]): number {
+function lyingAlong(box: Rect, line: Point[], from: number): number {
   const side = (p: Point): "left" | "right" | "top" | "bottom" | null => {
     if (p.x < box.x) return "left";
     if (p.x > box.x + box.w) return "right";
@@ -191,13 +205,6 @@ function lyingAlong(box: Rect, line: Point[]): number {
     return null;
   };
 
-  let from = -1;
-  for (let i = 0; i < line.length; i++) {
-    if (holds(box, line[i])) {
-      from = i;
-      break;
-    }
-  }
   if (from <= 0) return 0;
   let to = from;
   while (to + 1 < line.length && holds(box, line[to + 1])) to++;
@@ -266,12 +273,16 @@ const grow = (r: Rect, by: number): Rect => ({
   h: r.h + by * 2,
 });
 
-/** How much ground two rectangles cover between them, in square units. */
-function shared(a: Rect, b: Rect): number {
-  return (
-    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
-    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
-  );
+/** How much of these a rectangle covers, each taken in by `inset` first. */
+function covered(box: Rect, others: Rect[], inset: number): number {
+  let sum = 0;
+  for (const o of others) {
+    const w = Math.min(box.x + box.w, o.x + o.w - inset) - Math.max(box.x, o.x + inset);
+    if (w <= 0) continue;
+    const h = Math.min(box.y + box.h, o.y + o.h - inset) - Math.max(box.y, o.y + inset);
+    if (h > 0) sum += w * h;
+  }
+  return sum;
 }
 
 /** The length of each leg of a route, and the total. */
@@ -426,12 +437,7 @@ function alongFrom(line: Point[], reach: number): Point[] {
 }
 
 /**
- * One connection as it is drawn: the line, its two ends, and what it covers.
- *
- * The bounds are the reason this is worth building once. Deciding a label's
- * place asks, of every candidate, whether it lands on somebody else's line —
- * and on a big drawing almost every answer is "that line is nowhere near
- * here", which a rectangle settles in four comparisons instead of hundreds.
+ * One connection as it is drawn: the line, and its two ends.
  */
 export interface Drawn {
   id: string;
@@ -439,21 +445,8 @@ export interface Drawn {
   line: Point[];
   /** The stretch at each end that the marker occupies. */
   heads: Point[];
-  bounds: Rect;
-}
-
-function boundsOf(points: Point[]): Rect {
-  let x1 = Infinity;
-  let y1 = Infinity;
-  let x2 = -Infinity;
-  let y2 = -Infinity;
-  for (const p of points) {
-    x1 = Math.min(x1, p.x);
-    y1 = Math.min(y1, p.y);
-    x2 = Math.max(x2, p.x);
-    y2 = Math.max(y2, p.y);
-  }
-  return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  /** The corners it was drawn through, few enough to measure from. */
+  route: Point[];
 }
 
 /**
@@ -475,7 +468,7 @@ export function drawnLines(routes: Map<string, Point[]>): Drawn[] {
       ...alongFrom(line, HEAD_REACH),
       ...alongFrom([...line].reverse(), HEAD_REACH),
     ];
-    out.push({ id, line, heads, bounds: boundsOf(line) });
+    out.push({ id, line, heads, route });
   }
   return out;
 }
@@ -483,7 +476,7 @@ export function drawnLines(routes: Map<string, Point[]>): Drawn[] {
 /**
  * What is wrong with a placement, in the order it matters.
  *
- * Five separate harms, and they are not worth trading off against each other
+ * Separate harms, and they are not worth trading off against each other
  * with weights nobody could defend, so they are compared in order and a
  * placement is better than another only if it is better at the first thing
  * they differ on:
@@ -510,6 +503,12 @@ export function drawnLines(routes: Map<string, Point[]>): Drawn[] {
  *     `lyingAlong` is what tells the two apart.
  *   - **`onNode`** — over a box, hiding someone else's words.
  *   - **`onLabel`** — over another label, hiding its words.
+ *   - **`adrift`** — further from its own connection than the lifts take it. A
+ *     name standing in clear space halfway to another box covers nothing, and
+ *     cannot be read: there is no telling what it names. Below hiding words,
+ *     and above everything that only looks crowded.
+ *   - **`onRim`** — over the blank margin of a box. Two boxes closer together
+ *     than the name between them is long leave it that or nothing.
  *   - **`hidden`** — lying along its own connection, hiding the line. Near
  *     the bottom because a label is *meant* to interrupt the line it names; it
  *     only counts once the plate covers most of the connection, and it is
@@ -534,13 +533,94 @@ interface Cost {
   onStranger: number;
   onNode: number;
   onLabel: number;
+  adrift: number;
+  onRim: number;
   hidden: number;
   crossed: number;
 }
 
-/** Do two rectangles touch at all? The cheap test before the dear one. */
-function near(a: Rect, b: Rect): boolean {
-  return a.x <= b.x + b.w && b.x <= a.x + a.w && a.y <= b.y + b.h && b.y <= a.y + a.h;
+/** Worst first: the first of these that two placements differ on decides. */
+const RANKED = [
+  "onHead",
+  "onStranger",
+  "onNode",
+  "onLabel",
+  "adrift",
+  "onRim",
+  "hidden",
+  "crossed",
+] as const satisfies ReadonlyArray<keyof Cost>;
+
+/** How far a plate is from a line: nothing when it touches it. */
+function gapTo(box: Rect, line: Point[]): number {
+  let least = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    // A run along an axis is measured whole, and a slanted one a step at a time.
+    if (a.x === b.x || a.y === b.y) {
+      const dx = Math.max(box.x - Math.max(a.x, b.x), 0, Math.min(a.x, b.x) - box.x - box.w);
+      const dy = Math.max(box.y - Math.max(a.y, b.y), 0, Math.min(a.y, b.y) - box.y - box.h);
+      least = Math.min(least, Math.hypot(dx, dy));
+      continue;
+    }
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / CLEAR_OF_LINE));
+    for (let s = 0; s <= steps; s++) {
+      const x = a.x + ((b.x - a.x) * s) / steps;
+      const y = a.y + ((b.y - a.y) * s) / steps;
+      const dx = Math.max(box.x - x, 0, x - box.x - box.w);
+      const dy = Math.max(box.y - y, 0, y - box.y - box.h);
+      least = Math.min(least, Math.hypot(dx, dy));
+    }
+  }
+  return least;
+}
+
+/** The side of a square of `Ground`: about the size of a label. */
+const SQUARE = 64;
+
+interface Mark {
+  of: Drawn;
+  p: Point;
+  /** Which point of the line it is; below nothing for one of a head. */
+  at: number;
+}
+
+/**
+ * Which connections pass through where. A label is asked about at hundreds of
+ * places, and at each of them only the few lines with a point close by have
+ * anything to say; going through all of them every time made a crowded drawing
+ * of two hundred connections stand still for seconds.
+ */
+class Ground {
+  private squares = new Map<string, Mark[]>();
+  constructor(lines: Drawn[]) {
+    for (const of of lines) {
+      of.line.forEach((p, at) => this.put({ of, p, at }));
+      for (const p of of.heads) this.put({ of, p, at: -1 });
+    }
+  }
+  private put(mark: Mark): void {
+    const key = `${Math.floor(mark.p.x / SQUARE)},${Math.floor(mark.p.y / SQUARE)}`;
+    const here = this.squares.get(key);
+    if (here) here.push(mark);
+    else this.squares.set(key, [mark]);
+  }
+  /**
+   * The connections that pass under this plate, with the first of their points
+   * that does, and how many have a head by it.
+   */
+  under(box: Rect): { lines: Map<Drawn, number>; heads: number } {
+    const lines = new Map<Drawn, number>();
+    const heads = new Set<Drawn>();
+    const clear = grow(box, HEAD_CLEARANCE);
+    for (let x = Math.floor(clear.x / SQUARE); x * SQUARE <= clear.x + clear.w; x++)
+      for (let y = Math.floor(clear.y / SQUARE); y * SQUARE <= clear.y + clear.h; y++)
+        for (const { of, p, at } of this.squares.get(`${x},${y}`) ?? [])
+          if (at < 0) {
+            if (holds(clear, p)) heads.add(of);
+          } else if (holds(box, p)) lines.set(of, Math.min(at, lines.get(of) ?? at));
+    return { lines, heads: heads.size };
+  }
 }
 
 function costOf(
@@ -548,59 +628,53 @@ function costOf(
   obstacles: Rect[],
   taken: Rect[],
   mine: Drawn,
-  lines: Drawn[],
-): Cost {
+  ground: Ground,
+  best: Cost | null,
+): Cost | null {
+  const { lines, heads: onHead } = ground.under(box);
+  // A place already worse than the best one is not looked at any further, which
+  // in a crowded drawing is most of them.
+  if (best && onHead > best.onHead) return null;
   // A plate that has left its own connection cannot afford even a crossing:
   // there is nothing else nearby for the reader to attach it to.
-  const touchingMine = mine.line.some((p) => holds(box, p));
-  let onHead = 0;
+  const touchingMine = lines.has(mine);
   let onStranger = 0;
   let crossed = 0;
-  const clear = grow(box, HEAD_CLEARANCE);
-  for (const other of lines) {
-    if (!near(clear, other.bounds)) continue;
-    if (other.heads.some((p) => holds(clear, p))) onHead++;
-    if (other.id === mine.id) continue;
-    const along = seen(lyingAlong(box, other.line));
-    if (along > 0) {
-      onStranger += along;
-    } else if (other.line.some((p) => holds(box, p))) {
-      if (touchingMine) crossed++;
-      else onStranger += NOTICEABLE;
-    }
+  for (const [other, from] of lines) {
+    if (other === mine) continue;
+    const along = seen(lyingAlong(box, other.line, from));
+    if (along > 0) onStranger += along;
+    else if (touchingMine) crossed++;
+    else onStranger += NOTICEABLE;
   }
+  if (best && onHead === best.onHead && onStranger > best.onStranger) return null;
+  const tied = !!best && onHead === best.onHead && onStranger === best.onStranger;
+  const onNode = seen(covered(box, obstacles, RIM));
+  if (tied && onNode > best.onNode) return null;
+  const onLabel = seen(covered(box, taken, -BREATHING_ROOM));
+  if (tied && onNode === best.onNode && onLabel > best.onLabel) return null;
+
   const on = mine.line.filter((p) => holds(box, p)).length;
+  const reach = CLEAR_OF_LINE * LIFTS[LIFTS.length - 1];
   return {
     onHead,
     onStranger,
-    onNode: seen(obstacles.reduce((sum, o) => sum + shared(box, o), 0)),
-    onLabel: seen(taken.reduce((sum, o) => sum + shared(grow(box, BREATHING_ROOM), o), 0)),
+    onNode,
+    onLabel,
+    adrift: touchingMine ? 0 : seen(gapTo(box, mine.route) - reach),
+    onRim: seen(covered(box, obstacles, 0)),
     hidden: on > mine.line.length * SWALLOWS ? on : 0,
     crossed,
   };
 }
 
 /** Nothing wrong with it at all: the search can stop here. */
-const perfect = (c: Cost): boolean =>
-  c.onHead === 0 &&
-  c.onStranger === 0 &&
-  c.onNode === 0 &&
-  c.onLabel === 0 &&
-  c.hidden === 0 &&
-  c.crossed === 0;
+const perfect = (c: Cost): boolean => RANKED.every((harm) => c[harm] === 0);
 
-const better = (a: Cost, b: Cost): boolean =>
-  a.onHead !== b.onHead
-    ? a.onHead < b.onHead
-    : a.onStranger !== b.onStranger
-      ? a.onStranger < b.onStranger
-      : a.onNode !== b.onNode
-        ? a.onNode < b.onNode
-        : a.onLabel !== b.onLabel
-          ? a.onLabel < b.onLabel
-          : a.hidden !== b.hidden
-            ? a.hidden < b.hidden
-            : a.crossed < b.crossed;
+const better = (a: Cost, b: Cost): boolean => {
+  const harm = RANKED.find((h) => a[h] !== b[h]);
+  return harm !== undefined && a[harm] < b[harm];
+};
 
 /** One connection's label: the text, and where it ended up. */
 export interface Placed {
@@ -623,12 +697,11 @@ export function placeLabels(
   routes: Map<string, Point[]>,
   obstacles: Rect[],
 ): Map<string, Placed> {
-  const out = new Map<string, Placed>();
-  const taken: Rect[] = [];
   // Every connection as drawn, worked out once: what a label has to keep off
   // is not only the line it names but all of them, and their ends most of all.
   const lines = drawnLines(routes);
   const byId = new Map(lines.map((l) => [l.id, l]));
+  const ground = new Ground(lines);
 
   // Hand-placed labels first, whatever order they come in: they cannot move,
   // so every label that can must be free to avoid all of them.
@@ -637,53 +710,78 @@ export function placeLabels(
     const off = e.data?.style?.label;
     return off && (off.x !== 0 || off.y !== 0) ? off : null;
   };
-  const order = [...labelled].sort((a, b) => Number(!!moved(b)) - Number(!!moved(a)));
+  const inTurn = (first: Set<string>) => {
+    const turn = (e: FlowEdge) => (moved(e) ? 0 : first.has(e.id) ? 1 : 2);
+    return [...labelled].sort((a, b) => turn(a) - turn(b));
+  };
 
-  for (const edge of order) {
-    const route = routes.get(edge.id);
-    const text = labelTextOf(edge);
-    const markdown = Boolean(edge.data?.markdown);
-    if (!route || route.length < 2) continue;
+  const place = (order: FlowEdge[]) => {
+    const out = new Map<string, Placed>();
+    const taken: Rect[] = [];
+    const adrift: string[] = [];
+    for (const edge of order) {
+      const route = routes.get(edge.id);
+      const text = labelTextOf(edge);
+      const markdown = Boolean(edge.data?.markdown);
+      if (!route || route.length < 2) continue;
 
-    const off = moved(edge);
-    if (off) {
-      const anchor = midpointOf(route);
-      const at = { x: anchor.x + off.x, y: anchor.y + off.y };
-      const box = plateBox(text, at, markdown);
-      out.set(edge.id, { text, at, box, markdown });
-      taken.push(box);
-      continue;
-    }
-
-    const size = plateSize(text, markdown);
-    // The line as drawn, so a plate is judged against the shape a reader sees.
-    const mine = byId.get(edge.id);
-    if (!mine) continue;
-    // The first candidate that is wrong in no way at all wins, and since the
-    // candidates come out best-first that is also the smallest move. Failing
-    // that — a crowded diagram has labels with nowhere clean to go — the least
-    // bad one wins, which is what stops a hopeless case from falling back on
-    // the very placement the search set out to avoid.
-    let placed: { at: Point; box: Rect } | null = null;
-    let cost: Cost | null = null;
-    for (const at of choices(route, size)) {
-      const box = { ...size, x: at.x - size.w / 2, y: at.y - size.h / 2 };
-      const now = costOf(box, obstacles, taken, mine, lines);
-      if (perfect(now)) {
-        placed = { at, box };
-        break;
+      const off = moved(edge);
+      if (off) {
+        const anchor = midpointOf(route);
+        const at = { x: anchor.x + off.x, y: anchor.y + off.y };
+        const box = plateBox(text, at, markdown);
+        out.set(edge.id, { text, at, box, markdown });
+        taken.push(box);
+        continue;
       }
-      if (!cost || better(now, cost)) {
-        placed = { at, box };
-        cost = now;
-      }
-    }
 
-    out.set(edge.id, { text, at: placed!.at, box: placed!.box, markdown });
-    taken.push(placed!.box);
+      const size = plateSize(text, markdown);
+      // The line as drawn, so a plate is judged against the shape a reader sees.
+      const mine = byId.get(edge.id);
+      if (!mine) continue;
+      // The first candidate that is wrong in no way at all wins, and since the
+      // candidates come out best-first that is also the smallest move. Failing
+      // that — a crowded diagram has labels with nowhere clean to go — the least
+      // bad one wins, which is what stops a hopeless case from falling back on
+      // the very placement the search set out to avoid.
+      let placed: { at: Point; box: Rect } | null = null;
+      let cost: Cost | null = null;
+      let perfectly = false;
+      for (const at of choices(route, size)) {
+        const box = { ...size, x: at.x - size.w / 2, y: at.y - size.h / 2 };
+        const now = costOf(box, obstacles, taken, mine, ground, cost);
+        if (!now) continue;
+        if (perfect(now)) {
+          perfectly = true;
+          placed = { at, box };
+          break;
+        }
+        if (!cost || better(now, cost)) {
+          placed = { at, box };
+          cost = now;
+        }
+      }
+
+      out.set(edge.id, { text, at: placed!.at, box: placed!.box, markdown });
+      taken.push(placed!.box);
+      if (cost?.adrift && !perfectly) adrift.push(edge.id);
+    }
+    return { out, adrift };
+  };
+
+  // Each takes the best of what the ones before it left. One that was left
+  // nothing near its own line chooses again before the rest, who mostly have
+  // somewhere else to go; and it is kept only if fewer are adrift for it.
+  let best = place(inTurn(new Set()));
+  const first = new Set<string>();
+  for (let again = 0; again < TURNS && best.adrift.length > 0; again++) {
+    if (best.adrift.length > A_FEW) break;
+    best.adrift.forEach((id) => first.add(id));
+    const next = place(inTurn(first));
+    if (next.adrift.length >= best.adrift.length) break;
+    best = next;
   }
-
-  return out;
+  return best.out;
 }
 
 let cached: {

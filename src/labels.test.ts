@@ -150,6 +150,21 @@ describe("placing labels", () => {
     expect(Math.abs(placed.at.y)).toBeGreaterThanOrEqual(placed.box.h / 2);
   });
 
+  it("stays beside its line where two boxes are closer than it is long", () => {
+    // Forty units between them, and a name of about eighty: clear of both boxes
+    // there is only empty canvas, where nobody could tell what it names.
+    const route = [p(100, 30), p(140, 30)];
+    const boxes = [
+      { x: 0, y: 0, w: 100, h: 60 },
+      { x: 140, y: 0, w: 100, h: 60 },
+    ];
+    const wide = edge("e", "Hands over");
+    const at = placeLabels([wide], new Map([["e", route]]), boxes).get("e")!;
+    const gap = Math.max(at.box.y - 30, 30 - at.box.y - at.box.h);
+    expect(gap).toBeGreaterThan(0);
+    expect(gap).toBeLessThanOrEqual(24);
+  });
+
   it("stays on a connection long enough to show either side of it", () => {
     const out = placeLabels([edge("e1", "ok")], new Map([["e1", straight]]), []);
     expect(out.get("e1")!.at).toEqual({ x: 200, y: 0 });
