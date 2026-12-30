@@ -1,11 +1,4 @@
-import { useEffect } from "react";
-import {
-  BaseEdge,
-  useInternalNode,
-  useUpdateNodeInternals,
-  type EdgeProps,
-  type NodeProps,
-} from "@xyflow/react";
+import { BaseEdge, useInternalNode, type EdgeProps, type NodeProps } from "@xyflow/react";
 import type { FlowEdge, MindmapNode } from "../../model/types";
 import { Label } from "../Label";
 import { SideHandles } from "../SideHandles";
@@ -21,6 +14,7 @@ import {
 import { ByHand } from "../ByHand";
 import { useHandLine } from "../useHand";
 import "./mindmap.css";
+import { useRemeasure } from "../useRemeasure";
 
 /**
  * A mindmap idea on the canvas: an adapter over `render/mindmap.ts`, which
@@ -38,8 +32,7 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
   // This view arrives after the node did (it is loaded on demand), and the
   // node's size never changes when it does, so React Flow would not look for
   // the handles again — and links with no handles to attach to are not drawn.
-  const updateInternals = useUpdateNodeInternals();
-  useEffect(() => updateInternals(id), [id, updateInternals]);
+  useRemeasure(id);
   const font = mindmapFont(data.depth);
   const colour = branchColours(data.branch, theme, data.own);
   return (

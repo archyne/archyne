@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { type NodeProps } from "@xyflow/react";
 import type { UcActorNode, UcCaseNode } from "../../model/types";
 import { readableLabel, styleProps } from "../../model/nodeStyle";
 import { useGraphStore } from "../../store";
@@ -8,6 +7,7 @@ import { useRename } from "../useRename";
 import { UC, actorFigure } from "../../render/usecase";
 import { ByHand } from "../ByHand";
 import "./usecase.css";
+import { useRemeasure } from "../useRemeasure";
 
 /*
  * A use case diagram's actor and use case on the canvas: adapters over
@@ -22,8 +22,7 @@ import "./usecase.css";
  * no relationship would be drawn. It is told (see the sankey's bars).
  */
 function useHandlesFound(id: string) {
-  const update = useUpdateNodeInternals();
-  useEffect(() => update(id), [id, update]);
+  useRemeasure(id);
 }
 
 function useColours(data: { styles?: string[]; classes?: string[] }) {

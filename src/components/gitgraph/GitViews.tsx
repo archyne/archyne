@@ -1,10 +1,8 @@
-import { useEffect } from "react";
 import {
   BaseEdge,
   Handle,
   Position,
   useInternalNode,
-  useUpdateNodeInternals,
   type EdgeProps,
   type NodeProps,
 } from "@xyflow/react";
@@ -24,6 +22,7 @@ import {
 } from "../../render/gitgraph";
 import { useHandLine } from "../useHand";
 import "./gitCanvas.css";
+import { useRemeasure } from "../useRemeasure";
 
 /**
  * A git graph on the canvas: adapters over `render/gitgraph.ts`, which the
@@ -59,8 +58,7 @@ function PartView({ part }: { part: Part }) {
  * told (see the sankey's bars).
  */
 function useCentreHandle(id: string) {
-  const update = useUpdateNodeInternals();
-  useEffect(() => update(id), [id, update]);
+  useRemeasure(id);
   return (
     <Handle
       type="source"

@@ -25,6 +25,12 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Fixed
+
+- Mind maps, git graphs, event models, Wardley maps, and Sankey, use case and Venn
+  diagrams kept the page at full work with nobody touching it: they were measured and
+  drawn again without end, and everything done on them was slow.
+
 ## [2.6.0] — 2026-12-30
 
 ### Added

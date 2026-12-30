@@ -30,6 +30,7 @@ type Win = {
     store: {
       getState(): {
         code: string;
+        edges: unknown[];
         applyCode(code: string, opts?: { record?: boolean }): Promise<void>;
         requestFit(): void;
       };
@@ -274,6 +275,18 @@ const hand = await open("flowchart LR\n  a\n");
 for (const [name, body] of Object.entries(BODIES)) {
   if (PLAIN.includes(name)) continue;
   await apply(hand, `---\nconfig:\n  look: handDrawn\n---\n${body}`);
+  // The first time a family is opened its links come a moment after its nodes.
+  await hand
+    .waitForFunction(
+      () => {
+        const app = (window as unknown as Win).__graphTest;
+        const links = app.store.getState().edges.length;
+        return document.querySelectorAll(".react-flow__edge path").length >= links;
+      },
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => {});
   const off = await hand.evaluate(() => {
     const frames = [...document.querySelectorAll(".hand-frame")];
     // The families drawn as a picture have its lines gone over instead.

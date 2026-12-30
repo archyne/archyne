@@ -1,10 +1,8 @@
-import { useEffect } from "react";
 import {
   BaseEdge,
   Handle,
   Position,
   useInternalNode,
-  useUpdateNodeInternals,
   type EdgeProps,
   type NodeProps,
 } from "@xyflow/react";
@@ -22,6 +20,7 @@ import { ByHand } from "../ByHand";
 import { useHandLine } from "../useHand";
 import { HandFrame } from "../HandFrame";
 import "./eventmodeling.css";
+import { useRemeasure } from "../useRemeasure";
 
 /**
  * An event model on the canvas: adapters over `render/eventmodeling.ts`,
@@ -69,8 +68,7 @@ export function EmFrameView({ id, data, selected }: NodeProps<EmFrameNode>) {
   // The box is the layout's, so it does not change size when this view
   // replaces the empty slot, and React Flow would never find the handles:
   // it is told (see the sankey's bars).
-  const update = useUpdateNodeInternals();
-  useEffect(() => update(id), [id, update]);
+  useRemeasure(id);
   const c = EM_COLOURS[data.entity];
   return (
     <div

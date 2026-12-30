@@ -1,9 +1,7 @@
-import { useEffect } from "react";
 import {
   Handle,
   Position,
   useInternalNode,
-  useUpdateNodeInternals,
   type EdgeProps,
   type NodeProps,
 } from "@xyflow/react";
@@ -21,6 +19,7 @@ import {
   valueText,
 } from "../../render/sankey";
 import "./sankeyCanvas.css";
+import { useRemeasure } from "../useRemeasure";
 
 /**
  * A sankey diagram on the canvas: adapters over `render/sankey.ts`, which
@@ -36,8 +35,7 @@ export function SankeyNodeView({ id, data, selected }: NodeProps<SankeyNodeNode>
   // view arrives in place of the empty slot — and React Flow, which looks for
   // handles when a node is measured, would never see them: no flow could be
   // drawn. It is told.
-  const updateInternals = useUpdateNodeInternals();
-  useEffect(() => updateInternals(id), [id, data.h, updateInternals]);
+  useRemeasure(id, data.h);
   return (
     <div
       // Not draggable (its place is its flows'), so `nopan` keeps the

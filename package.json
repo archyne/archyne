@@ -86,6 +86,7 @@
     "test:e2e:panel": "tsx tests/e2e-panel.mts",
     "test:e2e:share": "tsx tests/e2e-share.mts",
     "test:e2e:history": "tsx tests/e2e-history.mts",
+    "test:e2e:idle": "tsx tests/e2e-idle.mts",
     "test:e2e:themes": "tsx tests/e2e-themes.mts",
     "test:e2e:part-colours": "tsx tests/e2e-part-colours.mts",
     "test:e2e:projects": "tsx tests/e2e-projects.mts",
