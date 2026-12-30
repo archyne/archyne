@@ -394,6 +394,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: A canvas nobody touches does nothing
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:idle
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Side panel and editor
         if: matrix.shard == 'rest'
         run: npm run test:e2e:panel

@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { Handle, Position, useUpdateNodeInternals, type NodeProps } from "@xyflow/react";
+import { Handle, Position, type NodeProps } from "@xyflow/react";
 import type { VnAreaNode, VnPictureNode } from "../../model/types";
 import { useRename } from "../useRename";
 import { useCanvasTheme } from "../useDrawing";
@@ -7,6 +6,7 @@ import { themeOf } from "../../render/paint";
 import { VN, vnColour } from "../../render/venn";
 import { HandFrame } from "../HandFrame";
 import "./venn.css";
+import { useRemeasure } from "../useRemeasure";
 
 /**
  * A Venn diagram on the canvas: each set a circle in its colour, its name
@@ -61,8 +61,7 @@ export function VnAreaView({ id, type, data, selected }: NodeProps<VnAreaNode>) 
   const colour = data.colour || vnColour(data.hue, theme);
   // A set's box is the layout's: React Flow is told where its handle is
   // (see the sankey's bars), so a drag from it to another set can start.
-  const update = useUpdateNodeInternals();
-  useEffect(() => update(id), [id, update]);
+  useRemeasure(id);
   return (
     <div
       className={`vnc-${set ? "set" : "union"} nopan${selected ? " selected" : ""}`}

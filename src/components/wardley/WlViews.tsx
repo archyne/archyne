@@ -1,10 +1,8 @@
-import { useEffect } from "react";
 import {
   BaseEdge,
   Handle,
   Position,
   useInternalNode,
-  useUpdateNodeInternals,
   type EdgeProps,
   type NodeProps,
 } from "@xyflow/react";
@@ -15,6 +13,7 @@ import { WL, acceleratorPath, between, wlColours } from "../../render/wardley";
 import { ByHand } from "../ByHand";
 import { useHandLine } from "../useHand";
 import "./wardley.css";
+import { useRemeasure } from "../useRemeasure";
 
 /**
  * A Wardley map on the canvas: adapters over `render/wardley.ts`, which the
@@ -193,8 +192,7 @@ export function WlMapView({ id, data, width, height }: NodeProps<WlMapNode>) {
 export function WlNodeView({ id, data, selected, width, height }: NodeProps<WlNodeNode>) {
   const rename = useRename(id, data.label);
   // The box is the layout's; React Flow is told where the handle is (see the sankey's bars).
-  const update = useUpdateNodeInternals();
-  useEffect(() => update(id), [id, update]);
+  useRemeasure(id);
   const w = Number(width ?? 16);
   const h = Number(height ?? 16);
   const anchor = data.role === "anchor";
