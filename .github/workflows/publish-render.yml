@@ -35,6 +35,12 @@ on:
 permissions:
   contents: read
 
+env:
+  # onnxruntime-node, which comes with transformers.js and is not used here,
+  # downloads CUDA libraries as it is installed on Linux: a server that did
+  # not answer failed the whole job.
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
   publish:
     name: Build and publish
