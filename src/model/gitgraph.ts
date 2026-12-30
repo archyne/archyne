@@ -236,6 +236,8 @@ export interface GitWalk {
   commits: GitCommit[];
   /** A branch's `order:`, where it was given one. */
   order: Map<string, number>;
+  /** The branch the last step leaves off on. */
+  current: string;
 }
 
 /**
@@ -290,6 +292,9 @@ export function simulate(lines: GitLine[]): GitWalk {
         const rank = Number(attr(step, "order"));
         if (attr(step, "order") !== "" && Number.isFinite(rank)) order.set(step.branch, rank);
         at.set(index, { branch: here });
+        // Made and switched to, as Mermaid does: a `checkout` after it is
+        // often written, and says nothing new.
+        current = step.branch;
         break;
       }
       case "checkout": {
@@ -349,7 +354,7 @@ export function simulate(lines: GitLine[]): GitWalk {
       }
     }
   }
-  return { at, branches: [...heads.keys()], ids, commits, order };
+  return { at, branches: [...heads.keys()], ids, commits, order, current };
 }
 
 /** A branch name not yet used: `feature`, `feature-2`, … */

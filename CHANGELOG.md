@@ -85,6 +85,9 @@ CSS class names and internal store shape are _not_ public API.
   exports, as in Mermaid.
 - In the import preview, another page of a file is read as what it is, no longer as
   the kind of diagram of the page before it.
+- In a git graph, the commits after a `branch` go on that branch, as in Mermaid, with no
+  `checkout` needed: they were drawn on the one before it. Ten branches or more are in
+  the order they were made.
 - A journey with settings above it, a theme for one, can be edited on the canvas: its
   settings were taken for tasks. Tasks before any section have the first one's colour,
   as in Mermaid.
