@@ -22,6 +22,7 @@ env:
 jobs:
   verify:
     name: Lint, typecheck, test, build
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -119,6 +120,7 @@ jobs:
   # suites measure text — and runs its own share of the suites.
   e2e:
     name: Browser end-to-end (${{ matrix.shard }})
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -152,8 +154,9 @@ jobs:
       - name: Install fonts for the non-Latin export check
         run: |
           fonts="fonts-noto-core fonts-noto-cjk"
-          sudo apt-get install -y --no-install-recommends $fonts \
-            || { sudo apt-get update && sudo apt-get install -y --no-install-recommends $fonts; }
+          # A mirror that says nothing once held this step for 48 minutes.
+          fetch() { sudo timeout -k 10 120 apt-get install -y --no-install-recommends $fonts; }
+          fetch || { sudo dpkg --configure -a; sudo timeout -k 10 120 apt-get update; fetch; }
 
       - name: Start dev server
         run: |
@@ -754,6 +757,7 @@ jobs:
   # users are on; electron-builder is Windows-first today.
   windows:
     name: Build on Windows
+    timeout-minutes: 25
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
