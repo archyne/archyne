@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-12-30
+
 ### Added
 
 - **The next node on the fly.** Let a new line go over the empty canvas and a
