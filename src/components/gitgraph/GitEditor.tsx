@@ -49,7 +49,7 @@ export function GitEditor() {
   const colour = (branch: string) =>
     branchColours(Math.max(0, walk.branches.indexOf(branch)), theme).line;
   const refused = [...walk.at.values()].filter((s) => s.problem && !s.warning).length;
-  const end = found.length ? (walk.at.get(found.at(-1)!.index)?.branch ?? "main") : "main";
+  const end = walk.current;
   const last = found.at(-1)?.index ?? lines.length - 1;
   const say = (p: GitProblem) => t(p.key, "branch" in p ? { branch: p.branch } : { id: p.id });
 

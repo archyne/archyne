@@ -47,13 +47,12 @@ export function branchLabelWidth(name: string): number {
   return Math.ceil(textMetrics().measure(name || " ", GT_FONTS.branch).width) + 20;
 }
 
-/** The lanes, in Mermaid's order: an `order:` where given, else as made, `main` first. */
+/** The lanes, in Mermaid's order: by `order:`, which is 0 where none is given, then as made. */
 function lanes(branches: string[], order: Map<string, number>): string[] {
   return branches
     .map((name, i) => ({
       name,
-      // Mermaid's own reckoning, decimal string and all: 0.1, 0.2, … 0.10.
-      rank: order.get(name) ?? (i === 0 ? 0 : parseFloat(`0.${i}`)),
+      rank: order.get(name) ?? 0,
       i,
     }))
     .sort((a, b) => a.rank - b.rank || a.i - b.i)
@@ -273,18 +272,10 @@ export interface GitEdit {
   line: number;
 }
 
-/** The branch a step happens on, from the walk; `main` before anything. */
+/** The branch a step happens on, from the walk, or with none the last one leaves off on. */
 function branchAt(lines: GitLine[], line: number | null): string {
-  if (line === null) {
-    const all = steps(lines);
-    let current = "main";
-    const walk = simulate(lines);
-    for (const { index, step } of all) {
-      if (step.op === "checkout" && !walk.at.get(index)?.problem) current = step.branch;
-    }
-    return current;
-  }
-  return simulate(lines).at.get(line)?.branch ?? "main";
+  const walk = simulate(lines);
+  return line === null ? walk.current : (walk.at.get(line)?.branch ?? "main");
 }
 
 /** The last step's line, or the header's when there are none. */
@@ -368,7 +359,7 @@ export function cherryPickAfter(
 
 /**
  * The commit on `line` moved past the step before or after it. Past a
- * `checkout`, that puts it on the other branch — which is how a commit is
+ * `branch` or a `checkout`, that puts it on the other branch — which is how a commit is
  * moved from one lane to another.
  */
 export function moveCommit(code: string, line: number, delta: -1 | 1): GitEdit | null {
