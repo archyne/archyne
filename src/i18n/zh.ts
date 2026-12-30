@@ -413,6 +413,7 @@ export const messages: Messages = {
   "insp.lineThick": "粗线",
   "insp.lineInvisible": "不可见",
   "insp.lineColour": "颜色",
+  "insp.colourOf": "{name}的颜色",
   "insp.lineWidth": "宽度",
   "insp.animation": "动画",
   "insp.animationNone": "无",
@@ -1164,6 +1165,7 @@ export const messages: Messages = {
   "mm.iconHint":
     "Mermaid 写法的 Font Awesome 或 Material Design 图标：fa fa-book、mdi mdi-skull",
   "mm.classes": "CSS 类",
+  "mm.branchColour": "分支颜色",
   "mm.addChild": "添加子项",
   "mm.addSibling": "添加同级",
   "mm.moveUp": "上移",

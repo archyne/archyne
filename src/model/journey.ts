@@ -18,6 +18,7 @@
  * which looks the same and is not one; an actor's comma, which would make
  * two actors, is written as a space.
  */
+import { carried, fillAt, FILLS, type Stood } from "./partColours";
 
 export interface JourneyTask {
   kind: "task";
@@ -29,7 +30,7 @@ export interface JourneyTask {
   raw: string;
 }
 
-export interface JourneySection {
+export interface JourneySection extends Stood {
   kind: "section";
   name: string;
   indent: string;
@@ -45,14 +46,36 @@ export type JourneyLine = JourneyTask | JourneySection | JourneyOther;
 
 const KEYWORD = /^(journey|title|accTitle|accDescr|%%)\b/;
 
+/**
+ * The sections that have a colour, in turn: those with tasks. One that says
+ * again the name of the one before it goes on with it.
+ */
+function coloured(lines: JourneyLine[]): JourneySection[] {
+  const out: JourneySection[] = [];
+  let section: JourneySection | undefined;
+  for (const l of lines) {
+    if (l.kind === "section") section = l;
+    else if (l.kind === "task" && section && out.at(-1)?.name !== section.name) {
+      out.push(section);
+    }
+  }
+  return out;
+}
+
 export function readJourney(code: string): JourneyLine[] {
-  return code
+  // Settings above the header are written as tasks are, `name: value`.
+  let above = /^\s*---\s*\n/.test(code);
+  const lines = code
     .replace(/\r\n?/g, "\n")
     .replace(/\n$/, "")
     .split("\n")
-    .map((raw): JourneyLine => {
+    .map((raw, i): JourneyLine => {
       const indent = /^\s*/.exec(raw)![0];
       const text = raw.trim();
+      if (above) {
+        if (i > 0 && text === "---") above = false;
+        return { kind: "other", raw };
+      }
       const section = /^section\s+(.*)$/.exec(text);
       if (section) return { kind: "section", name: section[1].trim(), indent, raw };
       if (!text || KEYWORD.test(text) || !text.includes(":")) return { kind: "other", raw };
@@ -64,10 +87,13 @@ export function readJourney(code: string): JourneyLine[] {
         .filter(Boolean);
       return { kind: "task", name: name.trim(), score: score.trim(), actors, indent, raw };
     });
+  coloured(lines).forEach((s, place, all) => Object.assign(s, { place, among: all.length }));
+  return lines;
 }
 
 export function writeJourney(lines: JourneyLine[]): string {
-  return lines.map((l) => l.raw).join("\n") + "\n";
+  // A section that moved, or lost its place to another, takes its colour along.
+  return carried(lines.map((l) => l.raw).join("\n") + "\n", fillAt, coloured(lines), FILLS);
 }
 
 const noColon = (text: string) => text.replace(/\n/g, " ").replace(/:/g, "∶").trim();

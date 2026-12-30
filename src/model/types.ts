@@ -621,6 +621,10 @@ export interface MindmapNodeData extends Record<string, unknown> {
   depth: number;
   /** Which first-level branch this is in, for its colour; -1 for the root. */
   branch: number;
+  /** The colour the file gives its branch, where it gives it one. */
+  own?: string;
+  /** A first-level idea read from the file: how many of them there were. */
+  among?: number;
 }
 
 export type MindmapNode = Node<MindmapNodeData, "mindmap">;
@@ -634,8 +638,15 @@ export interface TimelinePeriodData extends Record<string, unknown> {
   events: string[];
   /** The id of the section it is in, or null before the first section. */
   section: string | null;
-  /** Which section, counting from 0, for its colour; -1 for none. */
+  /**
+   * Which section, counting from 0, for its colour; -1 for none. In a
+   * timeline with no sections each period has a colour, as if one.
+   */
   sectionIndex: number;
+  /** The colour the file gives that section, or the period with no sections. */
+  own?: string;
+  /** How many sections, or periods with no sections, were read with it. */
+  among?: number;
   /**
    * Top to bottom, the width of the name column — every period's the same,
    * so the axis runs straight. Worked out when the timeline is read.
@@ -648,6 +659,9 @@ export interface TimelinePeriodData extends Record<string, unknown> {
 export interface TimelineSectionData extends Record<string, unknown> {
   label: string;
   sectionIndex: number;
+  /** The colour the file gives it, where it gives it one. */
+  own?: string;
+  among?: number;
   direction?: Direction;
 }
 
@@ -703,6 +717,8 @@ export interface SankeyNodeData extends Record<string, unknown> {
   h: number;
   /** Its colour, by the order it is first named in. */
   colour: number;
+  /** The colour the file gives it, where it gives it one. */
+  own?: string;
   /** Its name is drawn before it (the last column) rather than after. */
   labelBefore?: boolean;
   /** It is on a loop of flows, which Mermaid cannot draw. */
@@ -900,6 +916,8 @@ export interface QdPointData extends Record<string, unknown> {
   line: number;
   /** Its own colour (a class, or styling), or "" for the theme's. */
   fill: string;
+  /** The one in its own styling. */
+  own?: string;
   radius: number;
   editable: boolean;
 }
@@ -946,6 +964,8 @@ export interface TmBoxData extends Record<string, unknown> {
   total: number;
   /** Its colour, by the order Mermaid's scale meets the sections; -1 for none. */
   colour: number;
+  /** The fill of the class it is in, where that has one. */
+  own?: string;
   /** The type size its name fits at; 0 when it fits at none and is not shown. */
   size: number;
   showValues: boolean;
@@ -981,6 +1001,8 @@ export interface VnAreaData extends Record<string, unknown> {
   size: number;
   /** What its file gives it, or "": then it is the theme's `hue`th. */
   colour: string;
+  /** That one as a picker has it; another once one is picked. */
+  own?: string;
   hue: number;
   stroke: string;
   opacity: number;
@@ -1048,8 +1070,9 @@ export interface PiSliceData extends Record<string, unknown> {
   label: string;
   value: number;
   line: number;
-  /** Its colour, by its place among the slices. */
+  /** Its colour, by its place among the slices, and the one it was given instead. */
   colour: number;
+  own?: string;
   path: string;
   tx: number;
   ty: number;
@@ -1061,7 +1084,7 @@ export interface PiSliceData extends Record<string, unknown> {
 export interface PiPictureData extends Record<string, unknown> {
   label: string;
   title: string;
-  legend: Array<{ x: number; y: number; text: string }>;
+  legend: Array<{ x: number; y: number; text: string; own?: string }>;
 }
 
 export type PiSliceNode = Node<PiSliceData, "pislice">;
@@ -1076,6 +1099,7 @@ export interface XyPointData extends Record<string, unknown> {
   row: number;
   series: string;
   plot: number;
+  own?: string;
   horizontal: boolean;
   /** Where its value sits along the value axis, from its box's top (or left). */
   pin: number;
@@ -1094,6 +1118,7 @@ export interface XyLineData extends Record<string, unknown> {
   label: string;
   path: string;
   plot: number;
+  own?: string;
 }
 
 /** What is behind an XY chart's bars and lines: titles, axes, legend. */
@@ -1105,6 +1130,8 @@ export interface XyPictureData extends Record<string, unknown> {
   editable: boolean;
   /** How many values each row drew. */
   drawn: number[];
+  /** The series' colours, where they were given one. */
+  own?: Array<string | undefined>;
 }
 
 /** A radar chart's rings, axes, title and legend, behind its curves. */
@@ -1112,6 +1139,8 @@ export interface RdPictureData extends Record<string, unknown> {
   label: string;
   title: string;
   axes: string[];
+  /** The curves' colours, where they were given one. */
+  own?: Array<string | undefined>;
   ticks: number;
   polygon: boolean;
   /** The curves' labels, when the legend is shown. */
@@ -1127,6 +1156,8 @@ export interface RdPictureData extends Record<string, unknown> {
 export interface RdCurveData extends Record<string, unknown> {
   label: string;
   curve: number;
+  /** The colour it was given, if it was. */
+  own?: string;
   path: string;
   editable: boolean;
 }
@@ -1136,6 +1167,8 @@ export interface RdPointData extends Record<string, unknown> {
   /** The axis's label. */
   label: string;
   curve: number;
+  /** Its curve's colour, where that was given one. */
+  own?: string;
   curveLabel: string;
   axis: number;
   value: number;
@@ -1163,6 +1196,8 @@ export interface JySectionData extends Record<string, unknown> {
   label: string;
   line: number;
   fill: number;
+  /** The colour the file gives it, where it gives it one. */
+  own?: string;
   lines: string[];
   editable: boolean;
 }
@@ -1172,6 +1207,8 @@ export interface JyTaskData extends Record<string, unknown> {
   label: string;
   line: number;
   fill: number;
+  /** The colour the file gives its section, where it gives it one. */
+  own?: string;
   score: number;
   /** Its actors, by their place in the legend. */
   people: Array<{ name: string; colour: number }>;

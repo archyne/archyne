@@ -73,9 +73,9 @@ export function RdPictureView({ id, data }: NodeProps<RdPictureNode>) {
             <rect
               width={RD.legendBox}
               height={RD.legendBox}
-              fill={rdColour(k, theme)}
+              fill={rdColour(k, theme, data.own?.[k])}
               fillOpacity={0.5}
-              stroke={rdColour(k, theme)}
+              stroke={rdColour(k, theme, data.own?.[k])}
             />
             <text x={16} y={0} dominantBaseline="hanging" className="rdc-text" fontSize={12}>
               {label}
@@ -101,8 +101,8 @@ export function RdCurveView({ id, data, selected }: NodeProps<RdCurveNode>) {
         <path
           d={data.path}
           className="rdc-shape"
-          fill={rdColour(data.curve, theme)}
-          stroke={rdColour(data.curve, theme)}
+          fill={rdColour(data.curve, theme, data.own)}
+          stroke={rdColour(data.curve, theme, data.own)}
         />
       </ByHand>
     </svg>
@@ -118,7 +118,12 @@ export function RdPointView({ data, selected }: NodeProps<RdPointNode>) {
       height={RD_DOT * 2}
       viewBox={`0 0 ${RD_DOT * 2} ${RD_DOT * 2}`}
     >
-      <circle cx={RD_DOT} cy={RD_DOT} r={RD_DOT - 2.5} fill={rdColour(data.curve, theme)} />
+      <circle
+        cx={RD_DOT}
+        cy={RD_DOT}
+        r={RD_DOT - 2.5}
+        fill={rdColour(data.curve, theme, data.own)}
+      />
     </svg>
   );
 }

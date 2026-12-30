@@ -49,20 +49,24 @@ export function mix(a: string, b: string, t: number): string {
   return `#${out.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** A node's (or a link's) colours: its branch's line, and its fill over the ground. */
+/**
+ * A node's (or a link's) colours: its branch's line — `own` where the file
+ * gives the branch one — and its fill over the ground.
+ */
 export function branchColours(
   branch: number,
   theme: Paint,
+  own?: string,
 ): { line: string; fill: string; rootFill: string } {
   const { bg, edge, nodeFill } = paletteOf(theme);
-  const own = themeOf(theme);
-  if (own) {
+  const given = themeOf(theme);
+  if (given) {
     if (branch < 0) return { line: edge, fill: bg, rootFill: nodeFill };
-    const line = nth(branch, own.lines);
-    return { line, fill: mix(line, bg, own.wash), rootFill: mix(line, bg, own.wash * 1.6) };
+    const line = own ?? nth(branch, given.lines);
+    return { line, fill: mix(line, bg, given.wash), rootFill: mix(line, bg, given.wash * 1.6) };
   }
   const set = BRANCH[theme as PaletteName];
-  const line = branch < 0 ? set.root : nth(branch, set.branches);
+  const line = own ?? (branch < 0 ? set.root : nth(branch, set.branches));
   return { line, fill: mix(line, bg, 0.22), rootFill: mix(line, bg, 0.4) };
 }
 

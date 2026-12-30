@@ -19,6 +19,7 @@
  * plain number of zero or more; a label's double quotes are made curly.
  */
 
+import { carried, scaleAt, type Stood } from "./partColours";
 import { tableCells } from "./tableCells";
 
 export interface RadarAxis {
@@ -26,7 +27,7 @@ export interface RadarAxis {
   label?: string;
 }
 
-export interface RadarCurve {
+export interface RadarCurve extends Stood {
   id: string;
   label?: string;
   /** In axis order; shorter than the axes when the file gave fewer. */
@@ -108,6 +109,8 @@ export function readRadar(code: string): RadarLine[] {
     return { kind: "other", raw };
   });
   const axisIds = axes(lines).map((a) => a.id);
+  const among = pending.reduce((sum, p) => sum + p.curves.length, 0);
+  let place = 0;
   for (const { at, indent, curves } of pending) {
     lines[at] = {
       kind: "curves",
@@ -116,6 +119,8 @@ export function readRadar(code: string): RadarLine[] {
       items: curves.map((c) => ({
         id: c.id,
         ...(c.label !== undefined ? { label: c.label } : {}),
+        place: place++,
+        among,
         keyed: c.keys !== null,
         values: c.keys ? axisIds.map((id) => c.values[c.keys!.indexOf(id)] ?? "") : c.values,
       })),
@@ -124,8 +129,9 @@ export function readRadar(code: string): RadarLine[] {
   return lines;
 }
 
+/** The file again. The curves left have kept their colours. */
 export function writeRadar(lines: RadarLine[]): string {
-  return lines.map((l) => l.raw).join("\n") + "\n";
+  return carried(lines.map((l) => l.raw).join("\n") + "\n", scaleAt, curves(lines));
 }
 
 export function axes(lines: RadarLine[]): RadarAxis[] {

@@ -35,7 +35,14 @@ const HUES = [
   "#8cd17d",
 ];
 
-export function tmColour(k: number, paint: Paint): string {
+/**
+ * What a part's colour is laid on with: a header's, or a leaf's, wash of the
+ * scale's colour. One picked for it is drawn as it was picked, as in Mermaid.
+ */
+export const tmWash = (wash: number, own?: string): number => (own ? 1 : wash);
+
+export function tmColour(k: number, paint: Paint, own?: string): string {
+  if (own) return own;
   return k < 0 ? "transparent" : nth(k, themeOf(paint)?.plots ?? HUES);
 }
 

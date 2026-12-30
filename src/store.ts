@@ -890,6 +890,8 @@ export interface GraphState {
        * disk — and there the last picture belongs to something else.
        */
       editing?: boolean;
+      /** What is picked in it, where that has other ids than on the canvas. */
+      picked?: Set<string>;
     },
   ) => Promise<void>;
   /**
@@ -1350,7 +1352,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
    */
   const joinsBurst = (ids: string[], burst: string | undefined): boolean => {
     const now = Date.now();
-    const key = burst ? `${ids.join(",")}:${burst}` : null;
+    // Where ids are lines, the first change of the gesture may have moved them.
+    const key = burst ? `${isFamily(get().kind) || ids.join(",")}:${burst}` : null;
     const joins = key !== null && lastBurst?.key === key && now - lastBurst.at < 900;
     lastBurst = key ? { key, at: now } : null;
     return joins;
@@ -1578,7 +1581,8 @@ export const useGraphStore = create<GraphState>((set, get) => {
         .filter((id): id is string => Boolean(id)),
     );
     void get()
-      .applyCode(code, { record: false })
+      // Picked from the start: a field that is being used goes with its node.
+      .applyCode(code, { record: false, picked: selected })
       .then(() => {
         if (get().kind !== kind) return;
         set({
@@ -1642,10 +1646,22 @@ export const useGraphStore = create<GraphState>((set, get) => {
       // Or the file written whole, with what it said above its header, and
       // below it where the canvas has no word for it: see model/preamble.ts
       // and model/keepSource.ts.
-      const headed = keepPreamble(code, plainText(nodes, edges, positions));
+      const whole = plainText(nodes, edges, positions);
+      // A family's writer has the file's own lines, those above the header
+      // too: one it left out was taken out.
+      const headed = isFamily(kind) ? whole : keepPreamble(code, whole);
       kept = keeper?.keepSource(code, headed, kind, { comments: !part }) ?? headed;
     }
     kept = keeper?.writeClicks(kept, kind, nodes) ?? kept;
+    const tree =
+      kind === "mindmap"
+        ? mindmapModule()
+        : kind === "timeline"
+          ? timelineModule()
+          : kind === "sankey"
+            ? sankeyModule()
+            : null;
+    if (!part) kept = tree?.withColours(kept, nodes, code, edges) ?? kept;
     if (!part) kept = carryOverTitleStyle(code, kept);
     return patchIconLibrary(
       patchNodeStyles(
@@ -1897,11 +1913,13 @@ export const useGraphStore = create<GraphState>((set, get) => {
         // press did nothing. Aligning a selection had the same fate, and made
         // it obvious. A node that is still there keeps its selection; one
         // that the edit removed cannot.
-        const selectedIds = new Set(
-          get()
-            .nodes.filter((n) => n.selected)
-            .map((n) => n.id),
-        );
+        const selectedIds =
+          opts?.picked ??
+          new Set(
+            get()
+              .nodes.filter((n) => n.selected)
+              .map((n) => n.id),
+          );
         if (selectedIds.size > 0) {
           nodes = nodes.map((n) => (selectedIds.has(n.id) ? { ...n, selected: true } : n));
         }

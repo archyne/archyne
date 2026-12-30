@@ -34,7 +34,8 @@ export const RD_DOT = 7;
 
 const HUES = ["#4e79a7", "#f28e2b", "#e15759", "#76b7b2", "#59a14f", "#edc948", "#b07aa1"];
 
-export const rdColour = (k: number, paint: Paint) => nth(k, themeOf(paint)?.plots ?? HUES);
+export const rdColour = (k: number, paint: Paint, own?: string) =>
+  own ?? nth(k, themeOf(paint)?.plots ?? HUES);
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 

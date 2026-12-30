@@ -25,6 +25,10 @@ import {
   type SeriesKind,
   type XyLine,
 } from "../../model/xychart";
+import type { XyPictureNode } from "../../model/types";
+import { xyColour } from "../../render/xychart";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./xychart.css";
 
 /**
@@ -40,6 +44,11 @@ export function XyEditor() {
   const t = useT();
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const picture = useGraphStore((s) =>
+    s.nodes.find((n): n is XyPictureNode => n.type === "xypicture"),
+  );
   const lines = useMemo(() => readXy(code), [code]);
   const [pasting, setPasting] = useState(false);
   const [pasted, setPasted] = useState("");
@@ -100,7 +109,7 @@ export function XyEditor() {
             <tr>
               <th scope="col">{x.title || t("xy.category")}</th>
               {found.map(({ index, series: s }, k) => (
-                <th key={`${index}-${s.raw}`} scope="col">
+                <th key={`${k}-${s.raw}`} scope="col">
                   <div className="xy-series-head">
                     <select
                       aria-label={t("xy.seriesKind", { name: seriesName(k) })}
@@ -122,17 +131,31 @@ export function XyEditor() {
                       ×
                     </button>
                   </div>
-                  <input
-                    className="xy-series-name"
-                    aria-label={t("xy.seriesName", { n: k + 1 })}
-                    placeholder={t("xy.seriesN", { n: k + 1 })}
-                    defaultValue={s.name}
-                    onBlur={(e) => {
-                      if (e.target.value.trim() !== s.name) {
-                        commit(withSeries(lines, index, { name: e.target.value.trim() }));
-                      }
-                    }}
-                  />
+                  <div className="xy-series-head">
+                    {picture?.data.editable && (
+                      <RowColour
+                        name={seriesName(k)}
+                        own={picture.data.own?.[k]}
+                        drawn={xyColour(k, paint)}
+                        onPick={(colour, gesture) => {
+                          const own = [...(picture.data.own ?? [])];
+                          own[k] = colour;
+                          updateNodeData(picture.id, { own }, gesture);
+                        }}
+                      />
+                    )}
+                    <input
+                      className="xy-series-name"
+                      aria-label={t("xy.seriesName", { n: k + 1 })}
+                      placeholder={t("xy.seriesN", { n: k + 1 })}
+                      defaultValue={s.name}
+                      onBlur={(e) => {
+                        if (e.target.value.trim() !== s.name) {
+                          commit(withSeries(lines, index, { name: e.target.value.trim() }));
+                        }
+                      }}
+                    />
+                  </div>
                 </th>
               ))}
               <th scope="col">

@@ -423,6 +423,7 @@ export const messages: Messages = {
   "insp.lineThick": "Gruesa",
   "insp.lineInvisible": "Invisible",
   "insp.lineColour": "Color",
+  "insp.colourOf": "Color de {name}",
   "insp.lineWidth": "Grosor",
   "insp.animation": "Animación",
   "insp.animationNone": "Ninguna",
@@ -1212,6 +1213,7 @@ export const messages: Messages = {
   "mm.iconHint":
     "Un icono de Font Awesome o Material Design, como lo escribe Mermaid: fa fa-book, mdi mdi-skull",
   "mm.classes": "Clases CSS",
+  "mm.branchColour": "Color de la rama",
   "mm.addChild": "Añadir hijo",
   "mm.addSibling": "Añadir hermano",
   "mm.moveUp": "Subir",

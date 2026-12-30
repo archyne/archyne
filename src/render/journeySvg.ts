@@ -80,7 +80,7 @@ export function journeyMarkup(
               .join("")
           : "";
       front.push(
-        `<g data-id="${esc(node.id)}" ${at} font-family="${esc(JY_FONT)}"><rect class="hb" width="${n(b.w)}" height="${n(b.h)}" rx="3" style="fill:${jySectionFill(d.fill, theme)}"/>${people}${lines(d.lines, b.w, b.h, onSlice(theme))}</g>`,
+        `<g data-id="${esc(node.id)}" ${at} font-family="${esc(JY_FONT)}"><rect class="hb" width="${n(b.w)}" height="${n(b.h)}" rx="3" style="fill:${jySectionFill(d.fill, theme, d.own)}"/>${people}${lines(d.lines, b.w, b.h, onSlice(theme, d.own))}</g>`,
       );
     } else if (node.type === "jyface") {
       const d = node.data as JyFaceData;

@@ -11,12 +11,12 @@ import {
 import type { FlowEdge, GitBranchNode, GitCommitNode } from "../../model/types";
 import { useRename } from "../useRename";
 import { useCanvasTheme } from "../useDrawing";
+import { inkOn } from "../../render/paint";
 import { useGraphStore } from "../../store";
 import {
   GT,
   GT_FONTS,
   commitParts,
-  inkOn,
   laneColour,
   linkPath,
   shownTag,

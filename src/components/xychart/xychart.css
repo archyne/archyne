@@ -46,6 +46,7 @@
 
 .xy-series-head {
   display: flex;
+  align-items: center;
   gap: 2px;
   margin-bottom: 2px;
 }
@@ -54,8 +55,12 @@
   min-width: 0;
 }
 
-.xy-series-name {
-  min-width: 72px;
+/* As wide as what its column leaves beside its colour, and no wider: the
+   buttons at the end of the rows are to stay in sight. */
+.xy-series-head .xy-series-name {
+  flex: 1;
+  width: 34px;
+  min-width: 34px;
 }
 
 .xy-row-number {

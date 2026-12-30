@@ -29,8 +29,15 @@ import {
 } from "../sankey";
 import type { AnyNode, FlowEdge, SankeyNodeNode } from "../types";
 import { SK } from "../../render/sankey";
+import { safeColour } from "../partColours";
+import { setting, withSettingAt } from "../settings";
 
 export const HEADER = "sankey-beta";
+
+/** Where Mermaid has a node's own colour: by its name. */
+const colourAt = (name: string) => ["sankey", "nodeColors", name];
+const ownColour = (code: string, name: string) =>
+  code.includes("nodeColors") ? safeColour(setting(code, colourAt(name))) : undefined;
 
 interface Laid {
   nodes: SankeyNodeNode[];
@@ -89,7 +96,14 @@ export function parseSankey(code: string): { nodes: AnyNode[]; edges: FlowEdge[]
     type: "sknode",
     position: { x: 0, y: 0 },
     draggable: false,
-    data: { label, inflow: 0, outflow: 0, h: SK.minH, colour: k },
+    data: {
+      label,
+      inflow: 0,
+      outflow: 0,
+      h: SK.minH,
+      colour: k,
+      own: ownColour(code, label),
+    },
   }));
   const laid = layout({ nodes, edges });
   return { nodes: laid.nodes, edges: laid.edges };
@@ -122,6 +136,26 @@ export function serializeSankey(nodes: AnyNode[], edges: FlowEdge[]): string {
   }
   out.push(...tail);
   return out.join("\n") + "\n";
+}
+
+/** The file with each node's own colour under the name it has now; `before` is the file it was read from. */
+export function withColours(code: string, nodes: AnyNode[], before: string): string {
+  const own = new Map(
+    nodes.map((n) => [String(n.data.label ?? ""), (n as SankeyNodeNode).data.own]),
+  );
+  // One renamed or gone leaves none behind for another to come to.
+  if (before.includes("nodeColors")) {
+    for (const l of readSankey(before)) {
+      if (l.kind !== "flow") continue;
+      for (const name of [l.source, l.target]) if (!own.has(name)) own.set(name, undefined);
+    }
+  }
+  for (const [name, colour] of own) {
+    if (name && colour !== ownColour(code, name)) {
+      code = withSettingAt(code, colourAt(name), colour ?? null);
+    }
+  }
+  return code;
 }
 
 /** The header's line: the first after any front matter that names the family. */

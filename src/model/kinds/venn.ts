@@ -17,6 +17,7 @@
 import * as venn from "@upsetjs/venn.js";
 import type { AnyNode, FlowEdge, VnAreaData } from "../types";
 import type { FamilyEdit } from "../families";
+import { safeColour } from "../partColours";
 import { VN, VN_FONT } from "../../render/venn";
 import { textMetrics } from "../../textMetrics";
 
@@ -65,6 +66,40 @@ export function readVenn(code: string): { raw: string[]; stmts: Stmt[]; styles: 
     if (/^\s*style\b/i.test(text)) styles.push(line);
   });
   return { raw, stmts, styles };
+}
+
+const STYLE =
+  /^(\s*style\s+)((?:"[^"]*"|[^\s,"]+)(?:\s*,\s*(?:"[^"]*"|[^\s,"]+))*)(\s+)(.*?)\s*$/i;
+const FILL = /(^|,)\s*fill\s*:\s*[^,]*/;
+
+/** The lines with an area's fill put to a colour, or taken out: null for one with nothing left. */
+function withFill(
+  raw: Array<string | null>,
+  read: { stmts: Stmt[]; styles: number[] },
+  sets: string[],
+  colour: string | undefined,
+): void {
+  const mine = read.styles.filter((line) => {
+    const targets = STYLE.exec(raw[line] ?? "")?.[2];
+    return targets && key(targets.split(/\s*,\s*/).map(unquote)) === key(sets);
+  });
+  // The last word is the one that counts, and the only one left to say it.
+  const at = mine.filter((line) => FILL.test(STYLE.exec(raw[line]!)![4])).pop() ?? mine.at(-1);
+  for (const line of mine) {
+    const [, head, targets, gap, said] = STYLE.exec(raw[line]!)!;
+    const rest = said.replace(FILL, "").replace(/^\s*,\s*/, "");
+    const next =
+      colour && line === at
+        ? FILL.test(said)
+          ? said.replace(FILL, `$1fill:${colour}`)
+          : `${said},fill:${colour}`
+        : rest;
+    raw[line] = next ? `${head}${targets}${gap}${next}` : null;
+  }
+  if (colour && at === undefined) {
+    const indent = read.stmts[0]?.indent ?? "  ";
+    raw.push(`${indent}style ${sets.map(idText).join(",")} fill:${colour}`);
+  }
 }
 
 export const vnId = (line: number) => `vn${line}`;
@@ -217,6 +252,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
           line,
           size: s.size,
           colour: style.fill || "",
+          own: safeColour(style.fill),
           hue: k,
           stroke: style.stroke || "",
           opacity: Number(style["fill-opacity"] ?? VN.fillOpacity),
@@ -251,6 +287,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         line,
         size: s.size,
         colour: style.fill || "",
+        own: safeColour(style.fill),
         hue: 0,
         stroke: "",
         opacity: 1,
@@ -283,7 +320,7 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
   const doc = nodes.map((n) => n.data.doc as VnDoc | undefined).find(Boolean);
   if (!doc) return { code: "venn-beta\n", drop: new Set() };
   const read = readVenn(doc.code);
-  const raw = [...read.raw];
+  const raw: Array<string | null> = [...read.raw];
   const byLine = new Map(
     nodes.flatMap((n) =>
       (n.type === "vnset" || n.type === "vnunion") && Number(n.data.line) >= 0
@@ -301,7 +338,11 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
     const shown = s.label ?? (s.kind === "set" ? s.sets[0] : "");
     if (label && label !== shown) raw[s.line] = stmtText({ ...s, label });
   }
-  const drop = new Set<number>();
+  for (const n of byLine.values()) {
+    const { sets, own, colour } = n.data as VnAreaData;
+    if (own !== safeColour(colour)) withFill(raw, read, sets, own);
+  }
+  const drop = new Set(raw.flatMap((text, i) => (text === null ? [i] : [])));
   const goneSets = new Set<string>();
   for (const s of read.stmts) {
     if (byLine.has(s.line)) continue;
@@ -315,7 +356,7 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
     }
   }
   for (const line of read.styles) {
-    const targets = /^\s*style\s+([^\s]+(?:\s*,\s*[^\s,]+)*)/i.exec(raw[line])?.[1] ?? "";
+    const targets = /^\s*style\s+([^\s]+(?:\s*,\s*[^\s,]+)*)/i.exec(raw[line] ?? "")?.[1] ?? "";
     if (
       targets
         .split(/\s*,\s*/)
@@ -324,7 +365,10 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
     )
       drop.add(line);
   }
-  return { code: write(raw.filter((_, i) => !drop.has(i))), drop };
+  return {
+    code: write(raw.filter((text, i) => text !== null && !drop.has(i)) as string[]),
+    drop,
+  };
 }
 
 export function serialize(nodes: AnyNode[]): string {

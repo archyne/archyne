@@ -56,6 +56,13 @@ CSS class names and internal store shape are _not_ public API.
   Mermaid's `theme` and `look`, so a file that already said one is now drawn in it.
   **Diagram style**, in the **⋯** menu, is the look of every diagram without its own.
   The preview of a file with a dark theme stands on a dark page.
+- **A colour for one part.** Pick a pie's slice, a curve of a radar chart, a series of an
+  XY chart, a quadrant's point or a Venn diagram's set, and the inspector has its
+  **Colour**; so do a treemap's sections and leaves, a journey's and a timeline's
+  sections, a Sankey diagram's nodes and a mind map's branches. The tables of values,
+  with nothing picked, have it beside each row. It is kept in the file
+  where Mermaid has it, so Mermaid draws it too, and goes along with its part when that
+  is moved or another is deleted.
 - **Two versions side by side.** In the version history, **Compared with** takes
   another version as well as what is on screen, and the dialog says when a version
   is kept.
@@ -78,10 +85,16 @@ CSS class names and internal store shape are _not_ public API.
   exports, as in Mermaid.
 - In the import preview, another page of a file is read as what it is, no longer as
   the kind of diagram of the page before it.
+- A journey with settings above it, a theme for one, can be edited on the canvas: its
+  settings were taken for tasks. Tasks before any section have the first one's colour,
+  as in Mermaid.
 
 ### Changed
 
 - What reads the files of other programs is no longer part of the first load.
+- The colours a file already gives its parts, or the classes of a treemap, are drawn on
+  the canvas and in the exports, where they were Mermaid's alone. The periods of a
+  timeline with no sections have each its own colour, as in Mermaid.
 
 ## [2.5.0] — 2026-12-28
 

@@ -418,6 +418,7 @@ export const messages: Messages = {
   "insp.lineThick": "太線",
   "insp.lineInvisible": "非表示",
   "insp.lineColour": "色",
+  "insp.colourOf": "{name}の色",
   "insp.lineWidth": "太さ",
   "insp.animation": "アニメーション",
   "insp.animationNone": "なし",
@@ -1202,6 +1203,7 @@ export const messages: Messages = {
   "mm.iconHint":
     "Mermaid の書き方による Font Awesome または Material Design のアイコン：fa fa-book、mdi mdi-skull",
   "mm.classes": "CSS クラス",
+  "mm.branchColour": "枝の色",
   "mm.addChild": "子を追加",
   "mm.addSibling": "兄弟を追加",
   "mm.moveUp": "上へ",

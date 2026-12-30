@@ -3,6 +3,9 @@ import { useT } from "../../i18n";
 import { coord, readQuadrant } from "../../model/quadrant";
 import { placed } from "../../model/kinds/quadrant";
 import type { QdPointNode } from "../../model/types";
+import { qdColours } from "../../render/quadrant";
+import { PartColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 
 /**
  * A point in the inspector: its name, and where it is — 0 to 1 across and
@@ -14,6 +17,7 @@ export function QdPointFields({ node }: { node: QdPointNode }) {
   const docApply = useGraphStore((s) => s.docApply);
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const onNodesChange = useGraphStore((s) => s.onNodesChange);
+  const paint = useCanvasTheme();
   const d = node.data;
   if (!d.editable) return <p className="fam-hint">{t("quadrant.readOnly")}</p>;
   const line = readQuadrant(code)[d.line];
@@ -53,6 +57,11 @@ export function QdPointFields({ node }: { node: QdPointNode }) {
       </label>
       {number(t("quadrant.x"), x, (v) => apply(placed(code, d.line, v, y)))}
       {number(t("quadrant.y"), y, (v) => apply(placed(code, d.line, x, v)))}
+      <PartColour
+        own={d.own}
+        drawn={d.fill || qdColours(paint).point}
+        onPick={(own, gesture) => updateNodeData(node.id, { own }, gesture)}
+      />
       <div className="mm-actions">
         <button
           type="button"

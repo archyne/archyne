@@ -25,7 +25,7 @@ export function TimelinePeriodView({
   const rename = useRename(id, data.label);
   const w = width ?? TL.minWidth;
   const parts = periodParts(w, data.events.length, data.direction, data.headerW ?? TL.minWidth);
-  const colour = sectionColours(data.sectionIndex, theme);
+  const colour = sectionColours(data.sectionIndex, theme, data.own);
   const [ax1, ay1, ax2, ay2] = parts.axis;
   return (
     <div
@@ -98,7 +98,7 @@ export function TimelineSectionView({
 }: NodeProps<TimelineSectionNode>) {
   const theme = useCanvasTheme();
   const rename = useRename(id, data.label);
-  const colour = sectionColours(data.sectionIndex, theme);
+  const colour = sectionColours(data.sectionIndex, theme, data.own);
   return (
     <div
       className={`tl-section nopan${selected ? " selected" : ""}`}

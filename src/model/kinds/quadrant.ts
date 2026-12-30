@@ -10,6 +10,7 @@
  */
 import type { AnyNode, FlowEdge, QdPointData } from "../types";
 import type { FamilyEdit } from "../families";
+import { safeColour } from "../partColours";
 import {
   addPoint,
   coord,
@@ -19,6 +20,8 @@ import {
   removeLine,
   withPoint,
   writeQuadrant,
+  pointColour,
+  withPointColour,
 } from "../quadrant";
 import type { QdChart, QdText } from "../../render/quadrant";
 
@@ -124,6 +127,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         label: p.text.text,
         line,
         fill: colour(p.fill),
+        own: editable ? safeColour(pointColour(written[k].point.rest)) : undefined,
         radius: r,
         editable,
         doc,
@@ -154,6 +158,9 @@ function written(nodes: AnyNode[]): { code: string; drop: Set<number> } {
         .replace(/[\r\n]+/g, " ")
         .trim();
     if (name && name !== point.name) lines = withPoint(lines, index, { name });
+    const own = n?.data.own as string | undefined;
+    if (n && own !== safeColour(pointColour(point.rest)))
+      lines = withPoint(lines, index, { rest: withPointColour(point.rest, own ?? null) });
   }
   const drop = new Set(all.filter((p) => !byLine.has(p.index)).map((p) => p.index));
   let out = lines;

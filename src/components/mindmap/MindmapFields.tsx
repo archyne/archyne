@@ -1,7 +1,11 @@
 import { useGraphStore } from "../../store";
 import { useT, type MessageKey } from "../../i18n";
 import { MINDMAP_SHAPES, type MindmapNode, type MindmapShape } from "../../model/types";
+import { BRANCHES } from "../../model/partColours";
+import { branchColours } from "../../render/mindmap";
+import { PartColour } from "../families/PartColour";
 import { FormattedLabelField } from "../FormattedLabelField";
+import { useCanvasTheme } from "../useDrawing";
 
 /**
  * The inspector for a mindmap idea: its words (bold and italic included),
@@ -16,6 +20,13 @@ export function MindmapFields({ node }: { node: MindmapNode }) {
   const moveMindmapNode = useGraphStore((s) => s.moveMindmapNode);
   const d = node.data;
   const isRoot = d.depth === 0;
+  const theme = useCanvasTheme();
+  // The idea the branch starts from, which has the colour of all of it.
+  const head = useGraphStore((s) =>
+    s.nodes.find(
+      (n) => n.type === "mindmap" && n.data.depth === 1 && n.data.branch === d.branch,
+    ),
+  );
 
   return (
     <>
@@ -38,6 +49,15 @@ export function MindmapFields({ node }: { node: MindmapNode }) {
           ))}
         </select>
       </label>
+      {/* Mermaid has colours for so many branches, and starts over. */}
+      {head && d.branch < BRANCHES && (
+        <PartColour
+          label={t("mm.branchColour")}
+          own={d.own}
+          drawn={branchColours(d.branch, theme).line}
+          onPick={(own, gesture) => updateNodeData(head.id, { own }, gesture)}
+        />
+      )}
       <label title={t("mm.iconHint")}>
         {t("mm.icon")}
         <input

@@ -11,9 +11,8 @@
  * a year are both readable.
  */
 
-import { inkOn } from "./gitgraph";
 import { mix } from "./mindmap";
-import { isLight, themeOf, type Paint } from "./paint";
+import { isLight, themeOf, type Paint, inkOn } from "./paint";
 
 export const GN = {
   barH: 20,

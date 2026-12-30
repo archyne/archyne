@@ -29,6 +29,7 @@ import {
   withValue as setValue,
   writeRadar,
 } from "../radar";
+import { colourAt, scaleAt, withColourAt } from "../partColours";
 import { RD_DOT, RD_SIZE, rdCurvePath, rdPoint, rdValueAt } from "../../render/radar";
 
 export interface RdDoc {
@@ -68,6 +69,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
   const max = options.max ?? Math.max(...dbCurves.flatMap((c) => c.entries), min + 1);
   const polygon = options.graticule === "polygon";
   const drawn = dbCurves.map((c) => n > 0 && c.entries.length === n);
+  const own = dbCurves.map((_, k) => colourAt(code, scaleAt, k));
   const doc: RdDoc = { code };
   const nodes: AnyNode[] = [
     {
@@ -83,6 +85,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         label: "",
         title: d.getDiagramTitle?.() ?? "",
         axes: dbAxes.map((a) => a.label),
+        own,
         ticks: options.ticks,
         polygon,
         legend: options.showLegend ? dbCurves.map((c) => c.label) : [],
@@ -104,7 +107,14 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
       ...whole,
       draggable: false,
       ...(editable ? {} : { deletable: false }),
-      data: { label: c.label, curve: k, path: rdCurvePath(at, polygon), editable, doc },
+      data: {
+        label: c.label,
+        curve: k,
+        own: own[k],
+        path: rdCurvePath(at, polygon),
+        editable,
+        doc,
+      } satisfies RdCurveData & { doc: RdDoc },
     } as AnyNode);
     at.forEach((p, i) => {
       points.push({
@@ -118,6 +128,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         data: {
           label: dbAxes[i].label,
           curve: k,
+          own: own[k],
           curveLabel: c.label,
           axis: i,
           value: c.entries[i],
@@ -168,7 +179,15 @@ function written(nodes: AnyNode[]): { code: string; axes: number[]; curves: numb
   const goneCurves = allCurves.flatMap((_, k) => (kept.has(k) ? [] : [k]));
   for (const a of [...goneAxes].reverse()) lines = removeAxis(lines, a);
   for (const k of [...goneCurves].reverse()) lines = removeCurve(lines, k);
-  return { code: writeRadar(lines), axes: goneAxes, curves: goneCurves };
+  let code = writeRadar(lines);
+  // The colours picked, each where its curve stands now.
+  for (const n of nodes) {
+    if (n.type !== "rdcurve") continue;
+    const { curve, own } = n.data as RdCurveData;
+    const k = curve - goneCurves.filter((g) => g < curve).length;
+    if (own !== colourAt(code, scaleAt, k)) code = withColourAt(code, scaleAt, k, own ?? null);
+  }
+  return { code, axes: goneAxes, curves: goneCurves };
 }
 
 export function serialize(nodes: AnyNode[]): string {

@@ -20,6 +20,11 @@ import {
   type JourneyLine,
   type JourneyTask,
 } from "../../model/journey";
+import { FILLS } from "../../model/partColours";
+import type { JySectionNode, JyTaskNode } from "../../model/types";
+import { jySectionFill } from "../../render/journey";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./journey.css";
 
 /** Mermaid's five moods, worst to best: how far the mouth curves, down to up. */
@@ -59,6 +64,9 @@ export function JourneyEditor() {
   const locale = useI18n((s) => s.locale);
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const nodes = useGraphStore((s) => s.nodes);
   const lines = useMemo(() => readJourney(code), [code]);
   const listId = useId();
 
@@ -87,13 +95,30 @@ export function JourneyEditor() {
         ))}
       </datalist>
 
-      {groups.map((group) => {
+      {groups.map((group, g) => {
         const heading = group.section >= 0 ? lines[group.section] : null;
+        // What has its colour: its band, or a task with no section over it. By
+        // place, for a first colour moves the lines of the file.
+        const place = heading?.kind === "section" ? heading.place : undefined;
+        const box = nodes.find((n): n is JySectionNode | JyTaskNode =>
+          heading
+            ? n.type === "jysection" && n.data.editable && n.data.fill === place
+            : n.type === "jytask" && n.data.editable && n.data.order === 0,
+        );
+        const colour = box && box.data.fill < FILLS && (
+          <RowColour
+            name={heading?.kind === "section" ? heading.name : t("gantt.noSection")}
+            own={box.data.own}
+            drawn={jySectionFill(box.data.fill, paint)}
+            onPick={(own, gesture) => updateNodeData(box.id, { own }, gesture)}
+          />
+        );
         const last = group.tasks.at(-1) ?? group.section;
         return (
-          <div key={`g${group.section}`} className="jr-section">
+          <div key={g} className="jr-section">
             {heading?.kind === "section" ? (
               <div className="jr-section-head">
+                {colour}
                 <input
                   className="jr-section-name"
                   aria-label={t("tl.section")}
@@ -116,14 +141,17 @@ export function JourneyEditor() {
                 </button>
               </div>
             ) : (
-              <div className="jr-section-name dim">{t("gantt.noSection")}</div>
+              <div className="jr-section-head">
+                {colour}
+                <div className="jr-section-name dim">{t("gantt.noSection")}</div>
+              </div>
             )}
             <ul className="jr-tasks">
               {group.tasks.map((i, k) => (
                 <TaskCard
                   // By place, not by text: adding an actor must not take the
                   // focus out of the field it was typed in.
-                  key={i}
+                  key={k}
                   index={i}
                   task={lines[i] as JourneyTask}
                   listId={listId}

@@ -1,11 +1,10 @@
 import type { AnyNode, FlowEdge, GitBranchData, GitCommitData } from "../model/types";
 import { textMetrics } from "../textMetrics";
-import { paletteOf, type Paint } from "./paint";
+import { inkOn, paletteOf, type Paint } from "./paint";
 import {
   GT,
   GT_FONTS,
   commitParts,
-  inkOn,
   laneColour,
   linkPath,
   shownTag,

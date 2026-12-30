@@ -1,6 +1,6 @@
 import type { AnyNode, FlowEdge, TmBoxData } from "../model/types";
-import { paletteOf, type Paint } from "./paint";
-import { TM, tmColour, tmValue } from "./treemap";
+import { onSlice, paletteOf, type Paint } from "./paint";
+import { TM, tmColour, tmValue, tmWash } from "./treemap";
 import { NODE_FONT, textMetrics } from "../textMetrics";
 import { esc, n } from "./svgText";
 
@@ -27,9 +27,9 @@ export function treemapMarkup(
   boxes: Map<string, { x: number; y: number; w: number; h: number }>,
   theme: Paint,
 ): string {
-  const ink = paletteOf(theme).text;
   const text = (x: number, y: number, s: string, size: number, extra = "") =>
     `<text x="${n(x)}" y="${n(y)}" font-size="${size}" ${FONT}${extra} style="fill:${ink}">${esc(s)}</text>`;
+  let ink = paletteOf(theme).text;
   const out: string[] = [];
   for (const node of nodes) {
     const b = boxes.get(node.id);
@@ -48,7 +48,8 @@ export function treemapMarkup(
     }
     if (node.type !== "tmsection" && node.type !== "tmleaf") continue;
     const d = node.data as TmBoxData;
-    const c = tmColour(d.colour, theme);
+    const c = tmColour(d.colour, theme, d.own);
+    ink = d.own ? onSlice(theme, d.own) : paletteOf(theme).text;
     const box = (fill: number, stroke: number, width: number) =>
       `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" style="fill:${c};fill-opacity:${fill};stroke:${c};stroke-opacity:${stroke};stroke-width:${width}"/>`;
     let s: string;
@@ -60,7 +61,7 @@ export function treemapMarkup(
         : 0;
       s =
         box(0.12, 0.4, 2) +
-        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${TM.header}" style="fill:${c};fill-opacity:0.6"/>` +
+        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${TM.header}" style="fill:${c};fill-opacity:${tmWash(0.6, d.own)}"/>` +
         text(
           b.x + 6,
           b.y + 17,
@@ -72,7 +73,7 @@ export function treemapMarkup(
           ? text(b.x + b.w - 10, b.y + 16, total, 10, ` text-anchor="end" font-style="italic"`)
           : "");
     } else {
-      s = box(0.3, 1, 3);
+      s = box(tmWash(0.3, d.own), 1, 3);
       if (d.size > 0) {
         const vs = Math.max(6, Math.round(d.size * 0.6));
         const both = d.showValues && d.value !== null;

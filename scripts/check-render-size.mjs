@@ -62,8 +62,8 @@ const CORE_BUDGET_GZIP = 28 * 1024;
 /**
  * What one family may add. Its drawing lives in modules of its own — the
  * geometry the canvas shares, and the SVG it writes — measured here alone,
- * with everything they share with the rest left out. The first three
- * families still write their SVG inside `renderSvg.ts`, so only their
+ * with everything they share with the rest left out. Mindmaps and boards
+ * still write their SVG inside `renderSvg.ts`, so only their
  * geometry is counted; a family added from now on is counted whole.
  */
 const FAMILY_BUDGET_GZIP = 2.5 * 1024;
@@ -82,7 +82,7 @@ const FAMILIES = {
   wardley: ["src/render/wardley.ts", "src/render/wardleySvg.ts"],
   gantt: ["src/render/gantt.ts", "src/render/ganttSvg.ts"],
   mindmap: ["src/render/mindmap.ts"],
-  timeline: ["src/render/timeline.ts"],
+  timeline: ["src/render/timeline.ts", "src/render/timelineSvg.ts"],
   kanban: ["src/render/kanban.ts"],
   sankey: ["src/render/sankey.ts", "src/render/sankeySvg.ts"],
   gitgraph: ["src/render/gitgraph.ts", "src/render/gitSvg.ts"],

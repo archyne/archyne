@@ -20,6 +20,7 @@
  * kept as written. Mermaid refuses trailing spaces on a node's line, so a
  * line rewritten here never has any.
  */
+import { safeColour } from "./partColours";
 
 export interface TreemapNode {
   kind: "node";
@@ -497,7 +498,9 @@ export function removeClassDef(lines: TreemapLine[], index: number): TreemapLine
 export function freshClass(lines: TreemapLine[], base: string): string {
   const stem = base.replace(/[^A-Za-z0-9_]/g, "").replace(/^[0-9]+/, "") || "style";
   const root = stem.length < 2 ? `${stem}_` : stem;
-  const taken = new Set(classDefs(lines).map(({ def }) => def.name));
+  const taken = new Set(
+    lines.map((l) => (l.kind === "classDef" ? l.name : l.kind === "node" ? l.cls : null)),
+  );
   if (!taken.has(root)) return root;
   for (let n = 2; ; n++) if (!taken.has(`${root}${n}`)) return `${root}${n}`;
 }
@@ -511,4 +514,42 @@ export function fillOf(style: string): string | null {
 export function withFill(style: string, fill: string): string {
   if (fillOf(style) !== null) return style.replace(/((?:^|,)\s*fill\s*:\s*)[^,]+/, `$1${fill}`);
   return style.trim() ? `fill:${fill},${style.trim()}` : `fill:${fill}`;
+}
+
+/** The `classDef` a node is drawn by: the last of its class's name. */
+const defOf = (lines: TreemapLine[], cls: string | null) =>
+  cls ? classDefs(lines).findLast(({ def }) => def.name === cls) : undefined;
+
+/** The fill a node's class gives it. */
+export const nodeFill = (lines: TreemapLine[], cls: string | null): string | undefined =>
+  safeColour(fillOf(defOf(lines, cls)?.def.style ?? "") ?? undefined);
+
+/**
+ * The node on a line given a fill, or none: Mermaid has it by class, so its
+ * own is changed, and one it shares with others left to them and another made
+ * from it. `gone` is the line of a class with nothing left to say.
+ */
+export function withNodeFill(
+  lines: TreemapLine[],
+  index: number,
+  fill: string | undefined,
+): { lines: TreemapLine[]; gone?: number } {
+  const node = lines[index];
+  if (node?.kind !== "node") return { lines };
+  const had = defOf(lines, node.cls);
+  const alone = lines.filter((l) => l.kind === "node" && l.cls === node.cls).length === 1;
+  const said = had?.def.style ?? "";
+  const style = fill
+    ? withFill(said, fill)
+    : said.replace(/(^|,)\s*fill\s*:\s*[^,]*/, "").replace(/^\s*,\s*/, "");
+  if (!style) {
+    return {
+      lines: withNode(lines, index, { cls: null }),
+      ...(alone && had ? { gone: had.index } : {}),
+    };
+  }
+  if (alone && had) return { lines: withClassDef(lines, had.index, { style }) };
+  const name =
+    alone && node.cls && CLASS_NAME.test(node.cls) ? node.cls : freshClass(lines, node.name);
+  return { lines: addClassDef(withNode(lines, index, { cls: name }), name, style) };
 }

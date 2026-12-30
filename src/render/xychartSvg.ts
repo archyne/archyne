@@ -16,14 +16,16 @@ export function xychartMarkup(
   theme: Paint,
 ): string {
   const c = paletteOf(theme);
-  const ink = (plot: number | null) => (plot === null ? c.text : xyColour(plot, theme));
   const out: string[] = [];
   for (const node of nodes) {
     const b = boxes.get(node.id);
     if (!b) continue;
     const at = `transform="translate(${n(b.x)} ${n(b.y)})"`;
     if (node.type === "xypicture") {
-      const { texts, paths, rects } = (node.data as XyPictureData).back;
+      const { back, own } = node.data as XyPictureData;
+      const { texts, paths, rects } = back;
+      const ink = (plot: number | null) =>
+        plot === null ? c.text : xyColour(plot, theme, own?.[plot]);
       out.push(`<g ${at} font-family="${esc(XY_FONT)}">`);
       for (const p of paths)
         out.push(
@@ -31,7 +33,7 @@ export function xychartMarkup(
         );
       for (const r of rects)
         out.push(
-          `<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" style="fill:${xyColour(r.plot, theme)}"/>`,
+          `<rect x="${n(r.x)}" y="${n(r.y)}" width="${n(r.w)}" height="${n(r.h)}" style="fill:${ink(r.plot)}"/>`,
         );
       for (const t of texts)
         out.push(
@@ -41,12 +43,12 @@ export function xychartMarkup(
     } else if (node.type === "xyline") {
       const d = node.data as XyLineData;
       out.push(
-        `<path ${at} d="${esc(d.path)}" style="fill:none;stroke:${xyColour(d.plot, theme)};stroke-width:2"/>`,
+        `<path ${at} d="${esc(d.path)}" style="fill:none;stroke:${xyColour(d.plot, theme, d.own)};stroke-width:2"/>`,
       );
     } else if (node.type === "xybar") {
       const d = node.data as XyPointData;
       out.push(
-        `<g data-id="${esc(node.id)}" ${at}><rect class="hb" x="${n(d.rx)}" y="${n(d.ry)}" width="${n(d.rw)}" height="${n(d.rh)}" style="fill:${xyColour(d.plot, theme)}"/></g>`,
+        `<g data-id="${esc(node.id)}" ${at}><rect class="hb" x="${n(d.rx)}" y="${n(d.ry)}" width="${n(d.rw)}" height="${n(d.rh)}" style="fill:${xyColour(d.plot, theme, d.own)}"/></g>`,
       );
     }
   }

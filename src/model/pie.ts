@@ -12,7 +12,9 @@
  * on the header that prints each slice's value beside its label.
  */
 
-export interface PieSlice {
+import { carried, pieAt, type Stood } from "./partColours";
+
+export interface PieSlice extends Stood {
   kind: "slice";
   label: string;
   /** The value as written, so `5` stays `5` and `05.50` stays `05.50`. */
@@ -32,19 +34,30 @@ const SLICE = /^(\s*)(?:"([^"]*)"|'([^']*)')\s*:\s*([^\s%]+)\s*(?:%%.*)?$/;
 const HEADER = /^(\s*)pie\b(.*)$/;
 
 export function readPie(code: string): PieLine[] {
-  return code
+  let place = 0;
+  const lines = code
     .replace(/\r\n?/g, "\n")
     .replace(/\n$/, "")
     .split("\n")
     .map((raw): PieLine => {
       const m = SLICE.exec(raw);
       if (!m) return { kind: "other", raw };
-      return { kind: "slice", label: m[2] ?? m[3] ?? "", value: m[4], raw, indent: m[1] };
+      return {
+        kind: "slice",
+        label: m[2] ?? m[3] ?? "",
+        value: m[4],
+        raw,
+        indent: m[1],
+        place: place++,
+      };
     });
+  return lines.map((l) => (l.kind === "slice" ? { ...l, among: place } : l));
 }
 
+/** The file again. The slices that have moved have taken their colours along. */
 export function writePie(lines: PieLine[]): string {
-  return lines.map((l) => l.raw).join("\n") + "\n";
+  const parts = slices(lines).map((s) => s.slice);
+  return carried(lines.map((l) => l.raw).join("\n") + "\n", pieAt, parts);
 }
 
 /** A number as Mermaid will read it: finite and not negative, else null. */

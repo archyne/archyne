@@ -102,13 +102,29 @@ export function points(lines: QuadrantLine[]): Array<{ index: number; point: Qua
 export function withPoint(
   lines: QuadrantLine[],
   index: number,
-  patch: Partial<Pick<QuadrantPoint, "name" | "x" | "y">>,
+  patch: Partial<Pick<QuadrantPoint, "name" | "x" | "y" | "rest">>,
 ): QuadrantLine[] {
   return lines.map((l, i) => {
     if (i !== index || l.kind !== "point") return l;
     const next = { ...l, ...patch };
     return { ...next, raw: pointLine(next) };
   });
+}
+
+/** The colour said in a point's own styling, and that styling with another, or none. */
+const COLOUR = /(^|,)\s*color\s*:\s*([^,%\s]+)\s*/;
+
+export const pointColour = (rest: string): string | undefined => COLOUR.exec(rest)?.[2];
+
+export function withPointColour(rest: string, colour: string | null): string {
+  const [, style, note] = /^(.*?)\s*(%%.*)?$/.exec(rest)!;
+  const others = style.replace(COLOUR, "").replace(/^\s*,\s*/, "");
+  const next = COLOUR.test(style)
+    ? colour
+      ? style.replace(COLOUR, (m, _, was) => m.replace(was, colour))
+      : others
+    : [others, colour && `color: ${colour}`].filter(Boolean).join(", ");
+  return [next.trim(), note].filter(Boolean).join(" ");
 }
 
 /** A new point after the last one (or at the end), at (`x`, `y`). */

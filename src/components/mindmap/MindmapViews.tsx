@@ -41,7 +41,7 @@ export function MindmapNodeView({ id, data, selected, width, height }: NodeProps
   const updateInternals = useUpdateNodeInternals();
   useEffect(() => updateInternals(id), [id, updateInternals]);
   const font = mindmapFont(data.depth);
-  const colour = branchColours(data.branch, theme);
+  const colour = branchColours(data.branch, theme, data.own);
   return (
     <div
       // `nopan`: React Flow gives a draggable node this class, and these are
@@ -108,7 +108,7 @@ export function MindmapEdge({ id, source, target }: EdgeProps<FlowEdge>) {
       // would lie over the bare ideas it starts from.
       interactionWidth={0}
       style={{
-        stroke: branchColours(child.branch, theme).line,
+        stroke: branchColours(child.branch, theme, child.own).line,
         strokeWidth: linkWidth(child.depth),
       }}
     />

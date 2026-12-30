@@ -29,6 +29,10 @@ import {
   type TreemapLine,
   type TreeNode,
 } from "../../model/treemap";
+import type { TmBoxNode } from "../../model/types";
+import { tmColour } from "../../render/treemap";
+import { RowColour } from "../families/PartColour";
+import { useCanvasTheme } from "../useDrawing";
 import "./treemap.css";
 
 type Moved = { lines: TreemapLine[]; at: number } | null;
@@ -58,6 +62,9 @@ export function TreemapEditor() {
   const t = useT();
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const paint = useCanvasTheme();
+  const updateNodeData = useGraphStore((s) => s.updateNodeData);
+  const nodes = useGraphStore((s) => s.nodes);
   const lines = useMemo(() => readTreemap(code), [code]);
   const rows = useMemo(() => flatten(tree(lines)), [lines]);
   const found = useMemo(() => problems(lines), [lines]);
@@ -282,17 +289,20 @@ export function TreemapEditor() {
           {t("tm.delete")}
         </button>
       </div>
-      {current && classes.length > 0 && (
+      {/* There with no row picked too: to come with the first would move the rows
+          from under the pointer that is picking one. */}
+      {classes.length > 0 && (
         <label className="tm-class">
           {t("tm.style")}
           <select
-            value={current.node.cls ?? ""}
+            disabled={!current}
+            value={current?.node.cls ?? ""}
             onChange={(e) =>
-              commit(withNode(now(), current.index, { cls: e.target.value || null }))
+              commit(withNode(now(), current!.index, { cls: e.target.value || null }))
             }
           >
             <option value="">{t("tm.noStyle")}</option>
-            {[...new Set([...classes.map(({ def }) => def.name), current.node.cls ?? ""])]
+            {[...new Set([...classes.map(({ def }) => def.name), current?.node.cls ?? ""])]
               .filter(Boolean)
               .map((name) => (
                 <option key={name} value={name}>
@@ -311,6 +321,10 @@ export function TreemapEditor() {
           const n = r.node;
           const share = totalOf(r) > 0 ? r.total / totalOf(r) : 0;
           const section = n.value === null;
+          const box = nodes.find(
+            (b): b is TmBoxNode =>
+              (b.type === "tmsection" || b.type === "tmleaf") && b.data.line === r.index,
+          );
           const stranded = found.some((p) => p.kind === "stranded" && p.index === r.index);
           return (
             <li
@@ -320,6 +334,15 @@ export function TreemapEditor() {
               style={{ paddingInlineStart: `${r.depth * 16}px` }}
               onFocus={() => setPicked(r.index)}
             >
+              {box && (
+                <RowColour
+                  name={n.name}
+                  own={box.data.own}
+                  // A leaf in no section has none until it is given one.
+                  drawn={box.data.colour < 0 ? "#888888" : tmColour(box.data.colour, paint)}
+                  onPick={(own, gesture) => updateNodeData(box.id, { own }, gesture)}
+                />
+              )}
               <input
                 key={`n-${n.raw}`}
                 className="tm-name"

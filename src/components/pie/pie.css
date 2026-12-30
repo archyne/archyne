@@ -18,14 +18,18 @@
 
 .pie-slice {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "label value"
-    "share actions";
+    "colour label value"
+    "share share actions";
   align-items: center;
   gap: 4px 6px;
   padding: 6px 0;
   border-top: 1px solid var(--border);
+}
+
+.pie-slice .row-colour {
+  grid-area: colour;
 }
 
 .pie-label {

@@ -39,7 +39,7 @@ export function sankeyMarkup(
     const to = data.get(e.target);
     if (!sk || !a || !b || !from || !to) return;
     const d = bandPath(a.x + SK.nodeW, a.y + (sk.sy ?? 0), b.x, b.y + (sk.ty ?? 0), sk.w ?? 1);
-    const colours = bandColours(from.colour, to.colour, theme);
+    const colours = bandColours(from, to, theme);
     if (sk.looped) {
       bands.push(
         `<path data-id="${esc(e.id)}" d="${d}" style="fill:${loopColour(theme)};fill-opacity:0.8"/>`,
@@ -63,7 +63,7 @@ export function sankeyMarkup(
     const d = data.get(node.id);
     if (!b || !d) continue;
     bars.push(
-      `<rect class="sk" data-id="${esc(node.id)}" x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" rx="2" style="fill:${nodeColour(d.colour, theme)}"/>`,
+      `<rect class="sk" data-id="${esc(node.id)}" x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" rx="2" style="fill:${nodeColour(d, theme)}"/>`,
     );
     const value = valueText(Math.max(d.inflow, d.outflow));
     const text = `${d.label} ${value}`;

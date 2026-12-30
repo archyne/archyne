@@ -428,6 +428,7 @@ export const en = {
   "insp.lineThick": "Thick",
   "insp.lineInvisible": "Invisible",
   "insp.lineColour": "Colour",
+  "insp.colourOf": "Colour of {name}",
   "insp.lineWidth": "Width",
   "insp.animation": "Animation",
   "insp.animationNone": "None",
@@ -1218,6 +1219,7 @@ export const en = {
   "mm.iconHint":
     "A Font Awesome or Material Design icon, as Mermaid writes it: fa fa-book, mdi mdi-skull",
   "mm.classes": "CSS classes",
+  "mm.branchColour": "Branch colour",
   "mm.addChild": "Add child",
   "mm.addSibling": "Add sibling",
   "mm.moveUp": "Move up",
