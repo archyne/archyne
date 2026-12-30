@@ -229,7 +229,14 @@ const one = async ({ name, code, part, type, row }: Kind) => {
       : page.locator('.inspector input[type="color"]').first();
     await field.waitFor({ timeout: 8000 });
     await field.evaluate((el) => Object.assign(window, { __field: el }));
-    // As a picker does while its handle is dragged.
+    // As a picker does while its handle is dragged. Changes soon after one
+    // another are one step, and a slow machine is not quick enough: no time
+    // passes for the page meanwhile.
+    await page.evaluate(() => {
+      const now = Date.now();
+      Object.assign(window, { __clock: Date.now });
+      Date.now = () => now;
+    });
     for (const colour of TRIED) {
       await field.evaluate((el, colour) => {
         const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
@@ -238,6 +245,9 @@ const one = async ({ name, code, part, type, row }: Kind) => {
       }, colour);
       await page.waitForTimeout(120);
     }
+    await page.evaluate(() => {
+      Date.now = (window as unknown as { __clock: () => number }).__clock;
+    });
     await until(true);
     say("on the canvas", true);
     say(
