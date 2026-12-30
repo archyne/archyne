@@ -111,8 +111,10 @@ jobs:
   # export rasterization, WCAG contrast and target size, RTL geometry, and
   # the sanitizer/CSP checks all need real layout and a real browser.
   #
-  # Split three ways and run side by side: one after another they took fifteen
-  # minutes, three quarters of it in three suites. Every shard sets up the
+  # Split four ways and run side by side, about as long each: `kinds` has the
+  # suites of one kind of diagram each, with their themes and colours, and
+  # `rest` what is in no other. The branch protection of main asks for each by
+  # name. Every shard sets up the
   # same way — the same fonts above all, since the legibility and layout
   # suites measure text — and runs its own share of the suites.
   e2e:
@@ -121,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [drag, import, rest]
+        shard: [drag, import, kinds, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -419,13 +421,13 @@ jobs:
           ARCHYNE_URL: http://localhost:5173
 
       - name: A diagram in Mermaid's themes, and drawn by hand
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:themes
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: A colour of its own for a part of a chart
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:part-colours
         env:
           ARCHYNE_URL: http://localhost:5173
@@ -455,193 +457,193 @@ jobs:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Gantt charts, edited as a task list
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:gantt
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Pie charts, edited as a table
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:pie
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Quadrant charts, edited on a plot
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:quadrant
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: XY charts, edited as a table
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:xychart
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Sankey diagrams, edited as flows and nodes
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:sankey
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Sankey diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:sankey-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Radar charts, edited on a radar
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:radar
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: User journeys, edited as tasks and actors
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:journey
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Git graphs, edited as steps
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:gitgraph
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Git graphs on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:gitgraph-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Packet diagrams, edited by field width
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:packet
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Block diagrams, edited as a grid
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:block
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Block diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:block-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Use case diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:usecase-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Swimlane diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:swimlane-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Fishbone diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:ishikawa-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Event models on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:eventmodeling-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: User journeys on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:journey-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Radar charts on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:radar-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: XY charts on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:xychart-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Pie charts on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:pie-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Railroad diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:railroad-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Agent flows on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:agentflow-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Cynefin frameworks on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:cynefin-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Venn diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:venn-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Tree views on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:treeview-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Treemaps on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:treemap-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Packet diagrams on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:packet-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Quadrant charts on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:quadrant-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Wardley maps on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:wardley-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Gantt charts on the canvas
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:gantt-canvas
         env:
           ARCHYNE_URL: http://localhost:5173
 
       - name: Treemaps, edited as an outline
-        if: matrix.shard == 'rest'
+        if: matrix.shard == 'kinds'
         run: npm run test:e2e:treemap
         env:
           ARCHYNE_URL: http://localhost:5173
