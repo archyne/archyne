@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.6.1] — 2026-12-30
+
 ### Fixed
 
 - Mind maps, git graphs, event models, Wardley maps, and Sankey, use case and Venn
