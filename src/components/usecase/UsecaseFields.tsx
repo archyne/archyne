@@ -1,5 +1,6 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { NodeNames } from "../NodeNames";
 import { relationsBetween } from "../../model/kinds/usecase";
 import type { FlowEdge, UcActorNode, UcCaseNode } from "../../model/types";
 import "./usecase.css";
@@ -12,20 +13,9 @@ import "./usecase.css";
 export function UsecaseNodeFields({ node }: { node: UcActorNode | UcCaseNode }) {
   const t = useT();
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
-  const label = node.data.label;
   return (
     <>
-      <label>
-        {t("uc.name")}
-        <input
-          key={`n-${label}`}
-          defaultValue={label}
-          onBlur={(e) => {
-            const v = e.target.value.replace(/\n/g, " ").trim();
-            if (v && v !== label) updateNodeData(node.id, { label: v });
-          }}
-        />
-      </label>
+      <NodeNames node={node} />
       {node.type === "uccase" && (
         <label>
           {t("uc.shape")}
@@ -109,7 +99,7 @@ export function UsecaseLinkFields({ edge }: { edge: FlowEdge }) {
             </select>
           </label>
           <label>
-            {t("uc.label")}
+            {t("insp.label")}
             <input
               key={`l-${label}`}
               defaultValue={label}

@@ -1,15 +1,19 @@
 import { useMemo, useState } from "react";
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { NameField } from "../NameField";
+import type { NameProblem } from "../../model/names";
 import {
   addEdge,
   addGroup,
   addItem,
+  blockId,
   blockIds,
   columnCount,
   containerOf,
   edges,
   freshId,
+  idProblem,
   moveToken,
   readBlock,
   removeGroup,
@@ -157,7 +161,11 @@ export function BlockEditor() {
               key={`g-${picked.line}-${lines[picked.line].raw}`}
               group={item.group}
               max={container ? columnCount(container) : 12}
-              onRename={(id) => commit(renameBlock(lines, item.group.id ?? "", id), null)}
+              onRename={(id) => {
+                const problem = idProblem(lines, id);
+                if (!problem) commit(renameBlock(lines, item.group.id ?? "", id), null);
+                return problem;
+              }}
               onChange={(patch) => commit(withGroup(lines, item.group.open, patch))}
               onAddBlock={() => addBlockTo(item.group.open)}
               onAddSpace={() =>
@@ -179,8 +187,11 @@ export function BlockEditor() {
                   moveToken(lines, picked as { line: number; token: number }, 1) !== null,
               }}
               onRename={(id) => {
+                const problem = idProblem(lines, id);
+                if (problem) return problem;
                 const next = renameBlock(lines, (item.token as { id: string }).id, id);
-                commit(next, refOf(next, id.trim()) ?? picked);
+                commit(next, refOf(next, id) ?? picked);
+                return null;
               }}
               onChange={(patch) =>
                 commit(withToken(lines, picked as { line: number; token: number }, patch))
@@ -373,7 +384,7 @@ function TokenFields({
   token: Token;
   max: number;
   canMove: { back: boolean; on: boolean };
-  onRename: (id: string) => void;
+  onRename: (id: string) => NameProblem | null;
   onChange: (patch: Partial<{ label: string; shape: BlockShape; width: number }>) => void;
   onMove: (delta: -1 | 1) => void;
   onDelete: () => void;
@@ -398,17 +409,13 @@ function TokenFields({
             />
           </label>
           <div className="blk-pair">
-            <label>
-              {t("blk.id")}
-              <input
-                defaultValue={token.id}
-                onBlur={(e) => {
-                  if (e.target.value.trim() && e.target.value.trim() !== token.id) {
-                    onRename(e.target.value);
-                  }
-                }}
-              />
-            </label>
+            <NameField
+              of=""
+              label={t("blk.id")}
+              value={token.id}
+              clean={blockId}
+              give={onRename}
+            />
             <label>
               {t("blk.shape")}
               <select
@@ -469,7 +476,7 @@ function GroupFields({
 }: {
   group: Group;
   max: number;
-  onRename: (id: string) => void;
+  onRename: (id: string) => NameProblem | null;
   onChange: (patch: Partial<{ label: string; width: number; columns: string }>) => void;
   onAddBlock: () => void;
   onAddSpace: () => void;
@@ -490,17 +497,7 @@ function GroupFields({
         />
       </label>
       {group.id && (
-        <label>
-          {t("blk.id")}
-          <input
-            defaultValue={group.id}
-            onBlur={(e) => {
-              if (e.target.value.trim() && e.target.value.trim() !== group.id) {
-                onRename(e.target.value);
-              }
-            }}
-          />
-        </label>
+        <NameField of="" label={t("blk.id")} value={group.id} clean={blockId} give={onRename} />
       )}
       <div className="blk-pair">
         <label>

@@ -210,7 +210,7 @@ export function ClassNodeView({ id, data, selected }: NodeProps<ClassNode>) {
 export function RequirementNodeView({ id, data, selected }: NodeProps<RequirementNode>) {
   // The name only: renaming one renames it everywhere it is referred to,
   // which the store does when the edit is committed.
-  const rename = useRename(id, data.label, { multiline: false });
+  const rename = useRename(id, data.label, { byName: true });
   const rows = requirementRows(data);
   return (
     <SizedBox

@@ -73,14 +73,15 @@ function useCentreHandle(id: string) {
 export function GitCommitView({ id, data, selected }: NodeProps<GitCommitNode>) {
   const theme = useCanvasTheme();
   const vertical = useGraphStore((s) => s.direction !== "LR" && s.direction !== "RL");
-  const rename = useRename(id, data.label);
+  const rename = useRename(id, data.label, { byName: true });
   const colour = laneColour(data.lane, theme);
   const handle = useCentreHandle(id);
   const r = GT.r;
   return (
     <div
       className={`gtc-commit nopan${selected ? " selected" : ""}`}
-      onDoubleClick={rename.begin}
+      // A copy goes by the commit it is of.
+      onDoubleClick={data.kind === "pick" ? undefined : rename.begin}
     >
       <svg
         width={r * 2}
@@ -114,7 +115,7 @@ export function GitCommitView({ id, data, selected }: NodeProps<GitCommitNode>) 
 export function GitBranchView({ id, data, selected }: NodeProps<GitBranchNode>) {
   const theme = useCanvasTheme();
   const direction = useGraphStore((s) => s.direction);
-  const rename = useRename(id, data.label);
+  const rename = useRename(id, data.label, { byName: true });
   const colour = laneColour(data.lane, theme);
   const lane =
     direction === "TB" || direction === "TD"
@@ -132,7 +133,7 @@ export function GitBranchView({ id, data, selected }: NodeProps<GitBranchNode>) 
           fontSize: GT_FONTS.branch.size,
         } as React.CSSProperties
       }
-      onDoubleClick={rename.begin}
+      onDoubleClick={data.first ? undefined : rename.begin}
     >
       <span className="gtc-lane" style={lane} aria-hidden="true" />
       {rename.editing ? rename.field : data.label}

@@ -760,6 +760,8 @@ export interface GitCommitData extends Record<string, unknown> {
 export interface GitBranchData extends Record<string, unknown> {
   label: string;
   lane: number;
+  /** The one there is from the start: no line of the file names it. */
+  first: boolean;
   /** How long the lane runs, from the label's end. */
   length: number;
   doc: GitDoc;
@@ -845,6 +847,8 @@ export interface GnTaskData extends Record<string, unknown> {
   /** Its id, start and end as written: `a1`, `after a1`, `3d`. */
   tid: string;
   start: string;
+  /** The day it starts on, as the file writes dates; empty when it cannot. */
+  startsOn: string;
   end: string;
   tags: string[];
   milestone: boolean;

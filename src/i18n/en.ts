@@ -21,8 +21,6 @@ export const en = {
   "kind.requirement": "Requirement diagram (SysML)",
   "kind.mindmap": "Mindmap",
 
-  "toolbar.about": "About Archyne and licenses",
-  "toolbar.aboutTitle": "About & licenses",
   "toolbar.shapesDrawer": "Shapes",
   "toolbar.codeDrawer": "Code",
   "toolbar.hidePalette": "Hide the shapes panel",
@@ -61,7 +59,6 @@ export const en = {
   "toolbar.open": "Open",
   "toolbar.import": "Import…",
   "import.title": "Import from {source}",
-  "import.becomes": "Becomes a {kind}",
   "import.readAs": "Read as",
   "import.readAsPage": "Page",
   "import.pagesToImport": "Pages to import",
@@ -86,7 +83,6 @@ export const en = {
   "import.cancel": "Cancel",
   "import.confirm": "Import",
   "import.previewAlt": "Preview of the converted diagram",
-  "import.zoom": "Zoom",
   "import.zoomIn": "Zoom in",
   "import.zoomOut": "Zoom out",
   "import.zoomFit": "Fit to view",
@@ -133,7 +129,6 @@ export const en = {
   "palette.search": "Search icons",
   "palette.clearSearch": "Clear search",
   "palette.noIcons": "No icons found",
-  "palette.favorites": "Favorites",
   "palette.addFavorite": "Add to favorites",
   "palette.removeFavorite": "Remove from favorites",
   "palette.add": "Add {name}",
@@ -315,7 +310,6 @@ export const en = {
   "about.close": "Close",
   "about.version": "version {version}",
 
-  "inspector.diagram": "DIAGRAM",
   "inspector.accTitle": "Accessible title (accTitle)",
   "inspector.accDescr": "Accessible description (accDescr)",
   "inspector.empty":
@@ -355,28 +349,18 @@ export const en = {
   "insp.styleSome":
     "Colours apply to {count} of the {total} selected; the others take no style.",
   "insp.label": "Label",
-  "edge.addCorner": "Drag to add a corner",
   "edge.moveSegment": "Drag to move this run of the line",
   "edge.moveLabel": "Drag to move the label, double-click to put it back",
   "edge.removeCorner": "Drag to move, double-click to remove",
   "edge.moveEnd": "Drag onto another node or connection point to move this end",
   "edge.cornerNamed":
     "Corner {index} of {total}. Arrow keys move it, Shift for a bigger step, Delete removes it.",
-  "insp.corners": "Corners",
-  "insp.addCorner": "Add corner",
-  "insp.removeCorner": "Remove",
-  "insp.straighten": "Straighten",
   "watch.reloaded": "{name} changed on disk — reloaded",
   "watch.conflict": "{name} changed on disk. Your unsaved changes were kept.",
   "menu.reloadFromDisk": "Reload from disk",
   "toast.reloadedFromDisk": "Reloaded from disk",
   "toast.imported": "Imported {nodes} elements and {edges} connections from {source}",
   "toast.importedPages": "Imported {count} pages from {source}, each in its own tab",
-  "toast.importedOnePage": "Converted the first page, “{page}”, of {count}",
-  "toast.importedLooksLike":
-    "This looked like a {family} diagram; it was imported as a flowchart",
-  "toast.importedDropped":
-    "Some elements had no Mermaid equivalent and were left out ({count})",
   "insp.autoSize": "Automatic size",
   "insp.width": "Width",
   "insp.height": "Height",
@@ -465,7 +449,6 @@ export const en = {
   "insp.importUrl": "From a link…",
   "iconPicker.choose": "Choose icon…",
   "iconPicker.title": "Choose an icon",
-  "iconPicker.imported": "Imported",
   "iconPicker.common": "Common",
   "iconPicker.results": "Results",
   "iconPicker.nothing":
@@ -490,6 +473,10 @@ export const en = {
   "insp.arrowCross": "Cross",
   "insp.bothEnds": "Arrowheads at both ends",
   "insp.identifying": "Identifying (solid line)",
+  "name.alias": "Alias",
+  "er.side": "{name} side",
+  "name.taken": "“{name}” is already used in this diagram. Choose another name.",
+  "name.refused": "Mermaid does not take “{name}” as a name here. Choose another name.",
   "insp.technology": "Technology",
   "insp.techPlaceholder": "e.g. HTTPS/JSON",
   "insp.bidirectional": "Bidirectional",
@@ -525,10 +512,7 @@ export const en = {
 
   "toolbar.saveAs": "Save as…",
   "file.unsaved": "unsaved changes",
-  "file.untitled": "Untitled diagram",
-  "file.confirmDiscard": "This diagram has unsaved changes. Leave anyway?",
 
-  "doc.menuLabel": "Diagram: {name} — switch or manage",
   "doc.openDocuments": "Open diagrams",
   "doc.closeNamed": "Close {name}",
   "doc.tabsHint": "Diagrams open in Archyne",
@@ -546,7 +530,6 @@ export const en = {
   "doc.closeAllTitle": "Close {count} documents?",
   "doc.closeAllBody": "Every open diagram is closed and an empty one starts.",
   "doc.closeAllUnsaved": "These diagrams have unsaved changes, which will be lost:",
-  "doc.current": "(current)",
   "doc.new": "New diagram",
   "doc.rename": "Rename…",
   "doc.duplicate": "Duplicate",
@@ -560,7 +543,6 @@ export const en = {
     "This removes the diagram from Archyne. Any file you saved it to is untouched.",
   "doc.deleteUnsaved":
     "This diagram has changes that are not saved to a file. Deleting it loses them. Any file you saved it to earlier is untouched.",
-  "doc.switchTo": "Switch to {name}",
   "common.cancel": "Cancel",
   "common.close": "Close",
   "kind.kanban": "Kanban board",
@@ -688,7 +670,6 @@ export const en = {
   "wardley.component": "Component",
   "wardley.anchor": "Anchor",
   "wardley.note": "Note",
-  "wardley.name": "Name",
   "wardley.visibility": "Visibility",
   "wardley.evolution": "Evolution",
   "wardley.sourcing": "Sourcing",
@@ -707,7 +688,6 @@ export const en = {
   "wardley.flowBackward": "Backward",
   "wardley.flowBoth": "Both ways",
   "wardley.dashed": "Dashed",
-  "wardley.linkLabel": "Label",
   "wardley.deleteLink": "Delete link",
   "wardley.readOnly":
     "This could not be matched to its line, so it is drawn but not edited here: edit it in the code.",
@@ -849,7 +829,6 @@ export const en = {
   "uc.useCase": "Use case",
   "uc.useCaseRect": "Use case, boxed",
   "uc.boundary": "System boundary",
-  "uc.name": "Name",
   "uc.shape": "Shape",
   "uc.ellipse": "Ellipse",
   "uc.rect": "Rectangle",
@@ -867,7 +846,6 @@ export const en = {
   "uc.arrow.none": "None",
   "uc.arrow.circle": "Circle at the target",
   "uc.arrow.cross": "Cross at the target",
-  "uc.label": "Label",
   "uc.deleteLink": "Delete relationship",
   "blk.shape.rect": "Rectangle",
   "blk.shape.round": "Rounded",
@@ -1385,7 +1363,6 @@ export const en = {
   "palette.groupArrange": "Arrange",
   "palette.groupDocuments": "Switch diagram",
   "palette.groupNew": "New diagram",
-  "cmd.run": "Run",
 
   "ai.tab": "Generate",
   "ai.placeholder": "e.g. split the payment step and check the card before it",
@@ -1640,8 +1617,6 @@ export const en = {
   "tpl.sysmlActivity": "SysML activity",
   "tpl.sysmlActivityDesc":
     "Actions, a decision and a merge, from the initial node to the final one.",
-  "tpl.blank": "Blank diagram",
-  "tpl.blankDesc": "An empty {kind} to build up yourself.",
   "tpl.open": "Templates",
   "tpl.approval": "Approval workflow",
   "tpl.approvalDesc": "Branching decisions with two outcomes.",
@@ -1675,7 +1650,6 @@ export const en = {
   "editor.metaFolded": "Layout data Archyne writes into the file. Click to open.",
   "shortcuts.editor": "Code editor",
 
-  "error.title": "Something went wrong",
   "error.reload": "Reload",
 } as const;
 

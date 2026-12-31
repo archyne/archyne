@@ -1,0 +1,17 @@
+/* A name that could not be given: said under the field it was typed in. */
+.inspector input[aria-invalid="true"].name-field {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+.inspector .name-wrong {
+  margin: 0;
+  padding: 5px 12px 0;
+  color: var(--danger);
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* In a list's row, a line of its own under the rest. */
+.inspector li > .name-wrong {
+  grid-column: 1 / -1;
+  padding: 0;
+}

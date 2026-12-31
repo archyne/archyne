@@ -308,6 +308,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: A node is renamed all through its file, by a name that is free
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:names
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: A node opens the address its file gives it, and no other
         if: matrix.shard == 'rest'
         run: npm run test:e2e:node-links

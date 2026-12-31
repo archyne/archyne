@@ -80,7 +80,7 @@ describe("the inspector's requirement name field", () => {
       selected,
     }) as unknown as AnyNode;
 
-  it("shows the name the requirement kept after a refused rename", async () => {
+  it("says why a name was refused, and leaves the requirement its own", async () => {
     useGraphStore.setState({
       kind: "requirement",
       nodes: [req("brake", true), req("speed")],
@@ -94,8 +94,7 @@ describe("the inspector's requirement name field", () => {
     await user.type(field, "speed");
     await user.tab();
     expect(useGraphStore.getState().nodes.map((n) => n.id)).toEqual(["brake", "speed"]);
-    expect((document.getElementById("inspector-label") as HTMLInputElement).value).toBe(
-      "brake",
-    );
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(document.querySelector("[role=alert]")?.textContent).toContain("speed");
   });
 });

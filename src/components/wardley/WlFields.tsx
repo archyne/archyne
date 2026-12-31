@@ -1,5 +1,7 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { nameTaken } from "../../model/names";
+import { NameField } from "../NameField";
 import {
   coordsOf,
   evolveOf,
@@ -65,17 +67,16 @@ export function WlNodeFields({ node }: { node: WlNodeNode | WlNoteNode }) {
     edit && docApply(edit);
   return (
     <>
-      <label>
-        {t(role === "note" ? "wardley.note" : "wardley.name")}
-        <input
-          key={`l-${name}`}
-          defaultValue={name}
-          onBlur={(e) => {
-            const v = e.target.value.replace(/\n/g, " ").trim();
-            if (v && v !== name) updateNodeData(node.id, { label: v });
-          }}
-        />
-      </label>
+      <NameField
+        of={node.id}
+        label={t(role === "note" ? "wardley.note" : "insp.name")}
+        value={name}
+        give={(name) => {
+          if (nameTaken(useGraphStore.getState().nodes, node.id, name)) return "taken";
+          updateNodeData(node.id, { label: name });
+          return null;
+        }}
+      />
       {at && role !== "pcomp" && (
         <Coord
           label={t("wardley.visibility")}
@@ -191,7 +192,7 @@ export function WlLinkFields({ edge }: { edge: FlowEdge }) {
         </label>
       )}
       <label>
-        {t("wardley.linkLabel")}
+        {t("insp.label")}
         <input
           key={`ll-${wl.label}`}
           defaultValue={wl.label}
