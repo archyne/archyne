@@ -1,0 +1,74 @@
+body.resizing-inspector {
+  cursor: row-resize;
+  user-select: none;
+}
+
+/* The seam between the code and the inspector, as `.side-resizer` is the one
+   beside the canvas. It lies on the line that parts them and takes no room of
+   its own: most of what can be grabbed is below, over the inspector's empty
+   top edge, because above are the last line of code and its scrollbar. */
+.inspector-resizer {
+  flex: none;
+  height: 3px;
+  padding-block: 1px 5px;
+  margin-block: -2px -7px;
+  box-sizing: content-box;
+  cursor: row-resize;
+  background-clip: content-box;
+  background-color: transparent;
+  z-index: 5;
+  transition: background-color 120ms ease;
+  touch-action: none;
+  user-select: none;
+}
+
+.inspector-resizer:hover,
+.inspector-resizer.dragging,
+.inspector-resizer:focus-visible {
+  background-color: var(--accent);
+}
+
+.inspector-resizer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* A finger needs more to land on, and has no hover to find it by: there the
+   seam shows a grip. */
+@media (pointer: coarse) {
+  .inspector-resizer {
+    position: relative;
+    padding-block: 6px 12px;
+    margin-block: -7px -14px;
+  }
+  .inspector-resizer::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--text-dim);
+  }
+}
+
+/* What is round the inspector's sections. Until the divider is dragged it is
+   not there for the layout, and `.inspector`'s own caps are the column's.
+   Dragged, it has the height it was given and scrolls as one, the caps lifted.
+
+   The clamp fits the chosen share to a short window, as `.side` does with its
+   width; both floors are duplicated in layoutStore.ts. */
+.inspectors {
+  display: contents;
+}
+.inspectors.sized {
+  display: block;
+  flex: none;
+  height: clamp(100px, var(--inspector-h), max(100px, calc(100% - 140px)));
+  overflow-y: auto;
+}
+.inspectors.sized .inspector {
+  max-height: none;
+  overflow-y: visible;
+}

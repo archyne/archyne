@@ -1688,6 +1688,9 @@ export const messages: Messages = {
 
   "panel.resize": "Breite der Seitenleiste ändern",
   "panel.resizeHint": "Zum Ändern ziehen, Doppelklick setzt zurück",
+  "panel.resizeInspector": "Höhe des Inspektors ändern",
+  "panel.resizeInspectorHint":
+    "Ziehen, um die Höhe zwischen Quelltext und Inspektor aufzuteilen, Doppelklick setzt zurück",
   "editor.format": "Formatieren",
   "editor.formatHint": "Einrückung aufräumen (Umschalt+Alt+F)",
   "editor.formatCommand": "Mermaid-Code formatieren",

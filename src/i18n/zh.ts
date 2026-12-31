@@ -1584,6 +1584,8 @@ export const messages: Messages = {
 
   "panel.resize": "调整侧边栏宽度",
   "panel.resizeHint": "拖动可调整宽度，双击可恢复默认",
+  "panel.resizeInspector": "调整检查器高度",
+  "panel.resizeInspectorHint": "拖动可分配源码与检查器的高度，双击可恢复默认",
   "editor.format": "格式化",
   "editor.formatHint": "整理缩进（Shift+Alt+F）",
   "editor.formatCommand": "格式化 Mermaid 代码",

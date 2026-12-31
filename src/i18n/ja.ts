@@ -1644,6 +1644,9 @@ export const messages: Messages = {
 
   "panel.resize": "サイドパネルの幅を変更",
   "panel.resizeHint": "ドラッグで幅を変更、ダブルクリックで既定に戻す",
+  "panel.resizeInspector": "インスペクターの高さを変更",
+  "panel.resizeInspectorHint":
+    "ドラッグでソースとインスペクターの高さを配分、ダブルクリックで既定に戻す",
   "editor.format": "整形",
   "editor.formatHint": "インデントを整える（Shift+Alt+F）",
   "editor.formatCommand": "Mermaid コードを整形",

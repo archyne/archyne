@@ -48,7 +48,9 @@ import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
 import { KanbanFields } from "./kanban/KanbanFields";
 import { readableOn } from "../model/importShared";
-import { lazy, Suspense, useId, type ReactNode } from "react";
+import { InspectorResizer } from "./InspectorResizer";
+import { useLayoutStore } from "../layoutStore";
+import { lazy, Suspense, useId, type CSSProperties, type ReactNode } from "react";
 import {
   C4_SHAPES,
   CLASS_MARKERS,
@@ -1737,14 +1739,24 @@ export function Inspector() {
       !s.nodes.some((n) => n.selected) &&
       !s.edges.some((e) => e.selected),
   );
+  const share = useLayoutStore((s) => s.inspectorShare);
   return (
     <>
-      <Panel />
-      {fontApart && (
-        <section className="inspector inspector-font">
-          <DiagramFont />
-        </section>
-      )}
+      <InspectorResizer />
+      {/* No box of its own until the divider above it is dragged. */}
+      <div
+        className={`inspectors${share === null ? "" : " sized"}`}
+        style={
+          share === null ? undefined : ({ "--inspector-h": `${share * 100}%` } as CSSProperties)
+        }
+      >
+        <Panel />
+        {fontApart && (
+          <section className="inspector inspector-font">
+            <DiagramFont />
+          </section>
+        )}
+      </div>
     </>
   );
 }

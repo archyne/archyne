@@ -1662,6 +1662,9 @@ export const en = {
 
   "panel.resize": "Resize the side panel",
   "panel.resizeHint": "Drag to resize, double-click to reset",
+  "panel.resizeInspector": "Resize the inspector",
+  "panel.resizeInspectorHint":
+    "Drag to share the height between code and inspector, double-click to reset",
   "editor.format": "Format",
   "editor.formatHint": "Tidy the indentation (Shift+Alt+F)",
   "editor.formatCommand": "Format the Mermaid code",

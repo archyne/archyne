@@ -1671,6 +1671,9 @@ export const messages: Messages = {
 
   "panel.resize": "Ridimensiona il pannello laterale",
   "panel.resizeHint": "Trascina per ridimensionare, doppio clic per ripristinare",
+  "panel.resizeInspector": "Ridimensiona l’ispettore",
+  "panel.resizeInspectorHint":
+    "Trascina per dividere l’altezza tra codice e ispettore, doppio clic per ripristinare",
   "editor.format": "Formatta",
   "editor.formatHint": "Sistema il rientro (Shift+Alt+F)",
   "editor.formatCommand": "Formatta il codice Mermaid",

@@ -25,6 +25,17 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- **The code and the inspector share the side panel as you like.** Drag the line
+  between them, or move it with the arrow keys, to give either more height; a
+  double-click puts it back. The choice is remembered (#230).
+
+### Fixed
+
+- Moving the side panel's divider with the arrow keys no longer moves the selected node
+  as well.
+
 ## [2.6.1] — 2026-12-30
 
 ### Fixed
