@@ -12,26 +12,14 @@ updates:
     # on each other: bumping one half alone produces a PR that cannot install,
     # let alone pass CI. That is not hypothetical — the first Dependabot run
     # on this repository opened five such PRs, each red on `npm ci`:
-    # typescript 7 against typescript-eslint, vite 8 against
-    # @vitejs/plugin-react 4, plugin-react 6 against vite 6, and eslint 10
-    # against both @eslint/js 9 and eslint-plugin-jsx-a11y.
+    # vite 8 against @vitejs/plugin-react 4, and plugin-react 6 against
+    # vite 6, among them.
     #
     # So anything peer-coupled moves as a unit, majors included. The
     # catch-all groups keep their minor/patch-only scope, which leaves
     # unrelated majors arriving one at a time — the point of the original
     # split, and still the right default for a package nothing else pins.
     groups:
-      # typescript-eslint pins a supported TypeScript range and an eslint
-      # major, so the compiler and the whole lint stack move together.
-      lint-and-types:
-        patterns:
-          - eslint
-          - "@eslint/*"
-          - eslint-*
-          - typescript-eslint
-          - typescript
-        update-types: [major, minor, patch]
-
       # @vitejs/plugin-react declares a peer range on vite, and vitest
       # tracks vite's major.
       vite:

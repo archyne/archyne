@@ -1,0 +1,132 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y"],
+  // What is wrong beyond doubt, accessibility included. The rules below are
+  // the ones from the other categories that this code is held to as well.
+  "categories": { "correctness": "error" },
+  "options": { "reportUnusedDisableDirectives": "warn" },
+  "env": { "builtin": true, "es2022": true },
+  "ignorePatterns": [
+    "dist/**",
+    "dist-host/**",
+    "dist-mcp/**",
+    // The VS Code that tests/e2e-vscode-ai.mts downloads: thousands of
+    // minified files.
+    ".vscode-test/**",
+    "release/**",
+    "build/**",
+    // Generated into the extension: its compiler output, and the copy of the
+    // built app it packages.
+    "extensions/*/out/**",
+    "extensions/*/media/**"
+  ],
+  "rules": {
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    // The codebase leans on `_`-prefixed throwaways in destructuring and
+    // event handlers; keep that idiom lint-clean.
+    "no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "caughtErrors": "none" }
+    ],
+    // A scrolling pane has to be a tabstop or a keyboard user cannot read
+    // past the fold — WCAG 2.1.1, and what axe reports as
+    // `scrollable-region-focusable`. The rule's default allows that only on a
+    // `tabpanel`; a named `group` or `region` is the same case.
+    "jsx-a11y/no-noninteractive-tabindex": [
+      "error",
+      { "tags": [], "roles": ["tabpanel", "group", "region"], "allowExpressionValues": true }
+    ],
+    // The handlers that make an element something to operate. An image's
+    // `onLoad` is not one.
+    "jsx-a11y/no-noninteractive-element-interactions": [
+      "error",
+      {
+        "handlers": [
+          "onClick",
+          "onMouseDown",
+          "onMouseUp",
+          "onKeyPress",
+          "onKeyDown",
+          "onKeyUp"
+        ]
+      }
+    ],
+    // `role={x ? "button" : undefined}` is a role.
+    "jsx-a11y/no-static-element-interactions": ["error", { "allowExpressionValues": true }],
+    // Roles the ARIA patterns do give to lists and tables.
+    "jsx-a11y/no-interactive-element-to-noninteractive-role": [
+      "error",
+      { "tr": ["none", "presentation"], "canvas": ["img"] }
+    ],
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": [
+      "error",
+      {
+        "ul": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+        "ol": ["listbox", "menu", "menubar", "radiogroup", "tablist", "tree", "treegrid"],
+        "li": [
+          "menuitem",
+          "menuitemradio",
+          "menuitemcheckbox",
+          "option",
+          "row",
+          "tab",
+          "treeitem"
+        ],
+        "table": ["grid"],
+        "td": ["gridcell"],
+        "fieldset": ["radiogroup", "presentation"]
+      }
+    ],
+    // Would have a live region be an `<output>` and a named group a
+    // `<fieldset>`: the roles are right, and those elements bring looks and
+    // behaviour of their own.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // Would have text in each `<option>` of a list of colours, which have none.
+    // axe looks for controls with no name in the page, in tests/e2e-a11y.mts.
+    "jsx-a11y/control-has-associated-label": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.{ts,tsx,mts,mjs}"],
+      "rules": {
+        "no-array-constructor": "error",
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
+        "typescript/ban-ts-comment": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unsafe-function-type": "error"
+      }
+    },
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "env": { "browser": true },
+      "rules": {
+        "react/only-export-components": ["warn", { "allowConstantExport": true }],
+        "react/rules-of-hooks": "error",
+        "react/unsupported-syntax": "error"
+      }
+    },
+    // Plain JavaScript, which the compiler does not read: only the linter can
+    // say that a name is not there.
+    {
+      "files": ["src/pwa/sw.js"],
+      "env": { "serviceworker": true },
+      "rules": { "no-redeclare": "error", "no-undef": "error" }
+    },
+    {
+      "files": ["desktop/**/*.cjs"],
+      "env": { "node": true, "commonjs": true },
+      "rules": { "no-redeclare": "error", "no-undef": "error" }
+    }
+  ]
+}
