@@ -88,6 +88,12 @@ const page = await context.newPage();
   await ready(page);
   await node(page, "Backend").waitFor({ timeout: 20000 });
   check("every idea is drawn", (await page.locator(".react-flow__node-mindmap").count()) === 5);
+  // Links are drawn once the nodes they join have been measured.
+  await page
+    .locator(".react-flow__edge")
+    .nth(3)
+    .waitFor({ state: "attached", timeout: 5000 })
+    .catch(() => undefined);
   check("and every link", (await page.locator(".react-flow__edge").count()) === 4);
   const root = (await node(page, "Launch").boundingBox())!;
   const marketing = (await node(page, "Marketing").boundingBox())!;
