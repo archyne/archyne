@@ -120,6 +120,12 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
     "left to right, a lane each, as a staircase",
     screen.x < add.x && add.x < added.x && screen.y < add.y && add.y < added.y,
   );
+  // Links are drawn once the nodes they join have been measured.
+  await page
+    .locator(".react-flow__edge")
+    .nth(8)
+    .waitFor({ state: "attached", timeout: 5000 })
+    .catch(() => undefined);
   check(
     "the relations Mermaid draws from the order",
     (await page.locator(".react-flow__edge").count()) === 9,
