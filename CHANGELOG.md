@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.7.0] — 2026-12-31
+
 ### Added
 
 - **The code and the inspector share the side panel as you like.** Drag the line
