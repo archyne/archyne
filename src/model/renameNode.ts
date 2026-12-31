@@ -161,7 +161,7 @@ const sequence: Names = {
     const line = text.trimStart();
     const spans = ARROW.exec(line)?.indices;
     if (!spans) return text;
-    const [[a, b], [c, d]] = [spans[1], spans[3]];
+    const [[a, b], [c, d]] = [spans[1]!, spans[3]!];
     return (
       text.slice(0, text.length - line.length) +
       line.slice(0, a) +

@@ -700,7 +700,7 @@ export async function dpopRequest(
         init?.body as oauth.ProtectedResourceRequestBody | undefined,
         {
           ...requestOptions(env, url.href, init?.signal ?? undefined, dpop),
-          [oauth.customFetch]: (u: string, o: RequestInit) =>
+          [oauth.customFetch]: (u: string, o: object) =>
             env.fetch(u, { ...o, redirect: "error" }),
         },
       ),
