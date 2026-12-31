@@ -25,6 +25,8 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+## [2.8.0] — 2026-12-31
+
 ### Added
 
 - An entity's own name can be changed from its form, in every relationship,
