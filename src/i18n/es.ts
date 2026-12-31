@@ -1659,6 +1659,9 @@ export const messages: Messages = {
 
   "panel.resize": "Cambiar el ancho del panel lateral",
   "panel.resizeHint": "Arrastra para cambiar el ancho, doble clic para restablecer",
+  "panel.resizeInspector": "Cambiar la altura del inspector",
+  "panel.resizeInspectorHint":
+    "Arrastra para repartir la altura entre el código y el inspector, doble clic para restablecer",
   "editor.format": "Formatear",
   "editor.formatHint": "Ordena la sangría (Shift+Alt+F)",
   "editor.formatCommand": "Formatear el código Mermaid",

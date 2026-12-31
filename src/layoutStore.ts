@@ -1,8 +1,8 @@
 import { create } from "zustand";
 
 /**
- * Drawer state for narrow viewports, the width of the side panel, and which
- * panels are hidden.
+ * Drawer state for narrow viewports, the width of the side panel and how its
+ * height is shared out, and which panels are hidden.
  *
  * The three-panel layout is fixed-width (170px palette + canvas + 380px side
  * panel), which leaves nothing for the canvas below roughly 1100px. Under the
@@ -12,10 +12,15 @@ import { create } from "zustand";
  * Opening one closes the other: on a screen this narrow, two overlays at once
  * would cover the diagram entirely.
  *
- * `sideWidth` is the one part of that the user owns. It stays `null` until
- * somebody drags the divider, and while it is null the stylesheet decides —
- * which is what keeps the responsive steps (380 → 320 → drawer) working for
- * everyone who never touches it.
+ * `sideWidth` is the user's own. It stays `null` until somebody drags the
+ * divider, and while it is null the stylesheet decides — which is what keeps
+ * the responsive steps (380 → 320 → drawer) working for everyone who never
+ * touches it.
+ *
+ * `inspectorShare` is the same for the divider inside the panel: how much of
+ * the column the inspector has, the code above it taking the rest. A share and
+ * not a height, because a column is as tall as the window: 500px chosen on a
+ * big screen would leave the code nothing on a laptop.
  *
  * `paletteHidden` and `sideHidden` are the wide layout's: a panel put away to
  * give the canvas its room, and remembered. They are apart from the drawers'
@@ -55,6 +60,8 @@ interface LayoutState {
   sideOpen: boolean;
   /** User-chosen width in px, or null to follow the stylesheet. */
   sideWidth: number | null;
+  /** The inspector's part of the side panel's height, 0 to 1, or null as above. */
+  inspectorShare: number | null;
   /** The palette's column is put away (wide layout only). */
   paletteHidden: boolean;
   /** The side panel's column is put away (wide layout only). */
@@ -66,19 +73,36 @@ interface LayoutState {
   closeDrawers: () => void;
   setSideWidth: (px: number) => void;
   resetSideWidth: () => void;
+  /** Null hands the height back to the stylesheet. */
+  setInspectorShare: (share: number | null) => void;
 }
 
-type Stored = Pick<LayoutState, "sideWidth" | "paletteHidden" | "sideHidden">;
+type Stored = Pick<
+  LayoutState,
+  "sideWidth" | "inspectorShare" | "paletteHidden" | "sideHidden"
+>;
 
 /** What was stored, each part read on its own: one bad value costs only itself. */
 export function loadLayout(): Stored {
-  const none: Stored = { sideWidth: null, paletteHidden: false, sideHidden: false };
+  const none: Stored = {
+    sideWidth: null,
+    inspectorShare: null,
+    paletteHidden: false,
+    sideHidden: false,
+  };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return none;
-    const { sideWidth, paletteHidden, sideHidden } = JSON.parse(raw) as Record<string, unknown>;
+    const { sideWidth, inspectorShare, paletteHidden, sideHidden } = JSON.parse(raw) as Record<
+      string,
+      unknown
+    >;
     return {
       sideWidth: typeof sideWidth === "number" && Number.isFinite(sideWidth) ? sideWidth : null,
+      inspectorShare:
+        typeof inspectorShare === "number" && inspectorShare > 0 && inspectorShare < 1
+          ? inspectorShare
+          : null,
       paletteHidden: paletteHidden === true,
       sideHidden: sideHidden === true,
     };
@@ -88,9 +112,10 @@ export function loadLayout(): Stored {
 }
 
 /** Only what differs from the default is written, and nothing when nothing does. */
-function persist({ sideWidth, paletteHidden, sideHidden }: Stored) {
+function persist({ sideWidth, inspectorShare, paletteHidden, sideHidden }: Stored) {
   const kept = {
     ...(sideWidth === null ? {} : { sideWidth }),
+    ...(inspectorShare === null ? {} : { inspectorShare }),
     ...(paletteHidden ? { paletteHidden } : {}),
     ...(sideHidden ? { sideHidden } : {}),
   };
@@ -124,6 +149,10 @@ export const useLayoutStore = create<LayoutState>((set, get) => ({
   },
   resetSideWidth: () => {
     set({ sideWidth: null });
+    persist(get());
+  },
+  setInspectorShare: (inspectorShare) => {
+    set({ inspectorShare });
     persist(get());
   },
 }));

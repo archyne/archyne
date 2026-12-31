@@ -1,5 +1,5 @@
 /**
- * The side panel's width and the editor's type size.
+ * The side panel's width, how its height is shared, and the editor's type size.
  *
  * Both are stores with unit tests (`src/layoutStore.test.ts`,
  * `src/prefs.test.ts`), and both are worthless if the number never reaches
@@ -101,6 +101,107 @@ check(
   (await sideWidth()) === 380,
   `${await sideWidth()}px`,
 );
+
+/* ---------- the divider between code and inspector ---------- */
+
+const codeHeight = async () => (await page.locator(".code-panel").boundingBox())?.height ?? 0;
+const column = (await page.locator(".side").boundingBox())!;
+const below = async () => column.height - (await codeHeight());
+const near = (a: number, b: number) => Math.abs(a - b) <= 1;
+const seam = page.locator(".inspector-resizer");
+const dragSeam = async (by: number) => {
+  const box = (await seam.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + by, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+};
+
+const untouched = await below();
+await seam.click();
+check("a click on the seam moves nothing", (await below()) === untouched, `${await below()}px`);
+
+await dragSeam(-150);
+const raised = await below();
+check(
+  "dragging the seam up gives the inspector the height",
+  near(raised, untouched + 150),
+  `${untouched}px → ${raised}px`,
+);
+const inspectorBox = (await page.locator(".inspectors").boundingBox())!;
+check(
+  "and the inspector fills what it was given",
+  near(inspectorBox.height, raised),
+  `${inspectorBox.height}px of ${raised}px`,
+);
+await page.screenshot({ path: "e2e-out/panel-inspector-tall.png" });
+
+await page.reload();
+await page.waitForSelector(".inspectors.sized .inspector");
+await page.waitForTimeout(1000);
+check("the height survives a reload", near(await below(), raised), `${await below()}px`);
+
+await page.locator(".shape-node").first().click();
+await page.waitForSelector("#inspector-label");
+check(
+  "picking a node does not move the seam",
+  near(await below(), raised),
+  `${await below()}px, expected ${raised}px`,
+);
+
+await page.setViewportSize({ width: 1440, height: 600 });
+await page.waitForTimeout(300);
+const shortColumn = (await page.locator(".side").boundingBox())!.height;
+const shortShare = 1 - (await codeHeight()) / shortColumn;
+check(
+  "a shorter window keeps the share, not the pixels",
+  Math.abs(shortShare - raised / column.height) < 0.01,
+  `${shortShare} of ${shortColumn}px`,
+);
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.waitForTimeout(300);
+
+await dragSeam(-2000);
+check("the code keeps its floor", near(await codeHeight(), 140), `${await codeHeight()}px`);
+await dragSeam(2000);
+check("and so does the inspector", near(await below(), 100), `${await below()}px`);
+
+await seam.focus();
+await page.keyboard.press("ArrowUp");
+await page.keyboard.press("ArrowUp");
+check("arrow keys move the seam", near(await below(), 132), `${await below()}px`);
+// A node is still picked from above, and the canvas moves that by the arrows.
+await page.locator(".side-resizer").focus();
+await page.keyboard.press("ArrowLeft");
+await page.keyboard.press("Home");
+await page.waitForTimeout(600);
+check(
+  "and not the node that is picked, from either divider",
+  (await page.locator(".shape-node").count()) > 0 &&
+    (await page.locator("#inspector-label").count()) === 1 &&
+    !(await source()).includes("graph:"),
+  JSON.stringify(await source()),
+);
+await page.waitForTimeout(200);
+check(
+  "and it says where it is",
+  near(Number(await seam.getAttribute("aria-valuenow")), 132),
+  `${await seam.getAttribute("aria-valuenow")}`,
+);
+
+await seam.dblclick();
+await page.waitForTimeout(200);
+check(
+  "a double-click hands the height back to the stylesheet",
+  (await page.locator(".inspectors.sized").count()) === 0,
+  `${await below()}px`,
+);
+await page.locator(".react-flow__pane").click({ position: { x: 20, y: 20 } });
+await page.waitForTimeout(300);
+check("which is where it began", near(await below(), untouched), `${await below()}px`);
 
 /* ---------- hiding the panels ---------- */
 

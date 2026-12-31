@@ -1624,6 +1624,9 @@ export const messages: Messages = {
 
   "panel.resize": "تغيير عرض اللوحة الجانبية",
   "panel.resizeHint": "اسحب لتغيير العرض، وانقر نقرًا مزدوجًا لإعادة الضبط",
+  "panel.resizeInspector": "تغيير ارتفاع المفتش",
+  "panel.resizeInspectorHint":
+    "اسحب لتوزيع الارتفاع بين الشيفرة والمفتش، وانقر نقرًا مزدوجًا لإعادة الضبط",
   "editor.format": "تنسيق",
   "editor.formatHint": "ترتيب المسافات البادئة (Shift+Alt+F)",
   "editor.formatCommand": "تنسيق كود Mermaid",
