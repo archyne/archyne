@@ -97,7 +97,7 @@ export function fontSaid(code: string): FontSaid | null {
   let said: FontSaid | null = null;
   const keep = (m: RegExpExecArray | null, base: number, group: number) => {
     if (!m) return;
-    const [from, to] = m.indices![group];
+    const [from, to] = m.indices![group]!;
     const value = code.slice(base + from, base + to).trimEnd();
     said = { value, from: base + from, to: base + from + value.length };
   };
