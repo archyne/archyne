@@ -15,8 +15,6 @@ export const messages: Messages = {
   "kind.requirement": "Anforderungsdiagramm (SysML)",
   "kind.mindmap": "Mindmap",
 
-  "toolbar.about": "Über Archyne und Lizenzen",
-  "toolbar.aboutTitle": "Über & Lizenzen",
   "toolbar.shapesDrawer": "Formen",
   "toolbar.codeDrawer": "Code",
   "toolbar.hidePalette": "Formenleiste ausblenden",
@@ -55,7 +53,6 @@ export const messages: Messages = {
   "toolbar.open": "Öffnen",
   "toolbar.import": "Importieren…",
   "import.title": "Aus {source} importieren",
-  "import.becomes": "Wird ein {kind}",
   "import.readAs": "Lesen als",
   "import.readAsPage": "Seite",
   "import.pagesToImport": "Zu importierende Seiten",
@@ -81,7 +78,6 @@ export const messages: Messages = {
   "import.cancel": "Abbrechen",
   "import.confirm": "Importieren",
   "import.previewAlt": "Vorschau des konvertierten Diagramms",
-  "import.zoom": "Zoom",
   "import.zoomIn": "Vergrößern",
   "import.zoomOut": "Verkleinern",
   "import.zoomFit": "Einpassen",
@@ -128,7 +124,6 @@ export const messages: Messages = {
   "palette.search": "Symbole suchen",
   "palette.clearSearch": "Suche löschen",
   "palette.noIcons": "Keine Symbole gefunden",
-  "palette.favorites": "Favoriten",
   "palette.addFavorite": "Zu Favoriten hinzufügen",
   "palette.removeFavorite": "Aus Favoriten entfernen",
   "palette.add": "{name} hinzufügen",
@@ -312,7 +307,6 @@ export const messages: Messages = {
   "about.close": "Schließen",
   "about.version": "Version {version}",
 
-  "inspector.diagram": "DIAGRAMM",
   "inspector.accTitle": "Barrierefreier Titel (accTitle)",
   "inspector.accDescr": "Barrierefreie Beschreibung (accDescr)",
   "inspector.empty":
@@ -353,7 +347,6 @@ export const messages: Messages = {
   "insp.styleSome":
     "Farben gelten für {count} der {total} ausgewählten; die anderen haben keinen Stil.",
   "insp.label": "Beschriftung",
-  "edge.addCorner": "Ziehen, um einen Knick hinzuzufügen",
   "edge.moveSegment": "Ziehen, um diesen Abschnitt zu verschieben",
   "edge.moveLabel": "Ziehen, um die Beschriftung zu verschieben; Doppelklick setzt sie zurück",
   "edge.removeCorner": "Ziehen zum Verschieben, Doppelklick zum Entfernen",
@@ -361,10 +354,6 @@ export const messages: Messages = {
     "Auf einen anderen Knoten oder Verbindungspunkt ziehen, um dieses Ende zu verschieben",
   "edge.cornerNamed":
     "Knick {index} von {total}. Pfeiltasten verschieben ihn, mit Umschalt weiter, Entf entfernt ihn.",
-  "insp.corners": "Knicke",
-  "insp.addCorner": "Knick hinzufügen",
-  "insp.removeCorner": "Entfernen",
-  "insp.straighten": "Begradigen",
   "watch.reloaded": "{name} wurde auf der Festplatte geändert — neu geladen",
   "watch.conflict":
     "{name} wurde auf der Festplatte geändert. Deine ungespeicherten Änderungen bleiben erhalten.",
@@ -372,11 +361,6 @@ export const messages: Messages = {
   "toast.reloadedFromDisk": "Von Festplatte neu geladen",
   "toast.imported": "{nodes} Elemente und {edges} Verbindungen aus {source} importiert",
   "toast.importedPages": "{count} Seiten aus {source} importiert, jede in einem eigenen Tab",
-  "toast.importedOnePage": "Erste Seite von {count} konvertiert: „{page}“",
-  "toast.importedLooksLike":
-    "Das sah nach einem {family}-Diagramm aus; importiert wurde ein Flussdiagramm",
-  "toast.importedDropped":
-    "Einige Elemente haben keine Mermaid-Entsprechung und fehlen ({count})",
   "insp.autoSize": "Automatische Größe",
   "insp.width": "Breite",
   "insp.height": "Höhe",
@@ -468,7 +452,6 @@ export const messages: Messages = {
   "insp.importUrl": "Aus einem Link…",
   "iconPicker.choose": "Symbol wählen…",
   "iconPicker.title": "Symbol wählen",
-  "iconPicker.imported": "Importiert",
   "iconPicker.common": "Häufig",
   "iconPicker.results": "Ergebnisse",
   "iconPicker.nothing":
@@ -493,6 +476,10 @@ export const messages: Messages = {
   "insp.arrowCross": "Kreuz",
   "insp.bothEnds": "Pfeilspitzen an beiden Enden",
   "insp.identifying": "Identifizierend (durchgezogene Linie)",
+  "name.alias": "Alias",
+  "er.side": "Seite {name}",
+  "name.taken": "„{name}“ wird in diesem Diagramm schon verwendet. Wähle einen anderen Namen.",
+  "name.refused": "Mermaid nimmt „{name}“ hier nicht als Namen an. Wähle einen anderen Namen.",
   "insp.technology": "Technologie",
   "insp.techPlaceholder": "z. B. HTTPS/JSON",
   "insp.bidirectional": "Bidirektional",
@@ -528,9 +515,6 @@ export const messages: Messages = {
 
   "toolbar.saveAs": "Speichern unter…",
   "file.unsaved": "ungespeicherte Änderungen",
-  "file.untitled": "Unbenanntes Diagramm",
-  "file.confirmDiscard": "Dieses Diagramm hat ungespeicherte Änderungen. Trotzdem verlassen?",
-  "doc.menuLabel": "Diagramm: {name} — wechseln oder verwalten",
   "doc.openDocuments": "Geöffnete Diagramme",
   "doc.closeNamed": "{name} schließen",
   "doc.tabsHint": "In Archyne geöffnete Diagramme",
@@ -548,7 +532,6 @@ export const messages: Messages = {
   "doc.closeAllTitle": "{count} Dokumente schließen?",
   "doc.closeAllBody": "Alle offenen Diagramme werden geschlossen und ein leeres beginnt.",
   "doc.closeAllUnsaved": "Diese Diagramme haben ungesicherte Änderungen, die verloren gehen:",
-  "doc.current": "(aktuell)",
   "doc.new": "Neues Diagramm",
   "doc.rename": "Umbenennen…",
   "doc.duplicate": "Duplizieren",
@@ -563,7 +546,6 @@ export const messages: Messages = {
     "Damit wird das Diagramm aus Archyne entfernt. Eine Datei, in die Sie es gespeichert haben, bleibt unberührt.",
   "doc.deleteUnsaved":
     "Dieses Diagramm hat Änderungen, die nicht in eine Datei gespeichert sind. Beim Löschen gehen sie verloren. Eine zuvor gespeicherte Datei bleibt unberührt.",
-  "doc.switchTo": "Zu {name} wechseln",
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
   "kind.kanban": "Kanban-Board",
@@ -693,7 +675,6 @@ export const messages: Messages = {
   "wardley.component": "Komponente",
   "wardley.anchor": "Anker",
   "wardley.note": "Notiz",
-  "wardley.name": "Name",
   "wardley.visibility": "Sichtbarkeit",
   "wardley.evolution": "Entwicklung",
   "wardley.sourcing": "Beschaffung",
@@ -712,7 +693,6 @@ export const messages: Messages = {
   "wardley.flowBackward": "Rückwärts",
   "wardley.flowBoth": "In beide Richtungen",
   "wardley.dashed": "Gestrichelt",
-  "wardley.linkLabel": "Beschriftung",
   "wardley.deleteLink": "Verbindung löschen",
   "wardley.readOnly":
     "Dies ließ sich keiner Zeile zuordnen; es wird gezeichnet, aber hier nicht bearbeitet: bearbeiten Sie es im Code.",
@@ -855,7 +835,6 @@ export const messages: Messages = {
   "uc.useCase": "Anwendungsfall",
   "uc.useCaseRect": "Anwendungsfall, eckig",
   "uc.boundary": "Systemgrenze",
-  "uc.name": "Name",
   "uc.shape": "Form",
   "uc.ellipse": "Ellipse",
   "uc.rect": "Rechteck",
@@ -873,7 +852,6 @@ export const messages: Messages = {
   "uc.arrow.none": "Keine",
   "uc.arrow.circle": "Kreis am Ziel",
   "uc.arrow.cross": "Kreuz am Ziel",
-  "uc.label": "Beschriftung",
   "uc.deleteLink": "Beziehung löschen",
   "blk.shape.rect": "Rechteck",
   "blk.shape.round": "Abgerundet",
@@ -1403,7 +1381,6 @@ export const messages: Messages = {
   "palette.groupArrange": "Anordnen",
   "palette.groupDocuments": "Diagramm wechseln",
   "palette.groupNew": "Neues Diagramm",
-  "cmd.run": "Ausführen",
 
   "ai.tab": "Generieren",
   "ai.placeholder": "z. B. den Zahlungsschritt teilen und zuerst die Karte prüfen",
@@ -1665,8 +1642,6 @@ export const messages: Messages = {
   "tpl.sysmlActivity": "SysML-Aktivität",
   "tpl.sysmlActivityDesc":
     "Aktionen, eine Entscheidung und eine Zusammenführung, vom Start- bis zum Endknoten.",
-  "tpl.blank": "Leeres Diagramm",
-  "tpl.blankDesc": "Ein leeres {kind} zum selbst Aufbauen.",
   "tpl.open": "Vorlagen",
   "tpl.approval": "Genehmigungsablauf",
   "tpl.approvalDesc": "Verzweigte Entscheidungen mit zwei Ausgängen.",
@@ -1701,6 +1676,5 @@ export const messages: Messages = {
   "editor.metaFolded": "Layout-Daten, die Archyne in die Datei schreibt. Zum Öffnen klicken.",
   "shortcuts.editor": "Code-Editor",
 
-  "error.title": "Etwas ist schiefgelaufen",
   "error.reload": "Neu laden",
 };

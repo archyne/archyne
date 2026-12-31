@@ -38,6 +38,8 @@ export function useRename(
     field?: string;
     /** Bold and italic are possible: `{ markdown }` says whether it already is one. */
     formatting?: { markdown: boolean };
+    /** Its name is all it goes by, so another's cannot be given: see `model/names.ts`. */
+    byName?: boolean;
   } = {},
 ) {
   const {
@@ -46,6 +48,7 @@ export function useRename(
     style,
     field: key = "label",
     formatting,
+    byName,
   } = options;
   const updateNodeData = useGraphStore((s) => s.updateNodeData);
   const [editing, setEditing] = useState(false);
@@ -65,7 +68,9 @@ export function useRename(
     setEditing(false);
     const next = multiline ? textToLabel(draft.trim(), markdown) : draft.trim();
     const becameMarkdown = markdown && !formatting?.markdown;
-    if (next && (next !== label || becameMarkdown)) {
+    if (byName && next && next !== label) {
+      void import("../model/names").then((m) => m.giveName(id, next));
+    } else if (next && (next !== label || becameMarkdown)) {
       updateNodeData(id, { [key]: next, ...(becameMarkdown ? { markdown: true } : {}) });
     }
   };

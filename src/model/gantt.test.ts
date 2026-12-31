@@ -7,10 +7,11 @@ import {
   renameSection,
   setting,
   tasksBySection,
+  type GanttTask,
+  withId,
   withSetting,
   withTask,
   writeGantt,
-  type GanttTask,
 } from "./gantt";
 import { parseDiagram } from "./diagram";
 
@@ -113,5 +114,35 @@ describe("editing it", () => {
       end: "1d",
     });
     await expect(parseDiagram(writeGantt(lines))).resolves.toMatchObject({ kind: "gantt" });
+  });
+});
+
+describe("a task's id", () => {
+  const PLAN = (id: string) => `gantt
+  dateFormat YYYY-MM-DD
+  One :${id}, 2026-01-01, 3d
+  Two :crit, b, after ${id}, 3d
+  Three :c, after b ${id}, until ${id}
+  Four :2d
+  click ${id},b href "https://example.com/a"
+`;
+  const given = (line: number, to: string, starts = "") => {
+    const lines = withId(readGantt(PLAN("a")), line, to, starts);
+    return typeof lines === "string" ? lines : writeGantt(lines);
+  };
+
+  it("is changed for every task that waits for it, and every click", () => {
+    expect(given(2, "first")).toBe(PLAN("first"));
+  });
+
+  it("is not another's, nor a word a task line reads as something else", () => {
+    expect(given(2, "b")).toBe("taken");
+    for (const to of ["done", "vert", "a b", "a,b", "a:b"])
+      expect(given(2, to)).toBe("refused");
+  });
+
+  it("is given to a task without one along with the day it starts on", () => {
+    expect(given(5, "d", "2026-01-07")).toContain("  Four :d, 2026-01-07, 2d\n");
+    expect(given(5, "d")).toBe("refused");
   });
 });

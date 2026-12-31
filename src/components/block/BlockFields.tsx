@@ -1,6 +1,6 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
-import { SHAPES, type BlockShape } from "../../model/block";
+import { blockId, idProblem, readBlock, SHAPES, type BlockShape } from "../../model/block";
 import {
   AS_SHAPE,
   columnsOf,
@@ -10,6 +10,7 @@ import {
   type BlockRef,
 } from "../../model/kinds/block";
 import type { AnyNode, FlowEdge } from "../../model/types";
+import { NameField } from "../NameField";
 import "./block.css";
 
 const SHAPE_NAMES = Object.keys(SHAPES) as BlockShape[];
@@ -60,17 +61,17 @@ export function BlockNodeFields({ node }: { node: AnyNode }) {
       </label>
     );
   const idField = (ref.kind === "block" || (ref.kind === "group" && ref.id)) && (
-    <label>
-      {t("blk.id")}
-      <input
-        key={`id-${node.id}`}
-        defaultValue={node.id}
-        onBlur={(e) => {
-          const v = e.target.value.trim();
-          if (v && v !== node.id) blockApply(renameId(code, node.id, v));
-        }}
-      />
-    </label>
+    <NameField
+      of={node.id}
+      label={t("blk.id")}
+      value={node.id}
+      clean={blockId}
+      give={(id) => {
+        const problem = idProblem(readBlock(code), id);
+        if (!problem) blockApply(renameId(code, node.id, id));
+        return problem;
+      }}
+    />
   );
   const widthField = (
     <label>

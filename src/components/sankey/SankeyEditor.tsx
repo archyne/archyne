@@ -1,3 +1,4 @@
+import { NameField } from "../NameField";
 import { useId, useMemo, useState } from "react";
 import { useGraphStore } from "../../store";
 import { useI18n, useT } from "../../i18n";
@@ -242,14 +243,15 @@ export function SankeyEditor() {
                   onPick={(own, gesture) => updateNodeData(bar.id, { own }, gesture)}
                 />
               )}
-              <input
-                key={`n-${n.name}`}
-                aria-label={t("sk.nodeName", { name: n.name })}
-                defaultValue={n.name}
-                onBlur={(e) => {
-                  if (e.target.value.trim() && e.target.value.trim() !== n.name) {
-                    commit(renameNode(lines, n.name, e.target.value));
-                  }
+              <NameField
+                of={n.name}
+                label={t("sk.nodeName", { name: n.name })}
+                inRow=""
+                value={n.name}
+                give={(name) => {
+                  if (all.some((other) => other.name === name)) return "taken";
+                  commit(renameNode(lines, n.name, name));
+                  return null;
                 }}
               />
               <span className="sk-totals">

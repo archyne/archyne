@@ -346,7 +346,7 @@ const readRequirement: Reader = (s) => {
   return { keys: [s.split(":", 1)[0].trim().toLowerCase()] };
 };
 
-const SEQ_ARROW =
+export const SEQ_ARROW =
   /^(.+?)\s*(?:\(\)\s*)?(<<--?>>|--?>>?|--?x|--?\)|--?\|[\\/]|--?\\\\|--?\/\/|\/\|--?|\\\|--?|\/\/--?|\\\\--?)\s*(?:\(\)\s*)?[+-]?\s*([^:]+?)\s*:\s*(.*)$/;
 
 const readSequence: Reader = (s) => {

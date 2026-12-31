@@ -1,3 +1,4 @@
+import { NameField } from "../NameField";
 import { useMemo, useState } from "react";
 import { useGraphStore } from "../../store";
 import { useI18n, useT } from "../../i18n";
@@ -99,14 +100,18 @@ export function PieEditor() {
                   onPick={(own, gesture) => updateNodeData(drawn.id, { own }, gesture)}
                 />
               )}
-              <input
-                className="pie-label"
-                aria-label={t("pie.slice")}
-                defaultValue={slice.label}
-                onBlur={(e) => {
-                  if (e.target.value.trim() !== slice.label) {
-                    commit(withSlice(lines, index, { label: e.target.value }));
+              <NameField
+                of={String(index)}
+                label={t("pie.slice")}
+                inRow="pie-label"
+                value={slice.label}
+                optional
+                give={(label) => {
+                  if (found.some((s) => s.index !== index && s.slice.label === label)) {
+                    return "taken";
                   }
+                  commit(withSlice(lines, index, { label }));
+                  return null;
                 }}
               />
               <input

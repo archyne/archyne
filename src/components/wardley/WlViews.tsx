@@ -190,7 +190,7 @@ export function WlMapView({ id, data, width, height }: NodeProps<WlMapNode>) {
 }
 
 export function WlNodeView({ id, data, selected, width, height }: NodeProps<WlNodeNode>) {
-  const rename = useRename(id, data.label);
+  const rename = useRename(id, data.label, { byName: true });
   // The box is the layout's; React Flow is told where the handle is (see the sankey's bars).
   useRemeasure(id);
   const w = Number(width ?? 16);

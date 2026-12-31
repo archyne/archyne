@@ -101,7 +101,7 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 {
   console.log("A use case");
   await node(page, "Browse").click();
-  const name = inspector(page).getByLabel("Name", { exact: true });
+  const name = inspector(page).getByLabel("Alias", { exact: true });
   check(
     "picked, its name in the inspector",
     (await name.inputValue()) === "Browse the catalogue",

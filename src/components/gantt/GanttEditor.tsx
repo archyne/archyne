@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { NameField } from "../NameField";
+import type { NameProblem } from "../../model/names";
 import {
   addSection,
   addTask,
@@ -10,6 +12,7 @@ import {
   renameSection,
   setting,
   tasksBySection,
+  withId,
   withSetting,
   withTask,
   writeGantt,
@@ -32,6 +35,7 @@ export function GanttEditor() {
   const t = useT();
   const code = useGraphStore((s) => s.code);
   const applyCode = useGraphStore((s) => s.applyCode);
+  const nodes = useGraphStore((s) => s.nodes);
   const lines = useMemo(() => readGantt(code), [code]);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -95,6 +99,13 @@ export function GanttEditor() {
                   expanded={open === i}
                   onToggle={() => setOpen(open === i ? null : i)}
                   onChange={(patch) => commit(withTask(lines, i, patch))}
+                  onId={(id) => {
+                    const drawn = nodes.find((n) => n.type === "gntask" && n.data.line === i);
+                    const next = withId(lines, i, id, String(drawn?.data.startsOn ?? ""));
+                    if (typeof next === "string") return next;
+                    commit(next);
+                    return null;
+                  }}
                   onMove={(delta) => {
                     // It takes the place of the task it swapped with, and
                     // stays open there.
@@ -143,6 +154,7 @@ function TaskRow({
   expanded,
   onToggle,
   onChange,
+  onId,
   onMove,
   onDelete,
 }: {
@@ -150,6 +162,7 @@ function TaskRow({
   expanded: boolean;
   onToggle: () => void;
   onChange: (patch: Partial<GanttTask>) => void;
+  onId: (id: string) => NameProblem | null;
   onMove: (delta: -1 | 1) => void;
   onDelete: () => void;
 }) {
@@ -164,7 +177,7 @@ function TaskRow({
     ...add,
   ];
   const field = (
-    key: "name" | "id" | "start" | "end",
+    key: "name" | "start" | "end",
     label: string,
     hint?: string,
     list?: string,
@@ -244,7 +257,7 @@ function TaskRow({
             />
             {t("gantt.milestone")}
           </label>
-          {field("id", t("gantt.id"))}
+          <NameField of="" label={t("gantt.id")} value={task.id} optional give={onId} />
           {field("start", t("gantt.start"), t("gantt.startHint"), "gantt-after")}
           {field("end", t("gantt.end"), t("gantt.endHint"))}
           <div className="mm-actions">

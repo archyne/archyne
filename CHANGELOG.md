@@ -25,6 +25,34 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- An entity's own name can be changed from its form, in every relationship,
+  group, class and style that says it, with the rest of the file left as it was
+  written. The field that was called "Name" is "Alias" now, which is what it
+  changes: the text the entity is shown under (#235). Classes, participants,
+  and the actors and use cases of a use case diagram have the same two fields.
+
+### Changed
+
+- The two sides of a relationship between entities are called by both names in
+  its form, `ENTITY1 (A) side`, where an entity has an alias (#235).
+- A name that cannot be given is said under its field, and stays there to be put
+  right: a requirement's, a git branch's and a block's were put back, or left
+  looking changed, without a word. So is a second pie slice, sankey node, Wardley
+  component, git commit or gantt task by the name of another, which Mermaid drew
+  as one, or not at all.
+
+### Fixed
+
+- A gantt chart that went over the end of October stopped the page, wherever the
+  clocks go back that night.
+- A gantt task's new id is followed by the tasks that start after it, and a task
+  given its first one keeps the day it starts on.
+- An entity whose name begins with a digit, or is a word of the syntax such as
+  `end` or `class`, is written in quotes, without which Mermaid does not read
+  the file.
+
 ## [2.7.0] — 2026-12-31
 
 ### Added

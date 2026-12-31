@@ -42,9 +42,14 @@ function normalizeCard(v: unknown): ErCard {
   return (ER_CARDS as readonly string[]).includes(String(v)) ? (v as ErCard) : "ONLY_ONE";
 }
 
-/** A name as the syntax takes it back: in quotes when it is not one word. */
-function erName(id: string): string {
-  return /^(?:[\u0080-\uFFFF]|\w|-)+$/.test(id) ? id : `"${id.replace(/"/g, "'")}"`;
+/** Words that begin a statement, or say how many: a name only in quotes. */
+const TAKEN = /^(?:acc\w+|class|classDef|end|erDiagram|many|one|style|subgraph|to)$/i;
+
+/** A name as the syntax takes it back: in quotes when it is not one plain word. */
+export function erName(id: string): string {
+  return /^(?!\d)(?:[\u0080-\uFFFF]|\w|-)+$/.test(id) && !TAKEN.test(id)
+    ? id
+    : `"${id.replace(/"/g, "'")}"`;
 }
 
 export function parseEr(db: Record<string, (...a: unknown[]) => unknown>): {

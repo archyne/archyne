@@ -186,6 +186,7 @@ export function parse(code: string, db: unknown): { nodes: AnyNode[]; edges: Flo
         line: line?.line ?? -1,
         tid: line?.task.id ?? "",
         start: line?.task.start ?? "",
+        startsOn: formatDate(dateFormat, t.startTime) ?? "",
         end: line?.task.end ?? "",
         tags: line?.task.tags ?? [],
         milestone: Boolean(t.milestone),
