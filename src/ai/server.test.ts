@@ -120,7 +120,7 @@ describe("serverProvider", () => {
     const { fetch, calls } = scripted(() => sse(["data: [DONE]\n\n"]));
     await serverProvider(SETTINGS, fetch).generate(MSG);
     await serverProvider({ ...SETTINGS, apiKey: "k" }, fetch).generate(MSG);
-    const auth = calls.map((c) => (c.init?.headers as Record<string, string>).Authorization);
+    const auth = calls.map((c) => (c.init!.headers as Record<string, string>).Authorization);
     expect(auth).toEqual([undefined, "Bearer k"]);
   });
 

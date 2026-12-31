@@ -30,7 +30,7 @@ npm run audit
 | `test`                    | Round-trip parser/serializer tests (Vitest)    |
 | `test:e2e:*`              | Browser-driven suites (see below)              |
 | `typecheck`               | Both TS projects — browser code and Node code  |
-| `lint` / `lint:fix`       | ESLint                                         |
+| `lint` / `lint:fix`       | oxlint, set up in `.oxlintrc.json`             |
 | `format` / `format:check` | Prettier                                       |
 | `size`                    | Initial-load bundle budget (see below)         |
 | `audit`                   | Advisory gate on production deps (see below)   |
@@ -204,7 +204,7 @@ is handled.
 ## Accessibility
 
 Accessibility is a first-class workstream, not polish.
-`eslint-plugin-jsx-a11y` runs in CI **as errors**,
+oxlint's `jsx-a11y` rules run in CI **as errors**,
 `src/components/a11y.test.tsx` runs `axe` over the dialog primitives, and
 `npm run test:e2e:a11y` audits seventeen interface surfaces in both themes
 against WCAG 2.2 AA in a real browser. A criterion-by-criterion conformance

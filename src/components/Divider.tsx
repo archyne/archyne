@@ -131,7 +131,6 @@ export function Divider(props: DividerProps) {
     // A focusable separator carrying a value is the ARIA window-splitter
     // pattern, and it is what a resize handle is; the rules below only know
     // the decorative kind of separator, which has neither.
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={ref}
       className={`${props.className}${dragging ? " dragging" : ""}`}

@@ -263,7 +263,7 @@ describe("a connection whose key is in a vault", () => {
     const host = new AiHost({
       secrets,
       fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
-        const key = (init?.headers as Record<string, string>)["api-key"];
+        const key = (init!.headers as Record<string, string>)["api-key"];
         sent.push(key);
         if (key !== "sk-current") {
           if (String(input).endsWith("/models") && key === current) {
