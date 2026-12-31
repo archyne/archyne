@@ -1,5 +1,3 @@
-import { useGraphStore } from "../store";
-import { toast } from "../toast";
 import type { AnyNode } from "./types";
 
 /** Why a name was not given: something else has it, or the syntax has no room for it. */
@@ -24,11 +22,4 @@ export function nameTaken(nodes: AnyNode[], id: string, to: string): boolean {
     BY_NAME.test(type) &&
     nodes.some((n) => n.id !== id && n.type === type && words(n.data.label) === words(to))
   );
-}
-
-/** A name typed on the canvas: given, or said why not. */
-export function giveName(id: string, name: string): void {
-  const { nodes, updateNodeData } = useGraphStore.getState();
-  if (nameTaken(nodes, id, name)) toast("name.taken", "error", { name });
-  else updateNodeData(id, { label: name });
 }

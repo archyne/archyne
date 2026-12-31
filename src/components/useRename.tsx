@@ -69,7 +69,7 @@ export function useRename(
     const next = multiline ? textToLabel(draft.trim(), markdown) : draft.trim();
     const becameMarkdown = markdown && !formatting?.markdown;
     if (byName && next && next !== label) {
-      void import("../model/names").then((m) => m.giveName(id, next));
+      void import("./giveName").then((m) => m.giveName(id, next));
     } else if (next && (next !== label || becameMarkdown)) {
       updateNodeData(id, { [key]: next, ...(becameMarkdown ? { markdown: true } : {}) });
     }
