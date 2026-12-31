@@ -1,5 +1,7 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { nameTaken } from "../../model/names";
+import { NameField } from "../NameField";
 import { valueOf } from "../../model/sankey";
 import type { FlowEdge, SankeyNodeNode } from "../../model/types";
 import { nodeColour, valueText } from "../../render/sankey";
@@ -32,17 +34,16 @@ export function SankeyNodeFields({ node }: { node: SankeyNodeNode }) {
   const off = d.inflow > 0 && d.outflow > 0 && Math.abs(d.inflow - d.outflow) > 1e-9;
   return (
     <>
-      <label>
-        {t("sk.name")}
-        <input
-          key={`name-${d.label}`}
-          defaultValue={d.label}
-          onBlur={(e) => {
-            const v = e.target.value.replace(/\n/g, " ").trim();
-            if (v && v !== d.label) updateNodeData(node.id, { label: v });
-          }}
-        />
-      </label>
+      <NameField
+        of={node.id}
+        label={t("sk.name")}
+        value={d.label}
+        give={(name) => {
+          if (nameTaken(useGraphStore.getState().nodes, node.id, name)) return "taken";
+          updateNodeData(node.id, { label: name });
+          return null;
+        }}
+      />
       <PartColour
         own={d.own}
         drawn={nodeColour({ colour: d.colour }, theme)}

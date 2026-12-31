@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { nameTaken } from "../../model/names";
+import { NameField } from "../NameField";
 import { COMMIT_TYPES } from "../../model/gitgraph";
 import {
   branchesAt,
@@ -88,18 +90,19 @@ export function GitCommitFields({ node }: { node: GitCommitNode }) {
         {t("git.on", { branch: d.branch })}
         {d.picked ? ` · ${t("gtc.copies", { id: d.picked })}` : ""}
       </p>
-      <label>
-        {t("git.id")}
-        <input
-          key={`id-${d.label}`}
-          defaultValue={d.label}
-          placeholder={t("gtc.noId")}
-          onBlur={(e) => {
-            const v = e.target.value.replace(/\n/g, " ").trim();
-            if (v !== d.label) updateNodeData(node.id, { label: v });
-          }}
-        />
-      </label>
+      <NameField
+        of={node.id}
+        label={t("git.id")}
+        value={d.label}
+        placeholder={t("gtc.noId")}
+        optional
+        fixed={d.kind === "pick"}
+        give={(name) => {
+          if (nameTaken(useGraphStore.getState().nodes, node.id, name)) return "taken";
+          updateNodeData(node.id, { label: name });
+          return null;
+        }}
+      />
       <div className="gtc-pair">
         <label>
           {t("git.tag")}
@@ -197,18 +200,18 @@ export function GitBranchFields({ node }: { node: GitBranchNode }) {
   const name = node.data.label;
   return (
     <>
-      <label>
-        {t("gtc.name")}
-        <input
-          key={`name-${name}`}
-          defaultValue={name}
-          onBlur={(e) => {
-            const v = e.target.value.replace(/\s+/g, "-").trim();
-            if (v && v !== name && !branches.includes(v)) updateNodeData(node.id, { label: v });
-            else e.target.value = name;
-          }}
-        />
-      </label>
+      <NameField
+        of={node.id}
+        label={t("gtc.name")}
+        value={name}
+        clean={(typed) => typed.trim().replace(/\s+/g, "-")}
+        fixed={node.data.first}
+        give={(name) => {
+          if (nameTaken(useGraphStore.getState().nodes, node.id, name)) return "taken";
+          updateNodeData(node.id, { label: name });
+          return null;
+        }}
+      />
       <div className="mm-actions">
         <button type="button" className="mini" onClick={() => gitApply(commitOn(code, name))}>
           {t("gtc.commitOnBranch")}

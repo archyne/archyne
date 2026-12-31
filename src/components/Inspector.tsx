@@ -48,6 +48,10 @@ import { MindmapFields } from "./mindmap/MindmapFields";
 import { TimelineFields } from "./timeline/TimelineFields";
 import { KanbanFields } from "./kanban/KanbanFields";
 import { readableOn } from "../model/importShared";
+import { NameField } from "./NameField";
+import { NodeNames } from "./NodeNames";
+import "./nameField.css";
+import { nameTaken } from "../model/names";
 import { InspectorResizer } from "./InspectorResizer";
 import { useLayoutStore } from "../layoutStore";
 import { lazy, Suspense, useId, type CSSProperties, type ReactNode } from "react";
@@ -463,14 +467,7 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "entity":
       return (
         <>
-          <label>
-            {t("insp.name")}
-            <input
-              id="inspector-label"
-              value={node.data.label}
-              onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
-            />
-          </label>
+          <NodeNames node={node} />
           <label>
             {t("insp.attributes")} <code>type name PK &quot;comment&quot;</code>
             <textarea
@@ -602,14 +599,7 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "participant":
       return (
         <>
-          <label>
-            {t("insp.name")}
-            <input
-              id="inspector-label"
-              value={node.data.label}
-              onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
-            />
-          </label>
+          <NodeNames node={node} />
           <label>
             {t("insp.kind")}
             <select
@@ -625,14 +615,19 @@ function NodeFields({ node }: { node: AnyNode }) {
     case "class":
       return (
         <>
-          <label>
-            {t("insp.name")}
-            <input
-              id="inspector-label"
-              value={node.data.label}
-              onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
-            />
-          </label>
+          {/* An interface is only the words at the end of its line. */}
+          {node.data.lollipop ? (
+            <label>
+              {t("insp.name")}
+              <input
+                id="inspector-label"
+                value={node.data.label}
+                onChange={(e) => updateNodeData(node.id, { label: e.target.value })}
+              />
+            </label>
+          ) : (
+            <NodeNames node={node} />
+          )}
           <label>
             Fields — one per line: <code>+int age</code>
             <textarea
@@ -751,26 +746,19 @@ function NodeFields({ node }: { node: AnyNode }) {
       );
       return (
         <>
-          <label>
-            {t("insp.name")}
-            <input
-              id="inspector-label"
-              // Uncontrolled and committed on blur: the name is the identity,
-              // and renaming it renames every relationship that points at it,
-              // so it changes once, not on every keystroke.
-              key={`name-${node.id}`}
-              defaultValue={d.label}
-              onBlur={(e) => {
-                updateNodeData(node.id, { label: e.target.value });
-                // A refused rename — empty, or a name already taken — leaves
-                // the node as it was, and with it this field's key, so the
-                // field would keep showing the name that was not taken. A
-                // rename that went through changes the id and remounts it.
-                const kept = useGraphStore.getState().nodes.find((n) => n.id === node.id);
-                if (kept) e.target.value = String(kept.data.label);
-              }}
-            />
-          </label>
+          {/* The name is the identity, and every relationship that points at
+              it is renamed with it: so it changes once, not on every key. */}
+          <NameField
+            of={node.id}
+            id="inspector-label"
+            label={t("insp.name")}
+            value={d.label}
+            give={(label) => {
+              if (nameTaken(useGraphStore.getState().nodes, node.id, label)) return "taken";
+              updateNodeData(node.id, { label });
+              return null;
+            }}
+          />
           <label>
             {t("insp.kind")}
             <select
@@ -1272,12 +1260,20 @@ function LinkStyleRow({ edge, data }: { edge: FlowEdge; data: FlowEdgeData }) {
   );
 }
 
+/** An entity as a relationship's form calls it: `ENTITY1 (A)`, by both names. */
+function entityName(nodes: AnyNode[], id: string): string {
+  const node = nodes.find((n) => n.id === id);
+  return node?.type === "entity" && node.data.label !== id ? `${id} (${node.data.label})` : id;
+}
+
 function EdgeFields({ edge }: { edge: FlowEdge }) {
   const t = useT();
   const updateEdgeData = useGraphStore((s) => s.updateEdgeData);
   const kind = useGraphStore((s) => s.kind);
   const setEdgeStyle = useGraphStore((s) => s.setEdgeStyle);
   const moveMessage = useGraphStore((s) => s.moveMessage);
+  const source = useGraphStore((s) => entityName(s.nodes, edge.source));
+  const target = useGraphStore((s) => entityName(s.nodes, edge.target));
   const d = edge.data;
   if (!d) return null;
 
@@ -1407,7 +1403,7 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
       {d.er && (
         <>
           <label>
-            {edge.source} side
+            {t("er.side", { name: source })}
             <select
               value={d.er.cardB}
               onChange={(e) =>
@@ -1422,7 +1418,7 @@ function EdgeFields({ edge }: { edge: FlowEdge }) {
             </select>
           </label>
           <label>
-            {edge.target} side
+            {t("er.side", { name: target })}
             <select
               value={d.er.cardA}
               onChange={(e) =>

@@ -20,6 +20,7 @@
  * or removed whole. Labels are always written quoted: Mermaid refuses a
  * bare label with a space in it.
  */
+import type { NameProblem } from "./names";
 
 export const SHAPES = {
   rect: ["[", "]"],
@@ -575,9 +576,18 @@ export function containerOf(lines: BlockLine[], ref: Ref): Group | null {
   return find(tree(lines));
 }
 
+/** An id as a block can have it. */
+export const blockId = (typed: string) => typed.trim().replace(/[^\w-]/g, "_");
+
+/** Why a block cannot have an id: another has it, or it is a word of the syntax. */
+export function idProblem(lines: BlockLine[], id: string): NameProblem | null {
+  if (/^(?:block|class|classDef|columns|end|space|style)$/.test(id)) return "refused";
+  return blockIds(lines).includes(id) ? "taken" : null;
+}
+
 /** A block renamed — its id — in its own line, every link and style naming it. */
 export function renameBlock(lines: BlockLine[], from: string, to: string): BlockLine[] {
-  const id = to.trim().replace(/[^\w-]/g, "_");
+  const id = blockId(to);
   if (!id || id === from || blockIds(lines).includes(id)) return lines;
   return lines.map((l) => {
     if (l.kind === "items" && l.tokens.some((t) => t.kind === "block" && t.id === from)) {

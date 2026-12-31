@@ -113,7 +113,7 @@ export function parseGitGraph(code: string): { nodes: AnyNode[]; edges: FlowEdge
       position,
       draggable: false,
       deletable: false,
-      data: { label: name, lane: k, length, doc },
+      data: { label: name, lane: k, first: name === walk.branches[0], length, doc },
     };
   });
 

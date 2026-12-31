@@ -22,6 +22,7 @@ import {
   addEdge,
   addGroup,
   addItem,
+  blockId,
   freshId,
   insertAfter,
   moveToken,
@@ -489,7 +490,7 @@ export function renameId(code: string, from: string, to: string): BlockEdit {
   const lines = readBlock(code);
   const next = renameBlock(lines, from, to);
   if (next === lines) return { code, select: from };
-  const now = to.trim().replace(/[^\w-]/g, "_");
+  const now = blockId(to);
   return { code: writeBlock(next), select: now };
 }
 

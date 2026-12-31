@@ -1,5 +1,7 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
+import { nameTaken } from "../../model/names";
+import { NameField } from "../NameField";
 import { move, withValue } from "../../model/kinds/pie";
 import { readPie } from "../../model/pie";
 import { PLACES } from "../../model/partColours";
@@ -24,17 +26,16 @@ export function PiSliceFields({ node }: { node: PiSliceNode }) {
   const on = move(code, node, 1);
   return (
     <>
-      <label>
-        {t("pie.slice")}
-        <input
-          key={`l-${d.label}`}
-          defaultValue={d.label}
-          onBlur={(e) => {
-            const v = e.target.value.replace(/\n/g, " ").trim();
-            if (v && v !== d.label) updateNodeData(node.id, { label: v });
-          }}
-        />
-      </label>
+      <NameField
+        of={node.id}
+        label={t("pie.slice")}
+        value={d.label}
+        give={(name) => {
+          if (nameTaken(useGraphStore.getState().nodes, node.id, name)) return "taken";
+          updateNodeData(node.id, { label: name });
+          return null;
+        }}
+      />
       <label>
         {t("pie.valueOf", { name: d.label })}
         <input

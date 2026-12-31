@@ -50,7 +50,7 @@ function markerOf(v: unknown): ClassMarker {
 }
 
 /** A class's name as the syntax takes it: in backticks when it is not one word. */
-function className(id: string): string {
+export function className(id: string): string {
   return /^[\p{L}\p{N}_-]+$/u.test(id) ? id : `\`${id}\``;
 }
 

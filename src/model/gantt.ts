@@ -14,6 +14,7 @@
  * start and the end. The end is a duration (`3d`, `1w`), a date, or
  * `until b2`; the start a date or `after a1`.
  */
+import type { NameProblem } from "./names";
 
 export const GANTT_TAGS = ["done", "active", "crit", "milestone"] as const;
 export type GanttTag = (typeof GANTT_TAGS)[number];
@@ -108,6 +109,42 @@ export function withTask(
     if (i !== index || l.kind !== "task") return l;
     const next = { ...l, ...patch };
     return { ...next, raw: taskLine(next) };
+  });
+}
+
+/**
+ * A task's id changed, or given or taken away, and with it every task that
+ * starts after it or runs until it, and every click on it. An id needs a start
+ * beside it, or it is read as one: `starts` is the day a task without has now.
+ */
+export function withId(
+  lines: GanttLine[],
+  index: number,
+  to: string,
+  starts: string,
+): GanttLine[] | NameProblem {
+  const task = lines[index];
+  if (task?.kind !== "task") return lines;
+  if (/[\s,:;#%]/.test(to) || [...GANTT_TAGS, "vert"].includes(to)) return "refused";
+  if (to && lines.some((l, i) => i !== index && l.kind === "task" && l.id === to))
+    return "taken";
+  if (to && !task.start && !starts) return "refused";
+  const was = task.id;
+  const next = withTask(lines, index, { id: to, start: task.start || (to ? starts : "") });
+  if (!was || !to) return next;
+  const named = (when: string) =>
+    /^(?:after|until)\s/.test(when)
+      ? when.replace(/\S+/g, (word, at: number) => (at && word === was ? to : word))
+      : when;
+  return next.map((l, i) => {
+    if (l.kind === "task") {
+      const [start, end] = [named(l.start), named(l.end)];
+      return start === l.start && end === l.end ? l : withTask(next, i, { start, end })[i];
+    }
+    const click = l.kind === "other" && /^(\s*click\s+)(\S+)([\s\S]*)$/.exec(l.raw);
+    if (!click) return l;
+    const ids = click[2].split(",").map((id) => (id === was ? to : id));
+    return { ...l, raw: click[1] + ids.join(",") + click[3] };
   });
 }
 

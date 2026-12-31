@@ -1,8 +1,9 @@
 import { useGraphStore } from "../../store";
 import { useT } from "../../i18n";
-import { readGantt } from "../../model/gantt";
+import { readGantt, withId, writeGantt } from "../../model/gantt";
 import { move, withDates } from "../../model/kinds/gantt";
 import type { GnTaskNode } from "../../model/types";
+import { NameField } from "../NameField";
 
 /**
  * A task in the inspector: its name, status and tags, its id, start and end
@@ -23,7 +24,7 @@ export function GnTaskFields({ node }: { node: GnTaskNode }) {
   const withTags = (keep: (tag: string) => boolean, add: string[]) =>
     set({ tags: [...tags.filter(keep), ...add] as never });
   const ids = readGantt(code).flatMap((l) => (l.kind === "task" && l.id ? [l.id] : []));
-  const field = (key: "name" | "tid" | "start" | "end", label: string, hint?: string) => {
+  const field = (key: "name" | "start" | "end", label: string, hint?: string) => {
     const value = key === "name" ? d.label : d[key];
     return (
       <label title={hint}>
@@ -35,7 +36,7 @@ export function GnTaskFields({ node }: { node: GnTaskNode }) {
           list={key === "start" ? "gnc-after" : undefined}
           onBlur={(e) => {
             const v = e.target.value.trim();
-            if (v !== value) set({ [key === "tid" ? "id" : key]: v });
+            if (v !== value) set({ [key]: v });
           }}
         />
       </label>
@@ -85,7 +86,18 @@ export function GnTaskFields({ node }: { node: GnTaskNode }) {
         />
         {t("gantt.milestone")}
       </label>
-      {field("tid", t("gantt.id"))}
+      <NameField
+        of={node.id}
+        label={t("gantt.id")}
+        value={d.tid}
+        optional
+        give={(id) => {
+          const lines = withId(readGantt(code), d.line, id, d.startsOn);
+          if (typeof lines === "string") return lines;
+          docApply({ code: writeGantt(lines), select: node.id });
+          return null;
+        }}
+      />
       {field("start", t("gantt.start"), t("gantt.startHint"))}
       {field("end", t("gantt.end"), t("gantt.endHint"))}
       <div className="mm-actions">

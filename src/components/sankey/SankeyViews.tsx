@@ -29,7 +29,7 @@ import { useRemeasure } from "../useRemeasure";
 export function SankeyNodeView({ id, data, selected }: NodeProps<SankeyNodeNode>) {
   const t = useT();
   const theme = useCanvasTheme();
-  const rename = useRename(id, data.label);
+  const rename = useRename(id, data.label, { byName: true });
   const through = Math.max(data.inflow, data.outflow);
   // A bar's box is set by the layout, so it does not change size when this
   // view arrives in place of the empty slot — and React Flow, which looks for
