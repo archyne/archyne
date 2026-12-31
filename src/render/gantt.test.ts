@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { render } from "./fromCode";
 import { canRender } from "./renderSvg";
 import { ganttChart, strftime, taskColours } from "./gantt";
@@ -70,5 +70,38 @@ describe("the geometry", () => {
 
   it("formats dates as d3 does", () => {
     expect(strftime("%b %e, %a", new Date(2026, 2, 2))).toBe("Mar  2, Mon");
+  });
+});
+
+describe("a chart over the night the clocks go back", () => {
+  const zone = process.env.TZ;
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  // That day is 25 hours long: a day's worth of hours from its midnight is
+  // still that day, and the axis went over it for ever, and the page with it.
+  it.each(["Europe/Rome", "America/New_York", "UTC"])("has an axis that ends, in %s", (tz) => {
+    process.env.TZ = tz;
+    const day = (m: number, d: number) => new Date(2026, m - 1, d).getTime();
+    const { chart } = ganttChart(
+      [
+        {
+          id: "a",
+          start: day(1, 1),
+          end: day(12, 31),
+          section: 0,
+          milestone: false,
+          vert: false,
+        },
+      ],
+      { sections: ["s"], title: "", axisFormat: "%m-%d", excluded: () => false },
+    );
+    expect(chart.ticks.map((t) => t.label)).toEqual(
+      ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"].map(
+        (m) => `${m}-01`,
+      ),
+    );
   });
 });

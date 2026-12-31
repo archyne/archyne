@@ -164,12 +164,15 @@ export function ganttChart(
   const first = new Date(t0);
   if (fine === DAY) first.setHours(0, 0, 0, 0);
   else first.setMinutes(0, 0, 0);
-  for (let d = first; d.getTime() <= t1; d = new Date(d.getTime() + fine)) {
-    // Days are stepped by date, so a change of clock does not shift them.
-    if (fine === DAY) d.setHours(0, 0, 0, 0);
+  for (let d = first; d.getTime() <= t1;) {
     if (d.getTime() >= t0 && falls(d)) {
       ticks.push({ x: x(d.getTime()), label: strftime(opts.axisFormat, d) });
     }
+    // Days are stepped by date: the one the clocks go back on is 25 hours
+    // long, and a day's worth of hours from its midnight is still that day.
+    const next = new Date(d.getTime() + fine);
+    if (fine === DAY) next.setTime(new Date(d).setDate(d.getDate() + 1));
+    d = next;
   }
   const excluded: GnChart["excluded"] = [];
   if (span / DAY <= 2000) {
