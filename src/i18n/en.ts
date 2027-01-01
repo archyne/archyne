@@ -357,6 +357,11 @@ export const en = {
     "Corner {index} of {total}. Arrow keys move it, Shift for a bigger step, Delete removes it.",
   "watch.reloaded": "{name} changed on disk — reloaded",
   "watch.conflict": "{name} changed on disk. Your unsaved changes were kept.",
+  "storage.failing":
+    "This browser is not storing your changes to {names}: its storage is full or blocked. They will be lost when you close the page. Save them to a file, or delete diagrams you no longer need.",
+  "storage.save": "Save to file",
+  "tabs.kept": "{name} was changed in another tab too. What you have here is now “{copy}”.",
+  "tabs.recovered": "Diagrams missing from the list were found and put back: {count}",
   "menu.reloadFromDisk": "Reload from disk",
   "toast.reloadedFromDisk": "Reloaded from disk",
   "toast.imported": "Imported {nodes} elements and {edges} connections from {source}",

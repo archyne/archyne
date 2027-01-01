@@ -25,6 +25,26 @@ CSS class names and internal store shape are _not_ public API.
 
 ## [Unreleased]
 
+### Added
+
+- **The page says when the browser is not storing your work**, because its storage is
+  full or blocked, for as long as that is so, with a button to save it to a file. It
+  asks before it is closed, and stores the work by itself once there is room. Until now
+  nothing was said, and a reload brought back the diagram as it was before.
+- **Tabs of the browser follow each other.** What is drawn in one shows in the others that
+  have the same diagram open, where Ctrl+Z takes it back, and so do the diagrams made,
+  renamed, moved and deleted.
+
+### Fixed
+
+- A diagram made in one tab no longer drops out of the list when another tab, opened
+  before it was made, writes. Diagrams already lost that way are put back in the list at
+  the next start.
+- Two tabs changing the same diagram no longer write over each other: if one had not seen
+  the other's change, what it has becomes a copy.
+- A share link opened in a second tab no longer takes the place of the one still open in
+  the first.
+
 ## [2.8.0] — 2026-12-31
 
 ### Added

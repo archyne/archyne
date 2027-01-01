@@ -355,6 +355,12 @@ export const messages: Messages = {
   "watch.reloaded": "{name} è cambiato su disco — ricaricato",
   "watch.conflict":
     "{name} è cambiato su disco. Le tue modifiche non salvate sono state mantenute.",
+  "storage.failing":
+    "Il browser non sta salvando le modifiche a {names}: lo spazio è pieno o bloccato. Chiudendo la pagina andranno perse. Salvale su un file, oppure elimina i diagrammi che non ti servono più.",
+  "storage.save": "Salva su file",
+  "tabs.kept":
+    "{name} è stato modificato anche in un'altra scheda. Quello che hai qui ora si chiama “{copy}”.",
+  "tabs.recovered": "Diagrammi mancanti dall'elenco ritrovati e rimessi al loro posto: {count}",
   "menu.reloadFromDisk": "Ricarica da disco",
   "toast.reloadedFromDisk": "Ricaricato da disco",
   "toast.imported": "Importati {nodes} elementi e {edges} connessioni da {source}",

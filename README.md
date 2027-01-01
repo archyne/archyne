@@ -375,6 +375,16 @@ in blue — or the Mermaid text line by line. Reordering lines, or switching the
 diagram's direction, is not mistaken for an edit. **Restore this version** is
 an ordinary edit: Ctrl+Z takes it back.
 
+## Where your diagrams are kept
+
+What is not in a file is stored by the browser as you draw, a few megabytes in all. When
+it cannot be — the storage is full, or blocked — a line under the toolbar says so until
+it can, with a button to save to a file. Diagrams with pictures in them are what fills it.
+
+Archyne can be open in several tabs: they share the same diagrams and follow each other.
+If two of them change one diagram without having seen each other's change, one of the two
+becomes a copy, and nothing is written over.
+
 ## Sharing a diagram as a link
 
 **⋯ → Copy share link** puts the diagram, layout included, inside a link.

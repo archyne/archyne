@@ -1,5 +1,13 @@
 import { familyModule, isFamily } from "./model/families";
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+} from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { Toolbar } from "./components/Toolbar";
 import { DocumentTabs } from "./components/DocumentTabs";
@@ -25,10 +33,16 @@ import { hostOwnsFile, initEmbedBridge, isEmbedded } from "./embed";
 import { useLayoutStore } from "./layoutStore";
 import { desktopBridge, initDesktopFiles, useFileStore } from "./files";
 import { useWorkspace } from "./workspace";
-import { adoptFileHere, openFileHere, openSharedHere, unsavedDocuments } from "./documents";
+import {
+  adoptFileHere,
+  onlyHere,
+  openFileHere,
+  openSharedHere,
+  unsavedDocuments,
+} from "./documents";
 import { toast, toastError } from "./toast";
 import { Toasts } from "./components/Toasts";
-import { CommandPalette } from "./components/CommandPalette";
+import { StorageWarning } from "./components/StorageWarning";
 import { useT } from "./i18n";
 import { singleKeyShortcutsEnabled } from "./prefs";
 import { watchDisk } from "./diskWatch";
@@ -54,6 +68,20 @@ export default function App() {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const presenting = usePresenting((s) => s.on);
   const [showPalette, setShowPalette] = useState(false);
+  const [CommandPalette, setCommandPalette] = useState<ComponentType<{
+    onClose: () => void;
+  }> | null>(null);
+  const started = useGraphStore((s) => s.booted);
+
+  useEffect(() => {
+    // Fetched once the diagram is drawn, not when it is asked for: whoever
+    // presses Ctrl+K goes on typing, and those letters are for it. Asked for
+    // again if it could not be had.
+    if (CommandPalette || !(started || showPalette)) return;
+    void import("./components/CommandPalette")
+      .then((m) => setCommandPalette(() => m.CommandPalette))
+      .catch(() => setShowPalette(false));
+  }, [CommandPalette, started, showPalette]);
 
   useEffect(() => {
     // Called either way: it builds the workspace as well as returning code,
@@ -87,6 +115,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Another tab has the same documents; what it does to them is shown here.
+    if (isEmbedded()) return;
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void import("./otherTabs")
+      .then((m) => {
+        if (!gone) stop = m.followOtherTabs();
+      })
+      .catch(() => undefined); // nothing is written over without it, either
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
+
+  useEffect(() => {
     // Restore points taken on their own: a baseline when a document comes on
     // screen, and one every few minutes while it is being edited.
     if (isEmbedded()) return;
@@ -112,9 +156,10 @@ export default function App() {
 
   useEffect(() => {
     // Only guards edits made since the last open/save. A scratch diagram is
-    // autosaved to localStorage, so warning about it would be noise.
+    // autosaved to localStorage, so warning about it would be noise — unless
+    // the browser did not store it.
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (unsavedDocuments().length === 0) return;
+      if (unsavedDocuments().length === 0 && onlyHere().length === 0) return;
       e.preventDefault();
     };
     window.addEventListener("beforeunload", onBeforeUnload);
@@ -492,6 +537,7 @@ export default function App() {
       )}
       <div className="app">
         <Toolbar />
+        <StorageWarning />
         <div
           className={`main${paletteOpen ? " palette-open" : ""}${sideOpen ? " side-open" : ""}${paletteHidden ? " palette-hidden" : ""}${sideHidden ? " side-hidden" : ""}`}
           // Unset until the divider is dragged, so the stylesheet's own
@@ -556,7 +602,9 @@ export default function App() {
             <ShortcutsDialog onClose={() => setShowShortcuts(false)} />
           </Suspense>
         )}
-        {showPalette && <CommandPalette onClose={() => setShowPalette(false)} />}
+        {showPalette && CommandPalette && (
+          <CommandPalette onClose={() => setShowPalette(false)} />
+        )}
       </div>
     </ReactFlowProvider>
   );

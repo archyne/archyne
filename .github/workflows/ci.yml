@@ -423,6 +423,12 @@ jobs:
         env:
           ARCHYNE_URL: http://localhost:5173
 
+      - name: Nothing is lost to another tab, or to a full browser
+        if: matrix.shard == 'rest'
+        run: npm run test:e2e:storage
+        env:
+          ARCHYNE_URL: http://localhost:5173
+
       - name: Version history, compared and restored
         if: matrix.shard == 'rest'
         run: npm run test:e2e:history

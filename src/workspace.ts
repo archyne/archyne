@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { isEmbedded } from "./host";
 import { diagramTitle } from "./model/heading";
+import { toast } from "./toast";
 
 /**
  * The set of diagrams a user is working on, and which one is on screen.
@@ -20,6 +21,13 @@ import { diagramTitle } from "./model/heading";
  *     its own path or handle, so switching away and back still saves in
  *     place. `useFileStore` holds the binding for whichever document is
  *     active; this store swaps it on the way in and out.
+ *
+ * Two tabs of the browser share all of it, and each holds its own copy in
+ * memory. So nothing is written here without looking at what is there: the
+ * index is merged with what another tab put in it (`mergeDocs`), and a text
+ * another tab changed is kept beside ours instead of being replaced
+ * (`writeDocCode`). `otherTabs.ts` is the other half, which brings on screen
+ * what another tab did.
  *
  * In embed mode none of this applies: the host owns the data, there is one
  * document, and nothing touches localStorage.
@@ -65,10 +73,12 @@ export interface DocMeta {
   savedCode: string | null;
 }
 
+type StoredDoc = Omit<DocMeta, "handle">;
+
 interface StoredIndex {
   v: number;
   activeId: string;
-  docs: Array<Omit<DocMeta, "handle">>;
+  docs: StoredDoc[];
 }
 
 export interface WorkspaceState {
@@ -81,7 +91,26 @@ function newId(): string {
   return `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function readDocCode(id: string): string | null {
+/**
+ * Sources the browser would not store — full, or storage is blocked — by
+ * document. Kept here so that switching away and back does not lose them, and
+ * tried again until they are in (`retryUnstored`). The page says so for as
+ * long as there are any: closing it is what loses them.
+ */
+export const useUnstored = create<{ codes: Record<string, string> }>(() => ({ codes: {} }));
+
+function setUnstored(id: string, code: string | null): void {
+  const { codes } = useUnstored.getState();
+  if (code === null ? !Object.hasOwn(codes, id) : codes[id] === code) return;
+  const { [id]: _was, ...rest } = codes;
+  useUnstored.setState({ codes: code === null ? rest : { ...rest, [id]: code } });
+}
+
+/** Each document's source as this tab last read it from storage, or wrote it. */
+const known = new Map<string, string>();
+
+/** What is stored now, which another tab may have written. */
+export function storedCode(id: string): string | null {
   try {
     return localStorage.getItem(DOC_PREFIX + id);
   } catch {
@@ -89,16 +118,88 @@ function readDocCode(id: string): string | null {
   }
 }
 
+/** Whether `code` is what this tab last read or wrote: nothing of its own is in it. */
+export function isKnownCode(id: string, code: string): boolean {
+  return known.get(id) === code;
+}
+
+function readDocCode(id: string): string | null {
+  const { codes } = useUnstored.getState();
+  if (Object.hasOwn(codes, id)) return codes[id];
+  const code = storedCode(id);
+  if (code !== null) known.set(id, code);
+  return code;
+}
+
+const docName = (id: string) => useWorkspace.getState().docs.find((d) => d.id === id)?.name;
+
 export function writeDocCode(id: string, code: string): void {
   if (EMBEDDED) return;
-  try {
-    localStorage.setItem(DOC_PREFIX + id, code);
-  } catch {
-    // Storage unavailable or full — persistence is best-effort, as before.
+  const stored = storedCode(id);
+  if (stored !== code) {
+    if (stored !== null && known.has(id) && stored !== known.get(id)) {
+      // Another tab wrote since. With nothing new of ours, theirs stays.
+      if (isKnownCode(id, code)) return setUnstored(id, null);
+      // A link opened there is another diagram: this one keeps its name.
+      const linked = replacedByLink(id, stored);
+      return moveApart(id, code, linked ? docName(id) : undefined);
+    }
+    try {
+      localStorage.setItem(DOC_PREFIX + id, code);
+    } catch {
+      setUnstored(id, code);
+      return;
+    }
   }
+  known.set(id, code);
+  setUnstored(id, null);
+}
+
+/** Try again with what could not be stored: room may have been made since. */
+export function retryUnstored(): void {
+  for (const [id, code] of Object.entries(useUnstored.getState().codes)) writeDocCode(id, code);
+  saveIndex();
+}
+
+type Moved = (from: string, to: string) => void;
+const movers: Moved[] = [];
+
+/** Told when what this tab has of a document becomes a document of its own. */
+export function onMoved(fn: Moved): void {
+  movers.push(fn);
+}
+
+/**
+ * What this tab has of document `id` becomes another document, and `id` is left
+ * as the other tab wrote it. Ours moves rather than theirs, so that neither tab
+ * has the diagram on its screen changed for the other's.
+ *
+ * It has no file, like any copy: two documents would save over the same one.
+ */
+export function moveApart(id: string, code: string, name?: string): void {
+  const { docs, activeId } = useWorkspace.getState();
+  const was = docs.find((d) => d.id === id)?.name ?? "Untitled";
+  const own = blankDoc(
+    name ??
+      freeName(
+        `${was} copy`,
+        docs.map((d) => d.name),
+      ),
+  );
+  setUnstored(id, null);
+  useWorkspace.setState({
+    docs: [...docs, own],
+    activeId: activeId === id ? own.id : activeId,
+  });
+  for (const fn of movers) fn(id, own.id);
+  writeDocCode(own.id, code);
+  saveIndex();
+  if (!name) toast("tabs.kept", "note", { name: was, copy: own.name });
 }
 
 function removeDocCode(id: string): void {
+  known.delete(id);
+  setUnstored(id, null);
   try {
     localStorage.removeItem(DOC_PREFIX + id);
   } catch {
@@ -106,19 +207,123 @@ function removeDocCode(id: string): void {
   }
 }
 
-function writeIndex(state: WorkspaceState): void {
-  if (EMBEDDED) return;
+/** The index as this tab last read or wrote it: what tells its changes from another tab's. */
+let seenIndex: string | null = null;
+
+function rawIndex(): string | null {
+  try {
+    return localStorage.getItem(INDEX_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function parseIndex(raw: string | null): StoredIndex | null {
+  if (!raw) return null;
+  try {
+    const index = JSON.parse(raw) as StoredIndex;
+    return index?.v === INDEX_VERSION && Array.isArray(index.docs) ? index : null;
+  } catch {
+    // Malformed: as if there were none, rather than failing to boot.
+    return null;
+  }
+}
+
+/**
+ * This tab's documents with what another tab did to the list since `base`, the
+ * list both started from: what it added is added, what it removed is removed,
+ * and of a document both have, each field is from whoever changed it.
+ *
+ * `keep` stays even if the other tab removed it — the document on screen.
+ */
+export function mergeDocs(
+  base: StoredDoc[],
+  mine: DocMeta[],
+  theirs: StoredDoc[],
+  keep: string,
+): DocMeta[] {
+  const was = new Map(base.map((d) => [d.id, d]));
+  const now = new Map(theirs.map((d) => [d.id, d]));
+  const here = new Map(mine.map((d) => [d.id, d]));
+
+  const both = (doc: DocMeta): DocMeta => {
+    const before = was.get(doc.id);
+    const other = now.get(doc.id);
+    if (!before || !other) return doc;
+    const take = <K extends "name" | "path" | "savedCode">(key: K): StoredDoc[K] =>
+      doc[key] === before[key] ? other[key] : doc[key];
+    return {
+      ...doc,
+      name: take("name"),
+      path: take("path"),
+      savedCode: take("savedCode"),
+      updatedAt: Math.max(doc.updatedAt, other.updatedAt),
+    };
+  };
+
+  const ours = mine.filter((d) => now.has(d.id) || !was.has(d.id) || d.id === keep).map(both);
+  const added = theirs
+    .filter((d) => !here.has(d.id) && !was.has(d.id))
+    .map((d) => ({ ...d, handle: null }));
+
+  // The order is the other tab's, unless this one is what changed it.
+  const order = (docs: StoredDoc[], within: Map<string, unknown>) =>
+    docs.flatMap((d) => (within.has(d.id) ? [d.id] : [])).join();
+  const all = [...ours, ...added];
+  if (order(mine, was) !== order(base, here)) return all;
+  const at = new Map(theirs.map((d, i) => [d.id, i]));
+  const place = (d: DocMeta) => at.get(d.id) ?? theirs.length;
+  return all.sort((a, b) => place(a) - place(b));
+}
+
+/** `state` with what another tab did to the list, if it did anything. */
+function withOthers(state: WorkspaceState, keep: string): WorkspaceState {
+  const raw = rawIndex();
+  const theirs = raw === seenIndex ? null : parseIndex(raw);
+  if (!theirs) return state;
+  const base = parseIndex(seenIndex)?.docs ?? [];
+  return { ...state, docs: mergeDocs(base, state.docs, theirs.docs, keep) };
+}
+
+/** Store the list, and return it as stored: with what another tab did to it. */
+function writeIndex(state: WorkspaceState): WorkspaceState {
+  if (EMBEDDED) return state;
+  const next = withOthers(state, state.activeId);
   const stored: StoredIndex = {
     v: INDEX_VERSION,
-    activeId: state.activeId,
+    activeId: next.activeId,
     // `handle` is dropped: a FileSystemFileHandle does not survive JSON.
-    docs: state.docs.map(({ handle: _handle, ...rest }) => rest),
+    docs: next.docs.map(({ handle: _handle, ...rest }) => rest),
   };
+  const raw = JSON.stringify(stored);
   try {
-    localStorage.setItem(INDEX_KEY, JSON.stringify(stored));
+    localStorage.setItem(INDEX_KEY, raw);
+    seenIndex = raw;
   } catch {
-    // best-effort
+    // The next write tries again, and a document whose source is stored is
+    // found at the next start even if the list does not say it (`findLost`).
   }
+  return next;
+}
+
+/** Store the list this tab holds. */
+export function saveIndex(): void {
+  const state = useWorkspace.getState();
+  const next = writeIndex(state);
+  if (next !== state) useWorkspace.setState({ docs: next.docs });
+}
+
+/**
+ * Take in what another tab did to the list, writing nothing. `keep` is the
+ * document that stays whatever the other tab did: the one on screen, unless it
+ * was removed there and this tab has nothing of its own in it.
+ */
+export function readOthers(keep: string): void {
+  const raw = rawIndex();
+  if (raw === seenIndex || !parseIndex(raw)) return;
+  const { docs } = withOthers(useWorkspace.getState(), keep);
+  seenIndex = raw;
+  useWorkspace.setState({ docs });
 }
 
 function blankDoc(name: string): DocMeta {
@@ -130,6 +335,57 @@ function blankDoc(name: string): DocMeta {
     handle: null,
     savedCode: null,
   };
+}
+
+/** `base`, or "`base` 2", "`base` 3" — whichever is free. */
+function freeName(base: string, taken: Iterable<string>): string {
+  const names = new Set(taken);
+  if (!names.has(base)) return base;
+  for (let n = 2; ; n++) {
+    const candidate = `${base} ${n}`;
+    if (!names.has(candidate)) return candidate;
+  }
+}
+
+/**
+ * Documents whose source is stored and which the list does not have.
+ *
+ * Until 2.8.0 a tab wrote the list it had in memory over whatever was there,
+ * so a diagram made in another tab dropped out of it, its source left behind
+ * under its key with no way to open it. Deleting a document removes its source,
+ * so what is found here was never deleted. Blank ones and the sample are left.
+ */
+function findLost(docs: StoredDoc[], sample: string): DocMeta[] {
+  const ids = new Set(docs.map((d) => d.id));
+  const names = docs.map((d) => d.name);
+  const lost: DocMeta[] = [];
+  try {
+    const keys = Array.from(
+      { length: localStorage.length },
+      (_, i) => localStorage.key(i) ?? "",
+    );
+    // An id starts with when it was made, so this is the order they were made in.
+    for (const key of keys.filter((k) => k.startsWith(DOC_PREFIX)).sort()) {
+      const id = key.slice(DOC_PREFIX.length);
+      const code = ids.has(id) ? null : localStorage.getItem(key);
+      if (!code?.trim() || code === sample) continue;
+      const name = freeName(diagramTitle(code) ?? "Recovered diagram", names);
+      names.push(name);
+      lost.push({ ...blankDoc(name), id });
+    }
+  } catch {
+    // No storage, nothing in it.
+  }
+  return lost;
+}
+
+let found = 0;
+
+/** How many diagrams the start put back in the list. Says it once. */
+export function takeFound(): number {
+  const n = found;
+  found = 0;
+  return n;
 }
 
 /**
@@ -144,18 +400,18 @@ export function loadWorkspace(fallbackCode: string): { state: WorkspaceState; co
     return { state: { docs: [doc], activeId: doc.id }, code: fallbackCode };
   }
 
-  let stored: StoredIndex | null = null;
-  try {
-    const raw = localStorage.getItem(INDEX_KEY);
-    if (raw) stored = JSON.parse(raw) as StoredIndex;
-  } catch {
-    // Malformed index: fall through and start fresh rather than fail to boot.
-  }
-
-  if (stored?.docs?.length && stored.v === INDEX_VERSION) {
-    const docs: DocMeta[] = stored.docs.map((d) => ({ ...d, handle: null }));
-    const activeId = docs.some((d) => d.id === stored.activeId) ? stored.activeId : docs[0].id;
-    return { state: { docs, activeId }, code: readDocCode(activeId) ?? fallbackCode };
+  seenLink = rawLinkMark();
+  seenIndex = rawIndex();
+  const stored = parseIndex(seenIndex);
+  const listed: DocMeta[] = (stored?.docs ?? []).map((d) => ({ ...d, handle: null }));
+  const lost = findLost(listed, fallbackCode);
+  const docs = [...listed, ...lost];
+  if (docs.length) {
+    const active = docs.find((d) => d.id === stored?.activeId) ?? docs[0];
+    const state = { docs, activeId: active.id };
+    found += lost.length;
+    if (lost.length) writeIndex(state);
+    return { state, code: readDocCode(active.id) ?? fallbackCode };
   }
 
   // No workspace yet. Adopt a single-document diagram if one is there.
@@ -197,7 +453,7 @@ export function activeDoc(): DocMeta | undefined {
 export function patchDoc(id: string, patch: Partial<Omit<DocMeta, "id">>): void {
   const next = useWorkspace.getState().docs.map((d) => (d.id === id ? { ...d, ...patch } : d));
   useWorkspace.setState({ docs: next });
-  writeIndex(useWorkspace.getState());
+  saveIndex();
 }
 
 /** Note that the active document changed, for the most-recent-first ordering. */
@@ -215,9 +471,20 @@ export function touchActive(): void {
  */
 const LINK_KEY = "graph:linkDoc";
 
+/** The mark as this tab last saw it, to know one another tab has made since. */
+let seenLink: string | null = null;
+
+function rawLinkMark(): string | null {
+  try {
+    return localStorage.getItem(LINK_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function readLinkMark(): { id: string; code: string } | null {
   try {
-    const raw = localStorage.getItem(LINK_KEY);
+    const raw = rawLinkMark();
     if (!raw) return null;
     const mark = JSON.parse(raw) as { id?: unknown; code?: unknown };
     return typeof mark.id === "string" && typeof mark.code === "string"
@@ -236,6 +503,20 @@ export function markLinkDoc(id: string, code: string): void {
   } catch {
     // best-effort: without the mark the next link opens beside, which is safe
   }
+  seenLink = rawLinkMark();
+}
+
+/**
+ * Whether another tab has, since this was last asked, opened a link into
+ * document `id`, which now holds `code`. It may: nobody had worked on it. But
+ * that is another diagram, not a change to the one this tab is showing.
+ */
+export function replacedByLink(id: string, code: string | null): boolean {
+  const raw = rawLinkMark();
+  if (raw === seenLink) return false;
+  seenLink = raw;
+  const mark = readLinkMark();
+  return mark?.id === id && mark.code === code;
 }
 
 /**
@@ -262,13 +543,7 @@ export function mayReplaceWithLink(doc: DocMeta, code: string, sample: string): 
  * otherwise "Shared diagram", numbered like "Untitled" when that is taken.
  */
 export function linkDocName(code: string, taken: Iterable<string>): string {
-  const base = diagramTitle(code) ?? "Shared diagram";
-  const names = new Set(taken);
-  if (!names.has(base)) return base;
-  for (let n = 2; ; n++) {
-    const candidate = `${base} ${n}`;
-    if (!names.has(candidate)) return candidate;
-  }
+  return freeName(diagramTitle(code) ?? "Shared diagram", taken);
 }
 
 /**
@@ -302,9 +577,9 @@ export function adoptSharedAtBoot(
     id = doc.id;
   }
   writeDocCode(id, shared);
-  writeIndex(next);
+  next = writeIndex(next);
   markLinkDoc(id, shared);
   return { state: next, id };
 }
 
-export { readDocCode, removeDocCode, writeIndex, blankDoc, INDEX_KEY, DOC_PREFIX, LEGACY_KEY };
+export { readDocCode, removeDocCode, freeName, blankDoc, INDEX_KEY, DOC_PREFIX, LEGACY_KEY };

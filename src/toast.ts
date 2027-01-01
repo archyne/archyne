@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { t, type MessageKey } from "./i18n";
 
-export type ToastTone = "info" | "error";
+/** `note` is an `info` that takes longer to read. */
+export type ToastTone = "info" | "note" | "error";
 
 export interface Toast {
   id: number;
@@ -14,7 +15,7 @@ interface ToastState {
   dismiss: (id: number) => void;
 }
 
-const DURATION = { info: 2600, error: 6000 };
+const DURATION = { info: 2600, note: 8000, error: 6000 };
 
 let nextId = 1;
 

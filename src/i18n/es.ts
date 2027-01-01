@@ -352,6 +352,12 @@ export const messages: Messages = {
     "Vértice {index} de {total}. Las flechas lo mueven, Mayús para un paso mayor, Supr lo quita.",
   "watch.reloaded": "{name} cambió en el disco — recargado",
   "watch.conflict": "{name} cambió en el disco. Se conservaron tus cambios sin guardar.",
+  "storage.failing":
+    "El navegador no está guardando tus cambios en {names}: su almacenamiento está lleno o bloqueado. Se perderán al cerrar la página. Guárdalos en un archivo o elimina los diagramas que ya no necesites.",
+  "storage.save": "Guardar en archivo",
+  "tabs.kept":
+    "{name} también se modificó en otra pestaña. Lo que tienes aquí es ahora «{copy}».",
+  "tabs.recovered": "Diagramas que faltaban en la lista, encontrados y restaurados: {count}",
   "menu.reloadFromDisk": "Recargar desde el disco",
   "toast.reloadedFromDisk": "Recargado desde el disco",
   "toast.imported": "Importados {nodes} elementos y {edges} conexiones desde {source}",
