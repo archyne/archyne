@@ -19,6 +19,13 @@ VS Code or inside Obsidian. No server, no accounts, nothing leaves it. Self-host
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/archyne/archyne/main/docs/images/editor-dark.png">
+    <img src="docs/images/editor-light.png" alt="Archyne editing a cloud architecture: icon palette on the left, canvas with vendor icons in the middle, Mermaid source and the selected node's settings on the right" width="100%">
+  </picture>
+</p>
+
 ## Try it
 
 **[Open the live demo →](https://archyne.github.io/archyne/)** — it is the same
@@ -60,25 +67,39 @@ yet code-signed** — Windows warns, macOS needs one `xattr` command — and eac
 release page says so; the web version and `npx archyne` avoid the question
 entirely.
 
-<p align="center">
-  <img src="docs/images/editor-flowchart-light.png" alt="Archyne editing a flowchart: shape palette on the left, canvas in the middle, Mermaid source on the right" width="100%">
-</p>
-
 <table>
 <tr>
-<td width="50%">
-<img src="docs/images/editor-architecture-dark.png" alt="An architecture diagram with vendor icons for Cloudflare, AWS, Node.js, Redis and Postgres, grouped inside a VPC" width="100%">
-<p align="center"><em>Architecture diagrams with 16 000+ searchable vendor icons</em></p>
+<td width="33%">
+<img src="docs/images/gallery-hand-drawn.png" alt="A flowchart drawn as if by hand, with coloured steps and a decision" width="100%">
+<p align="center"><em>Flowcharts, hand-drawn</em></p>
 </td>
-<td width="50%">
-<img src="docs/images/editor-sequence-dark.png" alt="A sequence diagram with participants, activations, a note and numbered messages" width="100%">
-<p align="center"><em>Sequence diagrams — drag participants to reorder</em></p>
+<td width="33%">
+<img src="docs/images/gallery-sequence.png" alt="A sequence diagram of a sign-in, with an alternative for invalid credentials" width="100%">
+<p align="center"><em>Sequence diagrams</em></p>
+</td>
+<td width="33%">
+<img src="docs/images/gallery-mindmap.png" alt="A mind map of a launch with four coloured branches" width="100%">
+<p align="center"><em>Mind maps</em></p>
+</td>
+</tr>
+<tr>
+<td width="33%">
+<img src="docs/images/gallery-sankey.png" alt="A Sankey diagram of energy sources flowing through a grid to their uses" width="100%">
+<p align="center"><em>Sankey diagrams</em></p>
+</td>
+<td width="33%">
+<img src="docs/images/gallery-er.png" alt="An entity-relationship diagram of customers, orders, line items and products" width="100%">
+<p align="center"><em>ER diagrams</em></p>
+</td>
+<td width="33%">
+<img src="docs/images/gallery-git.png" alt="A git graph with a feature branch and a hotfix merged into main" width="100%">
+<p align="center"><em>Git graphs</em></p>
 </td>
 </tr>
 </table>
 
-The screenshots are generated from the real app by
-`node scripts/screenshots.mjs`, so they cannot quietly go stale.
+Six of the [thirty-two diagram families](#current-scope) it edits. The pictures
+are taken from the real app by `node scripts/screenshots.mjs`.
 
 ## Run
 
