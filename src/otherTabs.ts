@@ -75,8 +75,9 @@ export async function catchUp(): Promise<boolean> {
     useFileStore.setState({ name: doc.name });
   }
 
-  if (stored === null || stored === here || !allStored) return true;
+  if (stored === null || (stored !== here && !allStored)) return true;
   readDocCode(activeId); // from here on this is the text this tab started from
+  if (stored === here) return true;
   // One undo step for a run of them: back to how it was before the other tab.
   const record = here !== taken;
   taken = stored;

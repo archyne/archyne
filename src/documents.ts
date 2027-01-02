@@ -134,9 +134,15 @@ export async function createDocFromCode(code: string): Promise<string> {
 }
 
 /** A new document called `name` holding `code`, switched to. Returns its id. */
-async function addDoc(name: string, code: string, forceLayout: boolean): Promise<string> {
+async function addDoc(
+  name: string,
+  code: string,
+  forceLayout: boolean,
+  fromLink = false,
+): Promise<string> {
   captureActive();
   const doc = blankDoc(name);
+  if (fromLink) markLinkDoc(doc.id, code);
   writeDocCode(doc.id, code);
 
   const previousId = useWorkspace.getState().activeId;
@@ -169,9 +175,7 @@ export async function openSharedHere(code: string): Promise<string> {
     await useGraphStore.getState().applyCode(code, { record: false });
     return active.id;
   }
-  const id = await addDoc(linkDocName(code, names), code, false);
-  markLinkDoc(id, code);
-  return id;
+  return addDoc(linkDocName(code, names), code, false, true);
 }
 
 /** "Untitled", then "Untitled 2", "Untitled 3" — whichever is free. */

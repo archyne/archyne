@@ -394,3 +394,83 @@ describe("a database that does not open", () => {
     expect(db.codes().sort()).toEqual([ONE, TWO].sort());
   });
 });
+
+describe("a link opened in another tab, in the place of this one's", () => {
+  /** A tab on a link, and another opening a second link at the same time. */
+  const two = async () => {
+    const here = await editor();
+    const id = await here.openSharedHere(ONE);
+    await settle();
+    const there = await tab();
+    const { SAMPLE } = await import("./store");
+    const open = () => {
+      const { state, code } = there.loadWorkspace(SAMPLE);
+      const next = there.adoptSharedAtBoot(state, code, TWO, SAMPLE);
+      there.useWorkspace.setState(next.state);
+      expect(next.id).toBe(id);
+    };
+    const keepsItsOwn = () => {
+      expect(here.code()).toBe(ONE);
+      expect(here.ws().activeId).not.toBe(id);
+      expect(db.code(here.ws().activeId)).toBe(ONE);
+    };
+    return { here, there, id, open, keepsItsOwn };
+  };
+
+  it("is another diagram, also when it is heard of before it is stored", async () => {
+    const { here, id, open, keepsItsOwn } = await two();
+    let go = () => {};
+    db.hold = new Promise((r) => (go = r));
+    open();
+    const looking = here.catchUp();
+    go();
+    db.hold = null;
+    await looking;
+    await settle();
+    await here.catchUp();
+    await settle();
+    keepsItsOwn();
+    expect(db.code(id)).toBe(TWO);
+  });
+
+  it("is another diagram, also when it has been edited since", async () => {
+    const { here, there, id, open, keepsItsOwn } = await two();
+    open();
+    there.writeDocCode(id, THREE);
+    await settle();
+    await here.catchUp();
+    await settle();
+    keepsItsOwn();
+    expect(db.code(id)).toBe(THREE);
+  });
+
+  it("is followed when it is the same link, and when the diagram is deleted", async () => {
+    const { here, there, id } = await two();
+    there.useWorkspace.setState(there.loadWorkspace("sample").state);
+    there.writeDocCode(id, THREE);
+    await settle();
+    await here.catchUp();
+    expect(here.code()).toBe(THREE);
+    expect(here.ws().activeId).toBe(id);
+  });
+});
+
+describe("a diagram in the list whose text was not there yet", () => {
+  it("is not written over with the one shown in its place", async () => {
+    const one = await tab();
+    const other = await tab();
+    one.useWorkspace.setState(one.loadWorkspace("sample").state);
+    const doc = one.blankDoc("New");
+    one.writeDocCode(doc.id, ONE);
+    one.useWorkspace.setState({ docs: [doc], activeId: doc.id });
+    one.saveIndex();
+    // Started a moment too soon: it has the list, and not what is in it.
+    const { state, code } = other.loadWorkspace("sample");
+    expect(code).toBe("sample");
+    other.useWorkspace.setState(state);
+    await settle();
+    other.writeDocCode(doc.id, "sample");
+    await settle();
+    expect(db.code(doc.id)).toBe(ONE);
+  });
+});

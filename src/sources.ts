@@ -28,6 +28,8 @@ export interface Source {
   rev: string;
   /** How many writes there have been, given by the database: which of two is later. */
   n?: number;
+  /** A mark of the share link it began as: another one is another diagram, not an edit. */
+  link?: string;
 }
 
 export interface Backend {
@@ -152,6 +154,9 @@ export function storedCode(id: string): string | null {
   return backend ? (now.get(id)?.code ?? null) : local.get(DOC_PREFIX + id);
 }
 
+/** The link a document's source began as, or none. */
+export const storedLink = (id: string): string | undefined => now.get(id)?.link;
+
 /** Everything stored, in the order it was made: an id starts with when that was. */
 export function storedIds(): string[] {
   if (backend) return [...now.keys()].sort();
@@ -159,12 +164,12 @@ export function storedIds(): string[] {
 }
 
 /** Store a document's source. What does not get stored is in `useUnstored`. */
-export function storeCode(id: string, code: string): void {
+export function storeCode(id: string, code: string, link?: string): void {
   if (!backend) {
     setUnstored(id, local.set(DOC_PREFIX + id, code) ? null : code);
     return;
   }
-  now.set(id, { id, code, rev: randomId() });
+  now.set(id, { id, code, rev: randomId(), ...(link ? { link } : {}) });
   note(id);
   void flush(id);
 }
@@ -205,10 +210,10 @@ export async function refreshCode(id: string): Promise<void> {
 }
 
 function note(id: string): void {
-  const { code, rev } = now.get(id)!;
+  const { code, rev, link } = now.get(id)!;
   // It follows what the database has, or will have in a moment.
   const after = [base.get(id), running.get(id)].filter(Boolean);
-  const raw = code.length > NOTE_MAX ? null : JSON.stringify({ code, rev, after });
+  const raw = code.length > NOTE_MAX ? null : JSON.stringify({ code, rev, after, link });
   // The one of a text before this must not be found in its place.
   if (raw === null || !local.set(NOTE_PREFIX + id, raw)) unnote(id);
   else notes.set(id, raw);
@@ -280,18 +285,15 @@ async function takeIn(db: Backend): Promise<void> {
     let code = raw;
     let rev = OLD + randomId();
     let after = there?.startsWith(OLD) ? [there] : [];
+    let link: string | undefined;
     if (!old) {
       try {
-        ({ code, rev, after } = JSON.parse(raw) as {
-          code: string;
-          rev: string;
-          after: string[];
-        });
+        ({ code, rev, after, link } = JSON.parse(raw) as Source & { after: string[] });
       } catch {
         continue;
       }
     }
-    const next = { id, code, rev };
+    const next = { id, code, rev, ...(link ? { link } : {}) };
     try {
       let stored = await db.put(next, after);
       if (stored.code !== code) {

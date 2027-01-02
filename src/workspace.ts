@@ -13,6 +13,7 @@ import {
   storeCode,
   storedCode,
   storedIds,
+  storedLink,
   useUnstored,
 } from "./sources";
 import { toast } from "./toast";
@@ -105,6 +106,9 @@ export interface WorkspaceState {
 /** Each document's source as this tab last read it from storage, or wrote it. */
 const known = new Map<string, string>();
 
+/** The link each of them began as, which is stored with it. */
+const links = new Map<string, string | undefined>();
+
 /** Whether `code` is what this tab last read or wrote: nothing of its own is in it. */
 export function isKnownCode(id: string, code: string): boolean {
   return known.get(id) === code;
@@ -114,7 +118,10 @@ function readDocCode(id: string): string | null {
   const { codes } = useUnstored.getState();
   if (Object.hasOwn(codes, id)) return codes[id];
   const code = storedCode(id);
-  if (code !== null) known.set(id, code);
+  if (code !== null) {
+    known.set(id, code);
+    links.set(id, storedLink(id));
+  }
   return code;
 }
 
@@ -124,12 +131,12 @@ export function writeDocCode(id: string, code: string): void {
   if (EMBEDDED) return;
   const stored = storedCode(id);
   if (stored !== code) {
-    if (stored !== null && known.has(id) && stored !== known.get(id)) {
-      // Another tab wrote since. With nothing new of ours, theirs stays.
+    if (stored !== null && stored !== known.get(id)) {
+      // Another tab wrote since, or this one never knew there was a text. With nothing new of ours, theirs stays.
       if (isKnownCode(id, code)) return setUnstored(id, null);
       return keepBoth(id, code, stored);
     }
-    storeCode(id, code);
+    storeCode(id, code, links.get(id));
     if (Object.hasOwn(useUnstored.getState().codes, id)) return;
   } else if (!inDatabase()) setUnstored(id, null);
   known.set(id, code);
@@ -185,6 +192,7 @@ export function moveApart(id: string, code: string, name?: string): void {
 
 function removeDocCode(id: string): void {
   known.delete(id);
+  links.delete(id);
   removeCode(id);
 }
 
@@ -503,9 +511,10 @@ function readLinkMark(): { id: string; code: string } | null {
   }
 }
 
-/** Remember that `id` now holds `code`, straight from a link. */
+/** Remember that `id` now holds `code`, straight from a link. Before it is stored. */
 export function markLinkDoc(id: string, code: string): void {
   if (EMBEDDED) return;
+  links.set(id, savedMark(code));
   try {
     localStorage.setItem(LINK_KEY, JSON.stringify({ id, code }));
   } catch {
@@ -520,6 +529,9 @@ export function markLinkDoc(id: string, code: string): void {
  * that is another diagram, not a change to the one this tab is showing.
  */
 export function replacedByLink(id: string, code: string | null): boolean {
+  // Stored with the text, so that neither is seen without the other, and it
+  // still says so once the other tab has gone on to edit what it opened.
+  if (inDatabase()) return code !== null && storedLink(id) !== links.get(id);
   const raw = rawLinkMark();
   if (raw === seenLink) return false;
   seenLink = raw;
@@ -584,9 +596,9 @@ export function adoptSharedAtBoot(
     next = { docs: [...state.docs, doc], activeId: doc.id };
     id = doc.id;
   }
+  markLinkDoc(id, shared);
   writeDocCode(id, shared);
   next = writeIndex(next);
-  markLinkDoc(id, shared);
   return { state: next, id };
 }
 
