@@ -110,11 +110,13 @@ function inside(p: Point, r: Rect): boolean {
  * line between them that a path is entitled to use.
  */
 export function crosses(a: Point, b: Point, r: Rect): boolean {
-  const lo = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) };
-  const hi = { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) };
-  return (
-    lo.x < r.x + r.w - 0.5 && hi.x > r.x + 0.5 && lo.y < r.y + r.h - 0.5 && hi.y > r.y + 0.5
-  );
+  // Asked hundreds of thousands of times a layout, so nothing is made here.
+  const right = r.x + r.w - 0.5;
+  const left = r.x + 0.5;
+  if (!(a.x < right || b.x < right) || !(a.x > left || b.x > left)) return false;
+  const bottom = r.y + r.h - 0.5;
+  const top = r.y + 0.5;
+  return (a.y < bottom || b.y < bottom) && (a.y > top || b.y > top);
 }
 
 /** Is any part of this run blocked? */
@@ -174,7 +176,7 @@ export function routeAround(
       margin === Infinity ? obstacles : obstacles.filter((r) => meets(r, around(a, b, margin)));
     if (near.length === 0 && (soft.length === 0 || margin !== Infinity)) continue;
     if (near.length > TOO_MANY) return null;
-    const found = search(a, b, from, to, near, clearance, leave, arrive, soft);
+    const found = searched(a, b, from, to, near, clearance, leave, arrive, soft);
     // Fewer boxes is more room: no way through these is no way through all.
     if (!found) return null;
     if (found.every((q, i) => i === 0 || !blocked(found[i - 1], q, obstacles))) return found;
@@ -195,6 +197,43 @@ function around(a: Point, b: Point, by: number): Rect {
 /** Do two boxes share any area? */
 function meets(r: Rect, s: Rect): boolean {
   return r.x < s.x + s.w && s.x < r.x + r.w && r.y < s.y + s.h && s.y < r.y + r.h;
+}
+
+/**
+ * What was found, by everything it was found from.
+ *
+ * A drag lays the whole drawing out at every step, and the boxes near most of
+ * its connections are where they were: what is found there is the same path.
+ * Two lots, the older dropped when the newer is full, so what goes on being
+ * asked for stays.
+ */
+let fresh = new Map<string, Point[] | null>();
+let older = new Map<string, Point[] | null>();
+const KEPT = 4000;
+
+const rects = (list: Rect[]): string => list.map((r) => [r.x, r.y, r.w, r.h].join()).join(";");
+
+function searched(...asked: Parameters<typeof search>): Point[] | null {
+  const [a, b, from, to, obstacles, clearance, leave, arrive, soft = []] = asked;
+  const k = [
+    [a.x, a.y, b.x, b.y, from, to, clearance].join(),
+    leave ? `${leave.x},${leave.y}` : "",
+    arrive ? `${arrive.x},${arrive.y}` : "",
+    rects(obstacles),
+    rects(soft),
+  ].join("|");
+  let found = fresh.get(k);
+  if (found === undefined) {
+    found = older.get(k);
+    if (found === undefined) found = search(...asked);
+    if (fresh.size >= KEPT) {
+      older = fresh;
+      fresh = new Map();
+    }
+    fresh.set(k, found);
+  }
+  // A copy: a route is moved about once it has been found.
+  return found && found.map((p) => ({ ...p }));
 }
 
 /** The search itself, over the boxes it is given. */

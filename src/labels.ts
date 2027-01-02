@@ -722,6 +722,29 @@ export function placeLabels(
     return [...labelled].sort((a, b) => turn(a) - turn(b));
   };
 
+  /**
+   * The places one label may have, and the boxes and words near any of them:
+   * the rest of the drawing has nothing to say about it.
+   */
+  const around = new Map<string, { spots: Point[]; boxes: Rect[]; words: Rect[] }>();
+  const aroundOf = (id: string, route: Point[], { w, h }: { w: number; h: number }) => {
+    let here = around.get(id);
+    if (!here) {
+      const spots = choices(route, { w, h });
+      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const { x, y } of spots) {
+        x0 = Math.min(x0, x - w);
+        y0 = Math.min(y0, y - h);
+        x1 = Math.max(x1, x + w);
+        y1 = Math.max(y1, y + h);
+      }
+      const near = (r: Rect) => r.x < x1 && r.x + r.w > x0 && r.y < y1 && r.y + r.h > y0;
+      here = { spots, boxes: obstacles.filter(near), words: words.filter(near) };
+      around.set(id, here);
+    }
+    return here;
+  };
+
   const place = (order: FlowEdge[]) => {
     const out = new Map<string, Placed>();
     const taken: Rect[] = [];
@@ -754,9 +777,10 @@ export function placeLabels(
       let placed: { at: Point; box: Rect } | null = null;
       let cost: Cost | null = null;
       let perfectly = false;
-      for (const at of choices(route, size)) {
+      const near = aroundOf(edge.id, route, size);
+      for (const at of near.spots) {
         const box = { ...size, x: at.x - size.w / 2, y: at.y - size.h / 2 };
-        const now = costOf(box, obstacles, words, taken, mine, ground, cost);
+        const now = costOf(box, near.boxes, near.words, taken, mine, ground, cost);
         if (!now) continue;
         if (perfect(now)) {
           perfectly = true;
@@ -799,7 +823,9 @@ export function placeLabels(
   /** The harms worst first, and last of all not standing on the line. */
   const harms = (edge: FlowEdge, box: Rect, others: Rect[]): number[] => {
     const mine = byId.get(edge.id)!;
-    const cost = costOf(box, obstacles, words, others, mine, ground, null)!;
+    // One placed by hand may be anywhere.
+    const near = moved(edge) ? { boxes: obstacles, words } : aroundOf(edge.id, mine.route, box);
+    const cost = costOf(box, near.boxes, near.words, others, mine, ground, null)!;
     return [...RANKED.map((h) => cost[h]), cost.aside];
   };
   const stands = new Map<string, number[]>();
@@ -830,8 +856,8 @@ export function placeLabels(
       const { route } = byId.get(edge.id)!;
       const { w, h } = boxOf(edge);
       const middle = midpointOf(route);
-      places = choices(route, { w, h })
-        .map((at) => {
+      places = aroundOf(edge.id, route, { w, h })
+        .spots.map((at) => {
           const box = { x: at.x - w / 2, y: at.y - h / 2, w, h };
           const far = Math.hypot(at.x - middle.x, at.y - middle.y);
           return { box, far, harm: harms(edge, box, []) };

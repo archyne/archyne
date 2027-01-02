@@ -3,6 +3,11 @@ import { useGraphStore } from "../store";
 import { StaticGraphContext, type StaticGraph } from "./graphSourceContext";
 import type { AnyNode, FlowEdge } from "../model/types";
 
+const inStore = () => {
+  const { nodes, edges } = useGraphStore.getState();
+  return { nodes, edges };
+};
+
 /**
  * The graph to draw, and whether it can be edited.
  *
@@ -33,10 +38,7 @@ export function useGraphView(): StaticGraph & {
             edges: storeEdges,
             kind: storeKind,
             editable: true,
-            latest: () => {
-              const s = useGraphStore.getState();
-              return { nodes: s.nodes, edges: s.edges };
-            },
+            latest: inStore,
           },
     [stat, storeNodes, storeEdges, storeKind],
   );

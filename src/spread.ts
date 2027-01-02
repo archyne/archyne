@@ -238,30 +238,42 @@ function square(route: Point[]): boolean {
   );
 }
 
-/** Every run long enough to be a corridor rather than a join. */
-function corridors(routes: Map<string, Point[]>, placed: Placed = {}): Candidate[] {
+/** Every run of one route long enough to be a corridor rather than a join. */
+function corridorsOf(id: string, route: Point[], placed: Placed): Candidate[] {
   const runs: Candidate[] = [];
-  for (const [id, route] of routes) {
-    for (const run of segmentsOf(route)) {
-      const along: Axis = run.axis;
-      const lo = Math.min(run.from[along], run.to[along]);
-      const hi = Math.max(run.from[along], run.to[along]);
-      if (hi - lo < WORTH_MOVING) continue;
-      const at = run.axis === "x" ? run.from.y : run.from.x;
-      runs.push({
-        id,
-        index: run.index,
-        axis: run.axis,
-        at,
-        lo,
-        hi,
-        room: roomFor(route, run.index, run.axis, at),
-        ...(holds(placed.corners?.get(id), run.from, run.to) ? { held: true as const } : {}),
-        ...(placed.still?.has(id) ? { still: true as const } : {}),
-      });
-    }
+  for (const run of segmentsOf(route)) {
+    const along: Axis = run.axis;
+    const lo = Math.min(run.from[along], run.to[along]);
+    const hi = Math.max(run.from[along], run.to[along]);
+    if (hi - lo < WORTH_MOVING) continue;
+    const at = run.axis === "x" ? run.from.y : run.from.x;
+    runs.push({
+      id,
+      index: run.index,
+      axis: run.axis,
+      at,
+      lo,
+      hi,
+      room: roomFor(route, run.index, run.axis, at),
+      ...(holds(placed.corners?.get(id), run.from, run.to) ? { held: true as const } : {}),
+      ...(placed.still?.has(id) ? { still: true as const } : {}),
+    });
   }
   return runs;
+}
+
+/** Each route's corridors, worked out once for as long as it is that route. */
+type Corridors = (id: string, route: Point[]) => Candidate[];
+
+function corridorsKept(placed: Placed): Corridors {
+  const kept = new Map<string, { route: Point[]; runs: Candidate[] }>();
+  return (id, route) => {
+    const had = kept.get(id);
+    if (had?.route === route) return had.runs;
+    const runs = corridorsOf(id, route, placed);
+    kept.set(id, { route, runs });
+    return runs;
+  };
 }
 
 /**
@@ -386,12 +398,16 @@ function once(
   frames: Rect[],
   gap: number,
   obstacles: Rect[],
-  placed: Placed = {},
+  placed: Placed,
+  corridors: Corridors,
 ): Map<string, Point[]> {
   const moved = new Set<string>();
   const out = new Map(routes);
   const apart = (a: string, b: string) => a !== b && !placed.mates?.(a, b);
-  for (const group of bundles([...corridors(routes, placed), ...borders(frames)])) {
+  for (const group of bundles([
+    ...[...routes].flatMap(([id, route]) => corridors(id, route)),
+    ...borders(frames),
+  ])) {
     const together = [...group];
     const overlapping = together.filter((c) =>
       together.some((other) => other !== c && apart(other.id, c.id) && share(c, other)),
@@ -470,16 +486,15 @@ function once(
       // there by an earlier bundle, and landing on it is the fault this pass
       // exists to undo. So the lane wanted is tried first, then the same
       // distance the other way, then further out, each only if it is free.
-      const lanes = corridors(out, placed).filter(
-        (c) => c.axis === run.axis && c.id !== run.id,
-      );
+      const lanes: Candidate[] = [];
+      for (const [id, other] of out) {
+        if (id === run.id) continue;
+        for (const c of corridors(id, other)) {
+          if (c.axis === run.axis && run.lo < c.hi - 1 && c.lo < run.hi - 1) lanes.push(c);
+        }
+      }
       const free = (d: number) =>
-        !lanes.some(
-          (c) =>
-            Math.abs(c.at - (run.at + d)) <= SAME_LINE &&
-            run.lo < c.hi - 1 &&
-            c.lo < run.hi - 1,
-        ) &&
+        !lanes.some((c) => Math.abs(c.at - (run.at + d)) <= SAME_LINE) &&
         !frames.some((f) =>
           run.axis === "x"
             ? Math.abs(f.y - (run.at + d)) <= SAME_LINE ||
@@ -534,8 +549,9 @@ export function spreadRuns(
   placed: Placed = {},
 ): Map<string, Point[]> {
   let out = routes;
+  const corridors = corridorsKept(placed);
   for (let pass = 0; pass < PASSES; pass++) {
-    const next = once(out, frames, gap, obstacles, placed);
+    const next = once(out, frames, gap, obstacles, placed, corridors);
     let same = true;
     for (const [id, route] of next) {
       if (route !== out.get(id)) {

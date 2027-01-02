@@ -59,11 +59,61 @@ export function crossings(route: Point[], others: Point[][]): Point[] {
       }
     }
   }
-  // Two edges may cross at the same place; one hop is enough.
-  return found.filter(
+  return apart(found);
+}
+
+/** Two edges may cross at the same place; one hop is enough. */
+const apart = (found: Point[]): Point[] =>
+  found.filter(
     (p, i) =>
       found.findIndex((q) => Math.abs(q.x - p.x) < 0.5 && Math.abs(q.y - p.y) < 0.5) === i,
   );
+
+/** A run that is not level, and how many there were before it. */
+interface Upright extends Run {
+  id: string;
+  order: number;
+}
+const uprights = new WeakMap<Map<string, Point[]>, Upright[]>();
+
+/**
+ * The `crossings` of one route of `routes` with all the others.
+ *
+ * Every connection asks, and going through every run of every other each time
+ * is most of what a drawing of some hundreds costs. So the runs that can be
+ * hopped are put in order across the page once, and each asks only about those
+ * within its own stretch of it.
+ */
+export function hopsOf(routes: Map<string, Point[]>, id: string): Point[] {
+  const mine = runsOf(routes.get(id) ?? []).filter(isHorizontal);
+  if (mine.length === 0) return [];
+  let across = uprights.get(routes);
+  if (!across) {
+    across = [...routes]
+      .flatMap(([of, route]) => runsOf(route).map((run) => ({ ...run, id: of })))
+      .filter((run) => !isHorizontal(run))
+      .map((run, order) => ({ ...run, order }))
+      .sort((a, b) => a.from.x - b.from.x);
+    uprights.set(routes, across);
+  }
+  const found: Array<{ at: Point; order: number }> = [];
+  for (const h of mine) {
+    const least = Math.min(h.from.x, h.to.x);
+    const most = Math.max(h.from.x, h.to.x);
+    let lo = 0;
+    for (let hi = across.length; lo < hi;) {
+      const mid = (lo + hi) >> 1;
+      if (across[mid].from.x < least) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let i = lo; i < across.length && across[i].from.x <= most; i++) {
+      const run = across[i];
+      if (run.id === id || !between(run.from.x, h.from.x, h.to.x)) continue;
+      if (!between(h.from.y, run.from.y, run.to.y)) continue;
+      found.push({ at: { x: run.from.x, y: h.from.y }, order: run.order });
+    }
+  }
+  return apart(found.sort((a, b) => a.order - b.order).map(({ at }) => at));
 }
 
 /**

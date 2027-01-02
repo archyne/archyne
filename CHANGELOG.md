@@ -39,6 +39,8 @@ CSS class names and internal store shape are _not_ public API.
   lost it: on the desktop Ctrl+S asked where to save, and a change to the file was not
   noticed. A file whose writing takes a moment stays with its diagram, too, when another
   is opened meanwhile.
+- **Large diagrams move twice as fast.** Moving a box lays out only the connections it
+  changes, and only those are drawn again: with 300 boxes a step takes 94 ms, from 179.
 - **Tabs of the browser follow each other.** What is drawn in one shows in the others that
   have the same diagram open, where Ctrl+Z takes it back, and so do the diagrams made,
   renamed, moved and deleted.

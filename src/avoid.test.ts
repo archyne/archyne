@@ -180,3 +180,24 @@ describe("a frame the path may cross, at a price", () => {
     expect(clearOf(route, lane)).toBe(false);
   });
 });
+
+describe("asked the same again", () => {
+  const box: Rect = { x: 100, y: -50, w: 60, h: 100 };
+  const ask = (wall: Rect) => routeAround({ x: 0, y: 0 }, { x: 300, y: 0 }, "x", "x", [wall])!;
+
+  it("gives the same path, whatever was done with the first", () => {
+    const first = ask(box);
+    const kept = structuredClone(first);
+    first[1].y += 500;
+    expect(ask(box)).toEqual(kept);
+  });
+
+  it("notices that the box in the way has moved", () => {
+    const before = ask(box);
+    const after = ask({ ...box, y: -80 });
+    expect(after).not.toEqual(before);
+    expect(
+      after.every((q, i) => i === 0 || !blocked(after[i - 1], q, [{ ...box, y: -80 }])),
+    ).toBe(true);
+  });
+});
