@@ -44,27 +44,29 @@ import {
  * all three stores.
  */
 
-/** Everything that belongs to a document but is held elsewhere while active. */
+/** Store the source on screen before another document takes its place. */
 function captureActive(): void {
   const { activeId } = useWorkspace.getState();
   if (!activeId) return;
-  const { path, handle, savedCode, name } = useFileStore.getState();
   // Only when what is on screen is this document. Just after a reload, or
   // while a document is still being opened, the store holds nothing yet or
   // the one being left — and writing that here emptied a diagram, or
   // replaced it with its neighbour (see `codeOwner`).
   if (codeOwner() === activeId) writeDocCode(activeId, useGraphStore.getState().code);
-  // Another document by now, and with no file, if another tab had changed it.
-  if (useWorkspace.getState().activeId !== activeId) return;
-  patchDoc(activeId, {
-    path,
-    handle,
-    savedCode,
-    // A file-backed document takes its name from the file; a scratch one
-    // keeps whatever it was called.
-    ...(name ? { name } : {}),
-  });
 }
+
+// The file of the document on screen is in the file store, and in the list as
+// soon as it changes: it used to get there only on the way to another document,
+// and one saved to a file and still open when the app was closed had lost it.
+useFileStore.subscribe(({ name, path, handle, savedCode }) => {
+  const doc = activeDoc();
+  if (!doc) return;
+  // A file-backed document takes its name from the file; a scratch one keeps
+  // whatever it was called.
+  const next = { path, handle, savedCode, name: name ?? doc.name };
+  const keys = ["path", "handle", "savedCode", "name"] as const;
+  if (keys.some((key) => doc[key] !== next[key])) patchDoc(doc.id, next);
+});
 
 /** Put a document's file binding back where the rest of the app looks for it. */
 function adoptBinding(doc: DocMeta): void {
@@ -77,6 +79,12 @@ function adoptBinding(doc: DocMeta): void {
     handle: doc.handle,
     savedCode: doc.savedCode,
   });
+}
+
+/** Give the document the app starts on its file back. */
+export function adoptStartBinding(): void {
+  const doc = activeDoc();
+  if (doc) adoptBinding(doc);
 }
 
 /** Show a document, saving whatever is on screen first. */
@@ -321,10 +329,6 @@ export function shouldOpenInNewDoc(): boolean {
   if (EMBEDDED) return false;
   if (!activeDoc()) return false;
 
-  // The live binding for the document on screen is in `useFileStore`, not in
-  // its metadata — the metadata only catches up when you switch away. Reading
-  // the stale copy meant a second Open saw a pristine scratch and replaced a
-  // document that was already backed by a file.
   const { path, handle, savedCode } = useFileStore.getState();
   const isScratch = !path && !handle && savedCode === null;
   const code = useGraphStore.getState().code;

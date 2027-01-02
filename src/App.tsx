@@ -33,7 +33,13 @@ import { hostOwnsFile, initEmbedBridge, isEmbedded } from "./embed";
 import { useLayoutStore } from "./layoutStore";
 import { desktopBridge, initDesktopFiles, useFileStore } from "./files";
 import { useWorkspace } from "./workspace";
-import { adoptFileHere, openFileHere, openSharedHere, wouldLose } from "./documents";
+import {
+  adoptFileHere,
+  adoptStartBinding,
+  openFileHere,
+  openSharedHere,
+  wouldLose,
+} from "./documents";
 import { toast, toastError } from "./toast";
 import { Toasts } from "./components/Toasts";
 import { StorageWarning } from "./components/StorageWarning";
@@ -81,6 +87,7 @@ export default function App() {
     // Called either way: it builds the workspace as well as returning code,
     // and the rest of the app expects one to exist.
     const initial = loadInitialCode();
+    adoptStartBinding();
     // A host sends the document it owns, a moment later. Drawing ours first
     // is a flash of a diagram the user did not open — so the splash stays up
     // until the real one lands, which is what `booted` already means. That

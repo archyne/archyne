@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useGraphStore, loadInitialCode, SAMPLE } from "./store";
 import { useFileStore } from "./files";
 import {
   adoptFileHere,
+  adoptStartBinding,
   createDoc,
   deleteDoc,
   documentList,
@@ -22,6 +23,7 @@ const OTHER = `flowchart LR\n  x["X"] --> y["Y"]\n`;
 /** Boot the app the way `main.tsx` does, from whatever is in localStorage. */
 async function boot() {
   const code = loadInitialCode();
+  adoptStartBinding();
   await useGraphStore.getState().applyCode(code, { record: false });
 }
 
@@ -369,6 +371,82 @@ describe("opening a file", () => {
       savedCode: SAMPLE,
     });
     expect(shouldOpenInNewDoc()).toBe(true);
+  });
+});
+
+describe("the file of the document on screen", () => {
+  const files: Record<string, string> = {};
+  const held: Array<() => void> = [];
+  const shell = (slow = false) => ({
+    showSave: async (_name: string, code: string) => {
+      if (slow) await new Promise<void>((ok) => held.push(ok));
+      files["/tmp/a.mmd"] = code;
+      return "/tmp/a.mmd";
+    },
+    writeFile: async (path: string, code: string) => void (files[path] = code),
+  });
+  /** Closed and started again: only what is stored is left. */
+  const restart = async () => {
+    useWorkspace.setState({ docs: [], activeId: "" });
+    useFileStore.setState({ name: null, path: null, handle: null, savedCode: null });
+    await boot();
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("is still its file after a restart, and Save writes to it", async () => {
+    vi.stubGlobal("archyne", shell());
+    await boot();
+    await useFileStore.getState().saveAs();
+    await restart();
+
+    expect(useFileStore.getState()).toMatchObject({ name: "a.mmd", path: "/tmp/a.mmd" });
+    expect(unsavedDocuments()).toHaveLength(0);
+    await useGraphStore.getState().applyCode(OTHER, { record: false });
+    expect(unsavedDocuments()).toHaveLength(1);
+    await useFileStore.getState().save();
+    expect(files["/tmp/a.mmd"]).toBe(OTHER);
+  });
+
+  it("is not lost at the first switch after a restart", async () => {
+    vi.stubGlobal("archyne", shell());
+    await boot();
+    const first = useWorkspace.getState().activeId;
+    await useFileStore.getState().saveAs();
+    await restart();
+    await createDoc();
+    expect(useFileStore.getState().path).toBeNull();
+    await switchTo(first);
+    expect(useFileStore.getState().path).toBe("/tmp/a.mmd");
+  });
+
+  it("is not given to the document switched to while it was being written", async () => {
+    vi.stubGlobal("archyne", shell(true));
+    await boot();
+    const first = useWorkspace.getState().activeId;
+    const saving = useFileStore.getState().saveAs();
+    await createDoc("sequence");
+    held.pop()!();
+    await saving;
+
+    expect(useFileStore.getState()).toMatchObject({ path: null, savedCode: null });
+    expect(useWorkspace.getState().docs.find((d) => d.id === first)).toMatchObject({
+      path: "/tmp/a.mmd",
+      savedCode: SAMPLE,
+    });
+  });
+
+  it("gets its own text, not the one on screen while it is being opened", async () => {
+    vi.stubGlobal("archyne", shell());
+    await boot();
+    const first = useWorkspace.getState().activeId;
+    await useFileStore.getState().saveAs();
+    await createDoc();
+    await useGraphStore.getState().applyCode(OTHER, { record: false });
+
+    const opening = switchTo(first);
+    await useFileStore.getState().save();
+    await opening;
+    expect(files["/tmp/a.mmd"]).toBe(SAMPLE);
   });
 });
 

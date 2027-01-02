@@ -35,6 +35,10 @@ CSS class names and internal store shape are _not_ public API.
   (IndexedDB) rather than in `localStorage`, which had a few megabytes for all of them.
   Those you have are moved at the next start, and taken out of the old place once they
   have been read back from the new one. Nothing is sent anywhere, as before.
+- **A diagram keeps its file when the app is started again.** The one that was open had
+  lost it: on the desktop Ctrl+S asked where to save, and a change to the file was not
+  noticed. A file whose writing takes a moment stays with its diagram, too, when another
+  is opened meanwhile.
 - **Tabs of the browser follow each other.** What is drawn in one shows in the others that
   have the same diagram open, where Ctrl+Z takes it back, and so do the diagrams made,
   renamed, moved and deleted.

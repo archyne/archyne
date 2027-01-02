@@ -18,7 +18,7 @@
  */
 import { readDocCode, useWorkspace, writeDocCode, patchDoc } from "./workspace";
 import { isSaved } from "./saved";
-import { useGraphStore } from "./store";
+import { codeOwner, useGraphStore } from "./store";
 import { desktopBridge, useFileStore } from "./files";
 import { toast } from "./toast";
 import { checkpoint } from "./history/versions";
@@ -96,6 +96,8 @@ export async function pollDisk(): Promise<void> {
     if (!doc.path && !doc.handle) continue;
 
     const active = doc.id === activeId;
+    // Still being opened: what is on screen is not this document yet.
+    if (active && codeOwner() !== doc.id) continue;
     // The active document's binding lives in the file store, which is the
     // one that moves when the user saves; `DocMeta` catches up afterwards.
     const binding: Binding = active
