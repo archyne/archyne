@@ -85,6 +85,7 @@
     "test:e2e:watch": "tsx tests/e2e-watch.mts",
     "test:e2e:panel": "tsx tests/e2e-panel.mts",
     "test:e2e:share": "tsx tests/e2e-share.mts",
+    "test:e2e:storage": "tsx tests/e2e-storage.mts",
     "test:e2e:history": "tsx tests/e2e-history.mts",
     "test:e2e:idle": "tsx tests/e2e-idle.mts",
     "test:e2e:themes": "tsx tests/e2e-themes.mts",

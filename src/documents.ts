@@ -18,6 +18,7 @@ import {
   activeDoc,
   blankDoc,
   EMBEDDED,
+  freeName,
   linkDocName,
   markLinkDoc,
   mayReplaceWithLink,
@@ -25,8 +26,9 @@ import {
   readDocCode,
   removeDocCode,
   useWorkspace,
+  saveIndex,
+  useUnstored,
   writeDocCode,
-  writeIndex,
   type DocMeta,
 } from "./workspace";
 
@@ -50,6 +52,8 @@ function captureActive(): void {
   // the one being left — and writing that here emptied a diagram, or
   // replaced it with its neighbour (see `codeOwner`).
   if (codeOwner() === activeId) writeDocCode(activeId, useGraphStore.getState().code);
+  // Another document by now, and with no file, if another tab had changed it.
+  if (useWorkspace.getState().activeId !== activeId) return;
   patchDoc(activeId, {
     path,
     handle,
@@ -75,14 +79,15 @@ function adoptBinding(doc: DocMeta): void {
 
 /** Show a document, saving whatever is on screen first. */
 export async function switchTo(id: string): Promise<void> {
-  const { activeId, docs } = useWorkspace.getState();
-  if (id === activeId) return;
+  const { docs } = useWorkspace.getState();
+  if (id === useWorkspace.getState().activeId) return;
   const target = docs.find((d) => d.id === id);
   if (!target) return;
 
   captureActive();
+  const { activeId } = useWorkspace.getState();
   useWorkspace.setState({ activeId: id });
-  writeIndex(useWorkspace.getState());
+  saveIndex();
 
   useGraphStore.getState().swapHistory(activeId, id);
   adoptBinding(target);
@@ -121,7 +126,7 @@ async function addDoc(name: string, code: string, forceLayout: boolean): Promise
 
   const previousId = useWorkspace.getState().activeId;
   useWorkspace.setState((s) => ({ docs: [...s.docs, doc], activeId: doc.id }));
-  writeIndex(useWorkspace.getState());
+  saveIndex();
 
   useGraphStore.getState().swapHistory(previousId, doc.id);
   adoptBinding(doc);
@@ -156,12 +161,10 @@ export async function openSharedHere(code: string): Promise<string> {
 
 /** "Untitled", then "Untitled 2", "Untitled 3" — whichever is free. */
 function nextUntitledName(): string {
-  const taken = new Set(useWorkspace.getState().docs.map((d) => d.name));
-  if (!taken.has("Untitled")) return "Untitled";
-  for (let n = 2; ; n++) {
-    const candidate = `Untitled ${n}`;
-    if (!taken.has(candidate)) return candidate;
-  }
+  return freeName(
+    "Untitled",
+    useWorkspace.getState().docs.map((d) => d.name),
+  );
 }
 
 export function renameDoc(id: string, name: string): void {
@@ -190,7 +193,7 @@ export async function duplicateDoc(id: string): Promise<string> {
   const copy = blankDoc(`${source.name} copy`);
   writeDocCode(copy.id, readDocCode(id) ?? SAMPLE);
   useWorkspace.setState((s) => ({ docs: [...s.docs, copy] }));
-  writeIndex(useWorkspace.getState());
+  saveIndex();
   await switchTo(copy.id);
   return copy.id;
 }
@@ -221,7 +224,7 @@ export async function deleteDoc(id: string): Promise<void> {
     useWorkspace.setState({ activeId: "" }); // so switchTo does not early-return
     await switchTo(next.id);
   } else {
-    writeIndex(useWorkspace.getState());
+    saveIndex();
   }
 }
 
@@ -266,7 +269,7 @@ export function moveDoc(id: string, to: number): number {
   const [doc] = docs.splice(from, 1);
   docs.splice(at, 0, doc);
   useWorkspace.setState({ docs });
-  writeIndex(useWorkspace.getState());
+  saveIndex();
   return at;
 }
 
@@ -288,7 +291,7 @@ export function sortDocs(by: DocOrder): void {
       : b.updatedAt - a.updatedAt,
   );
   useWorkspace.setState({ docs });
-  writeIndex(useWorkspace.getState());
+  saveIndex();
 }
 
 /** Documents for a picker: most recently edited first, active one marked. */
@@ -555,6 +558,19 @@ export async function closeAllDocs(): Promise<void> {
   }
   useWorkspace.setState({ docs: [], activeId: "" });
   await createDoc();
+}
+
+/**
+ * Documents that only this page holds: the browser did not store their last
+ * changes, and no file has them either. Closing the page loses those.
+ */
+export function onlyHere(): DocMeta[] {
+  const { codes } = useUnstored.getState();
+  const { docs, activeId } = useWorkspace.getState();
+  return docs.filter((doc) => {
+    const saved = doc.id === activeId ? useFileStore.getState().savedCode : doc.savedCode;
+    return Object.hasOwn(codes, doc.id) && codes[doc.id] !== saved;
+  });
 }
 
 export function unsavedDocuments(): DocMeta[] {

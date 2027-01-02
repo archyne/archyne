@@ -215,6 +215,7 @@ import {
   adoptSharedAtBoot,
   EMBEDDED,
   loadWorkspace,
+  onMoved,
   touchActive,
   useWorkspace,
   writeDocCode,
@@ -1241,11 +1242,23 @@ export function codeOwner(): string | null {
   return loadedDoc;
 }
 
+/** The document the latest `applyCode` is reading, which is `loadedDoc` once it has. */
+let loadingDoc: string | null = null;
+
+// The text stays on screen, and is another document's from here on.
+onMoved((from, to) => {
+  if (loadedDoc === from) loadedDoc = to;
+  if (loadingDoc === from) loadingDoc = to;
+});
+
 /** Write a document's source, and note that it changed. */
 function persist(code: string, doc: string | null = loadedDoc) {
   if (EMBEDDED || !doc) return;
+  const { activeId, docs } = useWorkspace.getState();
+  // Deleted while it was still being read: its source would come back alone.
+  if (!docs.some((d) => d.id === doc)) return;
   writeDocCode(doc, code);
-  if (doc === useWorkspace.getState().activeId) touchActive();
+  if (doc === activeId) touchActive();
 }
 
 /** Each `applyCode` in turn, so one that a later one overtook can stand down. */
@@ -1832,7 +1845,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
       if (opts?.record) record(get().code);
       // The document this source is for: the one active now, when the load
       // starts. Not when it ends — by then another may have been opened.
-      const doc = useWorkspace.getState().activeId || null;
+      loadingDoc = useWorkspace.getState().activeId || null;
       const seq = ++applySeq;
       // Overtaken by a later load — another document opened, or more typed —
       // while this one was being parsed or laid out. Its result is stale and
@@ -1942,7 +1955,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
 
         // Before the state changes, not after: whatever listens to the store
         // (the history's recorder) must see this code as this document's.
-        loadedDoc = doc;
+        loadedDoc = loadingDoc;
         set({
           iconLibrary: carried,
           kind: parsed.kind,
@@ -1961,7 +1974,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           code,
         });
         draw();
-        persist(code, doc);
+        persist(code);
       } catch (err) {
         if (overtaken()) return;
         if (err instanceof UnsupportedDiagramError) {
@@ -1969,7 +1982,7 @@ export const useGraphStore = create<GraphState>((set, get) => {
           // just can't offer visual editing for it. Drop the stale graph so
           // the canvas can't be edited into the wrong diagram, and keep the
           // code so it still renders, saves and round-trips untouched.
-          loadedDoc = doc;
+          loadedDoc = loadingDoc;
           set({
             unsupported: err.diagramType,
             nodes: [],
@@ -1981,12 +1994,12 @@ export const useGraphStore = create<GraphState>((set, get) => {
             warning: null,
             code,
           });
-          persist(code, doc);
+          persist(code);
         } else {
           // Not saved: the text came from the document and is still in it.
           // But it is that document's text the editor now shows, and what is
           // typed into it from here belongs there.
-          loadedDoc = doc;
+          loadedDoc = loadingDoc;
           set({
             parseError: err instanceof Error ? err.message : String(err),
             code,

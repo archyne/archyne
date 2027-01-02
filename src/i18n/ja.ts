@@ -349,6 +349,11 @@ export const messages: Messages = {
   "edge.cornerNamed": "折れ点 {index}/{total}。矢印キーで移動、Shift で大きく、Delete で削除。",
   "watch.reloaded": "{name} がディスク上で変更されました — 再読み込みしました",
   "watch.conflict": "{name} がディスク上で変更されました。未保存の変更はそのままです。",
+  "storage.failing":
+    "ブラウザーが {names} の変更を保存できていません。ストレージがいっぱいか、ブロックされています。ページを閉じると変更は失われます。ファイルに保存するか、不要な図を削除してください。",
+  "storage.save": "ファイルに保存",
+  "tabs.kept": "{name} は別のタブでも変更されました。ここにある内容は「{copy}」になりました。",
+  "tabs.recovered": "一覧から消えていた図を見つけて元に戻しました: {count}",
   "menu.reloadFromDisk": "ディスクから再読み込み",
   "toast.reloadedFromDisk": "ディスクから再読み込みしました",
   "toast.imported": "{source} から要素 {nodes} 個と接続 {edges} 本を取り込みました",

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { useGraphStore } from "./store";
-import { useWorkspace } from "./workspace";
+import { onMoved, useWorkspace } from "./workspace";
 import { checkpoint } from "./history/versions";
 import type { HostAi } from "./ai/hostBridge";
 
@@ -345,6 +345,12 @@ export const useFileStore = create<FileState>((set, get) => ({
     set({ savedCode: code });
   },
 }));
+
+// The file stays with the document that had it (see `moveApart`).
+onMoved((_from, to) => {
+  if (useWorkspace.getState().activeId !== to) return;
+  useFileStore.setState({ name: null, path: null, handle: null, savedCode: null });
+});
 
 /**
  * Pick up a file the desktop shell was launched with, or opened later.

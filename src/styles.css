@@ -4286,6 +4286,33 @@ body.resizing-side {
   outline-offset: 1px;
 }
 
+/* ---------- the browser is not storing the work ---------- */
+.storage-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--error);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 12.5px;
+}
+.storage-warning span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.storage-warning button {
+  flex: none;
+  padding: 5px 12px;
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--r);
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
 /* ---------- shortcuts sheet ---------- */
 .shortcuts {
   width: min(680px, 92vw);

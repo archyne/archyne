@@ -344,6 +344,11 @@ export const messages: Messages = {
   "edge.cornerNamed": "折点 {index}/{total}。方向键移动，Shift 步长更大，Delete 删除。",
   "watch.reloaded": "{name} 在磁盘上已更改 — 已重新加载",
   "watch.conflict": "{name} 在磁盘上已更改。未保存的修改已保留。",
+  "storage.failing":
+    "浏览器未能保存对 {names} 的更改：存储空间已满或被阻止。关闭页面后这些更改将丢失。请将其保存到文件，或删除不再需要的图表。",
+  "storage.save": "保存到文件",
+  "tabs.kept": "{name} 在另一个标签页中也被修改。此处的内容现在是“{copy}”。",
+  "tabs.recovered": "已找到并恢复列表中缺失的图表：{count}",
   "menu.reloadFromDisk": "从磁盘重新加载",
   "toast.reloadedFromDisk": "已从磁盘重新加载",
   "toast.imported": "已从 {source} 导入 {nodes} 个元素和 {edges} 条连接",

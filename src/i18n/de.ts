@@ -357,6 +357,12 @@ export const messages: Messages = {
   "watch.reloaded": "{name} wurde auf der Festplatte geändert — neu geladen",
   "watch.conflict":
     "{name} wurde auf der Festplatte geändert. Deine ungespeicherten Änderungen bleiben erhalten.",
+  "storage.failing":
+    "Der Browser speichert Ihre Änderungen an {names} nicht: Sein Speicher ist voll oder gesperrt. Beim Schließen der Seite gehen sie verloren. Speichern Sie sie in einer Datei oder löschen Sie nicht mehr benötigte Diagramme.",
+  "storage.save": "In Datei speichern",
+  "tabs.kept":
+    "{name} wurde auch in einem anderen Tab geändert. Was Sie hier haben, heißt jetzt „{copy}“.",
+  "tabs.recovered": "In der Liste fehlende Diagramme gefunden und wieder aufgenommen: {count}",
   "menu.reloadFromDisk": "Von Festplatte neu laden",
   "toast.reloadedFromDisk": "Von Festplatte neu geladen",
   "toast.imported": "{nodes} Elemente und {edges} Verbindungen aus {source} importiert",
