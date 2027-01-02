@@ -31,6 +31,16 @@ CSS class names and internal store shape are _not_ public API.
   full or blocked, for as long as that is so, with a button to save it to a file. It
   asks before it is closed, and stores the work by itself once there is room. Until now
   nothing was said, and a reload brought back the diagram as it was before.
+- **Room for diagrams with pictures in them.** Diagrams are kept in the browser's database
+  (IndexedDB) rather than in `localStorage`, which had a few megabytes for all of them.
+  Those you have are moved at the next start, and taken out of the old place once they
+  have been read back from the new one. Nothing is sent anywhere, as before.
+- **A diagram keeps its file when the app is started again.** The one that was open had
+  lost it: on the desktop Ctrl+S asked where to save, and a change to the file was not
+  noticed. A file whose writing takes a moment stays with its diagram, too, when another
+  is opened meanwhile.
+- **Large diagrams move twice as fast.** Moving a box lays out only the connections it
+  changes, and only those are drawn again: with 300 boxes a step takes 94 ms, from 179.
 - **Tabs of the browser follow each other.** What is drawn in one shows in the others that
   have the same diagram open, where Ctrl+Z takes it back, and so do the diagrams made,
   renamed, moved and deleted.

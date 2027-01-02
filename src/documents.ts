@@ -10,6 +10,8 @@ import {
 } from "./files";
 import type { ImportSummary, OpenedFile } from "./importFile";
 import { forgetWatched, readIfChanged } from "./diskWatch";
+import { isSaved } from "./saved";
+import { inDatabase, isStoring, refreshCode } from "./sources";
 import { toast } from "./toast";
 import { checkpoint, forgetDocument } from "./history/versions";
 
@@ -42,27 +44,29 @@ import {
  * all three stores.
  */
 
-/** Everything that belongs to a document but is held elsewhere while active. */
+/** Store the source on screen before another document takes its place. */
 function captureActive(): void {
   const { activeId } = useWorkspace.getState();
   if (!activeId) return;
-  const { path, handle, savedCode, name } = useFileStore.getState();
   // Only when what is on screen is this document. Just after a reload, or
   // while a document is still being opened, the store holds nothing yet or
   // the one being left — and writing that here emptied a diagram, or
   // replaced it with its neighbour (see `codeOwner`).
   if (codeOwner() === activeId) writeDocCode(activeId, useGraphStore.getState().code);
-  // Another document by now, and with no file, if another tab had changed it.
-  if (useWorkspace.getState().activeId !== activeId) return;
-  patchDoc(activeId, {
-    path,
-    handle,
-    savedCode,
-    // A file-backed document takes its name from the file; a scratch one
-    // keeps whatever it was called.
-    ...(name ? { name } : {}),
-  });
 }
+
+// The file of the document on screen is in the file store, and in the list as
+// soon as it changes: it used to get there only on the way to another document,
+// and one saved to a file and still open when the app was closed had lost it.
+useFileStore.subscribe(({ name, path, handle, savedCode }) => {
+  const doc = activeDoc();
+  if (!doc) return;
+  // A file-backed document takes its name from the file; a scratch one keeps
+  // whatever it was called.
+  const next = { path, handle, savedCode, name: name ?? doc.name };
+  const keys = ["path", "handle", "savedCode", "name"] as const;
+  if (keys.some((key) => doc[key] !== next[key])) patchDoc(doc.id, next);
+});
 
 /** Put a document's file binding back where the rest of the app looks for it. */
 function adoptBinding(doc: DocMeta): void {
@@ -75,6 +79,12 @@ function adoptBinding(doc: DocMeta): void {
     handle: doc.handle,
     savedCode: doc.savedCode,
   });
+}
+
+/** Give the document the app starts on its file back. */
+export function adoptStartBinding(): void {
+  const doc = activeDoc();
+  if (doc) adoptBinding(doc);
 }
 
 /** Show a document, saving whatever is on screen first. */
@@ -91,6 +101,11 @@ export async function switchTo(id: string): Promise<void> {
 
   useGraphStore.getState().swapHistory(activeId, id);
   adoptBinding(target);
+  if (inDatabase()) {
+    // Another tab may have written it, or made it, a moment ago.
+    await refreshCode(id);
+    if (useWorkspace.getState().activeId !== id) return; // gone on to another
+  }
   await useGraphStore.getState().applyCode(readDocCode(id) ?? SAMPLE, { record: false });
 }
 
@@ -119,9 +134,15 @@ export async function createDocFromCode(code: string): Promise<string> {
 }
 
 /** A new document called `name` holding `code`, switched to. Returns its id. */
-async function addDoc(name: string, code: string, forceLayout: boolean): Promise<string> {
+async function addDoc(
+  name: string,
+  code: string,
+  forceLayout: boolean,
+  fromLink = false,
+): Promise<string> {
   captureActive();
   const doc = blankDoc(name);
+  if (fromLink) markLinkDoc(doc.id, code);
   writeDocCode(doc.id, code);
 
   const previousId = useWorkspace.getState().activeId;
@@ -154,9 +175,7 @@ export async function openSharedHere(code: string): Promise<string> {
     await useGraphStore.getState().applyCode(code, { record: false });
     return active.id;
   }
-  const id = await addDoc(linkDocName(code, names), code, false);
-  markLinkDoc(id, code);
-  return id;
+  return addDoc(linkDocName(code, names), code, false, true);
 }
 
 /** "Untitled", then "Untitled 2", "Untitled 3" — whichever is free. */
@@ -314,10 +333,6 @@ export function shouldOpenInNewDoc(): boolean {
   if (EMBEDDED) return false;
   if (!activeDoc()) return false;
 
-  // The live binding for the document on screen is in `useFileStore`, not in
-  // its metadata — the metadata only catches up when you switch away. Reading
-  // the stale copy meant a second Open saw a pristine scratch and replaced a
-  // document that was already backed by a file.
   const { path, handle, savedCode } = useFileStore.getState();
   const isScratch = !path && !handle && savedCode === null;
   const code = useGraphStore.getState().code;
@@ -569,8 +584,13 @@ export function onlyHere(): DocMeta[] {
   const { docs, activeId } = useWorkspace.getState();
   return docs.filter((doc) => {
     const saved = doc.id === activeId ? useFileStore.getState().savedCode : doc.savedCode;
-    return Object.hasOwn(codes, doc.id) && codes[doc.id] !== saved;
+    return Object.hasOwn(codes, doc.id) && !isSaved(codes[doc.id], saved);
   });
+}
+
+/** Whether closing the page now would lose something. */
+export function wouldLose(): boolean {
+  return unsavedDocuments().length > 0 || onlyHere().length > 0 || isStoring();
 }
 
 export function unsavedDocuments(): DocMeta[] {
@@ -580,6 +600,6 @@ export function unsavedDocuments(): DocMeta[] {
     const saved = doc.id === activeId ? active.savedCode : doc.savedCode;
     if (saved === null) return false;
     const current = doc.id === activeId ? useGraphStore.getState().code : readDocCode(doc.id);
-    return current !== null && current !== saved;
+    return current !== null && !isSaved(current, saved);
   });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crossings, jumpsAlong, JUMP_RADIUS } from "./jumps";
+import { crossings, hopsOf, jumpsAlong, JUMP_RADIUS } from "./jumps";
 import type { Point } from "./routing";
 
 const p = (x: number, y: number): Point => ({ x, y });
@@ -80,5 +80,34 @@ describe("placing the hops along a run", () => {
     expect(jumpsAlong(p(0, 10), p(200, 10), [p(198, 10)])).toEqual([]);
     expect(jumpsAlong(p(0, 10), p(200, 10), [p(2, 10)])).toEqual([]);
     expect(jumpsAlong(p(0, 10), p(200, 10), [p(JUMP_RADIUS, 10)])).toEqual([JUMP_RADIUS]);
+  });
+});
+
+describe("the hops of every connection of a drawing", () => {
+  it("are those found by looking at each of the others", () => {
+    let seed = 11;
+    const any = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    // Square routes on a coarse grid, so that many meet at the same place, and
+    // a slanted one now and then, as a straight connection is.
+    const routes = new Map(
+      Array.from({ length: 60 }, (_, i) => {
+        const route = [p(any(40) * 10, any(40) * 10)];
+        for (let k = 0; k < 5; k++) {
+          const { x, y } = route[k];
+          const on = any(40) * 10;
+          route.push(any(9) === 0 ? p(on, any(40) * 10) : k % 2 ? p(x, on) : p(on, y));
+        }
+        return [`e${i}`, route] as const;
+      }),
+    );
+    let found = 0;
+    for (const [id, route] of routes) {
+      const others = [...routes].filter(([other]) => other !== id).map(([, r]) => r);
+      const hops = hopsOf(routes, id);
+      expect(hops).toEqual(crossings(route, others));
+      found += hops.length;
+    }
+    expect(found).toBeGreaterThan(200);
+    expect(hopsOf(routes, "gone")).toEqual([]);
   });
 });

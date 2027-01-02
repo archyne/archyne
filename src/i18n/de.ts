@@ -360,6 +360,9 @@ export const messages: Messages = {
   "storage.failing":
     "Der Browser speichert Ihre Änderungen an {names} nicht: Sein Speicher ist voll oder gesperrt. Beim Schließen der Seite gehen sie verloren. Speichern Sie sie in einer Datei oder löschen Sie nicht mehr benötigte Diagramme.",
   "storage.save": "In Datei speichern",
+  "storage.unread":
+    "Der Browser hat seinen Speicher nicht geöffnet, daher sind einige Diagramme gerade nicht lesbar: {count}. Sie wurden nicht gelöscht. Schließen Sie andere Archyne-Tabs und laden Sie die Seite neu.",
+  "storage.reload": "Neu laden",
   "tabs.kept":
     "{name} wurde auch in einem anderen Tab geändert. Was Sie hier haben, heißt jetzt „{copy}“.",
   "tabs.recovered": "In der Liste fehlende Diagramme gefunden und wieder aufgenommen: {count}",

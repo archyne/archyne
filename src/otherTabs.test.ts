@@ -179,13 +179,13 @@ describe("one diagram open in two tabs", () => {
     await apply(THREE);
     // Theirs stays where their tab has it; ours is the one that moves.
     expect(stored(shared)).toBe(TWO);
-    expect(names()).toEqual(["Untitled", "Untitled copy"]);
+    expect(names()).toEqual(["a.mmd", "a.mmd copy"]);
     expect(ws().activeId).toBe(ws().docs[1].id);
     expect(stored(ws().activeId)).toBe(THREE);
     expect(code()).toBe(THREE);
     // And saving it does not land on the file of the other.
     expect(useFileStore.getState()).toMatchObject({ name: null, path: null, savedCode: null });
-    expect(useToasts.getState().toasts.at(-1)?.text).toContain("Untitled copy");
+    expect(useToasts.getState().toasts.at(-1)?.text).toContain("a.mmd copy");
 
     // Once, not at every letter typed from here on.
     await apply(ONE);

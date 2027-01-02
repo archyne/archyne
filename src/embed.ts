@@ -1,5 +1,5 @@
 import { useGraphStore } from "./store";
-import { buildExport, DEFAULT_EXPORT_OPTIONS, type ExportOptions } from "./export";
+import type { ExportOptions } from "./export";
 import { trustsParent, vscodeApi } from "./host";
 import { useThemeStore } from "./theme";
 
@@ -221,6 +221,7 @@ export function initEmbedBridge(): void {
             post(hostLoaded ? { type: "code", code: s.code } : { type: "code" });
             break;
           case "export": {
+            const { buildExport, DEFAULT_EXPORT_OPTIONS } = await import("./export");
             const opts = {
               ...DEFAULT_EXPORT_OPTIONS,
               ...((msg.options as Partial<ExportOptions>) ?? {}),

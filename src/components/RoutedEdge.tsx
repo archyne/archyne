@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from "react";
+import { memo, useRef, useState, useSyncExternalStore } from "react";
 import { BaseEdge, EdgeLabelRenderer, useReactFlow, type EdgeProps } from "@xyflow/react";
 import type { FlowEdge } from "../model/types";
 import {
@@ -20,20 +20,93 @@ import {
   type Axis,
   type FaceReach,
 } from "../orthogonal";
-import { allEnds, allRoutes, faceReach, settleCorners } from "../routes";
+import { allEnds, allRoutes, faceReach, settleCorners, type Ends } from "../routes";
 import { allEndLabels, allLabels, midpointOf } from "../labels";
+import type { EndLabel } from "../endLabels";
 import "./endLabel.css";
 import { mathVersion, onMath } from "../render/mathBox";
 import { Label } from "./Label";
-import { crossings } from "../jumps";
+import { hopsOf } from "../jumps";
 import { edgeColors } from "../theme";
 import { useDrawing } from "./useDrawing";
 import { handLoaded } from "../byHand";
+import type { Drawing } from "../model/drawingTheme";
 import { clearGuides, computeSnap, GRID, setGuides, type Box } from "../guides";
 import { useT } from "../i18n";
-import { isGroup } from "../model/types";
+import { isGroup, type DiagramKind } from "../model/types";
 import { CONNECT_RADIUS, CONNECT_RADIUS_INSIDE, nearestFace, nearestPin } from "../reconnect";
 import type { Side } from "../orthogonal";
+
+/** `value` as it was the last time, for as long as it says the same. */
+function useSame<T>(value: T): T {
+  const [held, setHeld] = useState(() => ({ value, said: JSON.stringify(value) }));
+  if (held.value === value) return value;
+  const said = JSON.stringify(value);
+  if (held.said === said) return held.value;
+  setHeld({ value, said });
+  return value;
+}
+
+const NOWHERE: Point[] = [];
+const NO_WORDS: EndLabel[] = [];
+
+/**
+ * One connection, asked where it goes.
+ *
+ * Where each goes depends on all the rest, so every one of them asks at every
+ * step of a drag; but few get another answer, and only those are drawn again.
+ * Drawing them all was a third of what moving one box cost.
+ */
+export function RoutedEdge(props: EdgeProps<FlowEdge>) {
+  const { id } = props;
+  // From the context when a canvas is drawing something other than the open
+  // document — a preview — and from the store otherwise.
+  const { nodes, edges, kind, editable, latest } = useGraphView();
+  // Asked again once a formula has been read, and has the size it is drawn at.
+  useSyncExternalStore(onMath, mathVersion);
+  const routes = allRoutes(nodes, edges, kind);
+  const drawing = useDrawing();
+  return (
+    <EdgeLine
+      {...props}
+      // Not there: switching document replaces the graph, and React renders
+      // this edge once more from the old id against the new arrays before it
+      // unmounts. Insisting the edge is there threw, and took the whole
+      // application down with it — an edge that has gone simply draws nothing.
+      drawn={useSame(routes.get(id) ?? NOWHERE)}
+      hops={useSame(hopsOf(routes, id))}
+      // The berth this connection was given, not the middle of the face: several
+      // connections can share a face, and a corner lined up with the middle of one
+      // would be lining up with a point this line does not touch.
+      ends={useSame(allEnds(nodes, edges, kind).get(id) ?? null)}
+      labelAt={useSame(allLabels(nodes, edges, kind).get(id)?.at ?? null)}
+      endWords={useSame(allEndLabels(nodes, edges, kind).get(id) ?? NO_WORDS)}
+      pal={useSame(edgeColors())}
+      drawing={drawing}
+      hand={drawing?.sketch ? handLoaded() : undefined}
+      kind={kind}
+      editable={editable}
+      latest={latest}
+    />
+  );
+}
+
+interface EdgeLineProps extends EdgeProps<FlowEdge> {
+  /** The route, as it is drawn. */
+  drawn: Point[];
+  /** Where the other connections cross this one, so it can hop them. */
+  hops: Point[];
+  ends: Ends | null;
+  /** Where its label goes, once those that would land on something have been moved. */
+  labelAt: Point | null;
+  endWords: EndLabel[];
+  pal: ReturnType<typeof edgeColors>;
+  drawing: Drawing | undefined;
+  hand: ReturnType<typeof handLoaded>;
+  kind: DiagramKind;
+  editable: boolean;
+  latest: ReturnType<typeof useGraphView>["latest"];
+}
 
 /**
  * The ordinary edge, plus the corners a user can put in it.
@@ -62,8 +135,10 @@ import type { Side } from "../orthogonal";
  * Dragging is not the only way in — the inspector lists the same corners as
  * numbers, and can add and remove them (WCAG 2.5.7).
  */
-export function RoutedEdge({
+const EdgeLine = memo(function EdgeLine({
   id,
+  source,
+  target,
   sourceX,
   sourceY,
   targetX,
@@ -75,7 +150,18 @@ export function RoutedEdge({
   data,
   label,
   labelStyle,
-}: EdgeProps<FlowEdge>) {
+  drawn,
+  hops,
+  ends,
+  labelAt,
+  endWords,
+  pal,
+  drawing,
+  hand,
+  kind,
+  editable,
+  latest,
+}: EdgeLineProps) {
   const { screenToFlowPosition, getZoom } = useReactFlow();
   const addWaypoint = useGraphStore((s) => s.addWaypoint);
   const moveWaypoint = useGraphStore((s) => s.moveWaypoint);
@@ -112,27 +198,6 @@ export function RoutedEdge({
 
   const points = data?.points ?? [];
 
-  /**
-   * The route, and everyone else's.
-   *
-   * Both come from one place: an edge cannot decide where to hop over another
-   * without knowing where that other one went, and working it out here, per
-   * edge, per render, was also the thing that made dragging a node expensive.
-   */
-  // From the context when a canvas is drawing something other than the open
-  // document — a preview — and from the store otherwise.
-  const { nodes, edges, kind, editable, latest } = useGraphView();
-  const routes = allRoutes(nodes, edges, kind);
-  const drawn = routes.get(id) ?? [];
-  // Not asserted: switching document replaces the graph, and React renders
-  // this edge once more from the old id against the new arrays before it
-  // unmounts. Insisting the edge is there threw, and took the whole
-  // application down with it — an edge that has gone simply draws nothing.
-  const edge = edges.find((e) => e.id === id);
-  // The berth this connection was given, not the middle of the face: several
-  // connections can share a face, and a corner lined up with the middle of one
-  // would be lining up with a point this line does not touch.
-  const ends = edge ? (allEnds(nodes, edges, kind).get(id) ?? null) : null;
   const fromAxis = ends?.from ?? "x";
   const toAxis = ends?.to ?? "x";
   const startAt = ends?.start ?? { x: sourceX, y: sourceY };
@@ -143,19 +208,12 @@ export function RoutedEdge({
   const lastAt = drawn[drawn.length - 1] ?? endAt;
 
   const runs = segmentsOf(drawn);
-  /** Where the other connections cross this one, so it can hop them. */
-  const hops = crossings(
-    drawn,
-    [...routes.entries()].filter(([other]) => other !== id).map(([, r]) => r),
-  );
   /**
    * Orthogonal is squared off with rounded corners and hops; straight joins
    * its corners with plain lines; curved eases through them. A hop only makes
    * sense on a run that is level, so the other two do without.
    */
   const route = data?.style?.route ?? "orthogonal";
-  const drawing = useDrawing();
-  const hand = drawing?.sketch ? handLoaded() : undefined;
   const path =
     route === "orthogonal" && hand
       ? hand.sketchLine(drawnPoints(drawn, CORNER_RADIUS, 22), id)
@@ -172,13 +230,9 @@ export function RoutedEdge({
   // decide alone. What the file remembers is the offset from the middle, so
   // a label the user placed follows its route when the nodes move.
   const middle = drawn.length === 0 ? { x: sourceX, y: sourceY } : midpointOf(drawn);
-  // Asked again once a formula has been read, and has the size it is drawn at.
-  useSyncExternalStore(onMath, mathVersion);
-  const shown = allLabels(nodes, edges, kind).get(id)?.at ?? middle;
-  const endWords = allEndLabels(nodes, edges, kind).get(id) ?? [];
+  const shown = labelAt ?? middle;
   const labelX = shown.x;
   const labelY = shown.y;
-  const pal = edgeColors();
 
   /** How far a press has to travel before it counts as dragging a corner out. */
   const SLOP = 3;
@@ -304,13 +358,14 @@ export function RoutedEdge({
    * curved one has no runs to speak of and keeps the older arithmetic.
    */
   const grab = (index: number, axis: Axis) => {
+    const now = latest();
     const squared = route === "orthogonal" && ends !== null && drawn.length >= 2;
     slide.current = {
       index,
       axis,
       corners: points,
       path: squared ? [ends.start, ...drawn.slice(1, -1), ends.end] : drawn,
-      reach: squared ? faceReach(nodes, edges, kind, id) : null,
+      reach: squared ? faceReach(now.nodes, now.edges, kind, id) : null,
     };
   };
 
@@ -416,7 +471,7 @@ export function RoutedEdge({
       .map((el) => el.closest<HTMLElement>(".react-flow__node")?.dataset.id)
       .find(Boolean);
     const node = id ? all.find((n) => n.id === id) : undefined;
-    const other = end === "source" ? edge?.target : edge?.source;
+    const other = end === "source" ? target : source;
     if (!node || isGroup(node) || node.id === other) return null;
     const box = boxes.get(node.id);
     // An architecture diagram writes the face into the file, so one is always
@@ -453,7 +508,7 @@ export function RoutedEdge({
     if (cancelled) return;
     const drop = dropAt({ x: e.clientX, y: e.clientY }, held.end);
     if (!drop) return;
-    const current = held.end === "source" ? edge?.source : edge?.target;
+    const current = held.end === "source" ? source : target;
     // Back on the node it was on, with no face named: nothing has changed,
     // and the route the user laid is not thrown away for it.
     if (drop.node === current && drop.side === null) return;
@@ -698,4 +753,4 @@ export function RoutedEdge({
       )}
     </>
   );
-}
+});

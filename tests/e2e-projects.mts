@@ -12,7 +12,7 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { chromium, type Page } from "playwright";
-import { BASE, CHANNEL } from "./env.mts";
+import { BASE, CHANNEL, storedSources } from "./env.mts";
 
 let failed = false;
 const check = (label: string, ok: boolean, detail = "") => {
@@ -65,12 +65,13 @@ const docNames = (page: Page) =>
   page.evaluate(() =>
     (window as unknown as TestWindow).__graphTest.workspace.getState().docs.map((d) => d.name),
   );
-const docCodes = (page: Page) =>
-  page.evaluate(() =>
-    (window as unknown as TestWindow).__graphTest.workspace
-      .getState()
-      .docs.map((d) => localStorage.getItem(`graph:doc:${d.id}`) ?? ""),
+const docCodes = async (page: Page) => {
+  const stored = await storedSources(page);
+  const ids = await page.evaluate(() =>
+    (window as unknown as TestWindow).__graphTest.workspace.getState().docs.map((d) => d.id),
   );
+  return ids.map((id) => stored[id] ?? "");
+};
 
 /** Choose a file for Import, and accept every page the preview offers. */
 async function importAll(

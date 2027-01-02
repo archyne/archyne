@@ -358,6 +358,9 @@ export const messages: Messages = {
   "storage.failing":
     "Il browser non sta salvando le modifiche a {names}: lo spazio è pieno o bloccato. Chiudendo la pagina andranno perse. Salvale su un file, oppure elimina i diagrammi che non ti servono più.",
   "storage.save": "Salva su file",
+  "storage.unread":
+    "Il browser non ha aperto il suo archivio, quindi alcuni diagrammi ora non si possono leggere: {count}. Non sono stati eliminati. Chiudi le altre schede di Archyne e ricarica la pagina.",
+  "storage.reload": "Ricarica",
   "tabs.kept":
     "{name} è stato modificato anche in un'altra scheda. Quello che hai qui ora si chiama “{copy}”.",
   "tabs.recovered": "Diagrammi mancanti dall'elenco ritrovati e rimessi al loro posto: {count}",

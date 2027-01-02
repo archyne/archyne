@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { dataUrlToBlob } from "./dataUrl";
 import {
-  dataUrlToBlob,
   previewOptions,
   DEFAULT_EXPORT_OPTIONS,
   FORMAT_INFO,

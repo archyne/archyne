@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { useT } from "../i18n";
 import { useGraphStore } from "../store";
+import { canCopyImage } from "../dataUrl";
 import {
   buildExport,
-  canCopyImage,
   copyExport,
   downloadDataUrl,
   pdfFromPng,

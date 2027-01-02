@@ -355,6 +355,9 @@ export const messages: Messages = {
   "storage.failing":
     "El navegador no está guardando tus cambios en {names}: su almacenamiento está lleno o bloqueado. Se perderán al cerrar la página. Guárdalos en un archivo o elimina los diagramas que ya no necesites.",
   "storage.save": "Guardar en archivo",
+  "storage.unread":
+    "El navegador no abrió su almacenamiento, así que algunos diagramas no se pueden leer ahora: {count}. No se han eliminado. Cierra otras pestañas de Archyne y recarga la página.",
+  "storage.reload": "Recargar",
   "tabs.kept":
     "{name} también se modificó en otra pestaña. Lo que tienes aquí es ahora «{copy}».",
   "tabs.recovered": "Diagramas que faltaban en la lista, encontrados y restaurados: {count}",

@@ -3,10 +3,12 @@ import "./codePanel.css";
 import { useGraphStore } from "../store";
 import { formatActiveEditor } from "./editorCommands";
 import { MermaidPreview } from "./MermaidPreview";
-import { GraphOutline } from "./GraphOutline";
-// Generate, with its engines, services, vaults and their forms, is loaded when
-// its tab is first opened: most sessions never open it, and the editor's
-// first load should not wait for it.
+// The outline, and Generate with its engines, services, vaults and their forms,
+// are loaded when their tab is first opened: most sessions never open them, and
+// the editor's first load should not wait for them.
+const GraphOutline = lazy(() =>
+  import("./GraphOutline").then((m) => ({ default: m.GraphOutline })),
+);
 const AiPanel = lazy(() => import("./AiPanel").then((m) => ({ default: m.AiPanel })));
 import { Modal } from "./Modal";
 import { MAX_EDITOR_FONT_SIZE, MIN_EDITOR_FONT_SIZE, usePrefs } from "../prefs";
@@ -171,7 +173,9 @@ export function CodePanel() {
           aria-labelledby="tab-outline"
           className="tabpanel outline-panel"
         >
-          <GraphOutline />
+          <Suspense fallback={null}>
+            <GraphOutline />
+          </Suspense>
         </div>
       ) : tab === "generate" ? (
         <div

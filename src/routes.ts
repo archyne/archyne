@@ -930,8 +930,12 @@ function reverses(route: Point[]): boolean {
   });
 }
 
+const extents = new WeakMap<Point[], Rect>();
+
 /** The box a route stays within, grown by enough to count lying alongside. */
 function extentOf(route: Point[]): Rect {
+  const had = extents.get(route);
+  if (had) return had;
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const q of route) {
     x0 = Math.min(x0, q.x);
@@ -939,12 +943,14 @@ function extentOf(route: Point[]): Rect {
     x1 = Math.max(x1, q.x);
     y1 = Math.max(y1, q.y);
   }
-  return {
+  const extent = {
     x: x0 - SAME_LINE,
     y: y0 - SAME_LINE,
     w: x1 - x0 + 2 * SAME_LINE,
     h: y1 - y0 + 2 * SAME_LINE,
   };
+  extents.set(route, extent);
+  return extent;
 }
 
 /** Do two boxes share any ground, edges included? */

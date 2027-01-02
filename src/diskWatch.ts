@@ -17,7 +17,8 @@
  * was last read from disk is refreshed in place.
  */
 import { readDocCode, useWorkspace, writeDocCode, patchDoc } from "./workspace";
-import { useGraphStore } from "./store";
+import { isSaved } from "./saved";
+import { codeOwner, useGraphStore } from "./store";
 import { desktopBridge, useFileStore } from "./files";
 import { toast } from "./toast";
 import { checkpoint } from "./history/versions";
@@ -95,6 +96,8 @@ export async function pollDisk(): Promise<void> {
     if (!doc.path && !doc.handle) continue;
 
     const active = doc.id === activeId;
+    // Still being opened: what is on screen is not this document yet.
+    if (active && codeOwner() !== doc.id) continue;
     // The active document's binding lives in the file store, which is the
     // one that moves when the user saves; `DocMeta` catches up afterwards.
     const binding: Binding = active
@@ -107,10 +110,10 @@ export async function pollDisk(): Promise<void> {
 
     const savedCode = active ? useFileStore.getState().savedCode : doc.savedCode;
     // Our own write, or a change that produced identical text.
-    if (changed.content === savedCode) continue;
+    if (isSaved(changed.content, savedCode)) continue;
 
     const local = active ? useGraphStore.getState().code : readDocCode(doc.id);
-    if (local !== null && savedCode !== null && local !== savedCode) {
+    if (local !== null && savedCode !== null && !isSaved(local, savedCode)) {
       toast("watch.conflict", "error", { name: doc.name });
       continue;
     }

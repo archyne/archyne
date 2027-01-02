@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import { useGraphStore } from "./store";
-import { onMoved, useWorkspace } from "./workspace";
+import { isSaved } from "./saved";
+import { codeOwner, useGraphStore } from "./store";
+import { onMoved, patchDoc, storedCode, useUnstored, useWorkspace } from "./workspace";
 import { checkpoint } from "./history/versions";
 import type { HostAi } from "./ai/hostBridge";
 
@@ -203,9 +204,28 @@ export async function pickFile(mode: PickMode = "open"): Promise<PickedFile | nu
   throw new Error("no-picker");
 }
 
-/** What was written, kept as a version of the document it was written for. */
-function keepSaved(code: string): void {
-  void checkpoint(useWorkspace.getState().activeId, code, "saved").catch(() => undefined);
+/** The open document and its source, which is not on screen yet while it is being opened. */
+function opened(): { id: string; code: string } {
+  const { activeId: id } = useWorkspace.getState();
+  const { code } = useGraphStore.getState();
+  if (codeOwner() === id) return { id, code };
+  return { id, code: useUnstored.getState().codes[id] ?? storedCode(id) ?? code };
+}
+
+/**
+ * Document `id` was written to a file. Writing takes a moment, and another
+ * document may be open by now: it must not be given this one's file.
+ */
+function wasSaved(
+  id: string,
+  code: string,
+  file: Partial<Pick<FileState, "name" | "path" | "handle">> = {},
+): void {
+  const { name, ...binding } = file;
+  if (useWorkspace.getState().activeId === id) {
+    useFileStore.setState({ ...file, savedCode: code });
+  } else patchDoc(id, { ...binding, ...(name ? { name } : {}), savedCode: code });
+  void checkpoint(id, code, "saved").catch(() => undefined);
 }
 
 interface FileState {
@@ -229,7 +249,7 @@ interface FileState {
 export function isDirty(): boolean {
   const { savedCode } = useFileStore.getState();
   if (savedCode === null) return false; // nothing opened yet — nothing to lose
-  return savedCode !== useGraphStore.getState().code;
+  return !isSaved(useGraphStore.getState().code, savedCode);
 }
 
 function basename(path: string): string {
@@ -290,35 +310,30 @@ export const useFileStore = create<FileState>((set, get) => ({
 
   save: async () => {
     const { path, handle } = get();
-    const code = useGraphStore.getState().code;
+    const { id, code } = opened();
     const bridge = desktop();
 
     if (bridge && path) {
       await bridge.writeFile(path, code);
-      set({ savedCode: code });
-      keepSaved(code);
+      wasSaved(id, code);
       return;
     }
     if (handle) {
       await writeHandle(handle, code);
-      set({ savedCode: code });
-      keepSaved(code);
+      wasSaved(id, code);
       return;
     }
     await get().saveAs();
   },
 
   saveAs: async () => {
-    const code = useGraphStore.getState().code;
+    const { id, code } = opened();
     const suggested = get().name ?? "diagram.mmd";
     const bridge = desktop();
 
     if (bridge) {
       const path = await bridge.showSave(suggested, code);
-      if (path) {
-        set({ name: basename(path), path, handle: null, savedCode: code });
-        keepSaved(code);
-      }
+      if (path) wasSaved(id, code, { name: basename(path), path, handle: null });
       return;
     }
 
@@ -333,16 +348,14 @@ export const useFileStore = create<FileState>((set, get) => ({
         return; // user cancelled
       }
       await writeHandle(handle, code);
-      set({ name: handle.name, path: null, handle, savedCode: code });
-      keepSaved(code);
+      wasSaved(id, code, { name: handle.name, path: null, handle });
       return;
     }
 
     download(suggested, code);
-    keepSaved(code);
     // A download is fire-and-forget: the browser never tells us where it
-    // landed, so this is the one path that cannot track "saved" state.
-    set({ savedCode: code });
+    // landed, so there is no file to save to the next time.
+    wasSaved(id, code);
   },
 }));
 

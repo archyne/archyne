@@ -39,6 +39,7 @@ function fakeHandle(content: string, lastModified: number) {
 /** One file-backed document, already opened and in sync with disk. */
 async function openDocument(content: string, at: number) {
   const file = fakeHandle(content, at);
+  useWorkspace.setState({ activeId: "d1", docs: [] });
   await useGraphStore.getState().applyCode(content);
   const code = useGraphStore.getState().code;
   writeDocCode("d1", code);

@@ -151,12 +151,26 @@ jobs:
       # Arabic and Cyrillic labels. Without these fonts the glyphs are missing
       # on the runner rather than in the app, and the test would report a
       # regression that does not exist.
+      #
+      # Kept between runs: a mirror that says nothing once held this step for 48
+      # minutes, and another time failed the whole job. Fonts do not depend on
+      # the system they are installed on, so nothing makes these stale; for newer
+      # ones, raise the number in the key.
+      - name: Fonts kept from an earlier run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/noto-fonts
+          key: noto-fonts-1
+
       - name: Install fonts for the non-Latin export check
         run: |
-          fonts="fonts-noto-core fonts-noto-cjk"
-          # A mirror that says nothing once held this step for 48 minutes.
-          fetch() { sudo timeout -k 10 120 apt-get install -y --no-install-recommends $fonts; }
-          fetch || { sudo dpkg --configure -a; sudo timeout -k 10 120 apt-get update; fetch; }
+          mkdir -p ~/noto-fonts && cd ~/noto-fonts
+          # The last is what the first depends on.
+          fetch() { timeout -k 10 120 apt-get download fonts-noto-core fonts-noto-cjk fonts-noto-mono; }
+          if [ "$(ls *.deb 2>/dev/null | wc -l)" != 3 ]; then
+            fetch || { sudo timeout -k 10 120 apt-get update; fetch; }
+          fi
+          sudo dpkg -i *.deb
 
       - name: Start dev server
         run: |

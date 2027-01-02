@@ -19,10 +19,14 @@
 import { diagramFont } from "./model/fonts";
 import { drawingOf, onPaper } from "./model/drawingTheme";
 import { useGraphStore } from "./store";
-import { canCopyImage, dataUrlToBlob, picturePng, readDataUrl } from "./export";
+import { canCopyImage, dataUrlToBlob, readDataUrl } from "./dataUrl";
 import { isLocked } from "./model/order";
 import { canPlace } from "./model/parts";
 import { toast, toastError } from "./toast";
+
+/** The renderer is fetched for it: the clipboard waits, since it takes promises. */
+const picturePng: typeof import("./export").picturePng = async (...args) =>
+  (await import("./export")).picturePng(...args);
 
 /**
  * The Mermaid of the last copy made here. A paste that finds it on the
