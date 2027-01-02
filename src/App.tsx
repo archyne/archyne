@@ -27,19 +27,13 @@ import {
   gitGraphModule,
   ishikawaModule,
 } from "./model/diagram";
-import { buildExport, DEFAULT_EXPORT_OPTIONS, type ExportOptions } from "./export";
+import type { ExportOptions } from "./export";
 import { useThemeStore } from "./theme";
 import { hostOwnsFile, initEmbedBridge, isEmbedded } from "./embed";
 import { useLayoutStore } from "./layoutStore";
 import { desktopBridge, initDesktopFiles, useFileStore } from "./files";
 import { useWorkspace } from "./workspace";
-import {
-  adoptFileHere,
-  onlyHere,
-  openFileHere,
-  openSharedHere,
-  unsavedDocuments,
-} from "./documents";
+import { adoptFileHere, openFileHere, openSharedHere, wouldLose } from "./documents";
 import { toast, toastError } from "./toast";
 import { Toasts } from "./components/Toasts";
 import { StorageWarning } from "./components/StorageWarning";
@@ -156,10 +150,10 @@ export default function App() {
 
   useEffect(() => {
     // Only guards edits made since the last open/save. A scratch diagram is
-    // autosaved to localStorage, so warning about it would be noise — unless
-    // the browser did not store it.
+    // stored by the browser, so warning about it would be noise — unless it
+    // did not store it, or has not yet.
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (unsavedDocuments().length === 0 && onlyHere().length === 0) return;
+      if (!wouldLose()) return;
       e.preventDefault();
     };
     window.addEventListener("beforeunload", onBeforeUnload);
@@ -196,7 +190,8 @@ export default function App() {
         return s.nodes.length > 0 && s.nodes.every((n) => n.measured?.width);
       },
       /** Drive the real export pipeline, either source, from a browser test. */
-      exportWith: (opts: Partial<ExportOptions>) => {
+      exportWith: async (opts: Partial<ExportOptions>) => {
+        const { buildExport, DEFAULT_EXPORT_OPTIONS } = await import("./export");
         const s = useGraphStore.getState();
         return buildExport({ ...DEFAULT_EXPORT_OPTIONS, ...opts }, s.nodes, s.code, {
           edges: s.edges,

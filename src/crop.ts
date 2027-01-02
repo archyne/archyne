@@ -7,7 +7,7 @@
  * export would show the picture uncut. The cut picture is what the file
  * holds, and undo is what brings the rest back.
  */
-import { readDataUrl } from "./export";
+import { readDataUrl } from "./dataUrl";
 
 /** A rectangle in the picture's own pixels. */
 export interface CropRect {

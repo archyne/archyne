@@ -7,6 +7,8 @@
  *     changed it unseen, each tab staying on its own;
  *   - links opened in several tabs each stay in theirs;
  *   - a diagram that had dropped out of the list is back at the next start;
+ *   - what an Archyne from before the database left is taken in, and a page closed
+ *     at once, or a diagram too big for localStorage, loses nothing;
  *   - with the storage full the page says so, for as long as it is so, and asks
  *     before it is closed; with room again the work is stored.
  *
@@ -14,7 +16,7 @@
  */
 import { createRequire } from "node:module";
 import { chromium, type BrowserContext, type Page } from "playwright";
-import { BASE, CHANNEL, codeUrl } from "./env.mts";
+import { BASE, CHANNEL, codeUrl, storedSources } from "./env.mts";
 
 let failed = false;
 /** One part of the suite. They run side by side, each in a browser profile of its own. */
@@ -36,6 +38,7 @@ type Win = {
       getState(): {
         code: string;
         applyCode(c: string, o?: { record: boolean }): Promise<void>;
+        setCodeFromEditor(c: string): void;
       };
     };
   };
@@ -136,11 +139,7 @@ const twoTabs = part("Two tabs", async (check) => {
   );
   check("neither screen changes for the other", (await code(one)) === chart("Ours"));
   check("here either", (await code(deaf)) === chart("Theirs"), await code(deaf));
-  const texts = await deaf.evaluate(() =>
-    Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!)
-      .filter((k) => k.startsWith("graph:doc:"))
-      .map((k) => localStorage.getItem(k)),
-  );
+  const texts = Object.values(await storedSources(deaf));
   check("one each", texts.includes(chart("Ours")) && texts.includes(chart("Theirs")), texts);
   await context.close();
 });
@@ -194,6 +193,95 @@ const links = part("Links opened in several tabs", async (check) => {
   await context.close();
 });
 
+/** As an Archyne before the database left things: everything in `localStorage`. */
+const before = part("Diagrams from before there was a database", async (check) => {
+  const context = await browser.newContext({ viewport: { width: 1300, height: 850 } });
+  await context.addInitScript(
+    (docs) => {
+      if (localStorage.getItem("seeded")) return;
+      localStorage.setItem("seeded", "1");
+      const meta = docs.map(([id]) => ({
+        id,
+        name: `${id}.mmd`,
+        updatedAt: 1,
+        path: null,
+        savedCode: docs[0][1],
+      }));
+      localStorage.setItem(
+        "graph:workspace",
+        JSON.stringify({ v: 1, activeId: docs[2][0], docs: meta }),
+      );
+      for (const [id, code] of docs) localStorage.setItem(`graph:doc:${id}`, code);
+    },
+    [
+      ["d1", chart("Saved")],
+      ["d2", chart("Changed since")],
+      ["d3", chart("Open")],
+    ],
+  );
+  const page = await open(context);
+  check("are all in the list", (await tabs(page)).length === 3, await tabs(page));
+  check("the one that was open is open", (await code(page)) === chart("Open"));
+  const dirty = async (n: number) => {
+    await page.locator(".doc-tab").nth(n).click();
+    await shows(page, n === 0 ? chart("Saved") : chart("Changed since"));
+    return page.locator(".doc-tab").nth(n).locator(".file-dirty").count();
+  };
+  const marks = [await dirty(0), await dirty(1)];
+  check("what its file does not have is told from what it has", marks.join() === "0,1", marks);
+  const sources = await storedSources(page);
+  check("they are in the database", sources.d1 === chart("Saved"), sources);
+  const left = await page.evaluate(() =>
+    Object.keys(localStorage).filter((k) => /^graph:(doc|wait):/.test(k)),
+  );
+  check("and no longer where they were", left.length === 0, left);
+
+  // Typed and closed in the same breath, before the database can have it.
+  await page.evaluate((text) => {
+    (window as unknown as Win).__graphTest!.store.getState().setCodeFromEditor(text);
+    location.reload();
+  }, chart("Last word"));
+  await page.waitForLoadState("load");
+  await ready(page);
+  check("a page closed at once loses nothing", (await code(page)) === chart("Last word"));
+
+  // Two that localStorage would not hold together.
+  const big = (name: string) => `${chart(name)}%% ${"x".repeat(4_000_000)}\n`;
+  await apply(page, big("Big"));
+  await page.locator(".doc-tab").first().click();
+  await shows(page, chart("Saved"));
+  await apply(page, big("Bigger"));
+  await page.waitForFunction(async () => {
+    const all = await navigator.storage.estimate();
+    return (all.usage ?? 0) > 0;
+  });
+  check("nothing is said of big ones", (await page.locator(".storage-warning").count()) === 0);
+  await page.reload();
+  await ready(page);
+  check("and they are there after a reload", (await code(page)) === big("Bigger"));
+  check("both of them", (await storedSources(page)).d2 === big("Big"));
+
+  await context.addInitScript(() => {
+    const open = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (name: string, v?: number) => {
+      if (name === "archyne-documents" && sessionStorage.getItem("shut"))
+        throw new Error("shut");
+      return open(name, v);
+    };
+  });
+  await page.evaluate(() => sessionStorage.setItem("shut", "1"));
+  await page.reload();
+  await ready(page);
+  const warning = page.locator(".storage-warning");
+  check("a database that does not open is said", (await warning.innerText()).includes("3"));
+  await page.evaluate(() => sessionStorage.removeItem("shut"));
+  await warning.getByRole("button").click();
+  await page.waitForFunction(() => document.querySelectorAll(".doc-tab").length >= 3);
+  const names = (await tabs(page)).join();
+  check("and they are all back with it", /d1/.test(names) && /d2/.test(names), names);
+  await context.close();
+});
+
 const noRoom = part("No room left", async (check) => {
   const context = await browser.newContext({
     viewport: { width: 1300, height: 850 },
@@ -203,6 +291,18 @@ const noRoom = part("No room left", async (check) => {
   const warning = page.locator(".storage-warning");
   await apply(page, chart("Before"));
   check("nothing is said while it is stored", (await warning.count()) === 0);
+  // The database refuses, as it does when the disk is full. Playwright has a way
+  // of setting its quota, which Edge takes no notice of.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args) {
+      if (document.documentElement.dataset.full)
+        throw new DOMException("", "QuotaExceededError");
+      return put.apply(this, args);
+    };
+    document.documentElement.dataset.full = "1";
+  });
+  // And localStorage, where it would be noted, is filled.
   await page.evaluate(() => {
     for (let size = 1 << 20, i = 0; size >= 1;) {
       try {
@@ -244,6 +344,7 @@ const noRoom = part("No room left", async (check) => {
   await page.waitForTimeout(800);
   check("closing the page asks first", asked && !page.isClosed());
 
+  await page.evaluate(() => delete document.documentElement.dataset.full);
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith("fill")) localStorage.removeItem(key);
@@ -256,7 +357,7 @@ const noRoom = part("No room left", async (check) => {
   await context.close();
 });
 
-await Promise.all([twoTabs, dropped, links, noRoom]);
+await Promise.all([twoTabs, dropped, links, before, noRoom]);
 await browser.close();
 console.log(failed ? "\nFAILED" : "\nAll good");
 process.exit(failed ? 1 : 0);

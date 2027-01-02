@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isSaved } from "./saved";
 import { useGraphStore } from "./store";
 import { onMoved, useWorkspace } from "./workspace";
 import { checkpoint } from "./history/versions";
@@ -229,7 +230,7 @@ interface FileState {
 export function isDirty(): boolean {
   const { savedCode } = useFileStore.getState();
   if (savedCode === null) return false; // nothing opened yet — nothing to lose
-  return savedCode !== useGraphStore.getState().code;
+  return !isSaved(useGraphStore.getState().code, savedCode);
 }
 
 function basename(path: string): string {

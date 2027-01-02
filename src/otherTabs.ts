@@ -15,6 +15,7 @@ import { createDoc, switchTo } from "./documents";
 import { forgetWatched } from "./diskWatch";
 import { useFileStore } from "./files";
 import { codeOwner, SAMPLE, useGraphStore } from "./store";
+import { onHeard, refreshCode } from "./sources";
 import { toast } from "./toast";
 import {
   DOC_PREFIX,
@@ -34,8 +35,11 @@ let taken: string | null = null;
 
 /** Take in what other tabs stored. False while a document is being opened: not yet. */
 export async function catchUp(): Promise<boolean> {
+  const opened = codeOwner();
+  if (!opened) return false;
+  await refreshCode(opened);
   const { activeId, docs } = useWorkspace.getState();
-  if (!activeId || codeOwner() !== activeId) return false;
+  if (activeId !== opened || codeOwner() !== opened) return false;
   const here = useGraphStore.getState().code;
   const stored = storedCode(activeId);
   const allStored = isKnownCode(activeId, here);
@@ -104,6 +108,11 @@ export function followOtherTabs(): () => void {
   const onStorage = (e: StorageEvent) => {
     if (e.key === INDEX_KEY || e.key?.startsWith(DOC_PREFIX)) soon();
   };
+  onHeard(() => {
+    // The strip shows what kind each of them is.
+    useWorkspace.setState((s) => ({ docs: [...s.docs] }));
+    soon();
+  });
   window.addEventListener("storage", onStorage);
   document.addEventListener("visibilitychange", look);
   const count = takeFound();
@@ -111,6 +120,7 @@ export function followOtherTabs(): () => void {
   look();
   return () => {
     clearTimeout(timer);
+    onHeard(() => undefined);
     window.removeEventListener("storage", onStorage);
     document.removeEventListener("visibilitychange", look);
   };

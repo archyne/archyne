@@ -3,7 +3,7 @@ import { onlyHere, switchTo } from "../documents";
 import { useFileStore } from "../files";
 import { useT } from "../i18n";
 import { toast, toastError } from "../toast";
-import { retryUnstored, useUnstored, useWorkspace } from "../workspace";
+import { retryUnstored, unreadCount, useUnstored, useWorkspace } from "../workspace";
 
 /** How often to see whether there is room again. */
 const RETRY_MS = 3000;
@@ -30,7 +30,19 @@ export function StorageWarning() {
     return () => clearInterval(timer);
   }, [waiting]);
 
-  if (docs.length === 0) return null;
+  if (docs.length === 0) {
+    // Found out at the start, and there is nothing to do about it but start again.
+    const count = unreadCount();
+    if (count === 0) return null;
+    return (
+      <div className="storage-warning" role="alert">
+        <span>{t("storage.unread", { count: String(count) })}</span>
+        <button type="button" onClick={() => location.reload()}>
+          {t("storage.reload")}
+        </button>
+      </div>
+    );
+  }
 
   const save = async () => {
     const { activeId } = useWorkspace.getState();

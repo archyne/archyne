@@ -10,6 +10,8 @@ import {
 } from "./files";
 import type { ImportSummary, OpenedFile } from "./importFile";
 import { forgetWatched, readIfChanged } from "./diskWatch";
+import { isSaved } from "./saved";
+import { inDatabase, isStoring, refreshCode } from "./sources";
 import { toast } from "./toast";
 import { checkpoint, forgetDocument } from "./history/versions";
 
@@ -91,6 +93,11 @@ export async function switchTo(id: string): Promise<void> {
 
   useGraphStore.getState().swapHistory(activeId, id);
   adoptBinding(target);
+  if (inDatabase()) {
+    // Another tab may have written it, or made it, a moment ago.
+    await refreshCode(id);
+    if (useWorkspace.getState().activeId !== id) return; // gone on to another
+  }
   await useGraphStore.getState().applyCode(readDocCode(id) ?? SAMPLE, { record: false });
 }
 
@@ -569,8 +576,13 @@ export function onlyHere(): DocMeta[] {
   const { docs, activeId } = useWorkspace.getState();
   return docs.filter((doc) => {
     const saved = doc.id === activeId ? useFileStore.getState().savedCode : doc.savedCode;
-    return Object.hasOwn(codes, doc.id) && codes[doc.id] !== saved;
+    return Object.hasOwn(codes, doc.id) && !isSaved(codes[doc.id], saved);
   });
+}
+
+/** Whether closing the page now would lose something. */
+export function wouldLose(): boolean {
+  return unsavedDocuments().length > 0 || onlyHere().length > 0 || isStoring();
 }
 
 export function unsavedDocuments(): DocMeta[] {
@@ -580,6 +592,6 @@ export function unsavedDocuments(): DocMeta[] {
     const saved = doc.id === activeId ? active.savedCode : doc.savedCode;
     if (saved === null) return false;
     const current = doc.id === activeId ? useGraphStore.getState().code : readDocCode(doc.id);
-    return current !== null && current !== saved;
+    return current !== null && !isSaved(current, saved);
   });
 }

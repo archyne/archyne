@@ -17,6 +17,7 @@
  * was last read from disk is refreshed in place.
  */
 import { readDocCode, useWorkspace, writeDocCode, patchDoc } from "./workspace";
+import { isSaved } from "./saved";
 import { useGraphStore } from "./store";
 import { desktopBridge, useFileStore } from "./files";
 import { toast } from "./toast";
@@ -107,10 +108,10 @@ export async function pollDisk(): Promise<void> {
 
     const savedCode = active ? useFileStore.getState().savedCode : doc.savedCode;
     // Our own write, or a change that produced identical text.
-    if (changed.content === savedCode) continue;
+    if (isSaved(changed.content, savedCode)) continue;
 
     const local = active ? useGraphStore.getState().code : readDocCode(doc.id);
-    if (local !== null && savedCode !== null && local !== savedCode) {
+    if (local !== null && savedCode !== null && !isSaved(local, savedCode)) {
       toast("watch.conflict", "error", { name: doc.name });
       continue;
     }

@@ -15,7 +15,7 @@
  * Run:  npm run dev, then npx tsx tests/e2e-share.mts
  */
 import { chromium, type Page } from "playwright";
-import { BASE, CHANNEL, codeUrl } from "./env.mts";
+import { BASE, CHANNEL, codeUrl, storedSources } from "./env.mts";
 
 const MINE = `flowchart LR
   mine[My own work] --> keep[Must survive]
@@ -69,8 +69,9 @@ const ready = (page: Page) =>
     },
   );
 
-const snapshot = (page: Page): Promise<Snapshot> =>
-  page.evaluate(() => {
+const snapshot = async (page: Page): Promise<Snapshot> => {
+  const sources = await storedSources(page);
+  return page.evaluate((sources) => {
     const g = (window as unknown as TestWindow).__graphTest;
     const s = g.store.getState();
     const w = g.workspace.getState();
@@ -80,12 +81,13 @@ const snapshot = (page: Page): Promise<Snapshot> =>
       docs: w.docs.map((d) => ({
         id: d.id,
         name: d.name,
-        stored: localStorage.getItem(`graph:doc:${d.id}`),
+        stored: sources[d.id] ?? null,
       })),
       activeId: w.activeId,
       address: location.pathname + location.search + location.hash,
     };
-  });
+  }, sources);
+};
 
 /** Wait until the canvas shows `n` nodes — the diagram has landed. */
 const nodesOnCanvas = (page: Page, n: number) =>

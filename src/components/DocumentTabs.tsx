@@ -16,6 +16,7 @@ import {
 } from "../documents";
 import { useGraphStore } from "../store";
 import { useFileStore } from "../files";
+import { isSaved } from "../saved";
 import { useT } from "../i18n";
 
 /**
@@ -44,7 +45,7 @@ export function DocumentTabs() {
   const setConfirmDelete = (id: string | null) => useDocDialogs.setState({ deleting: id });
   const [confirmCloseAll, setConfirmCloseAll] = useState(false);
 
-  const activeDirty = savedCode !== null && savedCode !== code;
+  const activeDirty = savedCode !== null && !isSaved(code, savedCode);
   // Named in the dialog rather than counted: "two documents have unsaved
   // changes" leaves you to work out which two.
   const unsaved = confirmCloseAll ? unsavedDocuments() : [];

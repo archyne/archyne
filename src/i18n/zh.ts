@@ -347,6 +347,9 @@ export const messages: Messages = {
   "storage.failing":
     "浏览器未能保存对 {names} 的更改：存储空间已满或被阻止。关闭页面后这些更改将丢失。请将其保存到文件，或删除不再需要的图表。",
   "storage.save": "保存到文件",
+  "storage.unread":
+    "浏览器未能打开其存储，因此部分图表现在无法读取：{count}。它们并未被删除。请关闭其他 Archyne 标签页并重新加载页面。",
+  "storage.reload": "重新加载",
   "tabs.kept": "{name} 在另一个标签页中也被修改。此处的内容现在是“{copy}”。",
   "tabs.recovered": "已找到并恢复列表中缺失的图表：{count}",
   "menu.reloadFromDisk": "从磁盘重新加载",

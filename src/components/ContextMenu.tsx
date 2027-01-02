@@ -11,7 +11,7 @@ import { canTidy, placedByHand } from "../model/diagram";
 import { isUntitled } from "../model/heading";
 import { isLocked } from "../model/order";
 import { canPlace } from "../model/parts";
-import { canCopyImage } from "../export";
+import { canCopyImage } from "../dataUrl";
 import { addNext, seedAfter, sideAhead } from "../nextNode";
 
 export interface MenuState {

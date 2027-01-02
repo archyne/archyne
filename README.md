@@ -377,9 +377,10 @@ an ordinary edit: Ctrl+Z takes it back.
 
 ## Where your diagrams are kept
 
-What is not in a file is stored by the browser as you draw, a few megabytes in all. When
-it cannot be — the storage is full, or blocked — a line under the toolbar says so until
-it can, with a button to save to a file. Diagrams with pictures in them are what fills it.
+What is not in a file is stored by the browser as you draw, in its database (IndexedDB),
+on your computer. When it cannot be — the disk is full, or storage is blocked — a line
+under the toolbar says so until it can, with a button to save to a file. Clearing the
+site's data in the browser deletes the diagrams too: what matters belongs in a file.
 
 Archyne can be open in several tabs: they share the same diagrams and follow each other.
 If two of them change one diagram without having seen each other's change, one of the two

@@ -360,6 +360,9 @@ export const en = {
   "storage.failing":
     "This browser is not storing your changes to {names}: its storage is full or blocked. They will be lost when you close the page. Save them to a file, or delete diagrams you no longer need.",
   "storage.save": "Save to file",
+  "storage.unread":
+    "The browser did not open its storage, so some diagrams cannot be read now: {count}. They have not been deleted. Close other Archyne tabs and reload the page.",
+  "storage.reload": "Reload",
   "tabs.kept": "{name} was changed in another tab too. What you have here is now “{copy}”.",
   "tabs.recovered": "Diagrams missing from the list were found and put back: {count}",
   "menu.reloadFromDisk": "Reload from disk",

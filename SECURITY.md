@@ -39,7 +39,7 @@ Only the latest release receives security fixes.
 
 Archyne has **no backend**. The web build is static files, the desktop app is
 that same build in an Electron window, and diagrams live in the user's own
-files or `localStorage`. There is no account system, no telemetry, and no
+files or the browser's storage (IndexedDB and `localStorage`). There is no account system, no telemetry, and no
 network call to an Archyne-operated service. That removes most of the usual
 web-application attack surface, and it means a compromise of an Archyne
 deployment cannot expose other users' diagrams — there is no shared store.
